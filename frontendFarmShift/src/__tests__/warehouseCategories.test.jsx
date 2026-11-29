@@ -89,4 +89,57 @@ describe('Warehouse category CRUD', () => {
     expect(screen.queryByRole('button', { name: 'Sửa Kho cám' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xem Kho cám' })).toBeInTheDocument();
   });
+  it('marks a warehouse as the general default from its edit form', async () => {
+    render(<WarehouseCategoriesView />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa Kho cám' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Đặt làm Kho tổng' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu danh mục' }));
+    await waitFor(() => expect(service.updateWarehouseCategory).toHaveBeenCalledWith(1, expect.objectContaining({ generalWarehouse: true })));
+    expect(await screen.findByText('Kho tổng', { selector: 'span' })).toBeInTheDocument();
+  });
+
+  it('warns before deleting a stocked warehouse and locks submission while goods move to the general warehouse', async () => {
+    items.push({ id: 8, name: 'Kho trung tâm', generalWarehouse: true, itemCount: 5 });
+    items[0].itemCount = 3;
+    let finish;
+    service.deleteWarehouseCategory.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    render(<WarehouseCategoriesView />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Xóa Kho cám' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('note')).toHaveTextContent('Toàn bộ hàng hóa còn trong kho sẽ được chuyển về Kho trung tâm (Kho tổng)');
+    expect(service.deleteWarehouseCategory).not.toHaveBeenCalled();
+    const confirm = within(dialog).getByRole('button', { name: 'Xóa danh mục' });
+    fireEvent.click(confirm); fireEvent.click(confirm);
+    expect(confirm).toBeDisabled();
+    expect(service.deleteWarehouseCategory).toHaveBeenCalledExactlyOnceWith(1);
+    finish({ data: { data: { targetWarehouseName: 'Kho trung tâm' } } });
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith('Đã xóa kho và chuyển toàn bộ hàng hóa về Kho trung tâm.', 'success'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('requires a replacement when deleting the current general warehouse', async () => {
+    items[0].generalWarehouse = true;
+    items.push({ id: 8, name: 'Kho nhận thay thế', itemCount: 0 });
+    render(<WarehouseCategoriesView />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Xóa Kho cám' }));
+    const dialog = await screen.findByRole('dialog');
+    const confirm = within(dialog).getByRole('button', { name: 'Xóa danh mục' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(within(dialog).getByRole('combobox', { name: /Kho tổng thay thế/ }), { target: { value: '8' } });
+    expect(within(dialog).getByRole('note')).toHaveTextContent('Kho nhận thay thế (Kho tổng)');
+    fireEvent.click(confirm);
+    await waitFor(() => expect(service.deleteWarehouseCategory).toHaveBeenCalledWith(1, 8));
+  });
+
+  it('explains how to delete the last general warehouse without losing its goods', async () => {
+    items[0].generalWarehouse = true;
+    render(<WarehouseCategoriesView />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Xóa Kho cám' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Đây là kho duy nhất/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Xóa danh mục' })).toBeDisabled();
+    expect(service.deleteWarehouseCategory).not.toHaveBeenCalled();
+  });
+
 });

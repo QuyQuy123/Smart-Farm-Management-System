@@ -35,6 +35,8 @@ import styles from './PurchasesView.module.css';
 import { PurchaseRowActions } from './PurchaseRowActions';
 import { CurrencyInput } from '../../components/CurrencyInput/CurrencyInput';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
+import { getSystemMessage } from '../../constants/systemMessages';
+import { PurchaseWarehouseSelect } from './PurchaseWarehouseSelect';
 import { ConfirmStockImport } from './ConfirmStockImport';
 import { PrintablePurchaseVoucher } from './PrintablePurchaseVoucher';
 import { PurchaseInvoiceTemplate } from './PurchaseInvoiceTemplate';
@@ -108,6 +110,9 @@ export const PurchasesView = () => {
   const linkedInvoiceId = searchParams.get('invoice');
   const [orderViewTab, setOrderViewTab] = useState('info'); // 'info' | 'voucher'
   const [showAddModal, setShowAddModal] = useState(false);
+  const [savingPo, setSavingPo] = useState(false);
+  const pendingPo = useRef(false);
+  const [warehouseReady, setWarehouseReady] = useState({});
   const [showOcrModal, setShowOcrModal] = useState(false);
   const [ocrBanner, setOcrBanner] = useState(false);
   const [isOcrDraft, setIsOcrDraft] = useState(false);
@@ -547,7 +552,7 @@ export const PurchasesView = () => {
         } else if (showOcrModal) {
           if (!ocrLoading) handleCloseOcrModal();
         } else if (showAddModal) {
-          if (!isPoDirty) {
+          if (!isPoDirty && !pendingPo.current) {
             setShowAddModal(false);
             setPoErrors({});
             setOcrBanner(false); setIsOcrDraft(false);
@@ -603,6 +608,10 @@ export const PurchasesView = () => {
         const itemErr = {};
         if (isOcrDraft ? (!it.name?.trim() || it.name.trim().length > 200) : !productCategories.some(product => String(product.id) === String(it.inventoryItemId) && product.warehouseId)) {
           itemErr.name = isOcrDraft ? 'Vui lòng nhập tên hàng hóa từ chứng từ, tối đa 200 ký tự.' : 'Vui lòng chọn hàng hóa thuộc kho trong danh sách.';
+          hasItemErr = true;
+        }
+        if (newPo.stockStatus === 'Đã nhập kho' && (isOcrDraft ? !warehouseReady[idx] : !it.warehouseId)) {
+          itemErr.warehouseId = `${getSystemMessage('MSG02')} Vui lòng chọn kho nhận hàng hợp lệ.`;
           hasItemErr = true;
         }
         const qtyNum = Number(it.qty);
@@ -801,12 +810,14 @@ export const PurchasesView = () => {
 
   const handleCreatePo = async (e) => {
     e.preventDefault();
+    if (pendingPo.current) return;
     const errors = validatePoForm();
     if (Object.keys(errors).length > 0) {
       setPoErrors(errors);
       return;
     }
     setPoErrors({});
+    pendingPo.current = true; setSavingPo(true);
     try {
       let attachmentUrl = null;
       if (attachedInvoiceFile && typeof fileService?.uploadFile === 'function') {
@@ -856,7 +867,7 @@ export const PurchasesView = () => {
         ...(attachmentUrl ? { attachmentUrl } : {}),
         items: newPo.items.map(it => ({
           productCategoryId: !isOcrDraft && it.productCategoryId ? Number(it.productCategoryId) : null,
-          warehouseId: !isOcrDraft && it.warehouseId ? Number(it.warehouseId) : null,
+          warehouseId: it.warehouseId ? Number(it.warehouseId) : null,
           name: it.name,
           qty: Number(it.qty),
           unit: it.unit,
@@ -892,12 +903,12 @@ export const PurchasesView = () => {
       if (created) setSelectedOrder(created);
     } catch (err) {
       setPoErrors({ server: err.response?.data?.message || 'Không thể lưu thay đổi. Vui lòng thử lại.' });
-    }
+    } finally { pendingPo.current = false; setSavingPo(false); }
   };
 
-  const handleImportStock = async (poId) => {
+  const handleImportStock = async (poId, items) => {
     try {
-      const updated = await importStock(poId);
+      const updated = await importStock(poId, items);
       showToast('Đã xác nhận nhập kho và cập nhật số dư tồn kho.', 'success');
       setSelectedOrder(updated);
       fetchData();
@@ -1914,7 +1925,7 @@ export const PurchasesView = () => {
                 {!selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && selectedOrder.stockStatus !== 'Đã hủy' && (
                   <button
                     className="farmshift-btn farmshift-btn-mint"
-                    onClick={() => setStockConfirmation({ id: selectedOrder.id, code: selectedOrder.code })}
+                    onClick={() => setStockConfirmation(selectedOrder)}
                   >
                     <PackageCheck size={15} /> Xác nhận nhập kho
                   </button>
@@ -2020,7 +2031,7 @@ export const PurchasesView = () => {
         </div>
       )}
 
-      {stockConfirmation && <ConfirmStockImport invoiceCode={stockConfirmation.code} onClose={() => setStockConfirmation(null)} onConfirm={() => handleImportStock(stockConfirmation.id)} />}
+      {stockConfirmation && <ConfirmStockImport invoice={stockConfirmation} onClose={() => setStockConfirmation(null)} onConfirm={items => handleImportStock(stockConfirmation.id, items)} />}
 
       {/* ── Modal: Thanh toán công nợ ────────────────────── */}
       {showPaymentModal && selectedOrder && (
@@ -2104,7 +2115,7 @@ export const PurchasesView = () => {
         <div
           className="farmshift-modal-backdrop"
           onClick={(e) => {
-            if (e.target === e.currentTarget && !isPoDirty) {
+            if (e.target === e.currentTarget && !isPoDirty && !savingPo) {
               setShowAddModal(false);
               setOcrBanner(false); setIsOcrDraft(false);
             }
@@ -2121,7 +2132,7 @@ export const PurchasesView = () => {
                   <button
                     type="button"
                     className="farmshift-btn farmshift-btn-secondary"
-                    onClick={handleRetakeOcr}
+                    disabled={savingPo} onClick={handleRetakeOcr}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -2142,7 +2153,7 @@ export const PurchasesView = () => {
               <div>
                 <button
                   type="button"
-                  onClick={() => {
+                  disabled={savingPo} onClick={() => {
                     setShowAddModal(false);
                     setOcrBanner(false); setIsOcrDraft(false);
                     setOcrPreviewUrl(null);
@@ -2203,7 +2214,7 @@ export const PurchasesView = () => {
                           type="button"
                           className="farmshift-btn farmshift-btn-secondary"
                           style={{ padding: '3px 8px', fontSize: '11px', height: '26px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                          onClick={handleRetakeOcr}
+                          disabled={savingPo} onClick={handleRetakeOcr}
                           title="Tải ảnh khác hoặc chụp lại chứng từ"
                         >
                           <RefreshCw size={12} /> Đổi ảnh
@@ -2569,6 +2580,18 @@ export const PurchasesView = () => {
                     );
                   })}
 
+                  <section className={styles.destinationSection} aria-label="Kho nhận hàng">
+                    <strong>Kho nhận hàng theo từng dòng</strong>
+                    {newPo.items.map((row, index) => isOcrDraft ? <div key={index}>
+                      <p>{row.name || `Dòng hàng ${index + 1}`}</p>
+                      <PurchaseWarehouseSelect label={`Kho nhận dòng ${index + 1}`} value={row.warehouseId}
+                        required={newPo.stockStatus === 'Đã nhập kho'} disabled={savingPo}
+                        onReady={value => setWarehouseReady(previous => previous[index] === value ? previous : { ...previous, [index]: value })}
+                        onChange={value => { setNewPo(previous => ({ ...previous, items: previous.items.map((item, i) => i === index ? { ...item, warehouseId: value } : item) })); clearItemError(index, 'warehouseId'); }} />
+                      {poErrors.items?.[index]?.warehouseId && <p role="alert">{poErrors.items[index].warehouseId}</p>}
+                    </div> : <p key={index}>{row.name || `Dòng hàng ${index + 1}`} → <strong>{productCategories.find(product => String(product.id) === String(row.inventoryItemId))?.warehouseName || 'Chưa chọn kho nhận hàng'}</strong></p>)}
+                  </section>
+
                   {!isOcrDraft && !ocrPreviewUrl && (
                     <div className="farmshift-form-group" style={{ marginBottom: '14px' }}>
                       <label htmlFor="po-attachment-file" className="farmshift-form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -2821,7 +2844,7 @@ export const PurchasesView = () => {
                   <button
                     type="button"
                     className="farmshift-btn farmshift-btn-secondary"
-                    onClick={handleRetakeOcr}
+                    disabled={savingPo} onClick={handleRetakeOcr}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}
                   >
                     <ArrowLeft size={15} /> Chụp lại / Đổi ảnh khác
@@ -2831,7 +2854,7 @@ export const PurchasesView = () => {
                   <button
                     type="button"
                     className="farmshift-btn farmshift-btn-secondary"
-                    onClick={() => {
+                    disabled={savingPo} onClick={() => {
                       setShowAddModal(false);
                       setOcrBanner(false); setIsOcrDraft(false);
                       setOcrPreviewUrl(null);
@@ -2840,8 +2863,8 @@ export const PurchasesView = () => {
                   >
                     Hủy
                   </button>
-                  <button type="submit" className="farmshift-btn farmshift-btn-mint">
-                    Lưu hóa đơn nhập
+                  <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={savingPo} aria-busy={savingPo}>
+                    {savingPo ? 'Đang lưu...' : 'Lưu hóa đơn nhập'}
                   </button>
                 </div>
               </div>

@@ -45,7 +45,7 @@ public class AreaWarehouseService {
     public void rename(FarmArea area) {
         ensure(area);
         for (WarehouseCategory warehouse : warehouses.findAllByArea_Id(area.getId())) {
-            if (warehouse.getAreas() != null && warehouse.getAreas().size() > 1) continue;
+            if (Boolean.TRUE.equals(warehouse.getGeneralWarehouse()) || (warehouse.getAreas() != null && warehouse.getAreas().size() > 1)) continue;
             String name = name(area.getName(), warehouse.getKind());
             if (name.equals(warehouse.getName()) || warehouses.existsByNameKeyAndIdNot(key(name), warehouse.getId())) continue;
             warehouse.setName(name);
@@ -73,7 +73,7 @@ public class AreaWarehouseService {
                 }
                 continue;
             }
-            if (inventory.existsByWarehouse_Id(id) || products.existsByWarehouse_Id(id) || vouchers.existsBySourceWarehouse_IdOrTargetWarehouse_Id(id, id)) {
+            if (Boolean.TRUE.equals(warehouse.getGeneralWarehouse()) || inventory.existsByWarehouse_Id(id) || products.existsByWarehouse_Id(id) || vouchers.existsBySourceWarehouse_IdOrTargetWarehouse_Id(id, id)) {
                 warehouse.setArea(null);
                 warehouses.save(warehouse);
             } else {
@@ -94,6 +94,7 @@ public class AreaWarehouseService {
         String name = name(area.getName(), kind);
         WarehouseCategory warehouse = warehouses.findByNameKey(key(name)).orElseGet(WarehouseCategory::new);
         if (warehouse.getId() == null) {
+            warehouse.setSortOrder(warehouses.findMaxSortOrder() + 1);
             warehouse.setName(name);
             warehouse.setNameKey(key(name));
             warehouse.setDescription((MEDICINE.equals(kind) ? "Thuốc thú y và vắc-xin cho " : "Cám cho các chuồng ") + area.getName());

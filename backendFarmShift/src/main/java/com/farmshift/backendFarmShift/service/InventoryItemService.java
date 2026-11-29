@@ -135,7 +135,8 @@ public class InventoryItemService {
     }
     private InventoryItem find(Long id) { return repository.findWithDetailsById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa.")); }
     private InventoryItemResponse save(InventoryItem item, InventoryItemRequest request) {
-        var warehouse = warehouses.findById(request.warehouseId()).orElseThrow(() -> new ResourceNotFoundException("Kho đã chọn không tồn tại."));
+        warehouses.findAllForUpdate();
+        var warehouse = warehouses.findByIdAndDeletedFalse(request.warehouseId()).orElseThrow(() -> new ResourceNotFoundException("Kho đã chọn không tồn tại."));
         String name = java.text.Normalizer.normalize(request.name().strip(), java.text.Normalizer.Form.NFC);
         String key = name.toLowerCase(java.util.Locale.ROOT);
         // Share the catalog product across warehouses; inventory is unique per warehouse/product.

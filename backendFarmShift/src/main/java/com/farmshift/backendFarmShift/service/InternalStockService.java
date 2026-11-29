@@ -155,6 +155,7 @@ public class InternalStockService {
 
     @Transactional
     public InternalStockVoucherResponse create(InternalStockVoucherRequest request, String createdBy, boolean canSeeFinance) {
+        warehouseRepository.findAllForUpdate();
         InternalStockCategory category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Danh mục phiếu không tồn tại."));
 
@@ -187,7 +188,7 @@ public class InternalStockService {
         if (request.sourceWarehouseId() == null) {
             throw new BadRequestException("Kho xuất không được để trống đối với phiếu xuất kho hoặc chuyển kho.");
         }
-        sourceWarehouse = warehouseRepository.findById(request.sourceWarehouseId())
+        sourceWarehouse = warehouseRepository.findByIdAndDeletedFalse(request.sourceWarehouseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Kho xuất không tồn tại."));
         voucher.setSourceWarehouse(sourceWarehouse);
 
@@ -195,7 +196,7 @@ public class InternalStockService {
             if (request.targetWarehouseId() == null) {
                 throw new BadRequestException("Kho nhập không được để trống đối với phiếu chuyển kho.");
             }
-            targetWarehouse = warehouseRepository.findById(request.targetWarehouseId())
+            targetWarehouse = warehouseRepository.findByIdAndDeletedFalse(request.targetWarehouseId())
                     .orElseThrow(() -> new ResourceNotFoundException("Kho nhập không tồn tại."));
             voucher.setTargetWarehouse(targetWarehouse);
             if (sourceWarehouse.getId().equals(targetWarehouse.getId())) {

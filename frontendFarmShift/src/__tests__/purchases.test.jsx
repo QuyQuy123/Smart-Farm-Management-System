@@ -8,6 +8,7 @@ import * as purchaseService from '../services/purchaseService';
 import * as supplierService from '../services/supplierService';
 import * as productTypeService from '../services/productTypeService';
 import * as productCategoryService from '../services/inventoryItemService';
+import * as warehouseService from '../services/warehouseCategoryService';
 import * as debtService from '../services/debtService';
 
 const mockToast = vi.fn();
@@ -51,6 +52,8 @@ vi.mock('../services/measurementUnitService', () => ({ listMeasurementUnits: asy
 vi.mock('../services/inventoryItemService', () => ({
   listAllInventoryItems: vi.fn()
 }));
+
+vi.mock('../services/warehouseCategoryService', () => ({ listWarehouseCategories: vi.fn(async () => [{ id: 1, name: 'Kho A' }, { id: 2, name: 'Kho B' }]) }));
 
 vi.mock('../services/debtService', () => ({
   getDebtSummary: vi.fn(),
@@ -139,7 +142,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       note: 'Nhập đợt bổ sung cám',
       tags: ['Cám gà thịt'],
       items: [
-        { name: 'Cám Giai đoạn 2 (Vỗ béo)', qty: 220, unit: 'Bao 25kg', price: 310000, amount: 68200000 }
+        { id: 41, name: 'Cám Giai đoạn 2 (Vỗ béo)', qty: 220, unit: 'Bao 25kg', price: 310000, amount: 68200000 }
       ]
     }
   ];
@@ -222,6 +225,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    warehouseService.listWarehouseCategories.mockResolvedValue([{ id: 1, name: 'Kho A' }, { id: 2, name: 'Kho B' }]);
     window.confirm = vi.fn(() => true);
 
     purchaseService.listPurchases.mockResolvedValue([...mockPurchases]);
@@ -378,15 +382,32 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.click(importBtn);
       const confirm = screen.getByRole('button', { name: 'Đồng ý' });
       expect(confirm).toHaveClass('farmshift-btn-mint');
+      expect(confirm).toBeDisabled();
+      await screen.findByRole('option', { name: 'Kho B' });
+      fireEvent.change(screen.getByRole('combobox', { name: 'Kho nhận dòng 1' }), { target: { value: '2' } });
+      await waitFor(() => expect(confirm).toBeEnabled());
       fireEvent.click(confirm);
       fireEvent.click(confirm);
 
 
       await waitFor(() => {
-        expect(purchaseService.importStock).toHaveBeenCalledWith(4);
+        expect(purchaseService.importStock).toHaveBeenCalledWith(4, [{ itemId: 41, warehouseId: 2 }]);
         expect(purchaseService.importStock).toHaveBeenCalledTimes(1);
         expect(mockToast).toHaveBeenCalledWith('Đã xác nhận nhập kho và cập nhật số dư tồn kho.', 'success');
       });
+    });
+
+    it('uses the configured general warehouse when no destination is selected', async () => {
+      warehouseService.listWarehouseCategories.mockResolvedValue([{ id: 2, name: 'Kho B', generalWarehouse: true }]);
+      renderComponent();
+      await screen.findByText('NH000003');
+      fireEvent.click(screen.getAllByRole('button', { name: /Xem hóa đơn/i })[3]);
+      fireEvent.click(await screen.findByRole('button', { name: /Xác nhận nhập kho/i }));
+      expect(await screen.findByRole('option', { name: 'Mặc định: Kho B (Kho tổng)' })).toBeInTheDocument();
+      const confirm = screen.getByRole('button', { name: 'Đồng ý' });
+      await waitFor(() => expect(confirm).toBeEnabled());
+      fireEvent.click(confirm);
+      await waitFor(() => expect(purchaseService.importStock).toHaveBeenCalledWith(4, [{ itemId: 41, warehouseId: null }]));
     });
 
     it('allows recording payment for invoices with remaining debt', async () => {
@@ -1026,11 +1047,16 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       expect(screen.getByRole('textbox', { name: 'Đơn vị 1' })).toHaveValue('Chai mới');
       expect(screen.queryByRole('combobox', { name: 'Tên hàng hóa 1' })).not.toBeInTheDocument();
       fireEvent.change(name, { target: { value: 'Thuốc AGR đã đối chiếu' } });
+      fireEvent.change(screen.getByLabelText(/Trạng thái kho hàng/), { target: { value: 'Đã nhập kho' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu hóa đơn nhập' }));
+      expect(purchaseService.createPurchase).not.toHaveBeenCalled();
+      await screen.findByRole('option', { name: 'Kho B' });
+      fireEvent.change(screen.getByRole('combobox', { name: 'Kho nhận dòng 1' }), { target: { value: '2' } });
       fireEvent.click(screen.getByRole('button', { name: 'Lưu hóa đơn nhập' }));
       await waitFor(() => expect(purchaseService.createPurchase).toHaveBeenCalled());
       expect(purchaseService.createPurchase.mock.calls[0][0]).toEqual(expect.objectContaining({
-        supplierId: 1, stockStatus: 'Chưa nhập kho', paymentStatus: 'Trả sau',
-        items: [expect.objectContaining({ productCategoryId: null, name: 'Thuốc AGR đã đối chiếu', unit: 'Chai mới', qty: 2, price: 30000 })]
+        supplierId: 1, stockStatus: 'Đã nhập kho', paymentStatus: 'Trả sau',
+        items: [expect.objectContaining({ productCategoryId: null, warehouseId: 2, name: 'Thuốc AGR đã đối chiếu', unit: 'Chai mới', qty: 2, price: 30000 })]
       }));
     });
 

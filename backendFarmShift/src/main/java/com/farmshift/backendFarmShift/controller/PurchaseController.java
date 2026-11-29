@@ -47,8 +47,9 @@ public class PurchaseController {
 
     @PostMapping("/{id}/import-stock")
     @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
-    public ApiResponse<PurchaseInvoiceResponse> importStock(@PathVariable Long id) {
-        return ApiResponse.success("Đã xác nhận nhập kho và cập nhật tồn kho", service.importStock(id));
+    public ApiResponse<PurchaseInvoiceResponse> importStock(@PathVariable Long id,
+            @Valid @RequestBody(required = false) com.farmshift.backendFarmShift.dto.request.PurchaseStockImportRequest request) {
+        return ApiResponse.success("Đã xác nhận nhập kho và cập nhật tồn kho", service.importStock(id, request));
     }
 
     @PostMapping("/{id}/pay")

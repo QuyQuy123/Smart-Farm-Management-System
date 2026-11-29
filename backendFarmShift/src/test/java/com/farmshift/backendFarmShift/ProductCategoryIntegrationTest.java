@@ -122,7 +122,7 @@ class ProductCategoryIntegrationTest {
     }
 
     @Test
-    void requiresExistingWarehouseAndProtectsReferencedWarehouse() throws Exception {
+    void requiresActiveWarehouseAndRelocatesCatalogWhenWarehouseIsDeleted() throws Exception {
         mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Thiếu kho\",\"warehouseId\":null}"))
             .andExpect(status().isBadRequest());
@@ -135,7 +135,10 @@ class ProductCategoryIntegrationTest {
             .andExpect(jsonPath("$.data.warehouseId").value(warehouseId))
             .andExpect(jsonPath("$.data.warehouseName").value("Kho kiểm thử")).andReturn();
         long categoryId = mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
-        mvc.perform(delete("/api/warehouse-categories/" + warehouseId)).andExpect(status().isConflict());
+        Long generalId = warehouses.findByGeneralWarehouseTrue().orElseThrow().getId();
+        mvc.perform(delete("/api/warehouse-categories/" + warehouseId)).andExpect(status().isOk());
+        entityManager.flush(); entityManager.clear();
+        mvc.perform(get(API + "/" + categoryId)).andExpect(jsonPath("$.data.warehouseId").value(generalId));
         var destination = new com.farmshift.backendFarmShift.entity.WarehouseCategory();
         destination.setName("Kho chuyển đến");
         destination.setNameKey("kho chuyển đến");

@@ -99,16 +99,19 @@ public class FarmAreaService {
 
     @Transactional
     public FarmAreaResponse create(FarmAreaRequest request) {
+        warehouseCategoryRepository.findAllForUpdate();
         return save(new FarmArea(), request);
     }
 
     @Transactional
     public FarmAreaResponse update(Long id, FarmAreaRequest request) {
+        warehouseCategoryRepository.findAllForUpdate();
         return save(find(id), request);
     }
 
     @Transactional
     public void delete(Long id) {
+        warehouseCategoryRepository.findAllForUpdate();
         FarmArea area = find(id);
         long barns = barnRepository.countByAreaId(id);
         if (barns > 0) {

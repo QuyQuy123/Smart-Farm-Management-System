@@ -10,6 +10,7 @@ import { listInventoryItems } from '../../services/inventoryItemService';
 import { INVENTORY_CHANGED } from '../../utils/inventoryEvents';
 import { formatPackagedStock, groupInventoryItems, inventoryStockKg, splitPackagedStock } from '../../utils/inventoryGroups';
 import { InventoryItemDialog } from './InventoryItemDialog';
+import { WarehouseTabOrderEditor } from './WarehouseTabOrderEditor';
 import { filterWarehouses, warehouseAreas } from './farmAreaOptions';
 import { AreaWarehouseFilter } from './AreaWarehouseFilter';
 import { dataCache, getPersistedTab, setPersistedTab } from '../../services/dataCache';
@@ -47,6 +48,7 @@ export const InventoryView = () => {
   const [items, setItems] = useState([]), [loadingItems, setLoadingItems] = useState(false), [itemError, setItemError] = useState('');
   const [itemsRevision, setItemsRevision] = useState(0);
   const [expanded, setExpanded] = useState(new Set());
+  const [ordering, setOrdering] = useState(false);
   const [search, setSearch] = useState(''), [modal, setModal] = useState(null);
   // Lọc kho theo khu / loại kho; nếu phạm vi chỉ có 1 khu thì tự động chọn sẵn khu đó.
   const [areaFilter, setAreaFilter] = useState(() => {
@@ -211,7 +213,11 @@ export const InventoryView = () => {
     {!loadingCategories && !categoryError && !categories.length && <div className="farmshift-card" style={{ padding: '24px', marginBottom: '20px' }}>{canEdit ? <>Chưa có danh mục kho. <Link to="/catalog-settings">Thêm danh mục kho trong Thiết lập danh mục</Link> để bắt đầu.</> : 'Chưa có kho hàng hóa nào thuộc phạm vi chuồng/khu bạn phụ trách.'}</div>}
     {categories.length > 0 && <div className="farmshift-card" style={{ marginBottom: '12px', padding: 0 }}>
       <AreaWarehouseFilter warehouses={categories} value={areaFilter} onChange={changeAreaFilter} /></div>}
-    <div className="farmshift-tabs" style={{ overflowX: 'auto' }}>{shownCategories.map(category => <button type="button" key={category.id} className={`farmshift-tab-btn ${category.id === selectedCategory ? 'active' : ''}`} onClick={() => { setSelectedCategory(category.id); setSearch(''); }}>{category.name}</button>)}</div>
+    <div className={styles.warehouseTabsRow}>
+      <div className={`farmshift-tabs ${styles.warehouseTabs}`}>{shownCategories.map(category => <button type="button" key={category.id} className={`farmshift-tab-btn ${category.id === selectedCategory ? 'active' : ''}`} onClick={() => { setSelectedCategory(category.id); setSearch(''); }}>{category.name}</button>)}</div>
+      {canEdit && categories.length > 1 && <button type="button" className={styles.iconButton} title="Sắp xếp kho" aria-label="Sắp xếp kho" disabled={loadingCategories || !!categoryError} onClick={() => setOrdering(true)}><Pencil size={16} /></button>}
+    </div>
+    {ordering && <WarehouseTabOrderEditor categories={categories} onClose={() => setOrdering(false)} onSaved={rows => { setOrdering(false); setCategories(sortWarehouseCategories(rows)); showToast('Đã lưu thứ tự kho.', 'success'); }} />}
     <div className={`farmshift-card ${styles.card}`}>
       <div className={styles.searchRow}><div className={styles.search}><Search size={17} /><input aria-label="Tìm hàng hóa" placeholder="Tìm theo tên hàng hóa, nhãn hiệu..." value={search} onChange={event => setSearch(event.target.value)} /></div>{!loadingItems && !itemError && <span className={styles.total}>{filtered.length} hàng hóa</span>}</div>
       {itemError ? <div role="alert" className={styles.empty}><p>{itemError}</p><button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setItemsRevision(value => value + 1)}>Tải lại hàng hóa</button></div> : isMobile ? (

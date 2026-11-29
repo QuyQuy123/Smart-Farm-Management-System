@@ -33,6 +33,15 @@ public class WarehouseCategory {
     private List<FarmArea> areas = new ArrayList<>();
     @Column(length = 20)
     private String kind;
+    /** TRUE for the sole general warehouse; NULL for other warehouses (unique nullable key). */
+    @Column(name = "is_general", unique = true)
+    private Boolean generalWarehouse;
+    @Column(name = "sort_order", nullable = false)
+    private int sortOrder;
+    /** Hidden from operations after stock consolidation; retained for document history. */
+    @Column(nullable = false)
+    @org.hibernate.annotations.ColumnDefault("false")
+    private boolean deleted;
     @ManyToMany
     @JoinTable(name = "warehouse_workers", joinColumns = @JoinColumn(name = "warehouse_id"),
             inverseJoinColumns = @JoinColumn(name = "account_id"),

@@ -31,7 +31,7 @@ class WarehouseCategoryIntegrationTest {
     @Autowired jakarta.persistence.EntityManager entityManager;
 
     @BeforeEach
-    void reset() { repository.deleteAll(); }
+    void reset() { repository.deleteAll(); repository.flush(); }
 
     @Test
     void createsReadsUpdatesAndDeletesPersistedCategory() throws Exception {
@@ -48,9 +48,13 @@ class WarehouseCategoryIntegrationTest {
         mvc.perform(get(API + "/" + id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.description").value("Thuốc thú y"));
         assertEquals("Kho thuốc", repository.findById(id).orElseThrow().getName());
+        mvc.perform(delete(API + "/" + id)).andExpect(status().isConflict());
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Kho tổng khác\",\"generalWarehouse\":true}"))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.data.generalWarehouse").value(true));
         mvc.perform(delete(API + "/" + id)).andExpect(status().isOk());
         mvc.perform(get(API + "/" + id)).andExpect(status().isNotFound());
-        assertEquals(0, repository.count());
+        assertEquals(1, repository.findAll().size());
+        org.junit.jupiter.api.Assertions.assertTrue(repository.findById(id).orElseThrow().isDeleted());
     }
 
     @Test
@@ -69,7 +73,7 @@ class WarehouseCategoryIntegrationTest {
     }
 
     @Test
-    void persistsTimeToSecondsAndOrdersByCreationTimeInsteadOfId() throws Exception {
+    void persistsTimeAndUsesSavedWarehouseOrder() throws Exception {
         long[] ids = new long[2];
         String[] names = {"Kho tạo sau", "Kho tạo trước"};
         for (int i = 0; i < 2; i++) {
@@ -85,8 +89,16 @@ class WarehouseCategoryIntegrationTest {
         }
         entityManager.clear();
         mvc.perform(get(API)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data[0].name").value("Kho tạo trước"))
-            .andExpect(jsonPath("$.data[1].name").value("Kho tạo sau"));
+            .andExpect(jsonPath("$.data[0].name").value("Kho tạo sau"))
+            .andExpect(jsonPath("$.data[1].name").value("Kho tạo trước"));
+        mvc.perform(put(API + "/order").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(java.util.Map.of("warehouseIds", java.util.List.of(ids[1], ids[0])))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(ids[1]));
+        mvc.perform(get(API)).andExpect(jsonPath("$.data[0].id").value(ids[1]));
+        for (var invalid : java.util.List.of(java.util.List.of(ids[0], ids[0]), java.util.List.of(ids[0]), java.util.List.of(ids[0], 999999999L))) {
+            mvc.perform(put(API + "/order").contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(java.util.Map.of("warehouseIds", invalid)))).andExpect(status().isBadRequest());
+        }
         var original = repository.findById(ids[1]).orElseThrow().getCreatedAt();
         mvc.perform(put(API + "/" + ids[1]).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Kho đổi tên\"}"))
             .andExpect(status().isOk());
@@ -103,6 +115,48 @@ class WarehouseCategoryIntegrationTest {
         mvc.perform(put(API + "/1").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Kho cám\"}"))
             .andExpect(status().isForbidden());
         mvc.perform(delete(API + "/1")).andExpect(status().isForbidden());
+        mvc.perform(put(API + "/order").contentType(MediaType.APPLICATION_JSON).content("{\"warehouseIds\":[1]}"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void switchesGeneralWarehouseWithoutMovingOrRenamingItAndPreservesPreferencesOnRestart() throws Exception {
+        var first = new com.farmshift.backendFarmShift.entity.WarehouseCategory(); first.setName("First general"); first.setNameKey("first general"); first.setGeneralWarehouse(true);
+        first = repository.saveAndFlush(first);
+        var other = new com.farmshift.backendFarmShift.entity.WarehouseCategory(); other.setName("Other general"); other.setNameKey("other general");
+        other = repository.saveAndFlush(other);
+        mvc.perform(put(API + "/" + other.getId()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Other general\",\"generalWarehouse\":true}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.generalWarehouse").value(true));
+        entityManager.flush(); entityManager.clear();
+        assertEquals(null, repository.findById(first.getId()).orElseThrow().getGeneralWarehouse());
+        assertEquals(other.getId(), repository.findByGeneralWarehouseTrue().orElseThrow().getId());
+        mvc.perform(put(API + "/" + other.getId()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Other general\",\"generalWarehouse\":false}"))
+            .andExpect(status().isConflict());
+        schemaUpgrade.run(new org.springframework.boot.DefaultApplicationArguments());
+        schemaUpgrade.run(new org.springframework.boot.DefaultApplicationArguments());
+        assertEquals(2, repository.count());
+        assertEquals(other.getId(), repository.findByGeneralWarehouseTrue().orElseThrow().getId());
+    }
+
+    @Autowired com.farmshift.backendFarmShift.config.WarehousePreferencesSchemaUpgrade schemaUpgrade;
+
+    @Test
+    void deletesGeneralWarehouseOnlyWithAnActiveDifferentReplacement() throws Exception {
+        var firstResult = mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Old general\"}"))
+            .andExpect(status().isCreated()).andReturn();
+        long id = mapper.readTree(firstResult.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(delete(API+"/"+id)).andExpect(status().isConflict());
+        var otherResult = mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Replacement general\"}"))
+            .andExpect(status().isCreated()).andReturn();
+        long replacementId = mapper.readTree(otherResult.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(delete(API+"/"+id).param("replacementWarehouseId", String.valueOf(id))).andExpect(status().isConflict());
+        mvc.perform(delete(API+"/"+id).param("replacementWarehouseId", String.valueOf(replacementId))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.targetWarehouseId").value(replacementId));
+        entityManager.flush(); entityManager.clear();
+        assertEquals(replacementId, repository.findByGeneralWarehouseTrue().orElseThrow().getId());
+        mvc.perform(get(API)).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].id").value(replacementId));
     }
 
     @Test

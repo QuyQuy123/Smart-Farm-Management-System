@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "inventory_items", indexes = @Index(name = "idx_inventory_warehouse_product", columnList = "warehouse_id,product_id"))
 @Data
 public class InventoryItem {

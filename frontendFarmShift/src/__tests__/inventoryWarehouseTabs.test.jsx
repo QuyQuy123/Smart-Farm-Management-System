@@ -1,19 +1,32 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { InventoryView } from '../features/farmshift/InventoryView';
 import { listInventoryItems } from '../services/inventoryItemService';
-import { listWarehouseCategories, WAREHOUSE_CATEGORIES_CHANGED } from '../services/warehouseCategoryService';
+import { listWarehouseCategories, updateWarehouseOrder, WAREHOUSE_CATEGORIES_CHANGED } from '../services/warehouseCategoryService';
 import { INVENTORY_CHANGED } from '../utils/inventoryEvents';
 
 vi.mock('../layouts/FarmShiftLayout', () => ({ FarmShiftLayout: ({ children, actions }) => <div>{actions}{children}</div> }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { role: 'ROLE_FARM_OWNER' } }) }));
 vi.mock('../context/NotificationContext', () => ({ useNotification: () => ({ showToast: vi.fn() }) }));
 vi.mock('../services/inventoryItemService', () => ({ listInventoryItems: vi.fn(), createInventoryItem: vi.fn(), updateInventoryItem: vi.fn(), deleteInventoryItem: vi.fn() }));
-vi.mock('../services/warehouseCategoryService', () => ({ listWarehouseCategories: vi.fn(), WAREHOUSE_CATEGORIES_CHANGED: 'warehouse-categories-changed' }));
+vi.mock('../services/warehouseCategoryService', () => ({ listWarehouseCategories: vi.fn(), updateWarehouseOrder: vi.fn(), WAREHOUSE_CATEGORIES_CHANGED: 'warehouse-categories-changed' }));
 const category = { id: 5, name: 'Kho mới từ database' };
 const renderView = () => render(<MemoryRouter><InventoryView /></MemoryRouter>);
+
+const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
+beforeAll(() => {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value() { this.setAttribute('open', ''); } });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value() { this.removeAttribute('open'); } });
+});
+afterAll(() => {
+  for (const [name, original] of [['showModal', originalShowModal], ['close', originalClose]]) {
+    if (original) Object.defineProperty(HTMLDialogElement.prototype, name, original);
+    else delete HTMLDialogElement.prototype[name];
+  }
+});
 
 describe('Inventory warehouse category tabs', () => {
   it('shows kg next to packages and refreshes both after a feeding stock event', async () => {
@@ -105,4 +118,45 @@ describe('Inventory warehouse category tabs', () => {
     await screen.findByRole('button', { name: category.name });
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
+  it('saves a dragged warehouse order and keeps the active warehouse and its data attached to its ID', async () => {
+    const general = { id: 6, name: 'Kho tổng', generalWarehouse: true, sortOrder: 1 };
+    listWarehouseCategories.mockResolvedValue([category, general]);
+    updateWarehouseOrder.mockResolvedValue([{ ...general, sortOrder: 0 }, { ...category, sortOrder: 1 }]);
+    renderView();
+    await screen.findByRole('button', { name: category.name });
+    fireEvent.click(screen.getByRole('button', { name: 'Sắp xếp kho' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sắp xếp kho' });
+    const rows = within(dialog).getAllByRole('listitem');
+    const dataTransfer = { setData: vi.fn(), effectAllowed: '' };
+    fireEvent.dragStart(rows[1], { dataTransfer });
+    fireEvent.dragOver(rows[0], { dataTransfer });
+    fireEvent.drop(rows[0], { dataTransfer });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thứ tự' }));
+    await waitFor(() => expect(updateWarehouseOrder).toHaveBeenCalledWith([6, 5]));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const tabs = screen.getAllByRole('button').filter(button => button.classList.contains('farmshift-tab-btn'));
+    expect(tabs.map(tab => tab.textContent)).toEqual(['Kho tổng', category.name]);
+    expect(screen.getByRole('button', { name: category.name })).toHaveClass('active');
+    expect(listInventoryItems).toHaveBeenLastCalledWith(5, true);
+  });
+
+  it('cancels an order edit without saving and retains errors for a failed save', async () => {
+    listWarehouseCategories.mockResolvedValue([category, { id: 6, name: 'Kho tổng', sortOrder: 1 }]);
+    renderView();
+    await screen.findByRole('button', { name: 'Sắp xếp kho' });
+    fireEvent.click(screen.getByRole('button', { name: 'Sắp xếp kho' }));
+    let dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Đưa Kho tổng lên trước' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }));
+    expect(updateWarehouseOrder).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: category.name })).toHaveClass('active');
+    fireEvent.click(screen.getByRole('button', { name: 'Sắp xếp kho' }));
+    dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Đưa Kho tổng lên trước' }));
+    updateWarehouseOrder.mockRejectedValue({ response: { data: { message: 'Danh sách kho đã thay đổi.' } } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thứ tự' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Danh sách kho đã thay đổi.');
+    expect(within(dialog).getByRole('button', { name: 'Lưu thứ tự' })).toBeEnabled();
+  });
+
 });

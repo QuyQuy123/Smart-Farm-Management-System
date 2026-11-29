@@ -69,12 +69,12 @@ INSERT INTO farm_areas (id, name, name_key, environment_metrics, animal_metrics,
   (2, 'Khu J Thịt', 'khu j thịt', 'HUMIDITY,TEMPERATURE', 'WEIGHT,LOSS,NOTE', 'Khu nuôi gà thịt Khu J Thịt', TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00');
 
 -- warehouse_categories (5 dòng)
-INSERT INTO warehouse_categories (id, name, name_key, description, area_id, kind, created_at, updated_at) VALUES
-  (1, 'Kho cám Khu Mía Thịt', 'kho cám khu mía thịt', 'Kho kho cám khu mía thịt', 1, 'FEED', TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
-  (2, 'Kho thuốc Khu Mía Thịt', 'kho thuốc khu mía thịt', 'Kho kho thuốc khu mía thịt', 1, 'MEDICINE', TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
-  (3, 'Kho cám Khu J Thịt', 'kho cám khu j thịt', 'Kho kho cám khu j thịt', 2, 'FEED', TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
-  (4, 'Kho thuốc Khu J Thịt', 'kho thuốc khu j thịt', 'Kho kho thuốc khu j thịt', 2, 'MEDICINE', TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
-  (5, 'Kho vật tư dùng chung', 'kho vật tư dùng chung', 'Kho kho vật tư dùng chung', NULL, NULL, TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00');
+INSERT INTO warehouse_categories (id, name, name_key, description, area_id, kind, is_general, sort_order, deleted, created_at, updated_at) VALUES
+  (1, 'Kho cám Khu Mía Thịt', 'kho cám khu mía thịt', 'Kho kho cám khu mía thịt', 1, 'FEED', NULL, 0, FALSE, TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
+  (2, 'Kho thuốc Khu Mía Thịt', 'kho thuốc khu mía thịt', 'Kho kho thuốc khu mía thịt', 1, 'MEDICINE', NULL, 1, FALSE, TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
+  (3, 'Kho cám Khu J Thịt', 'kho cám khu j thịt', 'Kho kho cám khu j thịt', 2, 'FEED', NULL, 2, FALSE, TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
+  (4, 'Kho thuốc Khu J Thịt', 'kho thuốc khu j thịt', 'Kho kho thuốc khu j thịt', 2, 'MEDICINE', NULL, 3, FALSE, TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00'),
+  (5, 'Kho vật tư dùng chung', 'kho vật tư dùng chung', 'Kho kho vật tư dùng chung', NULL, NULL, TRUE, 4, FALSE, TIMESTAMP '2026-08-01 06:00:00', TIMESTAMP '2026-08-01 06:00:00');
 
 -- farm_area_warehouses (6 dòng)
 INSERT INTO farm_area_warehouses (area_id, warehouse_id) VALUES

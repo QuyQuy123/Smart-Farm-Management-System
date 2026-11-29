@@ -32,8 +32,14 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
     java.util.List<InventoryItem> findByProduct_Id(Long productId);
     java.util.List<InventoryItem> findByProduct_NameContainingIgnoreCase(String name);
     long countByWarehouse_Id(Long warehouseId);
+    @org.springframework.data.jpa.repository.Query("select i.warehouse.id, count(i) from InventoryItem i group by i.warehouse.id")
+    java.util.List<Object[]> countItemsByWarehouse();
     long countByProduct_Id(Long productId);
     boolean existsByWarehouse_Id(Long warehouseId);
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("update InventoryItem i set i.warehouse = :target where i.warehouse.id = :sourceId")
+    int relocateWarehouse(@org.springframework.data.repository.query.Param("sourceId") Long sourceId,
+                          @org.springframework.data.repository.query.Param("target") com.farmshift.backendFarmShift.entity.WarehouseCategory target);
     boolean existsByProduct_Id(Long productId);
     boolean existsByBrand_Id(Long brandId);
     boolean existsByUnit_Id(Long unitId);

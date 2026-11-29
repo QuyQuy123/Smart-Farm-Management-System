@@ -81,8 +81,8 @@ class InventoryItemIntegrationTest {
         mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content(payload(Map.of()))).andExpect(status().isConflict());
         mvc.perform(delete("/api/product-categories/" + productId)).andExpect(status().isConflict());
         mvc.perform(delete("/api/brands/" + brandId)).andExpect(status().isConflict());
-        mvc.perform(delete("/api/warehouse-categories/" + warehouseId)).andExpect(status().isConflict());
-        mvc.perform(get("/api/warehouse-categories/" + warehouseId)).andExpect(jsonPath("$.data.itemCount").value(1));
+        mvc.perform(delete("/api/warehouse-categories/" + warehouseId)).andExpect(status().isOk());
+        mvc.perform(get("/api/warehouse-categories/" + warehouseId)).andExpect(status().isNotFound());
         mvc.perform(get("/api/product-categories/" + productId)).andExpect(jsonPath("$.data.itemCount").value(1));
     }
     @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
