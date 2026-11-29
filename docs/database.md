@@ -1277,12 +1277,13 @@ Nguồn sinh: [scripts/generate_seed_data.py](../scripts/generate_seed_data.py),
 | Khu Gà Ta | Ta 2 | Trống; một lứa CLOSED, nhập gà 31 ngày tuổi 01/09, bán hết/đóng 30/10 | 1.000 | 0 (hao hụt 6, bán 994) |
 | Khu Gà Ta | Ta 3 | Trống, chưa có lứa | 0 | 0 |
 
-Cách phân bố và 1.000 con/lứa là mặc định demo do người dùng chưa chỉ định chi tiết. Hai đàn MALE/FEMALE 500 con/lứa; không dùng đàn MIXED để bù phân loại. Chỉ hatch_date của đàn nhập lớn có thể trước 01/09, mọi giao dịch/timestamp ghi nhận từ 01/09 đến ngày chốt.
+Cách phân bố và 1.000 con/lứa là mặc định demo do người dùng chưa chỉ định chi tiết. Hai đàn MALE/FEMALE 500 con/lứa; không dùng đàn MIXED để bù phân loại. Ngày sinh nhân sự và hatch_date của đàn nhập lớn có thể trước 01/09; mọi giao dịch/timestamp ghi nhận từ 01/09 đến ngày chốt.
 
 ### 12.2 Danh mục, kho và nghiệp vụ
 
-- 5 tài khoản demo: OWNER `admin@farmshift.local`, ACCOUNTANT `ketoan@farmshift.local`, WORKER `congnhan.mia@farmshift.local`, `congnhan.ta@farmshift.local`, `duphong@farmshift.local`. Mật khẩu mẫu **FarmShift@123**, BCrypt 12; thông tin liên hệ/đối tác đều giả lập.
-- Kho tổng duy nhất + 2 kho cám + 2 kho thuốc, thứ tự 0–4. Kho tổng nhận hàng theo từng hóa đơn, chuyển từng lô sang kho khu. Khu chỉ liên kết kho riêng để tránh tạo nhiều nguồn không cần thiết. Mía 2 có workers_override, chỉ worker dự phòng phụ trách riêng; các chuồng khác kế thừa từ khu.
+- 7 tài khoản: chủ trại Nguyễn Văn Hùng `admin@farmshift.com`, kế toán Trần Thị Lan `ketoan@farmshift.com` và 5 công nhân Nguyễn Văn Tuấn `tuan.nguyen@farmshift.com`, Lê Văn Bình `binh.le@farmshift.com`, Phạm Thị Hương `huong.pham@farmshift.com`, Trần Văn Nam `nam.tran@farmshift.com`, Đỗ Thị Hoa `hoa.do@farmshift.com`. Mật khẩu mẫu **FarmShift@123**, BCrypt 12. Tên trại Minh Phúc, tên người/đối tác, điện thoại và địa chỉ được mô phỏng theo cách ghi thực tế; không phải thông tin liên hệ đã xác minh.
+- Khu Gà Mía phân công Tuấn, Hương, Nam; Khu Gà Ta phân công Bình, Hương, Hoa. Hương hỗ trợ cả hai khu. Nhật ký luân phiên đúng phạm vi; Nam và Hoa có công việc được giao và lịch sử thực hiện.
+- Kho tổng duy nhất + 2 kho cám + 2 kho thuốc, thứ tự 0–4. Kho tổng nhận hàng theo từng hóa đơn, chuyển từng lô sang kho khu. Khu chỉ liên kết kho riêng để tránh tạo nhiều nguồn không cần thiết. Mía 2 có workers_override, Hương và Nam phụ trách riêng; các chuồng khác kế thừa từ khu.
 - 17 hàng hóa, quy cách bao cám **25 kg là giả định demo**, gói có content_unit=PACK/content_quantity=1, lọ 1.000 DOSE là quy cách minh họa (không phải liều dùng). Giá/khối lượng mẫu/cân/hao hụt đều là số minh họa.
 - Hóa đơn con giống liên kết đúng 8 đàn, không nhập gà vào inventory. Hóa đơn hàng/phiếu chuyển/FIFO/chi phí cám/thuốc úm/độn chuồng, thanh toán đủ/một phần/còn nợ, một nháp chưa nhập kho và một hủy đều có số dư đối soát được. Hủy không cộng/trừ kho.
 - Ba đơn bán nhiều dòng (hai dòng trống/mái, giá khác nhau), tất cả movement có sales_order_id; movement_id trỏ phần đầu. customer_contacts.total_bought/debt khớp tổng/đã trả; không lấy giá bình quân thay giá dòng.

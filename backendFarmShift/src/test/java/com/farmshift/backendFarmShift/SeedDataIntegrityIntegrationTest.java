@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class SeedDataIntegrityIntegrationTest {
     private static final LocalDate START = LocalDate.of(2026, 9, 1);
-    private static final String OWNER = "admin@farmshift.local";
+    private static final String OWNER = "admin@farmshift.com";
     @Autowired JdbcTemplate jdbc;
     @Autowired CycleService cycles;
     @Autowired DailyPlanService daily;
@@ -86,6 +86,8 @@ class SeedDataIntegrityIntegrationTest {
         assertEquals(1, count("SELECT COUNT(*) FROM farming_cycles WHERE status='CLOSED'"));
         assertEquals(1, count("SELECT COUNT(*) FROM warehouse_categories WHERE is_general=TRUE"));
         assertEquals(5, count("SELECT COUNT(DISTINCT sort_order) FROM warehouse_categories"));
+        assertEquals(7, count("SELECT COUNT(*) FROM accounts"));
+        assertEquals(5, count("SELECT COUNT(*) FROM accounts WHERE role_id=3"));
         assertEquals(8, count("SELECT COUNT(*) FROM flocks"));
         assertEquals(8, count("SELECT COUNT(*) FROM purchase_invoices WHERE flock_id IS NOT NULL"));
         assertTrue(new BCryptPasswordEncoder().matches("FarmShift@123", jdbc.queryForObject("SELECT password FROM accounts WHERE id=1", String.class)));
@@ -146,9 +148,15 @@ class SeedDataIntegrityIntegrationTest {
             var broth = plan.tasks().stream().filter(t -> t.category()==ProgramStepCategory.DRINKING_MEDICINE).findFirst().orElseThrow();
             assertEquals(0, new BigDecimal("0.500").compareTo(broth.plannedQuantity()));
         }
-        assertEquals(Set.of(1L), daily.farm(snapshot,false,"congnhan.mia@farmshift.local").stream().map(BarnDayPlan::cycleId).collect(java.util.stream.Collectors.toSet()));
-        assertTrue(daily.farm(snapshot,false,"congnhan.ta@farmshift.local").stream().allMatch(p -> p.barnId()==3L));
-        for (var plan : daily.farm(snapshot,false,"congnhan.mia@farmshift.local")) {
+        assertEquals(Set.of(1L,2L), daily.farm(snapshot,false,"nam.tran@farmshift.com").stream().map(BarnDayPlan::cycleId).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(Set.of(3L), daily.farm(snapshot,false,"hoa.do@farmshift.com").stream().map(BarnDayPlan::cycleId).collect(java.util.stream.Collectors.toSet()));
+        for (String worker : List.of("nam.tran@farmshift.com","hoa.do@farmshift.com")) {
+            assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM daily_task_logs WHERE done_by=?",Integer.class,worker)>0);
+            assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM work_tasks w JOIN accounts a ON a.id=w.assignee_id WHERE a.email=?",Integer.class,worker)>0);
+        }
+        assertEquals(Set.of(1L), daily.farm(snapshot,false,"tuan.nguyen@farmshift.com").stream().map(BarnDayPlan::cycleId).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(daily.farm(snapshot,false,"binh.le@farmshift.com").stream().allMatch(p -> p.barnId()==3L));
+        for (var plan : daily.farm(snapshot,false,"tuan.nguyen@farmshift.com")) {
             assertNull(plan.doneCost());
             assertTrue(plan.tasks().stream().allMatch(t -> t.done()==null || t.done().cost()==null));
         }
