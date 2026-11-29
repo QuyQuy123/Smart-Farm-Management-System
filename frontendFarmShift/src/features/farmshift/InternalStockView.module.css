@@ -678,3 +678,13 @@
     justify-content: center;
   }
 }
+.lotSelection {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.lotSelection label {
+  font-size: 13px;
+  color: var(--color-muted);
+}

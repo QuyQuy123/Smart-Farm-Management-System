@@ -55,6 +55,68 @@ class PurchaseIntegrationTest {
     private Long tagId;
     private Long destinationId;
 
+    @Test
+    void purchaseAndMergedTransfersExposeTheirOwnReceiptDatesQuantitiesAndOriginalCost() throws Exception {
+        var sourceWarehouse = warehouseCategoryRepository.findById(destinationId).orElseThrow();
+        var targetWarehouse = new WarehouseCategory();
+        targetWarehouse.setName("Kho con lịch sử"); targetWarehouse.setNameKey("kho con lịch sử");
+        targetWarehouse = warehouseCategoryRepository.saveAndFlush(targetWarehouse);
+        var product = new ProductCategory(); product.setName("Cám lịch sử"); product.setNameKey("cám lịch sử"); product.setWarehouse(sourceWarehouse);
+        product = productCategoryRepository.saveAndFlush(product);
+        var purchase = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(),
+                List.of(new PurchaseInvoiceItemRequest(product.getId(), product.getName(), 100.0, "Kg", 375000L, 0.0, destinationId)),
+                0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
+        var purchased = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(purchase)))
+                .andExpect(status().isCreated()).andReturn();
+        long invoiceId = mapper.readTree(purchased.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(post("/api/purchases/" + invoiceId + "/import-stock")).andExpect(status().isOk());
+        var source = inventoryRepository.findByWarehouse_IdAndProduct_Id(destinationId, product.getId()).orElseThrow();
+        Long originalPurchaseItemId = source.getPurchaseInvoiceItemId();
+        // A legacy display price of zero must not replace a documented purchase cost during transfer.
+        source.setPrice(java.math.BigDecimal.ZERO); inventoryRepository.saveAndFlush(source);
+        String firstDate = LocalDate.now().minusDays(1).toString();
+        String secondDate = LocalDate.now().toString();
+        long lastVoucherId = 0;
+        for (var receipt : List.of(new String[]{ firstDate, "7.125" }, new String[]{ secondDate, "2.875" })) {
+            var request = java.util.Map.of("movementType", "TRANSFER", "categoryId", internalCategories.findByNameKey("chuyển kho nội bộ").orElseThrow().getId(), "sourceWarehouseId", destinationId,
+                    "targetWarehouseId", targetWarehouse.getId(), "movementDate", receipt[0],
+                    "items", List.of(java.util.Map.of("inventoryItemId", source.getId(), "productId", product.getId(), "quantity", receipt[1], "unitPrice", 99)));
+            var transferred = mvc.perform(post("/api/internal-stock/vouchers").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated()).andReturn();
+            lastVoucherId = mapper.readTree(transferred.getResponse().getContentAsString()).path("data").path("id").asLong();
+        }
+        entityManager.flush(); entityManager.clear();
+        var target = inventoryRepository.findByWarehouse_IdAndProduct_Id(targetWarehouse.getId(), product.getId()).orElseThrow();
+        assertEquals(0, new java.math.BigDecimal("375000").compareTo(target.getPrice()));
+        assertEquals(originalPurchaseItemId, inventoryRepository.findById(source.getId()).orElseThrow().getPurchaseInvoiceItemId());
+        // Keep the purchase's unique receipt identity; transfer lines retain the source/target lineage.
+        assertNull(target.getPurchaseInvoiceItemId());
+        mvc.perform(get("/api/inventory-items").param("warehouseId", destinationId.toString()).param("includeReceipts", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].receipt.sourceType").value("PURCHASE"))
+                .andExpect(jsonPath("$.data[0].receipt.importedDate").isNotEmpty())
+                .andExpect(jsonPath("$.data[0].receipt.quantity").value(100))
+                .andExpect(jsonPath("$.data[0].receipt.price").value(375000));
+        // Consumption changes stock, not the quantities that originally arrived.
+        inventoryRepository.takeStock(target.getId(), java.math.BigDecimal.ONE); entityManager.clear();
+        mvc.perform(get("/api/inventory-items").param("warehouseId", targetWarehouse.getId().toString()).param("includeReceipts", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].stock").value(9))
+                .andExpect(jsonPath("$.data[0].receipts.length()").value(2))
+                .andExpect(jsonPath("$.data[0].receipts[0].sourceType").value("TRANSFER"))
+                .andExpect(jsonPath("$.data[0].receipts[0].invoiceId").value(invoiceId))
+                .andExpect(jsonPath("$.data[0].receipts[0].sourceInventoryItemId").value(source.getId()))
+                .andExpect(jsonPath("$.data[0].receipts[0].importedDate").value(firstDate))
+                .andExpect(jsonPath("$.data[0].receipts[0].quantity").value(7.125))
+                .andExpect(jsonPath("$.data[0].receipts[0].price").value(375000))
+                .andExpect(jsonPath("$.data[0].receipts[1].importedDate").value(secondDate))
+                .andExpect(jsonPath("$.data[0].receipts[1].quantity").value(2.875))
+                .andExpect(jsonPath("$.data[0].receipts[1].unit").isNotEmpty());
+        mvc.perform(post("/api/internal-stock/vouchers/" + lastVoucherId + "/cancel")).andExpect(status().isOk());
+        entityManager.flush(); entityManager.clear();
+        mvc.perform(get("/api/inventory-items/" + target.getId()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.receipts.length()").value(1))
+                .andExpect(jsonPath("$.data.receipts[0].quantity").value(7.125));
+    }
+
     @BeforeEach
     void setUp() {
         var destination = warehouseCategoryRepository.findByGeneralWarehouseTrue().orElseGet(() -> {
@@ -335,7 +397,7 @@ class PurchaseIntegrationTest {
                     .andExpect(jsonPath("$.data[1].receipt.quantity").value(200))
                     .andExpect(jsonPath("$.data[1].receipt.price").value(400000))
                     .andExpect(jsonPath("$.data[0].receipt.invoiceCode").isNotEmpty());
-            assertEquals(3, statistics.getPrepareStatementCount(), "history is fetched once for all receipt lots");
+            assertEquals(4, statistics.getPrepareStatementCount(), "purchase and transfer history are each fetched once for all lots");
         } finally {
             statistics.setStatisticsEnabled(statisticsEnabled);
         }

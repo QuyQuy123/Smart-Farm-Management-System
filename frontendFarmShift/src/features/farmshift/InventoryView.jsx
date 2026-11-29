@@ -8,7 +8,7 @@ import { listWarehouseCategories, WAREHOUSE_CATEGORIES_CHANGED } from '../../ser
 import { sortWarehouseCategories } from '../../utils/warehouseCategoryOrder';
 import { listInventoryItems } from '../../services/inventoryItemService';
 import { INVENTORY_CHANGED } from '../../utils/inventoryEvents';
-import { formatPackagedStock, groupInventoryItems, inventoryStockKg, splitPackagedStock } from '../../utils/inventoryGroups';
+import { formatPackagedStock, groupInventoryItems, inventoryReceiptRows, inventoryStockKg, splitPackagedStock } from '../../utils/inventoryGroups';
 import { InventoryItemDialog } from './InventoryItemDialog';
 import { WarehouseTabOrderEditor } from './WarehouseTabOrderEditor';
 import { filterWarehouses, warehouseAreas } from './farmAreaOptions';
@@ -194,8 +194,8 @@ export const InventoryView = () => {
   const stockQuantity = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(value);
   const receiptDate = lot => {
     const value = lot.receipt?.importedDate;
-    if (!value) return '—';
-    const [year, month, day] = value.split('-');
+    if (!value) return 'Chưa có ngày nhập';
+    const [year, month, day] = value.slice(0, 10).split('-');
     return `${day}/${month}/${year}`;
   };
 
@@ -257,9 +257,9 @@ export const InventoryView = () => {
                   </div>
                   {isOpen && (
                     <section id={`inventory-history-${item.id}`} className={styles.invMobileLots} aria-label={`Lịch sử nhập ${item.name}`}>
-                      <div className={styles.invMobileLotsHead}>Các đợt nhập ({item.lots.length})</div>
-                      {item.lots.map((lot, lotIndex) => (
-                        <div key={lot.id} className={styles.invMobileLotRow}>
+                      <div className={styles.invMobileLotsHead}>Các đợt nhập ({inventoryReceiptRows(item).length})</div>
+                      {inventoryReceiptRows(item).map((lot, lotIndex) => (
+                        <div key={lot.historyKey} className={styles.invMobileLotRow}>
                           <div>
                             <strong>{receiptDate(lot)}</strong>
                             <div>{lot.receipt ? `${quantity(lot.receipt.quantity)} ${lot.receipt.unit || lot.unitName || ''}` : '—'}{canSeeFinance ? ` · ${money(lot.receipt?.price ?? lot.price)}` : ''}</div>
@@ -278,7 +278,7 @@ export const InventoryView = () => {
                       onClick={() => toggleHistory(item.key)}
                     >
                       {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                      <span>{isOpen ? 'Thu gọn đợt nhập' : `Xem ${item.lots.length} đợt nhập`}</span>
+                      <span>{isOpen ? 'Thu gọn đợt nhập' : `Xem ${inventoryReceiptRows(item).length} đợt nhập`}</span>
                     </button>
                     {item.lots.length === 1 && actions(item.lots[0])}
                   </div>
@@ -316,7 +316,7 @@ export const InventoryView = () => {
             <h3>Lịch sử nhập — {item.name}</h3>
             <p>{canSeeFinance ? 'Giá trung bình = tổng giá trị hàng còn tồn / tổng số lượng còn tồn. Lô đã hết tồn không tính vào giá trung bình; khi hết hàng, giá trung bình bằng 0.' : 'Tồn kho là tổng số lượng còn lại của các đợt nhập trong kho.'}</p>
             <table className="farmshift-table"><thead><tr><th>Ngày nhập</th><th>Số lượng nhập</th>{canSeeFinance && <th>Đơn giá nhập</th>}<th>Thao tác</th></tr></thead>
-              <tbody>{item.lots.map((lot, lotIndex) => <tr key={lot.id}>
+              <tbody>{inventoryReceiptRows(item).map((lot, lotIndex) => <tr key={lot.historyKey}>
                 <td>{receiptDate(lot)}</td>
                 <td>{lot.receipt ? `${quantity(lot.receipt.quantity)} ${lot.receipt.unit || lot.unitName || ''}` : '—'}</td>
                 {canSeeFinance && <td>{money(lot.receipt?.price ?? lot.price)}</td>}

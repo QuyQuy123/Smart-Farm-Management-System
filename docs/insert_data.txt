@@ -4,8 +4,8 @@
 -- Timezone Asia/Bangkok; transactions from 01/09 through this snapshot.
 -- Khu Gà Mía: Mía 1, Mía 2. Khu Gà Hồ: Hồ 1, Hồ 2, Hồ 3.
 -- ACTIVE: Mía 1=90 ngày, Mía 2=4 ngày, Hồ 1=1 ngày; mỗi lứa nhập 1.000 con.
--- Ta 2 trống: nhập gà 31 ngày tuổi 01/09, đã xuất hết khi 90 ngày tuổi (30/10).
--- Ta 3 chưa có lứa. Hatch date của đàn nhập lớn có thể trước 01/09; không giả giao dịch trước nhập.
+-- Hồ 2 trống: nhập gà 31 ngày tuổi 01/09, đã xuất hết khi 90 ngày tuổi (30/10).
+-- Hồ 3 chưa có lứa. Hatch date của đàn nhập lớn có thể trước 01/09; không giả giao dịch trước nhập.
 -- Giá/đối tác/cân/hao hụt/sự kiện thiết bị đều là minh họa, không phải dữ liệu thật.
 -- Bao cám 25 kg là giả định demo; 30/100/130 bao/1.000 con/30 ngày, 4/3/2 cữ chia đều.
 -- Thuốc úm 0,5 gói/1.000 con: demo 1 lần/ngày; tần suất thực tế cần xác nhận.
@@ -274,8 +274,8 @@ INSERT INTO purchase_invoices (id, code, supplier_id, invoice_date, imported_dat
 INSERT INTO purchase_invoice_items (id, invoice_id, product_category_id, warehouse_id, product_name, quantity, unit, unit_price, vat_rate, amount) VALUES
   (1, 1, NULL, NULL, 'Mía 1 — Trống', 500, 'Con', 16000, 0, 8000000),
   (2, 2, NULL, NULL, 'Mía 1 — Mái', 500, 'Con', 16000, 0, 8000000),
-  (3, 3, NULL, NULL, 'Ta 2 — Trống', 500, 'Con', 60000, 0, 30000000),
-  (4, 4, NULL, NULL, 'Ta 2 — Mái', 500, 'Con', 60000, 0, 30000000),
+  (3, 3, NULL, NULL, 'Hồ 2 — Trống', 500, 'Con', 60000, 0, 30000000),
+  (4, 4, NULL, NULL, 'Hồ 2 — Mái', 500, 'Con', 60000, 0, 30000000),
   (5, 5, 1, 1, 'Cám mảnh giai đoạn 1', 60, 'Bao 25 kg', 340000, 0, 20400000),
   (6, 6, 2, 1, 'Cám phát triển giai đoạn 2', 60, 'Bao 25 kg', 320000, 0, 19200000),
   (7, 7, 3, 1, 'Cám vỗ béo giai đoạn 3', 60, 'Bao 25 kg', 305000, 0, 18300000),
@@ -2432,8 +2432,8 @@ INSERT INTO internal_stock_voucher_numbers (id) VALUES
 
 -- sales_orders: 3 rows
 INSERT INTO sales_orders (id, code, date, customer, phone, address, flock, quantity, flock_id, male_quantity, female_quantity, items, total_weight, unit_price, total_amount, paid_amount, payment_method, status, weight_slip_url, note, customer_id, cycle_id, movement_id, created_at) VALUES
-  ('SEED-TA-FIRST', 'BH00001', DATE '2026-10-25', 'Nguyễn Văn Hải', '0987652431', 'Tân Thịnh, Thái Nguyên', 'Ta 2 - L000004', 400, NULL, 200, 200, JSON '[{"flockId":3,"flockName":"Ta 2 — Trống","quantity":200,"totalWeight":570.000,"unitPrice":88000,"maleQuantity":200,"femaleQuantity":0},{"flockId":4,"flockName":"Ta 2 — Mái","quantity":200,"totalWeight":530.000,"unitPrice":82000,"maleQuantity":0,"femaleQuantity":200}]', 1100.000, 85109.09, 93620000.00, 93620000.00, 'Chuyển khoản', 'PAID', NULL, 'Xuất gà trống và gà mái theo đơn giá riêng', 1, 4, 15, TIMESTAMP '2026-10-25 06:25:00'),
-  ('SEED-TA-FINAL', 'BH00002', DATE '2026-10-30', 'Cửa hàng Gà sạch Hương Việt', '0974328615', 'Từ Sơn, Bắc Ninh', 'Ta 2 - L000004', 594, NULL, 297, 297, JSON '[{"flockId":3,"flockName":"Ta 2 — Trống","quantity":297,"totalWeight":891.000,"unitPrice":88000,"maleQuantity":297,"femaleQuantity":0},{"flockId":4,"flockName":"Ta 2 — Mái","quantity":297,"totalWeight":831.600,"unitPrice":82000,"maleQuantity":0,"femaleQuantity":297}]', 1722.600, 85103.45, 146599200.00, 0, 'Chuyển khoản', 'DEBT', NULL, 'Xuất gà trống và gà mái theo đơn giá riêng', 2, 4, 17, TIMESTAMP '2026-10-30 06:25:00'),
+  ('SEED-TA-FIRST', 'BH00001', DATE '2026-10-25', 'Nguyễn Văn Hải', '0987652431', 'Tân Thịnh, Thái Nguyên', 'Hồ 2 - L000004', 400, NULL, 200, 200, JSON '[{"flockId":3,"flockName":"Hồ 2 — Trống","quantity":200,"totalWeight":570.000,"unitPrice":88000,"maleQuantity":200,"femaleQuantity":0},{"flockId":4,"flockName":"Hồ 2 — Mái","quantity":200,"totalWeight":530.000,"unitPrice":82000,"maleQuantity":0,"femaleQuantity":200}]', 1100.000, 85109.09, 93620000.00, 93620000.00, 'Chuyển khoản', 'PAID', NULL, 'Xuất gà trống và gà mái theo đơn giá riêng', 1, 4, 15, TIMESTAMP '2026-10-25 06:25:00'),
+  ('SEED-TA-FINAL', 'BH00002', DATE '2026-10-30', 'Cửa hàng Gà sạch Hương Việt', '0974328615', 'Từ Sơn, Bắc Ninh', 'Hồ 2 - L000004', 594, NULL, 297, 297, JSON '[{"flockId":3,"flockName":"Hồ 2 — Trống","quantity":297,"totalWeight":891.000,"unitPrice":88000,"maleQuantity":297,"femaleQuantity":0},{"flockId":4,"flockName":"Hồ 2 — Mái","quantity":297,"totalWeight":831.600,"unitPrice":82000,"maleQuantity":0,"femaleQuantity":297}]', 1722.600, 85103.45, 146599200.00, 0, 'Chuyển khoản', 'DEBT', NULL, 'Xuất gà trống và gà mái theo đơn giá riêng', 2, 4, 17, TIMESTAMP '2026-10-30 06:25:00'),
   ('SEED-MIA-PARTIAL', 'BH00003', DATE '2026-11-24', 'Nhà hàng Quê Hương', '0968241753', 'Sóc Sơn, Hà Nội', 'Mía 1 - L000001', 200, NULL, 100, 100, JSON '[{"flockId":1,"flockName":"Mía 1 — Trống","quantity":100,"totalWeight":285.000,"unitPrice":88000,"maleQuantity":100,"femaleQuantity":0},{"flockId":2,"flockName":"Mía 1 — Mái","quantity":100,"totalWeight":265.000,"unitPrice":82000,"maleQuantity":0,"femaleQuantity":100}]', 550.000, 85109.09, 46810000.00, 23405000.00, 'Chuyển khoản', 'PARTIAL', NULL, 'Xuất gà trống và gà mái theo đơn giá riêng', 3, 1, 19, TIMESTAMP '2026-11-24 06:25:00');
 
 -- sales_invoice_numbers: 3 rows

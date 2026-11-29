@@ -1,7 +1,7 @@
 // src/__tests__/internalStock.test.jsx
 import React from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { InternalStockView } from '../features/farmshift/InternalStockView';
 import { PrintableInternalVoucher } from '../features/farmshift/PrintableInternalVoucher';
 import * as stockService from '../services/internalStockService';
@@ -11,6 +11,7 @@ import { api } from '../utils/api';
 
 const mocks = vi.hoisted(() => ({
   showToast: vi.fn(),
+  refresh: null,
   currentUser: { role: 'ROLE_FARM_OWNER' }
 }));
 
@@ -29,6 +30,10 @@ vi.mock('../context/AuthContext', () => ({
 
 vi.mock('../context/NotificationContext', () => ({
   useNotification: () => ({ showToast: mocks.showToast })
+}));
+
+vi.mock('../hooks/useRealtimeRefresh', () => ({
+  useRealtimeRefresh: (_prefixes, callback) => { mocks.refresh = callback; }
 }));
 
 vi.mock('../utils/api', () => ({
@@ -79,8 +84,8 @@ describe('InternalStockView workspace', () => {
   ];
 
   const sampleInventory = [
-    { id: 101, productName: 'Cám gà thịt De Heus 2012', unitName: 'Bao 25kg', stock: 50, price: 342000 },
-    { id: 102, productName: 'Ngô hạt nghiền', unitName: 'Kg', stock: 1000, price: 7800 }
+    { id: 101, warehouseId: 10, productId: 1, productName: 'Cám gà thịt De Heus 2012', unitName: 'Bao 25kg', stock: 50, price: 342000 },
+    { id: 102, warehouseId: 10, productId: 2, productName: 'Ngô hạt nghiền', unitName: 'Kg', stock: 1000, price: 7800 }
   ];
 
   const sampleVouchers = [
@@ -115,6 +120,153 @@ describe('InternalStockView workspace', () => {
       totalElements: 1,
       totalPages: 1
     });
+  });
+
+  const openCreate = async (type = 'EXPORT') => {
+    render(<InternalStockView />);
+    fireEvent.click(screen.getByRole('button', { name: /^Tạo phiếu$/i }));
+    if (type === 'TRANSFER') fireEvent.click(screen.getByRole('button', { name: /Chuyển kho/i }));
+    await within(screen.getByLabelText(/Kho xuất/i)).findByRole('option', { name: 'Kho Cám & Thức ăn' });
+    fireEvent.change(screen.getByLabelText(/Kho xuất/i), { target: { value: '10' } });
+    await waitFor(() => expect(screen.getByLabelText('Chọn hàng hóa dòng 1')).toBeEnabled());
+  };
+
+  const selectProduct = async (row = 1, name = /Cám gà thịt/) => {
+    const select = screen.getByLabelText(`Chọn hàng hóa dòng ${row}`);
+    const option = await within(select).findByRole('option', { name });
+    fireEvent.change(select, { target: { value: option.value } });
+  };
+
+  it('only groups positive lots in the source warehouse and requires a choice between multiple lots', async () => {
+    stockService.createInternalStockVoucher.mockResolvedValue(sampleVouchers[0]);
+    inventoryService.listInventoryItems.mockResolvedValue([
+      { ...sampleInventory[0], stock: 3, code: 'LO-A', receipt: { importedDate: '2026-11-01' } },
+      { ...sampleInventory[0], id: 103, stock: 7, code: 'LO-B', price: 350000, createdAt: '2026-11-02T08:00:00' },
+      { ...sampleInventory[0], id: 104, stock: 0, code: 'HET-TON' },
+      { ...sampleInventory[0], id: 105, warehouseId: 20, stock: 99, productName: 'Hàng kho khác' },
+      { ...sampleInventory[1], stock: 0 },
+    ]);
+    await openCreate();
+    const products = screen.getByLabelText('Chọn hàng hóa dòng 1');
+    expect(within(products).getAllByRole('option')).toHaveLength(2);
+    expect(products).toHaveTextContent('Tồn: 10 Bao 25kg');
+    expect(products).not.toHaveTextContent('Ngô hạt nghiền');
+    expect(products).not.toHaveTextContent('Hàng kho khác');
+    await selectProduct();
+    const lots = screen.getByLabelText('Chọn lô dòng 1');
+    expect(lots).toHaveValue('');
+    expect(within(lots).getAllByRole('option')).toHaveLength(3);
+    expect(lots).toHaveTextContent('LO-A · Tồn: 3 Bao 25kg · Ngày nhập: 01/11/2026');
+    expect(lots).toHaveTextContent('LO-B · Tồn: 7 Bao 25kg · Ngày nhập: 02/11/2026');
+    expect(lots).not.toHaveTextContent('HET-TON');
+    expect(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ })).toBeDisabled();
+    fireEvent.change(lots, { target: { value: '103' } });
+    expect(screen.getByLabelText('Đơn giá dòng 1')).toHaveValue('350.000');
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 1'), { target: { value: '8' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Số lượng xuất kho vượt quá số lượng tồn kho khả dụng hiện tại.');
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 1'), { target: { value: '7' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ })).toBeEnabled();
+    fireEvent.change(screen.getByLabelText(/Lý do xuất kho/), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ }));
+    await waitFor(() => expect(stockService.createInternalStockVoucher).toHaveBeenCalledWith(expect.objectContaining({
+      items: [expect.objectContaining({ productId: 1, inventoryItemId: 103, quantity: 7, unitPrice: 350000 })],
+    })));
+  });
+
+  it.each(['EXPORT', 'TRANSFER'])('auto-selects a sole lot and submits its real IDs for %s', async type => {
+    stockService.createInternalStockVoucher.mockResolvedValue(sampleVouchers[0]);
+    await openCreate(type);
+    await selectProduct();
+    expect(screen.getByLabelText('Chọn lô dòng 1')).toHaveValue('101');
+    fireEvent.change(screen.getByLabelText(/Lý do (xuất|chuyển) kho/), { target: { value: type === 'EXPORT' ? '1' : '3' } });
+    if (type === 'TRANSFER') fireEvent.change(screen.getByLabelText(/Kho nhập/), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 1'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ }));
+    await waitFor(() => expect(stockService.createInternalStockVoucher).toHaveBeenCalledWith(expect.objectContaining({
+      movementType: type, sourceWarehouseId: 10, targetWarehouseId: type === 'TRANSFER' ? 20 : null,
+      items: [expect.objectContaining({ productId: 1, inventoryItemId: 101, quantity: 2, unitPrice: 342000 })],
+    })));
+  });
+
+  it('checks the total across rows using the same lot and revalidates after remote stock changes', async () => {
+    await openCreate();
+    await selectProduct();
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 1'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: /Thêm hàng hóa/ }));
+    await selectProduct(2);
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 2'), { target: { value: '30' } });
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 2'), { target: { value: '20' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tất cả' })[1]);
+    expect(screen.getByLabelText('Số lượng dòng 2')).toHaveValue(20);
+    inventoryService.listInventoryItems.mockResolvedValue([{ ...sampleInventory[0], stock: 10 }]);
+    await act(async () => mocks.refresh());
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));
+    expect(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ })).toBeDisabled();
+    inventoryService.listInventoryItems.mockResolvedValue([{ ...sampleInventory[0], stock: 0 }]);
+    await act(async () => mocks.refresh());
+    await waitFor(() => expect(screen.getByLabelText('Chọn hàng hóa dòng 1')).toHaveValue(''));
+    expect(screen.getByLabelText('Chọn lô dòng 1')).toBeDisabled();
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Lô đã hết tồn');
+  });
+
+  it('clears selections when changing warehouses and ignores late responses for a previous warehouse', async () => {
+    await openCreate();
+    await selectProduct();
+    let resolveOldRequest;
+    inventoryService.listInventoryItems.mockImplementation(warehouseId => warehouseId === '10'
+      ? new Promise(resolve => { resolveOldRequest = resolve; })
+      : Promise.resolve([{ ...sampleInventory[1], warehouseId: 20 }]));
+    act(() => mocks.refresh());
+    await waitFor(() => expect(resolveOldRequest).toBeTypeOf('function'));
+    fireEvent.change(screen.getByLabelText(/Kho xuất/), { target: { value: '20' } });
+    await waitFor(() => expect(screen.getByLabelText('Chọn hàng hóa dòng 1')).toBeEnabled());
+    expect(screen.getByLabelText('Chọn hàng hóa dòng 1')).toHaveValue('');
+    expect(screen.queryByLabelText('Chọn lô dòng 1')).not.toBeInTheDocument();
+    await act(async () => resolveOldRequest(sampleInventory));
+    const products = screen.getByLabelText('Chọn hàng hóa dòng 1');
+    expect(products).not.toHaveTextContent('Cám gà thịt');
+    expect(products).toHaveTextContent('Ngô hạt nghiền');
+    expect(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ })).toBeDisabled();
+  });
+
+  it('keeps different units separate and validates fractional stock without rounding exports above stock', async () => {
+    inventoryService.listInventoryItems.mockResolvedValue([
+      { ...sampleInventory[0], stock: 0.3001, unitId: 5 },
+      { ...sampleInventory[0], id: 103, stock: 10, unitId: 6, unitName: 'Kg' },
+    ]);
+    await openCreate();
+    const products = screen.getByLabelText('Chọn hàng hóa dòng 1');
+    expect(within(products).getAllByRole('option')).toHaveLength(3);
+    await selectProduct(1, /Bao 25kg/);
+    fireEvent.click(screen.getByRole('button', { name: 'Tất cả' }));
+    expect(screen.getByLabelText('Số lượng dòng 1')).toHaveValue(0.3);
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 1'), { target: { value: '0.3001' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('3 chữ số thập phân');
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 1'), { target: { value: '0.1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Thêm hàng hóa/ }));
+    await selectProduct(2, /Bao 25kg/);
+    fireEvent.change(screen.getByLabelText('Số lượng dòng 2'), { target: { value: '0.2' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('uses the same lot flow for workers without displaying financial values', async () => {
+    mocks.currentUser = { role: 'ROLE_FARM_WORKER' };
+    inventoryService.listInventoryItems.mockResolvedValue([{ ...sampleInventory[0], price: null }]);
+    stockService.createInternalStockVoucher.mockResolvedValue(sampleVouchers[0]);
+    await openCreate();
+    await selectProduct();
+    expect(screen.getByLabelText('Chọn lô dòng 1')).toHaveValue('101');
+    expect(screen.queryByLabelText('Đơn giá dòng 1')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Chọn lô dòng 1')).not.toHaveTextContent('342.000');
+    fireEvent.change(screen.getByLabelText(/Lý do xuất kho/), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu & Tạo phiếu/ }));
+    await waitFor(() => expect(stockService.createInternalStockVoucher).toHaveBeenCalledWith(expect.objectContaining({
+      items: [expect.objectContaining({ inventoryItemId: 101, unitPrice: null })],
+    })));
   });
 
   it('renders the 3 main tabs and displays the vouchers list by default', async () => {
@@ -198,11 +350,11 @@ describe('InternalStockView workspace', () => {
 
     // Select product item
     await waitFor(() => {
-      expect(inventoryService.listInventoryItems).toHaveBeenCalledWith('10');
+      expect(inventoryService.listInventoryItems).toHaveBeenCalledWith('10', true);
     });
 
     const productSelect = screen.getByLabelText(/Chọn hàng hóa dòng 1/i);
-    fireEvent.change(productSelect, { target: { value: '101' } });
+    fireEvent.change(productSelect, { target: { value: within(productSelect).getByRole('option', { name: /Cám gà thịt/ }).value } });
 
     // Stock for item 101 is 50. Input quantity = 999 to trigger MSG27
     const qtyInput = screen.getByLabelText(/Số lượng dòng 1/i);

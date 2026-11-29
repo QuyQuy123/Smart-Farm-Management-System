@@ -37,6 +37,7 @@ public class InternalStockService {
     private final FarmingCycleRepository cycleRepository;
     private final CycleExpenseRepository cycleExpenseRepository;
     private final InternalStockCodeGenerator codeGenerator;
+    private final InventoryItemService inventoryItemService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -270,7 +271,8 @@ public class InternalStockService {
                 item.setSourceInventoryItem(sourceItem);
 
                 // Cộng tồn kho hoặc tạo mới ở kho nhận
-                Optional<InventoryItem> targetOpt = compatibleLot(targetWarehouse.getId(), product.getId(), sourceItem.getPrice(), sourceItem.getUnit(), sourceItem.getBrand());
+                BigDecimal effectivePrice = inventoryItemService.transferUnitPrice(sourceItem).setScale(2, RoundingMode.HALF_UP);
+                Optional<InventoryItem> targetOpt = compatibleLot(targetWarehouse.getId(), product.getId(), effectivePrice, sourceItem.getUnit(), sourceItem.getBrand());
                 InventoryItem targetItem;
                 if (targetOpt.isPresent()) {
                     targetItem = targetOpt.get();
@@ -284,14 +286,13 @@ public class InternalStockService {
                     targetItem.setWarehouse(targetWarehouse);
                     targetItem.setBrand(sourceItem.getBrand());
                     targetItem.setUnit(sourceItem.getUnit());
-                    targetItem.setPrice(sourceItem.getPrice());
+                    targetItem.setPrice(effectivePrice);
                     targetItem.setImageUrl(sourceItem.getImageUrl());
                     targetItem.setStock(qty);
                     targetItem = inventoryItemRepository.save(targetItem);
                 }
                 item.setTargetInventoryItem(targetItem);
 
-                BigDecimal effectivePrice = sourceItem.getPrice() != null ? sourceItem.getPrice() : BigDecimal.ZERO;
                 item.setUnitPrice(effectivePrice);
                 BigDecimal lineAmount = qty.multiply(effectivePrice).setScale(2, RoundingMode.HALF_UP);
                 item.setAmount(lineAmount);

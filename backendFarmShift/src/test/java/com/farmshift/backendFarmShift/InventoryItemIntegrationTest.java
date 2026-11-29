@@ -38,6 +38,21 @@ class InventoryItemIntegrationTest {
     @Autowired ProductTypeRepository productTypes;
     Long warehouseId, productId, brandId, unitId;
     static final String API = "/api/inventory-items";
+
+    @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
+    void legacyLotsWithoutInvoicesReturnCreatedDateAndStockAsExplicitFallback() throws Exception {
+        long id = create();
+        var lot = inventory.findById(id).orElseThrow();
+        lot.setStock(new BigDecimal("12.345678")); inventory.saveAndFlush(lot);
+        mvc.perform(get(API).param("warehouseId", warehouseId.toString()).param("includeReceipts", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].receipt.sourceType").value("SNAPSHOT"))
+                .andExpect(jsonPath("$.data[0].receipt.importedDate").value(lot.getCreatedAt().toLocalDate().toString()))
+                .andExpect(jsonPath("$.data[0].receipt.quantity").value(12.345678))
+                .andExpect(jsonPath("$.data[0].receipt.unit").value("Kg kiểm thử"))
+                .andExpect(jsonPath("$.data[0].receipt.price").value(125000.50));
+        mvc.perform(get(API + "/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.receipts.length()").value(1));
+    }
     @BeforeEach void setup() {
         var warehouse = new WarehouseCategory(); warehouse.setName("Kho kiểm thử"); warehouse.setNameKey("kho kiểm thử"); warehouse = warehouses.saveAndFlush(warehouse); warehouseId = warehouse.getId();
         var product = new ProductCategory(); product.setName("Cám kiểm thử"); product.setNameKey("cám kiểm thử"); product.setWarehouse(warehouse); productId = products.saveAndFlush(product).getId();

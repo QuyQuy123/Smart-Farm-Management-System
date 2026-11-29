@@ -37,6 +37,24 @@ export function groupInventoryItems(items) {
   });
 }
 
+/** Expand incoming events without counting a physical lot's stock more than once. */
+export function inventoryReceiptRows(group) {
+  return group.lots.flatMap(lot => {
+    const receipts = lot.receipts?.length ? lot.receipts : [lot.receipt || {}];
+    return receipts.map((receipt, index) => ({
+      ...lot,
+      historyKey: `${lot.id}-${index}`,
+      receipt: {
+        ...receipt,
+        importedDate: receipt.importedDate || lot.createdAt?.slice(0, 10),
+        quantity: receipt.quantity ?? lot.stock ?? 0,
+        unit: receipt.unit || lot.unitName || 'đơn vị',
+        price: receipt.price ?? lot.price,
+      },
+    }));
+  });
+}
+
 /** Weight is derived from the item's own package specification; volume/dose units are not kg. */
 export function inventoryStockKg(item) {
   const content = Number(item.unitContentQuantity);

@@ -163,6 +163,57 @@ describe('Persistent inventory CRUD', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu hàng hóa' }));
     await waitFor(() => expect(service.updateInventoryItem).toHaveBeenCalledWith(22, expect.objectContaining({ price: '410000' })));
   });
+
+  it('shows each incoming transfer on a merged lot without duplicating its remaining stock', async () => {
+    items = [{ id: 21, warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg', price: 320000, stock: 5,
+      receipts: [
+        { sourceType: 'TRANSFER', voucherId: 1, importedDate: '2026-11-28', quantity: 7.125, unit: 'Kg', price: 320000 },
+        { sourceType: 'TRANSFER', voucherId: 2, importedDate: '2026-11-29', quantity: 2.875, unit: 'Kg', price: 320000 },
+      ],
+    }];
+    renderView();
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở lịch sử Cám gà' }));
+    const history = within(screen.getByRole('region', { name: 'Lịch sử nhập Cám gà' }));
+    expect(history.getByText('28/11/2026')).toBeInTheDocument();
+    expect(history.getByText('29/11/2026')).toBeInTheDocument();
+    expect(history.getByText('7,125 Kg')).toBeInTheDocument();
+    expect(history.getByText('2,875 Kg')).toBeInTheDocument();
+    expect(history.getAllByRole('row')).toHaveLength(3);
+    expect(screen.getByText('1 hàng hóa')).toBeInTheDocument();
+    expect(screen.getByTitle('Giá bình quân theo số lượng còn tồn')).toHaveTextContent('320.000');
+  });
+
+  it('uses creation date, stock and unit for legacy responses without receipt metadata', async () => {
+    items = [{ id: 21, warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg', price: 323200, stock: 12.345,
+      createdAt: '2026-11-27T08:30:00' }];
+    renderView();
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở lịch sử Cám gà' }));
+    const history = within(screen.getByRole('region', { name: 'Lịch sử nhập Cám gà' }));
+    expect(history.getByText('27/11/2026')).toBeInTheDocument();
+    expect(history.getByText('12,345 Kg')).toBeInTheDocument();
+    expect(history.queryByText('—')).not.toBeInTheDocument();
+  });
+
+  it('renders incoming transfer events on mobile cards as well', async () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 });
+    try {
+      items = [{ id: 21, warehouseId: 1, productId: 11, name: 'Cám gà', unitName: 'Kg', price: 320000, stock: 2,
+        receipts: [
+          { sourceType: 'TRANSFER', importedDate: '2026-11-28', quantity: 3.5, unit: 'Kg', price: 320000 },
+          { sourceType: 'TRANSFER', importedDate: '2026-11-29', quantity: 1.25, unit: 'Kg', price: 320000 },
+        ] }];
+      renderView();
+      fireEvent.click(await screen.findByRole('button', { name: 'Xem 2 đợt nhập' }));
+      const history = within(screen.getByRole('region', { name: 'Lịch sử nhập Cám gà' }));
+      expect(history.getByText('28/11/2026')).toBeInTheDocument();
+      expect(history.getByText(/3,5 Kg/)).toBeInTheDocument();
+      expect(history.getByText('29/11/2026')).toBeInTheDocument();
+      expect(history.getByText(/1,25 Kg/)).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+    }
+  });
   it('recalculates the summary after deleting a depleted receipt and keeps the remaining lot', async () => {
     const common = { warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg' };
     items = [
