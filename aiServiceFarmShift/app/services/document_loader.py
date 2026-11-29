@@ -133,12 +133,12 @@ def render_document_to_jpeg_images(
                         detail=f"Chứng từ PDF tối đa {MAX_PDF_PAGES} trang.",
                     )
                 for idx, page in enumerate(doc):
-                    if page.rect.width * page.rect.height * 2.25 > MAX_PIXELS:
+                    if page.rect.width * page.rect.height * 6.25 > MAX_PIXELS:
                         raise HTTPException(
                             status_code=400, detail="Kích thước trang PDF quá lớn."
                         )
                     pix = page.get_pixmap(
-                        matrix=pymupdf.Matrix(1.5, 1.5), alpha=False
+                        matrix=pymupdf.Matrix(2.5, 2.5), alpha=False
                     )
                     pil_img = Image.frombytes(
                         "RGB", (pix.width, pix.height), pix.samples

@@ -3,6 +3,7 @@ import asyncio
 import base64
 from datetime import date as CalendarDate, datetime
 from decimal import Decimal
+import io
 import json
 import logging
 import math
@@ -11,6 +12,7 @@ import time
 
 from fastapi import HTTPException
 import httpx
+from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.config import settings
@@ -67,7 +69,10 @@ def _parse_vn_number(
         if not token or token in ("+", "-", ".", ","):
             return None
         sign = -1 if token.startswith("-") else 1
-        core = token.lstrip("+-")
+        # Bỏ dấu chấm/phẩy thừa từ dòng chấm nền "....1.892,5...."
+        core = token.lstrip("+-").strip(".,")
+        if not core:
+            return None
         if "." in core and "," in core:
             if core.rfind(",") > core.rfind("."):
                 core = core.replace(".", "").replace(",", ".")
@@ -122,7 +127,10 @@ def _parse_flexible_date(value):
                 return datetime.strptime(stripped, fmt).date()
             except ValueError:
                 continue
-        slash_match = re.search(r"(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})", stripped)
+        # Bắt được cả trường hợp dính dấu chấm nền như "..15../..10../2026"
+        slash_match = re.search(
+            r"(\d{1,2})\s*[/\-.]+\s*(\d{1,2})\s*[/\-.]+\s*(\d{4})", stripped
+        )
         if slash_match:
             day_i, month_i, year_i = (
                 int(slash_match.group(1)),
@@ -204,6 +212,11 @@ class WeightSlipDraft(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     weighings: list[Weighing] = Field(default_factory=list)
 
+    # 3 trường phụ phục vụ đối soát nội bộ, exclude=True để giữ nguyên JSON trả về FE/BE
+    totalGrossWeight: float | None = Field(default=None, ge=0, exclude=True)
+    totalTareWeight: float | None = Field(default=None, ge=0, exclude=True)
+    totalAmountInWords: str | None = Field(default=None, exclude=True)
+
     @field_validator("date", mode="before")
     @classmethod
     def coerce_date(cls, value):
@@ -214,7 +227,7 @@ class WeightSlipDraft(BaseModel):
     def coerce_quantity(cls, value):
         return _parse_vn_number(value, as_int=True, single_dot3_as_thousands=True)
 
-    @field_validator("totalWeight", mode="before")
+    @field_validator("totalWeight", "totalGrossWeight", "totalTareWeight", mode="before")
     @classmethod
     def coerce_total_weight(cls, value):
         return _parse_vn_number(value, as_int=False, single_dot3_as_thousands=False)
@@ -245,19 +258,144 @@ address (buyer address), taxCode (buyer tax code), date (Ngày cân or Ngày hó
 areaName (Khu vực nuôi), barnName (Chuồng nuôi), cycleCode (only if explicitly written),
 quantity (integer total Số con [bird count] ONLY when explicitly counted in "con"; on a SALES_INVOICE where ĐVT is Kg/kg, put SL into totalWeight and leave quantity null unless Số con is also written),
 totalWeight (number total kg sold: Cân thực tế TRỪ BÌ in kg for WEIGHT_SLIP — NEVER gross weight; or SL in kg when ĐVT is Kg/kg on SALES_INVOICE),
-unitPrice (number full VND Đơn giá bán đ/kg), totalAmount (TỔNG CỘNG current bill total full VND number excluding prior debt "Nợ cũ", or null),
+totalGrossWeight (number Tổng cân cả bì in kg from the summary box, or null),
+totalTareWeight (number Tổng khối lượng bì in kg from the summary box, or null),
+unitPrice (number full VND Đơn giá bán đ/kg),
+totalAmount (TỔNG THÀNH TIỀN / TỔNG CỘNG current bill total full VND number excluding prior debt "Nợ cũ", or null),
+totalAmountInWords (exact text of "Số tiền viết bằng chữ", or null),
 paymentMethod (only if explicitly written),
 status (PAID only if Còn nợ == 0 and Đã thanh toán >= TỔNG CỘNG; PARTIAL if 0 < Đã thanh toán < TỔNG CỘNG or both Đã thanh toán > 0 and Còn nợ > 0; DEBT if Đã thanh toán == 0 and Còn nợ > 0; else null if no payment evidence),
-paidAmount (number Đã thanh toán in full VND ONLY when explicitly printed; MUST be null when status is DEBT — never copy totalAmount into paidAmount),
+paidAmount (number Đã thanh toán in full VND ONLY when explicitly printed; MUST be null when status is DEBT or null — never copy totalAmount into paidAmount),
 note (string), warnings (array of strings),
 weighings (array of objects with code, quantity [Số con in that row, or null if row only shows Số lồng], cages [Số lồng integer], grossWeight [Cân tổng], tareWeight [Trừ bì], netWeight [Cân thực tế], note; [] if none).
-The blank printed row numbers 1..22 are NOT quantities. Ignore blank weighing rows.
-Use explicit summary totals when legible; otherwise sum legible rows and warn if incomplete.
-Vietnamese VND dot/comma separators: in Vietnam, "." in VND prices/totals ("78.000", "80.000", "100.000.000") is ALWAYS a thousands separator, NEVER a decimal point. Output full VND integer numbers WITHOUT dropping ".000" (e.g. "78.000" -> 78000, "80.000" -> 80000, "100.000.000" -> 100000000, "1,150,000" -> 1150000, "2.150,5" -> 2150.5). Poultry unitPrice in Vietnam is typically 20000-250000 VND/kg, NEVER 78 or 80.
-If net total absent on a weight slip, subtract total tare from gross only when both are clearly readable.
-A blank template must return null totals. Do not infer a payment status without explicit payment evidence.
-Flag inconsistent summary totals vs rows, prior debt ("Nợ cũ"), and doubtful handwriting in warnings.
+
+CRITICAL TABLE & HANDWRITING RULES:
+- ONLY include weighing rows that visibly contain handwritten or printed numbers in the weight columns. STOP immediately once rows are blank or crossed out with a diagonal cancel line. NEVER duplicate previous rows or invent values for empty rows.
+- Do not skip any filled row between the first and last filled row. The blank printed row numbers 1..22 are NOT quantities.
+- For a WEIGHT_SLIP without explicit payment text ("Đã thanh toán", "Còn nợ", "Tiền mặt", "Chuyển khoản"), you MUST set status = null and paidAmount = null. NEVER guess "PAID".
+- Ignore printed dotted placeholder lines ("........") touching handwritten digits or letters (e.g., "..15../..10../2026" -> "2026-10-15", "...109.765.000..." -> 109765000, "...1.892,5..." -> 1892.5).
+- Always read the zoomed header image for Mã phiếu, Ngày cân, Người mua, SĐT, Khu vực, Chuồng nuôi, Đơn giá bán; and read the zoomed summary image for Tổng số con, Tổng cân cả bì (totalGrossWeight), Tổng khối lượng bì (totalTareWeight), Cân thực tế (totalWeight), TỔNG THÀNH TIỀN (totalAmount), and Số tiền viết bằng chữ (totalAmountInWords).
+- Vietnamese number format: "." in VND prices/totals ("58.000", "109.765.000") is ALWAYS a thousands separator; "," in weights ("85,5", "1.892,5") is ALWAYS a decimal separator. Output clean JSON numbers WITHOUT dropping ".000" (e.g. "58.000" -> 58000, "109.765.000" -> 109765000, "1.892,5" -> 1892.5). Poultry unitPrice in Vietnam is typically 20000-250000 VND/kg, NEVER 58 or 80.
+- Cross-check internally before outputting:
+  1) For each filled row: grossWeight - tareWeight = netWeight.
+  2) Summary: sum(row.quantity) = quantity, sum(row.netWeight) = totalWeight, totalGrossWeight - totalTareWeight = totalWeight.
+  3) Money: totalWeight * unitPrice = totalAmount, and verify the digit count of totalAmount against totalAmountInWords ("Một trăm lẻ chín triệu..." = 109xxxxxx, NOT 10xxxxxx).
+- A blank template must return null totals. Flag inconsistent summary totals vs rows, prior debt ("Nợ cũ"), and doubtful handwriting in warnings.
 """
+
+
+def _build_zoomed_views(jpeg_bytes: bytes) -> list[tuple[str, bytes]]:
+    """Tạo thêm 2 ảnh crop phóng to (đầu phiếu và khung tổng kết) để đọc rõ ảnh chụp điện thoại."""
+    views: list[tuple[str, bytes]] = [("FULL_PAGE", jpeg_bytes)]
+    try:
+        with Image.open(io.BytesIO(jpeg_bytes)) as img:
+            w, h = img.size
+            if w >= 600 and h >= 800:
+                top_crop = img.crop((0, 0, w, int(h * 0.38)))
+                buf_top = io.BytesIO()
+                top_crop.save(buf_top, format="JPEG", quality=93)
+                views.append(("TOP_HEADER_ZOOM", buf_top.getvalue()))
+
+                bot_crop = img.crop((0, int(h * 0.68), w, h))
+                buf_bot = io.BytesIO()
+                bot_crop.save(buf_bot, format="JPEG", quality=93)
+                views.append(("BOTTOM_SUMMARY_ZOOM", buf_bot.getvalue()))
+    except Exception:
+        pass
+    return views
+
+
+def _build_openai_payload(model_name: str, parts: list[dict]) -> dict:
+    """Hỗ trợ cả model thường (gpt-4.1, gpt-4o) và model reasoning (gpt-5, o3, o4-mini)."""
+    lower = (model_name or "").strip().lower()
+    is_reasoning = lower.startswith(("gpt-5", "o1", "o3", "o4"))
+    payload: dict = {
+        "model": model_name,
+        "messages": [{"role": "user", "content": parts}],
+        "response_format": {"type": "json_object"},
+    }
+    if is_reasoning:
+        payload["max_completion_tokens"] = 8192
+        payload["reasoning_effort"] = "low"
+    else:
+        payload["temperature"] = 0.0
+        payload["max_tokens"] = 4096
+    return payload
+
+
+def _is_clean_tenth(val: Decimal) -> bool:
+    scaled = val * Decimal("10")
+    return abs(scaled - scaled.to_integral_value()) <= Decimal("0.0001")
+
+
+def _is_digit_transposition(a: Decimal, b: Decimal) -> bool:
+    sa = sorted(f"{a:.1f}".replace(".", ""))
+    sb = sorted(f"{b:.1f}".replace(".", ""))
+    return sa == sb and a != b
+
+
+def _reconcile_total_weight(draft: WeightSlipDraft) -> None:
+    """Đối soát 2/3 nguồn từ (Tổng-Bì), (Thành tiền/Đơn giá), (Tổng lượt cân) để bắt lỗi đảo/lệch số."""
+    summary_wt: Decimal | None = None
+    if (
+        draft.totalGrossWeight is not None
+        and draft.totalTareWeight is not None
+        and draft.totalGrossWeight > draft.totalTareWeight
+    ):
+        summary_wt = Decimal(str(draft.totalGrossWeight)) - Decimal(
+            str(draft.totalTareWeight)
+        )
+
+    # Chỉ kích hoạt tự hiệu chỉnh khi có dữ liệu đối soát mở rộng từ phiếu thật (giữ an toàn cho unit test cũ)
+    has_extended_context = summary_wt is not None or bool(draft.totalAmountInWords)
+    if not has_extended_context:
+        return
+
+    candidates: list[tuple[str, Decimal]] = []
+    if summary_wt is not None:
+        candidates.append(("Tổng cân - Bì", summary_wt))
+
+    money_wt: Decimal | None = None
+    if (
+        draft.totalAmount is not None
+        and draft.unitPrice is not None
+        and draft.totalAmount > 0
+        and draft.unitPrice >= 10000
+    ):
+        calc = Decimal(str(draft.totalAmount)) / Decimal(str(draft.unitPrice))
+        if calc > 0 and _is_clean_tenth(calc):
+            money_wt = calc.quantize(Decimal("0.1"))
+            candidates.append(("Thành tiền / Đơn giá", money_wt))
+
+    if draft.weighings and all(row.netWeight is not None for row in draft.weighings):
+        rows_wt = sum(Decimal(str(row.netWeight)) for row in draft.weighings)
+        if rows_wt > 0:
+            candidates.append(("Tổng các lượt cân", rows_wt))
+
+    ocr_wt = Decimal(str(draft.totalWeight)) if draft.totalWeight is not None else None
+
+    # Ưu tiên 1: Có ít nhất 2 nguồn đồng thuận trong ±0.1 kg
+    for i in range(len(candidates)):
+        for j in range(i + 1, len(candidates)):
+            if abs(candidates[i][1] - candidates[j][1]) <= Decimal("0.1"):
+                agreed_wt = candidates[i][1]
+                if ocr_wt is None or abs(ocr_wt - agreed_wt) > Decimal("0.1"):
+                    draft.warnings.append(
+                        f"Cân thực tế OCR ({draft.totalWeight}) lệch so với {candidates[i][0]} và {candidates[j][0]}; đã hiệu chỉnh về {float(agreed_wt)} kg."
+                    )
+                    draft.totalWeight = float(agreed_wt)
+                return
+
+    # Ưu tiên 2: Thành tiền / Đơn giá chia tròn 0.1 kg và có dòng chữ bằng chữ xác nhận
+    if ocr_wt is not None and money_wt is not None and abs(ocr_wt - money_wt) > Decimal("0.1"):
+        ratio_wt = ocr_wt / money_wt
+        if _is_digit_transposition(ocr_wt, money_wt) or (
+            draft.totalAmountInWords and Decimal("0.75") <= ratio_wt <= Decimal("1.25")
+        ):
+            draft.warnings.append(
+                f"Cân thực tế OCR ({draft.totalWeight}) không khớp Thành tiền / Đơn giá; đã hiệu chỉnh về {float(money_wt)} kg."
+            )
+            draft.totalWeight = float(money_wt)
 
 
 async def _post_openai(payload: dict) -> httpx.Response:
@@ -265,9 +403,9 @@ async def _post_openai(payload: dict) -> httpx.Response:
     shared = get_shared_http_client()
     if shared is not None:
         return await shared.post(
-            settings.OPENAI_API_URL, headers=headers, json=payload, timeout=65.0
+            settings.OPENAI_API_URL, headers=headers, json=payload, timeout=90.0
         )
-    async with httpx.AsyncClient(timeout=65.0) as client:
+    async with httpx.AsyncClient(timeout=90.0) as client:
         return await client.post(
             settings.OPENAI_API_URL, headers=headers, json=payload
         )
@@ -287,28 +425,40 @@ async def extract_weight_slip(content: bytes, mime: str):
         render_document_to_jpeg_images,
         content,
         mime,
-        apply_opencv_enhance=(mime != "application/pdf"),
+        apply_opencv_enhance=False,  # Giữ ảnh màu gốc để Vision LLM tách mực xanh khỏi dấu chấm đen
     )
 
-    parts = [{"type": "text", "text": PROMPT}]
-    for data, image_mime in images:
-        encoded = base64.b64encode(data).decode("ascii")
-        parts.append(
-            {
-                "type": "image_url",
-                "image_url": {"url": f"data:{image_mime};base64,{encoded}"},
-            }
-        )
+    parts: list[dict] = [{"type": "text", "text": PROMPT}]
+    for page_idx, (data, image_mime) in enumerate(images, start=1):
+        for view_label, view_bytes in _build_zoomed_views(data):
+            if view_label == "TOP_HEADER_ZOOM":
+                parts.append(
+                    {
+                        "type": "text",
+                        "text": f"[Page {page_idx} - ZOOMED HEADER: read Mã phiếu, Ngày cân, Người mua, SĐT, Khu vực nuôi, Chuồng nuôi, Đơn giá bán from this zoomed image]",
+                    }
+                )
+            elif view_label == "BOTTOM_SUMMARY_ZOOM":
+                parts.append(
+                    {
+                        "type": "text",
+                        "text": f"[Page {page_idx} - ZOOMED SUMMARY: read Tổng số con, Tổng số lồng, Bình quân, Tổng cân cả bì (totalGrossWeight), Tổng khối lượng bì (totalTareWeight), Cân thực tế (totalWeight), TỔNG THÀNH TIỀN (totalAmount), and Số tiền viết bằng chữ (totalAmountInWords) from this zoomed image]",
+                    }
+                )
+            encoded = base64.b64encode(view_bytes).decode("ascii")
+            parts.append(
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": f"data:{image_mime};base64,{encoded}",
+                        "detail": "high",
+                    },
+                }
+            )
 
     try:
         response = await _post_openai(
-            {
-                "model": settings.OPENAI_MODEL,
-                "temperature": 0.0,
-                "max_tokens": 2500,
-                "messages": [{"role": "user", "content": parts}],
-                "response_format": {"type": "json_object"},
-            }
+            _build_openai_payload(settings.OPENAI_MODEL, parts)
         )
         response.raise_for_status()
         body = response.json()
@@ -373,6 +523,22 @@ async def extract_weight_slip(content: bytes, mime: str):
             elif draft.paidAmount == 0 and draft.status is None:
                 draft.status = "DEBT"
 
+        # Chuẩn hóa unitPrice trước (VD: 58 -> 58000) rồi mới chạy đối soát cân thực tế
+        if (
+            draft.totalAmount is not None
+            and draft.totalWeight is not None
+            and draft.unitPrice is not None
+            and 0 < draft.unitPrice < 1000
+            and draft.totalWeight > 0
+            and draft.totalAmount >= 10000
+        ):
+            scaled_unit = Decimal(str(draft.unitPrice)) * Decimal("1000")
+            scaled_expected = Decimal(str(draft.totalWeight)) * scaled_unit
+            if Decimal("0.85") <= Decimal(str(draft.totalAmount)) / scaled_expected <= Decimal("1.15"):
+                draft.unitPrice = float(scaled_unit)
+
+        _reconcile_total_weight(draft)
+
         if draft.weighings:
             for row in draft.weighings:
                 if (
@@ -407,6 +573,7 @@ async def extract_weight_slip(content: bytes, mime: str):
                     draft.warnings.append(
                         "Tổng cân thực tế chưa khớp các lượt cân. Vui lòng đối chiếu."
                     )
+
         if (
             draft.totalAmount is not None
             and draft.totalWeight is not None
@@ -415,26 +582,27 @@ async def extract_weight_slip(content: bytes, mime: str):
             total_amt_dec = Decimal(str(draft.totalAmount))
             total_wt_dec = Decimal(str(draft.totalWeight))
             unit_price_dec = Decimal(str(draft.unitPrice))
-            if (
-                Decimal("0") < unit_price_dec < Decimal("1000")
-                and total_wt_dec > Decimal("0")
-                and total_amt_dec >= Decimal("10000")
-            ):
-                scaled_unit = unit_price_dec * Decimal("1000")
-                scaled_expected = total_wt_dec * scaled_unit
-                raw_expected = total_wt_dec * unit_price_dec
-                if (
-                    abs(total_amt_dec - scaled_expected) <= Decimal("1000")
-                    and abs(total_amt_dec - raw_expected) > Decimal("1000")
-                ):
-                    draft.unitPrice = float(scaled_unit)
-                    unit_price_dec = scaled_unit
-
             expected_amount = total_wt_dec * unit_price_dec
+
+            # Tự vá lỗi nuốt/thừa 1 chữ số 0 ở thành tiền khi có ngữ cảnh đối soát mở rộng
+            if (
+                (draft.totalGrossWeight is not None or draft.totalAmountInWords)
+                and total_amt_dec > 0
+                and expected_amount > 0
+            ):
+                ratio = expected_amount / total_amt_dec
+                if abs(ratio - Decimal("10")) <= Decimal("0.01") or abs(ratio - Decimal("0.1")) <= Decimal("0.001"):
+                    draft.warnings.append(
+                        f"Thành tiền OCR ({int(total_amt_dec):,}) lệch 10 lần so với khối lượng × đơn giá; đã hiệu chỉnh về {int(expected_amount):,} VNĐ."
+                    )
+                    draft.totalAmount = float(expected_amount)
+                    total_amt_dec = expected_amount
+
             if abs(total_amt_dec - expected_amount) > Decimal("1"):
                 draft.warnings.append(
                     "Thành tiền trên phiếu chưa khớp khối lượng × đơn giá. Vui lòng kiểm tra."
                 )
+
         log_ai_event(
             logger,
             "weight_slip_ocr_completed",
@@ -484,9 +652,20 @@ async def extract_weight_slip(content: bytes, mime: str):
 
 def _sanitize_negative_weight_slip_numbers(result: dict) -> None:
     had_negative = False
-    for key in ("quantity", "totalWeight", "unitPrice", "totalAmount", "paidAmount"):
+    for key in (
+        "quantity",
+        "totalWeight",
+        "totalGrossWeight",
+        "totalTareWeight",
+        "unitPrice",
+        "totalAmount",
+        "paidAmount",
+    ):
         as_int = key == "quantity"
-        parsed = _parse_vn_number(result.get(key), as_int=as_int, single_dot3_as_thousands=(key != "totalWeight"))
+        is_weight = key in ("totalWeight", "totalGrossWeight", "totalTareWeight")
+        parsed = _parse_vn_number(
+            result.get(key), as_int=as_int, single_dot3_as_thousands=(not is_weight)
+        )
         if isinstance(parsed, (int, float)) and parsed < 0:
             result[key] = None
             had_negative = True
@@ -497,9 +676,13 @@ def _sanitize_negative_weight_slip_numbers(result: dict) -> None:
                 continue
             for key in ("quantity", "cages", "grossWeight", "tareWeight", "netWeight"):
                 as_int = key in ("quantity", "cages")
-                parsed = _parse_vn_number(row.get(key), as_int=as_int, single_dot3_as_thousands=as_int)
+                parsed = _parse_vn_number(
+                    row.get(key), as_int=as_int, single_dot3_as_thousands=as_int
+                )
                 if isinstance(parsed, (int, float)) and parsed < 0:
                     row[key] = None
                     had_negative = True
     if had_negative:
-        result["warnings"].append("Một số giá trị âm bất thường trên phiếu cân đã được đặt lại để bạn kiểm tra.")
+        result["warnings"].append(
+            "Một số giá trị âm bất thường trên phiếu cân đã được đặt lại để bạn kiểm tra."
+        )
