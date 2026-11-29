@@ -131,6 +131,19 @@ it('does not save when OCR fails', async () => {
   expect(screen.getByRole('button', { name: 'Xác nhận và lưu đơn bán' })).toBeDisabled();
   expect(confirmWeightSlip).not.toHaveBeenCalled();
 });
+it('shows handwriting review warnings and leaves an uncertain OCR date empty', async () => {
+  extractWeightSlip.mockResolvedValue({ ...ocrData, date: null, reviewFields: ['date', 'quantity'],
+    warnings: ['Ngày cân: các lần đọc chữ viết tay chưa thống nhất.'] });
+  await uploadSlip();
+  await screen.findByDisplayValue('OCR Buyer');
+  expect(screen.getByRole('status', { name: 'Đối chiếu dữ liệu OCR' })).toHaveTextContent('Ngày cân: các lần đọc chữ viết tay chưa thống nhất.');
+  const date = screen.getByLabelText(/Ngày xuất chuồng/);
+  expect(date).toHaveValue('');
+  expect(date).toBeInvalid();
+  expect(date.closest('.farmshift-form-group').className).toContain('ocrNeedsReview');
+  fireEvent.click(screen.getByRole('button', { name: 'Xác nhận và lưu đơn bán' }));
+  expect(confirmWeightSlip).not.toHaveBeenCalled();
+});
 it('offers file upload when camera access is denied', async () => {
   const previous = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn().mockRejectedValue(new Error('denied')) } });

@@ -29,3 +29,10 @@ Pipeline chuẩn bị dữ liệu và huấn luyện mô hình chuyên biệt ch
    ```bash
    python training/evaluate_model.py --predictions <model_preds.jsonl> --strict
    ```
+
+## Tạo khu nuôi và nhà/chuồng qua trợ lý
+
+Golden dataset có ví dụ `CREATE_AREA`, `CREATE_BARN`, hỏi lại khi thiếu thông tin và chặn theo vai trò.
+Hai tool `create_area(name)` và `create_barn(name, area_name, capacity, area_m2?)` chỉ dành cho `ROLE_FARM_OWNER`.
+Runtime dùng định tuyến câu rõ ràng và tool calling; cập nhật dataset không đồng nghĩa đã fine-tune model.
+Chuồng phải có khu và sức chứa được nêu rõ; diện tích tùy chọn. Mọi lần tạo đều cần thẻ xác nhận HMAC.

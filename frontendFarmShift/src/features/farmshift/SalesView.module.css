@@ -312,3 +312,16 @@
     height: 38px;
   }
 }
+.ocrReviewWarning {
+  padding: 12px 16px;
+  border: 1px solid var(--color-warning-border, #d9a441);
+  border-radius: var(--rounded-sm, 6px);
+  background: var(--color-signature-cream, #f5e9d4);
+  color: var(--color-ink, #181d26);
+  line-height: 1.5;
+}
+.ocrReviewWarning ul { margin: 8px 0 0; padding-left: 20px; }
+.ocrNeedsReview :is(input, select) {
+  border-color: var(--color-warning-border, #d9a441);
+  background-color: var(--color-signature-cream, #f5e9d4);
+}

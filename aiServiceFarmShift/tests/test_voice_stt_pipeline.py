@@ -186,6 +186,14 @@ class VoiceSttPipelineTests(unittest.TestCase):
                 self.assertTrue(ok_res.json().get("fallback"))
 
     def test_phonetic_postprocess_with_dynamic_entities_and_edge_cases(self):
+        created, corrections = postprocess_vietnamese_phonetic(
+            "tạo nhà d một thuộc khu Gà Đẻ sức chứa 1000 con",
+            entities={"barns": ["Nhà A1"], "areas": ["Khu Gà Đẻ"]},
+        )
+        self.assertIn("Nhà D1", created)
+        self.assertNotIn("Nhà A1", created)
+        self.assertFalse(any(c["to"] == "Nhà A1" for c in corrections))
+
         # 1. Exact spec example with spoken Barn code, half-bag, and multi-digit Higro product
         norm1, corr1 = postprocess_vietnamese_phonetic(
             "cho nhà a một ăn bốn bao rưỡi cám hi gờ rô năm mốt không",
@@ -491,16 +499,22 @@ class VoiceServiceAsyncTests(unittest.IsolatedAsyncioTestCase):
                 "log_flock_loss",
                 "log_weight_sample",
                 "complete_daily_task",
+                "create_area",
+                "create_barn",
             },
             owner_tools,
         )
 
         worker_tools = {t["function"]["name"] for t in get_core_tools_for_role("ROLE_FARM_WORKER")}
+        self.assertNotIn("create_area", worker_tools)
+        self.assertNotIn("create_barn", worker_tools)
         self.assertNotIn("get_financial_and_debts", worker_tools)
         self.assertIn("get_dashboard_summary", worker_tools)
         self.assertIn("log_feed_consumption", worker_tools)
 
         accountant_tools = {t["function"]["name"] for t in get_core_tools_for_role("ROLE_ACCOUNTANT")}
+        self.assertNotIn("create_area", accountant_tools)
+        self.assertNotIn("create_barn", accountant_tools)
         self.assertIn("get_financial_and_debts", accountant_tools)
         self.assertNotIn("log_feed_consumption", accountant_tools)
         self.assertNotIn("log_flock_loss", accountant_tools)
@@ -557,7 +571,7 @@ class VoiceServiceAsyncTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(any("status_code=400" in line and "tool_use_failed" in line for line in cm.output))
 
             sent_turn1 = http_mock.post.call_args.kwargs["json"]
-            self.assertEqual(10, len(sent_turn1["tools"]))
+            self.assertEqual(12, len(sent_turn1["tools"]))
             self.assertNotIn("response_format", sent_turn1)
             self.assertIn("ROLE_FARM_OWNER", sent_turn1["messages"][0]["content"])
 

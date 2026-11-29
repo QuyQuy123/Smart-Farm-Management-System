@@ -32,6 +32,8 @@ DEFAULT_LEXICON_CANDIDATES = (
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent / "artifacts" / "datasets"
 
 INTENT_TO_TOOL_NAME = {
+    "CREATE_AREA": "create_area",
+    "CREATE_BARN": "create_barn",
     "LOG_FEED": "log_feed",
     "LOG_WEIGHT": "log_weight",
     "LOG_MORTALITY": "log_mortality",
@@ -288,6 +290,7 @@ def prepare_all_datasets(
                 user_text=row["raw_input"],
                 intent=row["expected_intent"],
                 params=row.get("expected_params") or {},
+                reply=row.get("expected_reply") or "",
                 source="golden",
             )
         )

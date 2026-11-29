@@ -729,7 +729,7 @@ class AiAssistantSecurityAndDomainTest {
         mvc.perform(post(ASSISTANT_API)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(Map.of(
-                        "message", "Tạo chuồng mới tên Nhà D1 diện tích 500m2 sức chứa 4000 con",
+                        "message", "Tạo chuồng mới tên Nhà D1 thuộc Khu A Thử Nghiệm diện tích 500m2 sức chứa 4000 con",
                         "autoExecute", false
                 ))))
                 .andExpect(status().isOk())

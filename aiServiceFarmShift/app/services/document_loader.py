@@ -113,9 +113,11 @@ def render_document_to_jpeg_images(
     mime: str,
     *,
     apply_opencv_enhance: bool = False,
+    max_image_dim: int = MAX_IMAGE_DIM,
 ) -> Tuple[list[Tuple[bytes, str]], float]:
     """Decode an image or PDF (max 4 pages) into bounded JPEG bytes ready for Vision LLM."""
     images: list[Tuple[bytes, str]] = []
+    max_image_dim = max(600, min(max_image_dim, 3200))
     first_page_angle = 0.0
 
     try:
@@ -143,7 +145,7 @@ def render_document_to_jpeg_images(
                     pil_img = Image.frombytes(
                         "RGB", (pix.width, pix.height), pix.samples
                     )
-                    pil_img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM))
+                    pil_img.thumbnail((max_image_dim, max_image_dim))
                     jpg_bytes, page_angle = _encode_pil_to_jpeg(
                         pil_img, apply_opencv_enhance=apply_opencv_enhance
                     )
@@ -159,7 +161,7 @@ def render_document_to_jpeg_images(
                     )
                 image.load()
                 image = ImageOps.exif_transpose(image).convert("RGB")
-                image.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM))
+                image.thumbnail((max_image_dim, max_image_dim))
                 jpg_bytes, first_page_angle = _encode_pil_to_jpeg(
                     image, apply_opencv_enhance=apply_opencv_enhance
                 )

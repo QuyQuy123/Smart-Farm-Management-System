@@ -103,6 +103,9 @@ public final class AiRbacPolicy {
             return true;
         }
         String upperAction = actionType.toUpperCase();
+        if (Set.of("CREATE_AREA", "CREATE_BARN", "CREATE_BARN_OR_AREA").contains(upperAction)) {
+            return "ROLE_FARM_OWNER".equalsIgnoreCase(role);
+        }
         if ("ROLE_FARM_WORKER".equalsIgnoreCase(role)) {
             return !FORBIDDEN_FOR_WORKER.contains(upperAction);
         }

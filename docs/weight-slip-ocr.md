@@ -9,6 +9,20 @@ Các lượt cân chỉ phục vụ đối chiếu; đơn bán lưu những trư
 Khối lượng điền vào form là **cân thực tế sau trừ bì**, không phải cân cả lồng.
 Không tự chọn lứa nếu có nhiều lứa khớp khu/chuồng; người dùng cần chọn từ database.
 Nếu phiếu không ghi thanh toán, form chọn Nợ và nhắc người dùng kiểm tra.
+Ngày xuất chuồng trên form bán hàng luôn hiển thị và cho nhập theo `dd/mm/yyyy`,
+kể cả khi trình duyệt dùng định dạng tháng/ngày. `DateInput` giữ giá trị gửi API
+là `YYYY-MM-DD`, đồng bộ lựa chọn từ lịch và chặn ngày không tồn tại.
+
+## Đọc chữ viết tay và ảnh chụp
+
+- Pipeline bán hàng giữ ảnh màu tối đa 3.200 px ở cạnh dài (giới hạn 25 MP và 10 MB vẫn giữ nguyên).
+- Giữ ảnh toàn trang; chỉ nắn phối cảnh nếu phát hiện được biên giấy lớn, không cắt theo khung bảng bên trong.
+- Cung cấp ảnh cắt riêng đầu phiếu, hai vùng bảng cân chồng lấn và tổng kết. Với ảnh có bóng/xiên, bổ sung bản cân bằng sáng giữ màu mực.
+- Ảnh khó, trường chưa chắc chắn hoặc số con không khớp tổng dòng được đọc kiểm tra độc lập một lần. Lượt này không nhận kết quả lần đầu làm gợi ý.
+- Không suy năm từ mã phiếu hay ngày hiện tại. Ngày/tên bất đồng được để trống; số con/khối lượng chỉ ưu tiên một kết quả khi có tổng dòng hỗ trợ, vẫn đánh dấu cần đối chiếu.
+- Kết quả có `reviewFields` (tên các trường cần kiểm tra) và `warnings`. Form bán hàng hiển thị `MSG55`, làm nổi bật trường liên quan và không thay ngày OCR thiếu bằng ngày hôm nay.
+- Giới hạn chờ gọi chính 45 giây; đọc kiểm tra tối đa 12 giây và trong ngân sách 60 giây từ lúc bắt đầu xử lý. Nếu lượt kiểm tra lỗi, giữ bản đọc đầu cùng cảnh báo cần kiểm tra, không trả dữ liệu mẫu.
+- OCR vẫn chỉ tạo bản nháp. Chỉ người dùng xác nhận mới lưu đơn và file gốc.
 
 ## Cấu hình
 

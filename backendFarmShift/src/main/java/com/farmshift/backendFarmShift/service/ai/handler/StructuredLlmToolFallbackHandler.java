@@ -38,6 +38,8 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
             Map.entry("log_flock_loss", "LOG_MORTALITY"),
             Map.entry("log_weight_sample", "LOG_WEIGHT"),
             Map.entry("complete_daily_task", "COMPLETE_DAILY_TASKS"),
+            Map.entry("create_area", "CREATE_AREA"),
+            Map.entry("create_barn", "CREATE_BARN"),
             // Legacy / extended tool aliases
             Map.entry("log_feed", "LOG_FEED"),
             Map.entry("log_weight", "LOG_WEIGHT"),
@@ -242,6 +244,7 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
         }
 
         if (isOwner) {
+            tools.addAll(structureToolSchemas());
             tools.add(functionTool(
                     "update_barn_info",
                     "Cập nhật sức chứa, diện tích hoặc tên chuồng nuôi.",
@@ -330,6 +333,8 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
                 List.of("query")
         ));
 
+        if (!isWorker && !isAccountant) tools.addAll(structureToolSchemas());
+
         // Group B: Write Tools (Always produce signed 2-step HITL confirmation cards)
         if (!isAccountant) {
             tools.add(coreFunctionTool(
@@ -379,6 +384,18 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
         }
 
         return List.copyOf(tools);
+    }
+
+    private static List<Map<String, Object>> structureToolSchemas() {
+        return List.of(
+                coreFunctionTool("create_area", "Tạo khu nuôi mới, chỉ ROLE_FARM_OWNER; yêu cầu xác nhận. Hỏi tên nếu thiếu, không tự bịa tên.",
+                        orderedMap("name", prop("string", "Tên khu nuôi mới, ví dụ Khu Gà Đẻ")), List.of("name")),
+                coreFunctionTool("create_barn", "Tạo nhà/chuồng mới, chỉ ROLE_FARM_OWNER; yêu cầu xác nhận. Không tự chọn khu hoặc suy sức chứa từ diện tích.",
+                        orderedMap("name", prop("string", "Tên nhà/chuồng mới, ví dụ Nhà C1"),
+                                "area_name", prop("string", "Tên khu nuôi có sẵn, ví dụ Khu Gà Đẻ"),
+                                "capacity", Map.of("type", "integer", "minimum", 1, "maximum", 10_000_000),
+                                "area_m2", Map.of("type", "number", "minimum", new java.math.BigDecimal("0.01"), "maximum", 1_000_000)),
+                        List.of("name", "area_name", "capacity")));
     }
 
     /**

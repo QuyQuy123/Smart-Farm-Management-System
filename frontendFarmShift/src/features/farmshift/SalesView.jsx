@@ -19,6 +19,8 @@ import { useViewport } from '../../hooks/useViewport';
 import { ResponsiveDataTable } from '../../components/common/ResponsiveDataTable';
 import { CurrencyInput } from '../../components/CurrencyInput/CurrencyInput';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
+import { DateInput } from '../../components/DateInput/DateInput';
+import { getSystemMessage } from '../../constants/systemMessages';
 import { sortBarnsForOperation } from '../../utils/selectFormatters';
 
 const broadcastFarmAreasChanged = () => {
@@ -158,6 +160,7 @@ export const SalesView = () => {
   const [showCapture, setShowCapture] = useState(false);
   const [ocrFile, setOcrFile] = useState(null), [ocrPreview, setOcrPreview] = useState('');
   const [ocrBusy, setOcrBusy] = useState(false), [ocrError, setOcrError] = useState(''), [ocrDraft, setOcrDraft] = useState(null);
+  const ocrReviewClass = field => ocrDraft?.reviewFields?.includes(field) ? styles.ocrNeedsReview : '';
   const ocrRequest = useRef(null);
   useEffect(() => {
     if (!ocrFile) { setOcrPreview(''); return; }
@@ -203,7 +206,7 @@ export const SalesView = () => {
       const ocrStatus = ['PAID', 'DEBT', 'PARTIAL'].includes(draft.status) ? draft.status : 'DEBT';
       const ocrMethod = ocrStatus === 'DEBT' ? '' : (draft.paymentMethod || 'Tiền mặt');
       setNewSale(previous => ({ ...previous, customer: draft.customer || '', phone: String(draft.phone || '').replace(/[^0-9]/g, ''),
-        address: draft.address || '', taxCode: draft.taxCode || '', date: draft.date || previous.date || '',
+        address: draft.address || '', taxCode: draft.taxCode || '', date: draft.date || '',
         quantity: numeric(draft.quantity), totalWeight: numeric(draft.totalWeight), unitPrice: integerMoney(draft.unitPrice),
         paymentMethod: ocrMethod, paymentStatus: ocrStatus,
         paidAmount: integerMoney(draft.paidAmount), flock: selectedFlockId, note: previous.note || '' }));
@@ -684,9 +687,15 @@ export const SalesView = () => {
                   </div>
                 )}
                 {ocrError && <p role="alert" className={`${styles.error} ${styles.fullField}`}>{ocrError}</p>}
+                {ocrDraft && (ocrDraft.warnings?.length > 0 || ocrDraft.reviewFields?.length > 0) && (
+                  <div role="status" aria-label="Đối chiếu dữ liệu OCR" className={`${styles.ocrReviewWarning} ${styles.fullField}`}>
+                    <strong>{getSystemMessage('MSG55')}</strong>
+                    {ocrDraft.warnings?.length > 0 && <ul>{[...new Set(ocrDraft.warnings)].map(warning => <li key={warning}>{warning}</li>)}</ul>}
+                  </div>
+                )}
                 {saveError && <p role="alert" className={styles.error}>{saveError}</p>}
                 <div className={styles.fieldRow}>
-                  <div className="farmshift-form-group">
+                  <div className={`farmshift-form-group ${ocrReviewClass('customer')}`}>
                     <label className="farmshift-form-label">Người mua <span className={styles.required}>*</span></label>
                     <input
                       type="text"
@@ -701,19 +710,19 @@ export const SalesView = () => {
                       }}
                     />
                   </div>
-                  <div className="farmshift-form-group">
-                    <label className="farmshift-form-label">Ngày xuất chuồng <span className={styles.required}>*</span></label>
-                    <input
-                      type="date"
+                  <div className={`farmshift-form-group ${ocrReviewClass('date')}`}>
+                    <label className="farmshift-form-label" htmlFor="sale-date">Ngày xuất chuồng <span className={styles.required}>*</span></label>
+                    <DateInput
+                      id="sale-date"
+                      calendarLabel="Chọn ngày xuất chuồng"
                       required
-                      className="farmshift-form-control"
                       value={newSale.date}
-                      onChange={(e) => setNewSale({ ...newSale, date: e.target.value })}
+                      onChange={date => setNewSale(previous => ({ ...previous, date }))}
                     />
                   </div>
                 </div>
 
-                <div className="farmshift-form-group">
+                <div className={`farmshift-form-group ${ocrReviewClass('phone')}`}>
                   <label className="farmshift-form-label" htmlFor="sale-phone">Số điện thoại <span className={styles.required}>*</span></label>
                   <input id="sale-phone" type="tel" inputMode="numeric" pattern="[0-9]{10,11}" maxLength={11} required className="farmshift-form-control" value={newSale.phone} onChange={event => setNewSale({ ...newSale, phone: event.target.value.replace(/[^0-9]/g, '') })} />
                 </div>
@@ -750,7 +759,7 @@ export const SalesView = () => {
                     : '';
                   return (
                     <div className={styles.fieldRow}>
-                      <div className="farmshift-form-group">
+                      <div className={`farmshift-form-group ${ocrReviewClass('quantity')}`}>
                         <label className="farmshift-form-label">Số con xuất <span className={styles.required}>*</span></label>
                         <QuantityInput
                           required
@@ -763,7 +772,7 @@ export const SalesView = () => {
                           onChange={(e) => setNewSale({ ...newSale, quantity: e.target.value })}
                         />
                       </div>
-                      <div className="farmshift-form-group">
+                      <div className={`farmshift-form-group ${ocrReviewClass('totalWeight')}`}>
                         <label className="farmshift-form-label">Tổng khối lượng (kg) <span className={styles.required}>*</span></label>
                         <QuantityInput
                           allowDecimal
@@ -776,7 +785,7 @@ export const SalesView = () => {
                           onChange={(e) => setNewSale({ ...newSale, totalWeight: e.target.value })}
                         />
                       </div>
-                      <div className="farmshift-form-group">
+                      <div className={`farmshift-form-group ${ocrReviewClass('unitPrice')}`}>
                         <label className="farmshift-form-label">Đơn giá (đ/kg) <span className={styles.required}>*</span></label>
                         <CurrencyInput
                           suffix="đ/kg"

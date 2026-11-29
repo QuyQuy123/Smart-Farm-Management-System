@@ -670,7 +670,11 @@ def postprocess_vietnamese_phonetic(
     out = _sub_tracked(_LO_UNIT, out, lambda m: f"{m.group(1).replace(',', '.')} kg", corrections)
     out = _sub_tracked(_GRAM_UNIT, out, lambda m: f"{m.group(1).replace(',', '.')} g", corrections)
 
-    # 7. Dynamic fuzzy entity alignment from entities_json (if provided)
-    out = _match_dynamic_entities(out, entities, corrections)
+    # New names are intentionally absent from the catalogue. Never fuzzy-rewrite a creation
+    # target (e.g. Nhà D1 -> Nhà A1) to an existing entity; keep base speech normalization.
+    creation = re.search(r"\b(?:tao|them|xay)\s+(?:(?:moi|mot|1)\s+)*(?:khu(?:\s+(?:nuoi|vuc))?|chuong(?:\s+nuoi)?|nha(?!\s+cung\s+cap))\b",
+                         remove_vietnamese_diacritics(out))
+    if not creation:
+        out = _match_dynamic_entities(out, entities, corrections)
 
     return re.sub(r"\s+", " ", out).strip(), corrections

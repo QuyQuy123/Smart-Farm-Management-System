@@ -112,6 +112,11 @@ public class DynamicVietnameseSpeechNormalizer {
         // 1. Base Vietnamese normalization (spoken numbers, decimals, counts, barn codes, units)
         String normalized = VietnameseSpeechNormalizer.normalizeSpokenTranscript(rawMessage);
 
+        // A newly named area/barn must not be replaced with a similar existing entity.
+        if (FarmStructureCommandService.isCreationCommand(rawMessage)) {
+            return new NormalizationResult(normalized, corrections);
+        }
+
         // 2. Refresh dynamic vocabulary if TTL (60s) expired or cache evicted
         refreshIfNeeded();
 
@@ -134,6 +139,9 @@ public class DynamicVietnameseSpeechNormalizer {
 
         String normalized = VietnameseSpeechNormalizer.normalizeSpokenTranscript(rawMessage);
         if (scopedEntities == null || scopedEntities.isEmpty()) {
+            return new NormalizationResult(normalized, List.of());
+        }
+        if (FarmStructureCommandService.isCreationCommand(rawMessage)) {
             return new NormalizationResult(normalized, List.of());
         }
 
