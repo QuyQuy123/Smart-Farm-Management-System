@@ -1,0 +1,131 @@
+package com.farmshift.backendFarmShift.unit.inventory;
+
+import com.farmshift.backendFarmShift.dto.request.InternalStockVoucherItemRequest;
+import com.farmshift.backendFarmShift.dto.request.InternalStockVoucherRequest;
+import com.farmshift.backendFarmShift.entity.*;
+import com.farmshift.backendFarmShift.exception.BadRequestException;
+import com.farmshift.backendFarmShift.repository.*;
+import com.farmshift.backendFarmShift.service.InternalStockCodeGenerator;
+import com.farmshift.backendFarmShift.service.InternalStockService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class InternalStockVoucherBusinessUnitTest {
+    private final InternalStockVoucherRepository vouchers = mock(InternalStockVoucherRepository.class);
+    private final WarehouseCategoryRepository warehouses = mock(WarehouseCategoryRepository.class);
+    private final InternalStockCategoryRepository categories = mock(InternalStockCategoryRepository.class);
+    private final ProductCategoryRepository products = mock(ProductCategoryRepository.class);
+    private final InventoryItemRepository stock = mock(InventoryItemRepository.class);
+    private final InternalStockCodeGenerator codes = mock(InternalStockCodeGenerator.class);
+    private final InternalStockService service = new InternalStockService(vouchers, categories, warehouses, products,
+            mock(MeasurementUnitRepository.class), stock, mock(FarmingCycleRepository.class),
+            mock(CycleExpenseRepository.class), codes);
+    private final ProductCategory product = new ProductCategory();
+
+    @BeforeEach
+    void prepareStock() {
+        product.setId(10L);
+        product.setName("Cám CP 551");
+        when(products.findById(10L)).thenReturn(Optional.of(product));
+        when(codes.nextCode()).thenReturn("XN000001");
+        when(vouchers.save(any(InternalStockVoucher.class))).thenAnswer(call -> call.getArgument(0));
+        when(stock.save(any(InventoryItem.class))).thenAnswer(call -> call.getArgument(0));
+        warehouse(1L, "Kho cám gà Mía");
+        warehouse(2L, "Kho cám Dabaco");
+        warehouse(3L, "Kho thuốc");
+    }
+
+    @ParameterizedTest(name = "{0} / {1} — records {2} and takes stock from the selected warehouse")
+    @CsvSource({"createInternalStockVoucher,UTCID01,EXPORT,1",
+            "createInternalTransferCategory,UTCID01,TRANSFER,1",
+            "createInternalTransferCategory,UTCID02,TRANSFER,3"})
+    void createsVoucher(String sheet, String id, String type, long source) {
+        stockLot(source);
+        category(type);
+        when(stock.takeStock(12L, new BigDecimal("1.000"))).thenReturn(1);
+
+        var result = service.create(request(type, source, "TRANSFER".equals(type) ? 2L : null, 1), "owner");
+
+        assertEquals("COMPLETED", result.status());
+        assertEquals(type, result.movementType());
+        assertEquals(source, result.sourceWarehouseId());
+        assertEquals(new BigDecimal("15000.00"), result.totalAmount());
+        assertEquals(new BigDecimal("1.000"), result.items().getFirst().quantity());
+        verify(stock).takeStock(12L, new BigDecimal("1.000"));
+        if ("TRANSFER".equals(type)) {
+            assertEquals(2L, result.targetWarehouseId());
+            verify(stock).save(argThat(lot -> lot.getWarehouse().getId().equals(2L)
+                    && lot.getStock().compareTo(BigDecimal.ONE) == 0));
+        }
+        verify(vouchers).save(any(InternalStockVoucher.class));
+    }
+
+    @ParameterizedTest(name = "{0} / {1} — rejects quantities above available stock")
+    @CsvSource({"createInternalStockVoucher,UTCID02,EXPORT,1,1000",
+            "createInternalTransferCategory,UTCID04,TRANSFER,3,111"})
+    void rejectsOverdraw(String sheet, String id, String type, long source, int quantity) {
+        stockLot(source);
+        category(type);
+        var error = assertThrows(BadRequestException.class, () -> service.create(
+                request(type, source, "TRANSFER".equals(type) ? 2L : null, quantity), "owner"));
+
+        assertTrue(error.getMessage().contains("MSG27"));
+        verify(stock).takeStock(12L, BigDecimal.valueOf(quantity).setScale(3));
+        verify(stock, never()).save(any());
+        verifyNoInteractions(vouchers);
+    }
+
+    @Test
+    @DisplayName("createInternalTransferCategory / UTCID03 — source and destination must differ")
+    void rejectsSameWarehouse() {
+        category("TRANSFER");
+
+        var error = assertThrows(BadRequestException.class,
+                () -> service.create(request("TRANSFER", 1L, 1L, 1), "owner"));
+
+        assertTrue(error.getMessage().contains("phải khác nhau"));
+        verifyNoInteractions(stock, vouchers);
+    }
+
+    private void category(String type) {
+        var category = new InternalStockCategory();
+        category.setId(4L);
+        category.setMovementType(type);
+        category.setName("Lý do kiểm thử");
+        when(categories.findById(4L)).thenReturn(Optional.of(category));
+    }
+
+    private void warehouse(long id, String name) {
+        var warehouse = new WarehouseCategory();
+        warehouse.setId(id);
+        warehouse.setName(name);
+        when(warehouses.findById(id)).thenReturn(Optional.of(warehouse));
+    }
+
+    private void stockLot(long warehouseId) {
+        var lot = new InventoryItem();
+        lot.setId(12L);
+        lot.setWarehouse(warehouses.findById(warehouseId).orElseThrow());
+        lot.setProduct(product);
+        lot.setStock(BigDecimal.TEN);
+        lot.setPrice(BigDecimal.valueOf(15000));
+        when(stock.findById(12L)).thenReturn(Optional.of(lot));
+    }
+
+    private static InternalStockVoucherRequest request(String type, long source, Long target, int quantity) {
+        return new InternalStockVoucherRequest(type, 4L, source, target, null,
+                LocalDate.of(2026, 11, 27), null, null,
+                List.of(new InternalStockVoucherItemRequest(10L, 12L, null, BigDecimal.valueOf(quantity), null, null)));
+    }
+}
