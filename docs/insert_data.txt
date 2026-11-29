@@ -2,8 +2,8 @@
 -- SEED_START=2026-09-01
 -- SEED_AS_OF=2026-11-29
 -- Timezone Asia/Bangkok; transactions from 01/09 through this snapshot.
--- Khu Gà Mía: Mía 1, Mía 2. Khu Gà Ta: Ta 1, Ta 2, Ta 3.
--- ACTIVE: Mía 1=90 ngày, Mía 2=4 ngày, Ta 1=1 ngày; mỗi lứa nhập 1.000 con.
+-- Khu Gà Mía: Mía 1, Mía 2. Khu Gà Hồ: Hồ 1, Hồ 2, Hồ 3.
+-- ACTIVE: Mía 1=90 ngày, Mía 2=4 ngày, Hồ 1=1 ngày; mỗi lứa nhập 1.000 con.
 -- Ta 2 trống: nhập gà 31 ngày tuổi 01/09, đã xuất hết khi 90 ngày tuổi (30/10).
 -- Ta 3 chưa có lứa. Hatch date của đàn nhập lớn có thể trước 01/09; không giả giao dịch trước nhập.
 -- Giá/đối tác/cân/hao hụt/sự kiện thiết bị đều là minh họa, không phải dữ liệu thật.
@@ -91,15 +91,15 @@ INSERT INTO specifications (id, name, name_key, unit, items, note, created_at, u
 -- farm_areas: 2 rows
 INSERT INTO farm_areas (id, name, name_key, environment_metrics, animal_metrics, description, created_at, updated_at) VALUES
   (1, 'Khu Gà Mía', 'khu gà mía', 'HUMIDITY,TEMPERATURE', 'WEIGHT,LOSS,NOTE', 'Khu nuôi Gà Mía', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (2, 'Khu Gà Ta', 'khu gà ta', 'HUMIDITY,TEMPERATURE', 'WEIGHT,LOSS,NOTE', 'Khu nuôi Gà Ta', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
+  (2, 'Khu Gà Hồ', 'khu gà hồ', 'HUMIDITY,TEMPERATURE', 'WEIGHT,LOSS,NOTE', 'Khu nuôi Gà Hồ', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
 
 -- warehouse_categories: 5 rows
 INSERT INTO warehouse_categories (id, name, name_key, description, area_id, kind, is_general, sort_order, deleted, created_at, updated_at) VALUES
   (1, 'Kho tổng', 'kho tổng', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', NULL, NULL, TRUE, 0, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
   (2, 'Kho cám Gà Mía', 'kho cám gà mía', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', 1, 'FEED', NULL, 1, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
   (3, 'Kho thuốc Gà Mía', 'kho thuốc gà mía', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', 1, 'MEDICINE', NULL, 2, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (4, 'Kho cám Gà Ta', 'kho cám gà ta', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', 2, 'FEED', NULL, 3, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (5, 'Kho thuốc Gà Ta', 'kho thuốc gà ta', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', 2, 'MEDICINE', NULL, 4, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
+  (4, 'Kho cám Gà Hồ', 'kho cám Gà Hồ', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', 2, 'FEED', NULL, 3, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (5, 'Kho thuốc Gà Hồ', 'kho thuốc Gà Hồ', 'Kho phục vụ dự trữ và cấp phát cho khu nuôi', 2, 'MEDICINE', NULL, 4, FALSE, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
 
 -- farm_area_warehouses: 4 rows
 INSERT INTO farm_area_warehouses (area_id, warehouse_id) VALUES
@@ -185,15 +185,15 @@ INSERT INTO customer_contacts (id, code, name, phone, address, tax_code, payment
 -- farming_programs: 2 rows
 INSERT INTO farming_programs (id, name, name_key, breed, duration_days, target_weight_min, target_weight_max, description, created_at, updated_at) VALUES
   (1, 'Gà Mía — chương trình 90 ngày', 'gà mía — chương trình 90 ngày', 'Gà Mía', 90, 2.5, 3.0, 'Theo lịch người dùng; liều còn thiếu phải xác nhận. Giá/quy cách bao là minh họa.', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (2, 'Gà Ta — chương trình 90 ngày', 'gà ta — chương trình 90 ngày', 'Gà Ta', 90, 2.5, 3.0, 'Theo lịch người dùng; liều còn thiếu phải xác nhận. Giá/quy cách bao là minh họa.', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
+  (2, 'Gà Hồ — chương trình 90 ngày', 'Gà Hồ — chương trình 90 ngày', 'Gà Hồ', 90, 2.5, 3.0, 'Theo lịch người dùng; liều còn thiếu phải xác nhận. Giá/quy cách bao là minh họa.', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
 
 -- barns: 5 rows
 INSERT INTO barns (id, area_id, name, name_key, status, capacity, current_quantity, area_m2, description, workers_override, routine_tasks, created_at, updated_at) VALUES
   (1, 1, 'Mía 1', 'mía 1', 'ACTIVE', 1500, 790, 125, 'Chuồng nuôi gà Mía 1', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00'),
   (2, 1, 'Mía 2', 'mía 2', 'ACTIVE', 1500, 1000, 125, 'Chuồng nuôi gà Mía 2', TRUE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00'),
-  (3, 2, 'Ta 1', 'ta 1', 'ACTIVE', 1500, 1000, 125, 'Chuồng nuôi gà Ta 1', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00'),
-  (4, 2, 'Ta 2', 'ta 2', 'INACTIVE', 1500, 0, 125, 'Chuồng nuôi gà Ta 2', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00'),
-  (5, 2, 'Ta 3', 'ta 3', 'INACTIVE', 1500, 0, 125, 'Chuồng nuôi gà Ta 3', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00');
+  (3, 2, 'Hồ 1', 'hồ 1', 'ACTIVE', 1500, 1000, 125, 'Chuồng nuôi Gà Hồ 1', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00'),
+  (4, 2, 'Hồ 2', 'hồ 2', 'INACTIVE', 1500, 0, 125, 'Chuồng nuôi Gà Hồ 2', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00'),
+  (5, 2, 'Hồ 3', 'hồ 3', 'INACTIVE', 1500, 0, 125, 'Chuồng nuôi Gà Hồ 3', FALSE, 'CLEAN_FEEDERS,CHECK_TEMPERATURE', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-11-29 09:00:00');
 
 -- barn_workers: 2 rows
 INSERT INTO barn_workers (id, barn_id, account_id, assigned_by, assigned_at) VALUES
@@ -214,12 +214,12 @@ INSERT INTO farming_cycles (id, barn_id, cycle_number, start_date, hatch_date, e
 INSERT INTO flocks (id, cycle_id, name, gender, source_type, source_note, supplier_id, source_flock_id, program_id, import_date, age_at_import, import_quantity, import_avg_weight, unit_price, quantity, status, note, created_at, updated_at) VALUES
   (1, 1, 'Mía 1 — Trống', 'MALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 1, DATE '2026-09-01', 1, 500, 0.042, 16000, 395, 'ACTIVE', NULL, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
   (2, 1, 'Mía 1 — Mái', 'FEMALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 1, DATE '2026-09-01', 1, 500, 0.042, 16000, 395, 'ACTIVE', NULL, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (3, 4, 'Ta 2 — Trống', 'MALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-09-01', 31, 500, 0.887, 60000, 0, 'ARCHIVED', NULL, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (4, 4, 'Ta 2 — Mái', 'FEMALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-09-01', 31, 500, 0.887, 60000, 0, 'ARCHIVED', NULL, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (3, 4, 'Hồ 2 — Trống', 'MALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-09-01', 31, 500, 0.887, 60000, 0, 'ARCHIVED', NULL, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (4, 4, 'Hồ 2 — Mái', 'FEMALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-09-01', 31, 500, 0.887, 60000, 0, 'ARCHIVED', NULL, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
   (5, 2, 'Mía 2 — Trống', 'MALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 1, DATE '2026-11-26', 1, 500, 0.042, 16000, 500, 'ACTIVE', NULL, TIMESTAMP '2026-11-26 06:00:00', TIMESTAMP '2026-11-26 06:00:00'),
   (6, 2, 'Mía 2 — Mái', 'FEMALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 1, DATE '2026-11-26', 1, 500, 0.042, 16000, 500, 'ACTIVE', NULL, TIMESTAMP '2026-11-26 06:00:00', TIMESTAMP '2026-11-26 06:00:00'),
-  (7, 3, 'Ta 1 — Trống', 'MALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-11-29', 1, 500, 0.042, 16000, 500, 'ACTIVE', NULL, TIMESTAMP '2026-11-29 06:00:00', TIMESTAMP '2026-11-29 06:00:00'),
-  (8, 3, 'Ta 1 — Mái', 'FEMALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-11-29', 1, 500, 0.042, 16000, 500, 'ACTIVE', NULL, TIMESTAMP '2026-11-29 06:00:00', TIMESTAMP '2026-11-29 06:00:00');
+  (7, 3, 'Hồ 1 — Trống', 'MALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-11-29', 1, 500, 0.042, 16000, 500, 'ACTIVE', NULL, TIMESTAMP '2026-11-29 06:00:00', TIMESTAMP '2026-11-29 06:00:00'),
+  (8, 3, 'Hồ 1 — Mái', 'FEMALE', 'PURCHASE', 'Trại giống Bình Minh', 2, NULL, 2, DATE '2026-11-29', 1, 500, 0.042, 16000, 500, 'ACTIVE', NULL, TIMESTAMP '2026-11-29 06:00:00', TIMESTAMP '2026-11-29 06:00:00');
 
 -- cycle_carried_expenses: 0 rows
 -- Intentionally empty; still covered by reset/sequence handling.
@@ -311,8 +311,8 @@ INSERT INTO purchase_invoice_items (id, invoice_id, product_category_id, warehou
   (37, 37, NULL, NULL, 'Mía 2 — Trống', 500, 'Con', 16000, 0, 8000000),
   (38, 38, NULL, NULL, 'Mía 2 — Mái', 500, 'Con', 16000, 0, 8000000),
   (39, 39, 3, 1, 'Cám vỗ béo giai đoạn 3', 30, 'Bao 25 kg', 311100, 0, 9333000),
-  (40, 40, NULL, NULL, 'Ta 1 — Trống', 500, 'Con', 16000, 0, 8000000),
-  (41, 41, NULL, NULL, 'Ta 1 — Mái', 500, 'Con', 16000, 0, 8000000),
+  (40, 40, NULL, NULL, 'Hồ 1 — Trống', 500, 'Con', 16000, 0, 8000000),
+  (41, 41, NULL, NULL, 'Hồ 1 — Mái', 500, 'Con', 16000, 0, 8000000),
   (42, 42, 1, 1, 'Cám mảnh giai đoạn 1', 10, 'Bao 25 kg', 340000, 0, 3400000),
   (43, 43, 1, 1, 'Cám mảnh giai đoạn 1', 10, 'Bao 25 kg', 340000, 0, 3400000);
 
