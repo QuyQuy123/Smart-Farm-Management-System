@@ -4,13 +4,13 @@ Tài liệu này mô tả chi tiết và toàn diện cấu trúc cơ sở dữ 
 
 Quy ước:
 - Mỗi thay đổi về bảng, cột hoặc ràng buộc phải được cập nhật đồng bộ trong tài liệu này.
-- File dữ liệu mẫu tương ứng là [docs/insert_data.txt](file:///d:/Smart-Farm-Management-System/docs/insert_data.txt) (sinh tự động bởi [scripts/generate_seed_data.py](file:///d:/Smart-Farm-Management-System/scripts/generate_seed_data.py)), thực hiện dọn bỏ các cột lịch sử không còn sử dụng (`DROP COLUMN IF EXISTS lot_number, expiry_date, min_stock`, `barns.target_weight`), làm sạch toàn bộ bảng dữ liệu (`TRUNCATE TABLE ... RESTART IDENTITY CASCADE`) và nạp lại bộ dữ liệu mô phỏng liên tục **120 ngày** từ `01/08/2026` đến `28/11/2026` theo múi giờ `Asia/Bangkok` (an toàn khi chạy lại nhiều lần; yêu cầu cấu trúc bảng đã tồn tại).
-- Backend cấu hình `spring.jpa.hibernate.ddl-auto=update` trong `application.properties` (tương thích hoàn toàn với chế độ `ddl-auto=none` trên prod/dev) kết hợp **21 `ApplicationRunner`** tự động nâng cấp schema idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `DROP COLUMN IF EXISTS`, gỡ ràng buộc cũ, backfill khóa băm/công nợ) và khởi tạo dữ liệu gốc khi khởi động: `FarmJournalSchemaUpgrade`, `AreaWarehouseSchemaUpgrade`, `BarnResponsibilitySchemaUpgrade`, `DailyStockAllocationSchemaUpgrade`, `InventoryLotSchemaUpgrade`, `PurchasingDebtSchemaUpgrade`, `SalesOrderSchemaUpgrade`, `TransferCategorySchemaUpgrade`, `WarehouseWorkersSchemaUpgrade`, `BrandNameKeyUpgrade`, `SupplierNameKeyUpgrade`, `SalesInvoiceCodeMigration`, `InternalStockSeedRunner`, `PushSubscriptionSchemaUpgrade`, `AiInteractionLogSchemaUpgrade`, `FarmingProgramUpgradeSchemaRunner`, `DiseaseRecordSchemaUpgrade`, `OpenedFeedSchemaUpgrade`, `BarnRoutineTaskSchemaUpgrade`, `IotEventSchemaUpgrade`, `WarehousePreferencesSchemaUpgrade`.
-- **Kiểm kê 54 bảng vật lý trong PostgreSQL:**
+- File [insert_data.txt](insert_data.txt) được xây lại từ đầu bằng [generate_seed_data.py](../scripts/generate_seed_data.py), mô phỏng **90 ngày từ 01/09/2026 đến 29/11/2026** (Asia/Bangkok). SQL chỉ reset **55 bảng FarmShift được liệt kê rõ** trong một transaction rồi INSERT/reset sequence; **không DROP cột, không quét xóa toàn schema**. Yêu cầu schema hiện hành đã tồn tại; xem PHẦN 12 về kịch bản, giả định và cách chạy.
+- Backend cấu hình `spring.jpa.hibernate.ddl-auto=none` trong `application.properties` (test H2 dùng `create-drop`; không coi runner là bootstrap đầy đủ mọi bảng JPA trên DB trắng) kết hợp **21 `ApplicationRunner`** tự động nâng cấp schema idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `DROP COLUMN IF EXISTS`, gỡ ràng buộc cũ, backfill khóa băm/công nợ) và khởi tạo dữ liệu gốc khi khởi động: `FarmJournalSchemaUpgrade`, `AreaWarehouseSchemaUpgrade`, `BarnResponsibilitySchemaUpgrade`, `DailyStockAllocationSchemaUpgrade`, `InventoryLotSchemaUpgrade`, `PurchasingDebtSchemaUpgrade`, `SalesOrderSchemaUpgrade`, `TransferCategorySchemaUpgrade`, `WarehouseWorkersSchemaUpgrade`, `BrandNameKeyUpgrade`, `SupplierNameKeyUpgrade`, `SalesInvoiceCodeMigration`, `InternalStockSeedRunner`, `PushSubscriptionSchemaUpgrade`, `AiInteractionLogSchemaUpgrade`, `FarmingProgramUpgradeSchemaRunner`, `DiseaseRecordSchemaUpgrade`, `OpenedFeedSchemaUpgrade`, `BarnRoutineTaskSchemaUpgrade`, `IotEventSchemaUpgrade`, `WarehousePreferencesSchemaUpgrade`.
+- **Kiểm kê 55 bảng vật lý trong PostgreSQL:**
   - **46 JPA `@Entity`:** `roles`, `accounts`, `customers`, `otp_tokens`, `push_subscriptions`, `farms`, `customer_contacts`, `product_types`, `suppliers`, `warehouse_categories`, `measurement_units`, `brands`, `specifications`, `product_categories`, `inventory_items`, `internal_stock_categories`, `transfer_categories`, `internal_stock_vouchers`, `internal_stock_voucher_items`, `internal_stock_voucher_numbers`, `purchase_tags`, `purchase_invoices`, `purchase_invoice_items`, `purchase_payments`, `farm_areas`, `barns`, `barn_workers`, `farming_cycles`, `flocks`, `flock_movements`, `feed_records`, `weight_samples`, `cycle_expenses`, `cycle_carried_expenses`, `cycle_diseases`, `disease_treatment_logs`, `farming_programs`, `farming_program_steps`, `daily_task_logs`, `cycle_opened_feeds`, `work_tasks`, `work_task_checks`, `barn_routine_task_checks`, `sales_orders`, `sales_invoice_numbers`, `ai_interaction_logs`.
   - **2 `@Embeddable` (`@ElementCollection`):** `daily_stock_allocations` (thuộc `DailyTaskLog`), `disease_treatment_stock_allocations` (thuộc `DiseaseTreatmentLog`).
   - **5 bảng trung gian N-N (`@ManyToMany`):** `farm_area_workers`, `farm_area_warehouses`, `warehouse_workers`, `supplier_tag_mappings`, `purchase_invoice_tag_mappings`.
-  - **1 bảng JDBC (`JdbcTemplate` — `IotEventSchemaUpgrade`):** `iot_activation_events` (lưu lịch sử bật thiết bị IoT quạt gió / phun sương kèm nhiệt độ cảm biến `temperature1`, `temperature3`).
+  - **2 bảng JDBC (`JdbcTemplate` — `IotEventSchemaUpgrade`):** `iot_activation_events` (lịch sử bật thiết bị) và `barn_cameras` (đường dẫn stream theo chuồng). Không có JPA entity cho hai bảng này; vẫn phải đưa vào reset/kiểm kê dữ liệu.
   - *Lưu ý:* Toàn bộ **12 `enum` Java** trong `entity/` (`AdministrationMethod`, `BarnStatus`, `CycleStatus`, `DiseaseStatus`, `ExpenseCategory`, `FlockGender`, `FlockMovementType`, `FlockSource`, `FlockStatus`, `LeftoverFeedAction`, `ProgramStepCategory`, `UsageUnit` + `UsageUnit.Dimension`) được ánh xạ dạng `VARCHAR` trong bảng (hoặc dùng ở tầng DTO/Service với `LeftoverFeedAction`), không tạo Postgres `ENUM` type riêng. Snapshot telemetry ESP32 trực tiếp (`IotTelemetryRegistry`) và khung hình Camera QR hoạt động ở RAM / `localStorage`, trong khi sự kiện kích hoạt thiết bị lưu bền vững tại `iot_activation_events`.
 
 ---
@@ -59,7 +59,8 @@ erDiagram
     work_tasks ||--o{ work_task_checks : "completed_on"
     farming_cycles ||--o{ barn_routine_task_checks : "checks_routine"
     barns ||--o{ barn_routine_task_checks : "routine_in_barn"
-    barns ||--o{ iot_activation_events : "logs_iot_events"
+    barns ||--o{ iot_activation_events : "logs_iot_events (logical barn scope)"
+    barns ||--o| barn_cameras : "stream_configuration (logical barn scope)"
 
     %% Catalog & Master Data
     product_types ||--o{ suppliers : "categorizes"
@@ -1191,6 +1192,19 @@ Khởi tạo idempotent bởi `IotEventSchemaUpgrade` (truy vấn trực tiếp 
 
 ---
 
+### 10.4 Bảng `barn_cameras` — Cấu hình stream camera theo chuồng
+
+Nguồn: `IotEventSchemaUpgrade`, `BarnCameraController` (JDBC, không có entity).
+
+| Trường | Kiểu dữ liệu | Ý nghĩa |
+| :--- | :--- | :--- |
+| `barn_id` | BIGINT | PRIMARY KEY. ID chuồng kiểm tra qua BarnService; DDL hiện hành không tạo FK vật lý. |
+| `stream_path` | VARCHAR(100) | NOT NULL; API chỉ chấp nhận `[A-Za-z0-9_-]{1,100}`, không nhận URL tùy ý. |
+
+API `GET /api/barns/{barnId}/camera` xác thực/phạm vi chuồng, `PUT` chỉ OWNER và UPSERT theo barn_id. Khác với phiên PhoneCameraController lưu JPEG/ghép đôi ở RAM. Seed để bảng này trống vì không có stream thật; không chèn URL giả. `iot_activation_events.barn_id` cũng là tham chiếu logic có kiểm tra service, chưa có FK vật lý trong DDL runner.
+
+---
+
 ## PHẦN 11: CÁC API HỆ THỐNG KHÁC, DỊCH VỤ AI & KIẾN TRÚC HIỆN HÀNH
 
 ### 11.1 Các Controller Hệ thống Backend (`backendFarmShift`)
@@ -1209,7 +1223,7 @@ Khởi tạo idempotent bởi `IotEventSchemaUpgrade` (truy vấn trực tiếp 
 
 | Endpoint | Mục đích & Tích hợp |
 | :--- | :--- |
-| `POST /api/extract-invoice`, `POST /api/extract-weight-slip`, `POST /api/preprocess`, `GET /api/sample` | Bóc tách chứng từ hóa đơn mua hàng, phiếu cân xuất bán gà (kèm tiền xử lý nghiêng ảnh & tọa độ bounding box), được Spring Boot gọi qua HTTP. |
+| `POST /api/ocr/extract-invoice`, `POST /api/ocr/extract-weight-slip`, `POST /api/ocr/preprocess`, `GET /api/ocr/sample` | Bóc tách chứng từ hóa đơn mua hàng, phiếu cân xuất bán gà (kèm tiền xử lý nghiêng ảnh & tọa độ bounding box), được Spring Boot gọi qua HTTP. |
 | `POST /api/voice/transcribe`, `POST /api/voice/chat` | Chuyển đổi giọng nói tiếng Việt sang văn bản (STT), chuẩn hóa từ điển ngữ âm (`phonetic_lexicon.json`) và phân tích ý định NLU / LLM-First Native Tool Calling (`tools`, `tool_calls`, `toolMessages`) qua LLM. |
 | `GET /health`, `GET /api/health` | Endpoint `GET` / `HEAD` kiểm tra trạng thái sống của AI microservice và `OCR_ENGINE`. |
 
@@ -1248,3 +1262,62 @@ Entity: `AiInteractionLog` (nâng cấp idempotent qua `AiInteractionLogSchemaUp
 
 > [!NOTE]
 > **Ghi chú loại bỏ phân hệ Sổ quỹ (`Cashbook`):** Toàn bộ phân hệ **Sổ quỹ** đã được gỡ bỏ hoàn toàn khỏi cơ sở dữ liệu, backend (`Cashbook` entities/controllers/services), frontend và dữ liệu mẫu [docs/insert_data.txt](file:///d:/Smart-Farm-Management-System/docs/insert_data.txt). Dòng tiền nhập – xuất – công nợ được quản lý tập trung qua `purchase_invoices`, `purchase_payments`, `sales_orders`, `customer_contacts`, `suppliers` và `cycle_expenses`.
+
+## PHẦN 12: Bộ dữ liệu mẫu xây lại — tháng 9 đến tháng 11/2026
+
+Nguồn sinh: [scripts/generate_seed_data.py](../scripts/generate_seed_data.py), chỉ dùng thư viện chuẩn Python; đầu ra [insert_data.txt](insert_data.txt). Đây là dữ liệu minh họa nhất quán với schema/service, không phải dữ liệu trang trại thật hoặc hướng dẫn kê liều thú y.
+
+### 12.1 Phân bố tại ngày chốt 29/11/2026
+
+| Khu | Chuồng | Tình trạng lứa | Nhập ban đầu | Còn tại ngày chốt |
+| :--- | :--- | :--- | ---: | ---: |
+| Khu Gà Mía | Mía 1 | ACTIVE, 90 ngày tuổi, bắt đầu 01/09 | 1.000 | 790 (hao hụt 10, đã bán 200) |
+| Khu Gà Mía | Mía 2 | ACTIVE, 4 ngày tuổi, bắt đầu 26/11 | 1.000 | 1.000 |
+| Khu Gà Ta | Ta 1 | ACTIVE, 1 ngày tuổi, bắt đầu 29/11 | 1.000 | 1.000 |
+| Khu Gà Ta | Ta 2 | Trống; một lứa CLOSED, nhập gà 31 ngày tuổi 01/09, bán hết/đóng 30/10 | 1.000 | 0 (hao hụt 6, bán 994) |
+| Khu Gà Ta | Ta 3 | Trống, chưa có lứa | 0 | 0 |
+
+Cách phân bố và 1.000 con/lứa là mặc định demo do người dùng chưa chỉ định chi tiết. Hai đàn MALE/FEMALE 500 con/lứa; không dùng đàn MIXED để bù phân loại. Chỉ hatch_date của đàn nhập lớn có thể trước 01/09, mọi giao dịch/timestamp ghi nhận từ 01/09 đến ngày chốt.
+
+### 12.2 Danh mục, kho và nghiệp vụ
+
+- 5 tài khoản demo: OWNER `admin@farmshift.local`, ACCOUNTANT `ketoan@farmshift.local`, WORKER `congnhan.mia@farmshift.local`, `congnhan.ta@farmshift.local`, `duphong@farmshift.local`. Mật khẩu mẫu **FarmShift@123**, BCrypt 12; thông tin liên hệ/đối tác đều giả lập.
+- Kho tổng duy nhất + 2 kho cám + 2 kho thuốc, thứ tự 0–4. Kho tổng nhận hàng theo từng hóa đơn, chuyển từng lô sang kho khu. Khu chỉ liên kết kho riêng để tránh tạo nhiều nguồn không cần thiết. Mía 2 có workers_override, chỉ worker dự phòng phụ trách riêng; các chuồng khác kế thừa từ khu.
+- 17 hàng hóa, quy cách bao cám **25 kg là giả định demo**, gói có content_unit=PACK/content_quantity=1, lọ 1.000 DOSE là quy cách minh họa (không phải liều dùng). Giá/khối lượng mẫu/cân/hao hụt đều là số minh họa.
+- Hóa đơn con giống liên kết đúng 8 đàn, không nhập gà vào inventory. Hóa đơn hàng/phiếu chuyển/FIFO/chi phí cám/thuốc úm/độn chuồng, thanh toán đủ/một phần/còn nợ, một nháp chưa nhập kho và một hủy đều có số dư đối soát được. Hủy không cộng/trừ kho.
+- Ba đơn bán nhiều dòng (hai dòng trống/mái, giá khác nhau), tất cả movement có sales_order_id; movement_id trỏ phần đầu. customer_contacts.total_bought/debt khớp tổng/đã trả; không lấy giá bình quân thay giá dòng.
+- Nhật ký cám 1:1 daily task, mở nguyên bao theo FIFO, giữ kg/giá trị dư tại cycle_opened_feeds. Lứa lịch sử đã xử lý cám dư WRITE_OFF trước khi đóng; không bỏ mất tiền cám chưa ăn.
+- Việc routine, giao việc, cân mẫu tuần, hai sổ theo dõi triệu chứng có trạng thái khác nhau. Không dựng đơn thuốc/chi phí điều trị khi chưa có chỉ định. Bảy sự kiện bật quạt MANUAL ghi rõ mẫu, nhiệt độ NULL, không giả số đo live.
+- Để trống OTP, push subscriptions, camera stream, AI interactions/feedback, treatment chưa có chỉ định và carried expenses khi không có chuyển đàn. Không cần điền mọi bảng bằng dữ liệu giả chỉ để bảng có dòng; cả 55 bảng vẫn có trong reset, tất cả 45 sequence entity được đặt lại.
+
+### 12.3 Chương trình nuôi và dữ liệu chưa xác nhận
+
+| Ngày tuổi | Nội dung | Định lượng/trạng thái |
+| :--- | :--- | :--- |
+| 1–30 | Cám mảnh, sáng/trưa/chiều/tối | 30 bao/1.000 con/giai đoạn, 4 cữ bằng nhau |
+| 31–60 | Cám phát triển, sáng/trưa/tối | 100 bao/1.000 con/giai đoạn, 3 cữ |
+| 61–90 | Cám vỗ béo, sáng/tối | 130 bao/1.000 con/giai đoạn, 2 cữ (giai đoạn thứ ba; yêu cầu gọi là gđ 4) |
+| 1–7 | Thuốc úm, HAND_DRINKER | 0,5 gói/1.000 con; tần suất 1 lần/ngày là quy ước demo cần xác nhận |
+| 7–15 | Men tiêu hóa, HAND_DRINKER | NULL, chờ định lượng; ngày 7 giữ cả thuốc úm và men theo yêu cầu |
+| 16–60 | Duy trì men tiêu hóa | NULL, chờ định lượng |
+| 15–60 | Bổ thận/gan và vitamin | Hai nội dung riêng, quantity NULL, chờ định lượng/cách dùng |
+| 75–90 | Sâm kích lườn | NULL, chờ định lượng |
+| 3/8/12/16/21/28/35/70 | 3 chủng thận-IB-Newcastle / Gumboro / Đậu / IB lần 2 / Gumboro nhắc / ILT / Cúm / Newcastle+Cúm nhắc | Có lịch, quantity NULL; chỉ ngày 35 có INJECTION theo yêu cầu, các cách dùng chưa biết để NULL. Không tự ghi đã tiêm |
+| 16 và 45 | Làm mỏ lần 1/lần 2 | CARE_PROCEDURE, không tự gán liều thuốc |
+
+Lưu bags_per_1000_birds/bag_weight_kg nguyên bản; quantity g/con/ngày và tổng/cữ làm tròn đúng DailyPlanService. Ví dụ giai đoạn 2 là 83,333 g/con/ngày khi bao 25 kg; chấp nhận sai số làm tròn theo service, không dùng float. Lịch sử giờ làm thực tế minh họa 07h/11h/15h/19h (4 cữ), 07h/11h/18h (3 cữ), 07h/18h (2 cữ); giờ gợi ý UI vẫn do FarmService.mealTime hiện hành tính từ first_meal_time, seed không thay thuật toán lịch giờ ứng dụng.
+
+Chỉ cữ sáng và thuốc úm đã được xác nhận ở ngày chốt, các cữ còn lại pending. Thiếu liều phải hiện plannedQuantity=NULL/cảnh báo, không có completed task hoặc allocation thuốc giả.
+
+### 12.4 Sinh, nạp và kiểm chứng
+
+```powershell
+python scripts/generate_seed_data.py --as-of 2026-11-29
+python scripts/generate_seed_data.py --as-of 2026-11-29 --check
+```
+
+`--as-of` cho phép sinh lại snapshot (tối thiểu 90 ngày từ 01/09); mặc định được cố định để tái lập, không âm thầm đổi theo đồng hồ máy. Script mô phỏng theo ngày, Decimal/HALF_UP, đối soát trước khi ghi; không kết nối DB. Mật khẩu hash mẫu cố định giúp SQL sinh lại giống hệt.
+
+Nạp file vào database demo có schema hiện hành bằng `psql -v ON_ERROR_STOP=1 -f docs/insert_data.txt`; file BEGIN/COMMIT, timezone Asia/Bangkok, TRUNCATE danh sách rõ ràng rồi INSERT/reset sequence. Không chạy trên database có dữ liệu cần giữ. File không bootstrap/migrate schema.
+
+SeedDataIntegrityIntegrationTest dùng H2 database riêng, nạp đúng INSERT từ file, kiểm tra cấu trúc/tuổi/quyền, đối soát kho/đàn/công nợ/cám mở, gọi DailyPlanService/ReportService/DebtService/CycleService, undo/confirm cám và sửa giá đơn nhiều dòng qua service thật. Literal timestamp dùng TIMESTAMP WITH TIME ZONE thay cho TIMESTAMPTZ; JSON literal cho items không bọc thành chuỗi JSON hai lần. Kiểm tra PostgreSQL thật cần thêm lần nạp toàn file/reset sequence và chạy lại lần hai trên database test cô lập.

@@ -1,269 +1,239 @@
 package com.farmshift.backendFarmShift;
 
+import com.farmshift.backendFarmShift.dto.request.DailyTaskConfirmRequest;
+import com.farmshift.backendFarmShift.dto.request.SalesOrderRequest;
 import com.farmshift.backendFarmShift.dto.response.BarnDayPlan;
-import com.farmshift.backendFarmShift.dto.response.CycleDetailResponse;
-import com.farmshift.backendFarmShift.dto.response.DebtSummaryResponse;
-import com.farmshift.backendFarmShift.dto.response.ReportSummaryResponse;
-import com.farmshift.backendFarmShift.entity.Barn;
-import com.farmshift.backendFarmShift.entity.Brand;
-import com.farmshift.backendFarmShift.entity.CycleCarriedExpense;
-import com.farmshift.backendFarmShift.entity.CycleStatus;
-import com.farmshift.backendFarmShift.entity.FarmingCycle;
-import com.farmshift.backendFarmShift.entity.Flock;
-import com.farmshift.backendFarmShift.entity.InventoryItem;
-import com.farmshift.backendFarmShift.entity.PurchaseInvoice;
-import com.farmshift.backendFarmShift.entity.Supplier;
-import com.farmshift.backendFarmShift.repository.BarnRepository;
-import com.farmshift.backendFarmShift.repository.BrandRepository;
-import com.farmshift.backendFarmShift.repository.CycleCarriedExpenseRepository;
-import com.farmshift.backendFarmShift.repository.FarmingCycleRepository;
-import com.farmshift.backendFarmShift.repository.FlockRepository;
-import com.farmshift.backendFarmShift.repository.InventoryItemRepository;
-import com.farmshift.backendFarmShift.repository.PurchaseInvoiceRepository;
-import com.farmshift.backendFarmShift.repository.SupplierRepository;
-import com.farmshift.backendFarmShift.service.BrandService;
-import com.farmshift.backendFarmShift.service.CycleService;
-import com.farmshift.backendFarmShift.service.DailyPlanService;
-import com.farmshift.backendFarmShift.service.DebtService;
-import com.farmshift.backendFarmShift.service.ReportService;
-import com.farmshift.backendFarmShift.service.SupplierService;
-import com.farmshift.backendFarmShift.service.ai.AiInteractionFlywheelService;
-import jakarta.persistence.EntityManager;
+import com.farmshift.backendFarmShift.entity.ProgramStepCategory;
+import com.farmshift.backendFarmShift.entity.SalesOrderLine;
+import com.farmshift.backendFarmShift.exception.BadRequestException;
+import com.farmshift.backendFarmShift.repository.SalesOrderRepository;
+import com.farmshift.backendFarmShift.service.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+/** Load the actual shipped SQL, then exercise real services and persistent stock/finance relationships. */
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:farmshift_seed_rebuild;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
+        "ai-service.autostart.enabled=false"
+})
 @ActiveProfiles("test")
-@Transactional
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class SeedDataIntegrityIntegrationTest {
-
-    private static final LocalDate SEED_START = LocalDate.of(2026, 9, 1);
-    private static final LocalDate SEED_END = LocalDate.of(2026, 11, 25);
-
+    private static final LocalDate START = LocalDate.of(2026, 9, 1);
+    private static final String OWNER = "admin@farmshift.local";
     @Autowired JdbcTemplate jdbc;
-    @Autowired EntityManager em;
-    @Autowired CycleService cycleService;
-    @Autowired DailyPlanService dailyPlanService;
-    @Autowired ReportService reportService;
-    @Autowired DebtService debtService;
-    @Autowired AiInteractionFlywheelService flywheelService;
-    @Autowired BrandRepository brandRepository;
-    @Autowired SupplierRepository supplierRepository;
-    @Autowired InventoryItemRepository inventoryRepository;
-    @Autowired BarnRepository barnRepository;
-    @Autowired FarmingCycleRepository cycleRepository;
-    @Autowired FlockRepository flockRepository;
-    @Autowired CycleCarriedExpenseRepository carriedExpenseRepository;
-    @Autowired PurchaseInvoiceRepository invoiceRepository;
+    @Autowired CycleService cycles;
+    @Autowired DailyPlanService daily;
+    @Autowired DebtService debts;
+    @Autowired ReportService reports;
+    @Autowired SalesOrderService sales;
+    @Autowired SalesOrderRepository orders;
+    LocalDate snapshot;
+
+    @BeforeEach
+    void loadActualSeedInAnIsolatedDatabase() throws Exception {
+        String sql = Files.readString(Path.of("..", "docs", "insert_data.txt"), StandardCharsets.UTF_8);
+        var date = Pattern.compile("SEED_AS_OF=(\\d{4}-\\d{2}-\\d{2})").matcher(sql);
+        assertTrue(date.find());
+        snapshot = LocalDate.parse(date.group(1));
+        var reset = Pattern.compile("TRUNCATE TABLE ([a-z_, ]+) RESTART IDENTITY CASCADE;").matcher(sql);
+        assertTrue(reset.find());
+        List<String> tables = Arrays.stream(reset.group(1).split(",")).map(String::strip).toList();
+        assertEquals(55, new HashSet<>(tables).size());
+        // This fixture uses its own DB. H2 identity restart is DDL and must never commit into the shared suite DB.
+        jdbc.execute("SET REFERENTIAL_INTEGRITY FALSE");
+        try {
+            for (String table : tables) jdbc.execute("DELETE FROM " + table);
+        } finally {
+            jdbc.execute("SET REFERENTIAL_INTEGRITY TRUE");
+        }
+        List<String> statements = extractInserts(sql);
+        assertTrue(statements.size() > 35);
+        for (String statement : statements) jdbc.execute(statement);
+        var identities = Pattern.compile("pg_get_serial_sequence\\('([a-z_]+)', 'id'\\)").matcher(sql);
+        while (identities.find()) {
+            String table = identities.group(1);
+            Long next = jdbc.queryForObject("SELECT COALESCE(MAX(id), 0) + 1 FROM " + table, Long.class);
+            jdbc.execute("ALTER TABLE " + table + " ALTER COLUMN id RESTART WITH " + next);
+        }
+    }
 
     @Test
-    void loadsGeneratedSeedSqlIntoH2AndPassesAllDomainAssertions() throws Exception {
-        Path seedPath = Path.of("..", "docs", "insert_data.txt").toAbsolutePath().normalize();
-        assertTrue(Files.isRegularFile(seedPath), "Missing generated seed SQL at " + seedPath);
-
-        clearAllTablesTransactional();
-
-        String sql = Files.readString(seedPath, StandardCharsets.UTF_8);
-        List<String> insertStatements = extractInsertStatements(sql);
-        assertTrue(insertStatements.size() >= 35, "Expected >= 35 INSERT statements, got " + insertStatements.size());
-
-        for (String stmt : insertStatements) {
-            jdbc.execute(stmt);
-        }
-        em.flush();
-        em.clear();
-
-        // 1. Brands & Suppliers hashed name keys must match Java SHA-256 helpers
-        for (Brand brand : brandRepository.findAll()) {
-            assertEquals(BrandService.nameKey(brand.getName(), brand.getProductType()), brand.getNameKey(),
-                    "Brand nameKey mismatch for " + brand.getName());
-        }
-        for (Supplier supplier : supplierRepository.findAll()) {
-            assertEquals(SupplierService.nameKey(supplier.getName(), supplier.getProductType().getId()),
-                    supplier.getNameKey(),
-                    "Supplier nameKey mismatch for " + supplier.getName());
-        }
-
-        // 2. Inventory items must never be negative and match low-stock alerts
-        BigDecimal h5n1Wh2 = BigDecimal.ZERO;
-        BigDecimal cp511Wh4 = BigDecimal.ZERO;
-        for (InventoryItem item : inventoryRepository.findAll()) {
-            assertTrue(item.getStock().signum() >= 0, "Negative stock on item " + item.getId());
-            if (item.getWarehouse().getId().equals(2L) && item.getProduct().getId().equals(8L)) {
-                h5n1Wh2 = h5n1Wh2.add(item.getStock());
-            }
-            if (item.getWarehouse().getId().equals(4L) && item.getProduct().getId().equals(1L)) {
-                cp511Wh4 = cp511Wh4.add(item.getStock());
-            }
-        }
-        assertEquals(0, h5n1Wh2.compareTo(BigDecimal.ONE), "Expected 1 H5N1 bottle left in Warehouse 2");
-        assertTrue(cp511Wh4.signum() > 0 && cp511Wh4.compareTo(new BigDecimal("15")) < 0,
-                "Expected low stock (<15 bags) of CP 511 in Warehouse 4, got " + cp511Wh4);
-
-        // 3. Barn current_quantity == sum(flocks.quantity) of ACTIVE cycle
-        for (Barn barn : barnRepository.findAll()) {
-            FarmingCycle active = cycleRepository.findFirstByBarnIdAndStatus(barn.getId(), CycleStatus.ACTIVE).orElse(null);
-            int expectedQty = active == null ? 0
-                    : flockRepository.findAllByCycleIdOrderByImportDateAscIdAsc(active.getId())
-                            .stream().mapToInt(Flock::getQuantity).sum();
-            assertEquals(expectedQty, barn.getCurrentQuantity(), "Barn quantity mismatch for " + barn.getName());
-        }
-
-        // 4. Split conservation between Cycle 6 (source) and Cycle 8 (target)
-        FarmingCycle c6 = cycleRepository.findById(6L).orElseThrow();
-        FarmingCycle c8 = cycleRepository.findById(8L).orElseThrow();
-        assertEquals(0, c6.getCarriedFeedKg().add(c8.getCarriedFeedKg()).compareTo(BigDecimal.ZERO));
-        assertEquals(0, c6.getCarriedFeedCost().add(c8.getCarriedFeedCost()).compareTo(BigDecimal.ZERO));
-        assertEquals(0, c6.getCarriedGainKg().add(c8.getCarriedGainKg()).compareTo(BigDecimal.ZERO));
-        BigDecimal carriedExpNet = carriedExpenseRepository.findAllByCycleId(6L).stream()
-                .map(CycleCarriedExpense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add)
-                .add(carriedExpenseRepository.findAllByCycleId(8L).stream()
-                        .map(CycleCarriedExpense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add));
-        assertEquals(0, carriedExpNet.compareTo(BigDecimal.ZERO));
-
-        // 5. Cycle metrics via CycleService (Java BigDecimal truth): Cycle 1 good FCR & profit, Cycle 5 high FCR [2.80..2.95]
-        CycleDetailResponse d1 = cycleService.detail(1L, true);
-        CycleDetailResponse d5 = cycleService.detail(5L, true);
-        assertNotNull(d1.metrics().fcr());
-        assertTrue(d1.metrics().fcr().compareTo(new BigDecimal("2.15")) >= 0
-                && d1.metrics().fcr().compareTo(new BigDecimal("2.45")) <= 0, "Cycle 1 FCR=" + d1.metrics().fcr());
-        assertTrue(d1.finance().profit().signum() > 0, "Cycle 1 profit should be positive");
-        assertNotNull(d5.metrics().fcr());
-        assertTrue(d5.metrics().fcr().compareTo(new BigDecimal("2.80")) >= 0
-                && d5.metrics().fcr().compareTo(new BigDecimal("2.95")) <= 0, "Cycle 5 FCR=" + d5.metrics().fcr());
-
-        // 6. ReportService aggregates all 8 tabs cleanly
-        ReportSummaryResponse report = reportService.getSummary(SEED_START, SEED_END);
-        assertEquals(5, report.salesReport().orderCount());
+    void structuresAgesProgramsAndBalancesMatchTheNewScenario() {
+        assertEquals(List.of("Khu Gà Mía", "Khu Gà Ta"), jdbc.queryForList("SELECT name FROM farm_areas ORDER BY id", String.class));
+        assertEquals(List.of(2L, 3L), jdbc.queryForList("SELECT COUNT(*) FROM barns GROUP BY area_id ORDER BY area_id", Long.class));
+        assertEquals(List.of(790, 1000, 1000, 0, 0), jdbc.queryForList("SELECT current_quantity FROM barns ORDER BY id", Integer.class));
+        List<Integer> ages = jdbc.query("SELECT hatch_date FROM farming_cycles WHERE status='ACTIVE'", (rs, i) ->
+                Math.toIntExact(ChronoUnit.DAYS.between(rs.getDate(1).toLocalDate(), snapshot)) + 1).stream().sorted().toList();
+        assertEquals(List.of(1, 4, 90), ages);
+        assertEquals(1, count("SELECT COUNT(*) FROM farming_cycles WHERE status='CLOSED'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM warehouse_categories WHERE is_general=TRUE"));
+        assertEquals(5, count("SELECT COUNT(DISTINCT sort_order) FROM warehouse_categories"));
+        assertEquals(8, count("SELECT COUNT(*) FROM flocks"));
+        assertEquals(8, count("SELECT COUNT(*) FROM purchase_invoices WHERE flock_id IS NOT NULL"));
+        assertTrue(new BCryptPasswordEncoder().matches("FarmShift@123", jdbc.queryForObject("SELECT password FROM accounts WHERE id=1", String.class)));
+        assertEquals(0, count("SELECT COUNT(*) FROM accounts WHERE role_id=3 AND notify_debt_overdue=TRUE"));
+        assertEquals(0, count("SELECT COUNT(*) FROM ai_interaction_logs"));
+        assertEquals(0, count("SELECT COUNT(*) FROM otp_tokens"));
+        assertEquals(0, count("SELECT COUNT(*) FROM push_subscriptions"));
+        assertEquals(0, count("SELECT COUNT(*) FROM barn_cameras"));
+        assertEquals(7, count("SELECT COUNT(*) FROM iot_activation_events"));
+        assertEquals(0, count("SELECT COUNT(*) FROM farming_program_steps WHERE category='VACCINE' AND quantity IS NOT NULL"));
+        assertEquals(16, count("SELECT COUNT(*) FROM farming_program_steps WHERE category='VACCINE'"));
+        assertEquals(0, count("SELECT COUNT(*) FROM daily_task_logs WHERE category='VACCINE'"));
+        assertEquals(10, count("SELECT COUNT(*) FROM farming_program_steps WHERE category='DRINKING_MEDICINE' AND quantity IS NULL"));
+        assertEquals(List.of(4,3,2), jdbc.queryForList("SELECT meals_per_day FROM farming_program_steps WHERE program_id=1 AND category='FEED' ORDER BY day_from", Integer.class));
+        assertEquals(List.of(new BigDecimal("30.000"),new BigDecimal("100.000"),new BigDecimal("130.000")),
+                jdbc.queryForList("SELECT bags_per_1000_birds FROM farming_program_steps WHERE program_id=1 AND category='FEED' ORDER BY day_from", BigDecimal.class));
+        assertAllBalances();
+        var report = reports.getSummary(START, snapshot);
+        assertEquals(3, report.salesReport().orderCount());
         assertEquals(1, report.purchasesReport().cancelledCount());
-        assertTrue(report.farmSummary().closedCycles() >= 3);
-        assertTrue(report.internalStockReport().voucherCount() >= 5);
-
-        // 7. DebtService summarizes northern customers & suppliers accurately
-        DebtSummaryResponse debts = debtService.getDebtSummary();
-        assertEquals(5, debts.customerReceivables().size());
-        assertTrue(debts.totalCustomerReceivable().compareTo(BigDecimal.ZERO) > 0);
-        assertTrue(debts.totalSupplierPayable() > 0L);
-
-        // 8. Non-cancelled purchase invoice paidAmount matches payments
-        for (PurchaseInvoice inv : invoiceRepository.findAll()) {
-            assertNotNull(inv.getPaymentStatus());
-        }
-
-        // 9. DailyPlanService on SEED_END confirms M1 done on A1/B2/C2 and today's pending vaccines on B3/C2
-        if (!SEED_END.isAfter(LocalDate.now(CycleService.VN_ZONE))) {
-            List<BarnDayPlan> endPlans = dailyPlanService.farm(SEED_END, true);
-            BarnDayPlan c2Plan = endPlans.stream().filter(p -> p.cycleId().equals(7L)).findFirst().orElseThrow();
-            BarnDayPlan b3Plan = endPlans.stream().filter(p -> p.cycleId().equals(9L)).findFirst().orElseThrow();
-            assertTrue(c2Plan.tasks().stream().anyMatch(t -> t.name().contains("Newcastle Lasota") && t.done() == null),
-                    "Cycle 7 (Nhà C2) must have pending Lasota vaccine on END_DATE");
-            assertTrue(b3Plan.tasks().stream().anyMatch(t -> t.name().contains("Gumboro") && t.done() == null),
-                    "Cycle 9 (Nhà B3) must have pending Gumboro vaccine on END_DATE");
-        }
-
-        // 10. AI Data Flywheel logs & export
-        Map<String, Object> fwStats = flywheelService.getFlywheelStats();
-        assertEquals(8L, fwStats.get("totalInteractions"));
-        assertFalse(flywheelService.exportCuratedSftJsonl(1, false).isBlank());
+        assertEquals(1, report.farmSummary().closedCycles());
+        assertTrue(report.internalStockReport().voucherCount() >= 34);
+        var debt = debts.getDebtSummary();
+        assertEquals(0, debt.totalCustomerReceivable().compareTo(decimal("SELECT SUM(debt) FROM customer_contacts")));
+        assertTrue(debt.totalSupplierPayable() > 0);
+        assertTrue(cycles.detail(1L, true).metrics().fcr().signum() > 0);
+        assertNull(cycles.detail(1L, false).finance());
     }
 
-    private void clearAllTablesTransactional() {
-        List<String> deleteOrder = List.of(
-                "ai_interaction_logs",
-                "daily_stock_allocations",
-                "daily_task_logs",
-                "barn_routine_task_checks",
-                "cycle_opened_feeds",
-                "work_task_checks",
-                "work_tasks",
-                "barn_workers",
-                "farm_area_workers",
-                "warehouse_workers",
-                "internal_stock_voucher_items",
-                "internal_stock_vouchers",
-                "internal_stock_voucher_numbers",
-                "internal_stock_categories",
-                "transfer_categories",
-                "sales_orders",
-                "sales_invoice_numbers",
-                "feed_records",
-                "weight_samples",
-                "cycle_carried_expenses",
-                "cycle_expenses",
-                "flock_movements",
-                "farming_program_steps",
-                "inventory_items",
-                "purchase_payments",
-                "purchase_invoice_tag_mappings",
-                "purchase_invoice_items",
-                "purchase_invoices",
-                "flocks",
-                "farming_programs",
-                "farming_cycles",
-                "barns",
-                "farm_area_warehouses",
-                "farm_areas",
-                "product_categories",
-                "supplier_tag_mappings",
-                "suppliers",
-                "purchase_tags",
-                "brands",
-                "product_types",
-                "specifications",
-                "measurement_units",
-                "warehouse_categories",
-                "customer_contacts",
-                "farms",
-                "push_subscriptions",
-                "otp_tokens",
-                "customers",
-                "accounts",
-                "roles"
-        );
-        for (String table : deleteOrder) {
-            jdbc.execute("DELETE FROM " + table);
+    @Test
+    void realDailyPlansRecognizeHistoryAndKeepUnknownDosesPending() {
+        for (int age : List.of(1,7,16,30,31,45,60,61,70,85,89,90)) {
+            LocalDate day = snapshot.minusDays(90L-age);
+            BarnDayPlan plan = daily.barn(1L, day, true);
+            for (BarnDayPlan.Task task : plan.tasks()) {
+                if (task.done() == null) continue;
+                if (task.category() == ProgramStepCategory.FEED || task.category() == ProgramStepCategory.DRINKING_MEDICINE) {
+                    assertNotNull(task.plannedQuantity(), task.key());
+                    assertEquals(0, task.done().actualQuantity().compareTo(task.plannedQuantity()), day+" "+task.key());
+                }
+            }
+            int expectedDone = count("SELECT COUNT(*) FROM daily_task_logs WHERE cycle_id=1 AND task_date=DATE '"+day+"'");
+            assertEquals(expectedDone, plan.tasks().stream().filter(t -> t.done()!=null).count(), day.toString());
+        }
+        BarnDayPlan old = daily.barn(1L, snapshot, true);
+        assertEquals(2, old.tasks().stream().filter(t -> t.category()==ProgramStepCategory.FEED).count());
+        assertTrue(old.tasks().stream().anyMatch(t -> t.name().contains("Sâm") && t.plannedQuantity()==null && t.done()==null));
+        BarnDayPlan day3 = daily.barn(2L, snapshot.minusDays(1), true);
+        var vaccine = day3.tasks().stream().filter(t -> t.category()==ProgramStepCategory.VACCINE).findFirst().orElseThrow();
+        assertNull(vaccine.plannedQuantity());
+        assertNull(vaccine.done());
+        assertThrows(BadRequestException.class, () -> daily.confirm(2L,
+                new DailyTaskConfirmRequest(day3.date(), vaccine.key(), null, null), OWNER, true));
+        for (long cid : List.of(2L,3L)) {
+            var plan = daily.barn(cid, snapshot, true);
+            assertEquals(4, plan.tasks().stream().filter(t -> t.category()==ProgramStepCategory.FEED).count());
+            assertEquals(1, plan.tasks().stream().filter(t -> t.category()==ProgramStepCategory.FEED && t.done()!=null).count());
+            var broth = plan.tasks().stream().filter(t -> t.category()==ProgramStepCategory.DRINKING_MEDICINE).findFirst().orElseThrow();
+            assertEquals(0, new BigDecimal("0.500").compareTo(broth.plannedQuantity()));
+        }
+        assertEquals(Set.of(1L), daily.farm(snapshot,false,"congnhan.mia@farmshift.local").stream().map(BarnDayPlan::cycleId).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(daily.farm(snapshot,false,"congnhan.ta@farmshift.local").stream().allMatch(p -> p.barnId()==3L));
+        for (var plan : daily.farm(snapshot,false,"congnhan.mia@farmshift.local")) {
+            assertNull(plan.doneCost());
+            assertTrue(plan.tasks().stream().allMatch(t -> t.done()==null || t.done().cost()==null));
         }
     }
 
-    private static List<String> extractInsertStatements(String sql) {
+    @Test
+    void seedFeedCanBeUndoneAndConfirmedWithExactStockAndOpenedValueRestored() {
+        var before = daily.barn(3L,snapshot,true);
+        var task = before.tasks().stream().filter(t -> t.category()==ProgramStepCategory.FEED && t.meal()==1).findFirst().orElseThrow();
+        Map<String,BigDecimal> stock = stockSnapshot();
+        BigDecimal kg = decimal("SELECT remaining_kg FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1");
+        BigDecimal value = decimal("SELECT remaining_value FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1");
+        BigDecimal cost = task.done().cost();
+        daily.undo(3L,snapshot,task.key(),OWNER,true,true);
+        assertEquals(0, count("SELECT COUNT(*) FROM feed_records WHERE cycle_id=3"));
+        assertEquals(0, decimal("SELECT remaining_kg FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1").signum());
+        daily.confirm(3L,new DailyTaskConfirmRequest(snapshot,task.key(),null,"Xác nhận lại sau đối soát seed"),OWNER,true);
+        assertEquals(stock,stockSnapshot());
+        assertEquals(0,kg.compareTo(decimal("SELECT remaining_kg FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1")));
+        assertEquals(0,value.compareTo(decimal("SELECT remaining_value FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1")));
+        var after = daily.barn(3L,snapshot,true).tasks().stream().filter(t -> t.key().equals(task.key())).findFirst().orElseThrow();
+        assertEquals(0,cost.compareTo(after.done().cost()));
+        assertAllBalances();
+    }
+
+    @Test
+    void seedSalesJsonLinesCanBeRepricedWithoutLosingAnyHarvestAllocation() {
+        var order = orders.findById("SEED-MIA-PARTIAL").orElseThrow();
+        assertEquals(2,order.getItems().size());
+        assertNotEquals(order.getItems().get(0).unitPrice(),order.getItems().get(1).unitPrice());
+        List<Integer> before = jdbc.queryForList("SELECT quantity FROM flocks WHERE cycle_id=1 ORDER BY id",Integer.class);
+        var items = order.getItems().stream().map(l -> new SalesOrderLine(l.flockId(),l.flockName(),l.quantity(),l.totalWeight(),
+                l.unitPrice().add(new BigDecimal("1000")),l.maleQuantity(),l.femaleQuantity())).toList();
+        var request = new SalesOrderRequest(order.getId(),order.getDate(),order.getCustomer(),order.getPhone(),order.getAddress(),
+                order.getFlock(),order.getQuantity(),order.getTotalWeight(),order.getUnitPrice(),"DEBT",null,order.getNote(),null,
+                order.getPaymentMethod(),1L,null,order.getMaleQuantity(),order.getFemaleQuantity(),items);
+        sales.update(order.getId(),request);
+        assertEquals(before,jdbc.queryForList("SELECT quantity FROM flocks WHERE cycle_id=1 ORDER BY id",Integer.class));
+        assertEquals(2,count("SELECT COUNT(*) FROM flock_movements WHERE sales_order_id='SEED-MIA-PARTIAL'"));
+        assertAllBalances();
+    }
+
+    private void assertAllBalances() {
+        assertEquals(0,count("SELECT COUNT(*) FROM inventory_items WHERE stock<0"));
+        // Every lot: received or transferred in - daily use - completed internal out = remaining stock.
+        String lotBalance = """
+            SELECT COUNT(*) FROM inventory_items i WHERE ABS(i.stock - (
+              COALESCE((SELECT p.quantity FROM purchase_invoice_items p WHERE p.id=i.purchase_invoice_item_id),0)
+              + COALESCE((SELECT SUM(v.quantity) FROM internal_stock_voucher_items v JOIN internal_stock_vouchers h ON h.id=v.voucher_id WHERE v.target_inventory_item_id=i.id AND h.status='COMPLETED'),0)
+              - COALESCE((SELECT SUM(a.quantity) FROM daily_stock_allocations a WHERE a.inventory_item_id=i.id),0)
+              - COALESCE((SELECT SUM(v.quantity) FROM internal_stock_voucher_items v JOIN internal_stock_vouchers h ON h.id=v.voucher_id WHERE v.source_inventory_item_id=i.id AND h.status='COMPLETED'),0)
+            )) > 0.000001
+            """;
+        assertEquals(0,count(lotBalance));
+        assertEquals(0,count("SELECT COUNT(*) FROM flocks f WHERE f.quantity<>(SELECT SUM(CASE WHEN m.type IN ('IMPORT','TRANSFER_IN') THEN m.quantity ELSE -m.quantity END) FROM flock_movements m WHERE m.flock_id=f.id)"));
+        assertEquals(0,count("SELECT COUNT(*) FROM customer_contacts c WHERE c.debt<>COALESCE((SELECT SUM(s.total_amount-s.paid_amount) FROM sales_orders s WHERE s.customer_id=c.id),0) OR c.total_bought<>COALESCE((SELECT SUM(s.total_amount) FROM sales_orders s WHERE s.customer_id=c.id),0)"));
+        assertEquals(0,count("SELECT COUNT(*) FROM purchase_invoices p WHERE p.paid_amount<>COALESCE((SELECT SUM(t.amount) FROM purchase_payments t WHERE t.invoice_id=p.id),0)"));
+        assertEquals(0,count("SELECT COUNT(*) FROM sales_orders s WHERE s.quantity<>(SELECT SUM(m.quantity) FROM flock_movements m WHERE m.sales_order_id=s.id) OR s.total_weight<>(SELECT SUM(m.weight_kg) FROM flock_movements m WHERE m.sales_order_id=s.id)"));
+        for (long cid : List.of(1L,2L,3L)) {
+            var balance = jdbc.queryForList("SELECT o.remaining_kg,o.remaining_value,COALESCE(SUM(d.opened_bags_kg-d.actual_quantity),0) AS kg,COALESCE(SUM(d.opened_bags_cost-d.cost),0) AS val FROM cycle_opened_feeds o LEFT JOIN inventory_items i ON i.product_id=o.product_id LEFT JOIN daily_task_logs d ON d.inventory_item_id=i.id AND d.cycle_id=o.cycle_id AND d.category='FEED' WHERE o.cycle_id=? GROUP BY o.id,o.remaining_kg,o.remaining_value",cid);
+            for (var row : balance) {
+                assertEquals(0,new BigDecimal(row.get("REMAINING_KG").toString()).compareTo(new BigDecimal(row.get("KG").toString())));
+                assertEquals(0,new BigDecimal(row.get("REMAINING_VALUE").toString()).compareTo(new BigDecimal(row.get("VAL").toString())));
+            }
+        }
+    }
+    private int count(String sql) { return jdbc.queryForObject(sql,Integer.class); }
+    private BigDecimal decimal(String sql) { return jdbc.queryForObject(sql,BigDecimal.class); }
+    private Map<String,BigDecimal> stockSnapshot() {
+        Map<String,BigDecimal> result = new TreeMap<>();
+        jdbc.query("SELECT id,stock FROM inventory_items",rs -> { result.put(rs.getString(1),rs.getBigDecimal(2)); });
+        return result;
+    }
+    private static List<String> extractInserts(String sql) {
         List<String> statements = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean collecting = false;
         for (String line : sql.split("\\R")) {
-            String trimmed = line.trim();
-            if (!collecting) {
-                if (trimmed.startsWith("INSERT INTO ")) {
-                    collecting = true;
-                    current.setLength(0);
-                    current.append(line).append('\n');
-                    if (trimmed.endsWith(";")) {
-                        statements.add(current.toString());
-                        collecting = false;
-                    }
-                }
-            } else {
+            if (line.stripLeading().startsWith("INSERT INTO ")) { collecting=true; current.setLength(0); }
+            if (collecting) {
                 current.append(line).append('\n');
-                if (trimmed.endsWith(";")) {
-                    statements.add(current.toString());
-                    collecting = false;
-                }
+                if (line.stripTrailing().endsWith(";")) { statements.add(current.toString()); collecting=false; }
             }
         }
+        assertFalse(collecting,"Incomplete INSERT statement");
         return statements;
     }
 }
