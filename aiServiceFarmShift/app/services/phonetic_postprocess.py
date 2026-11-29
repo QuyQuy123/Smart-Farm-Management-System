@@ -59,7 +59,7 @@ _STOP_ENTITY_KEYS = frozenset({
 
 _PROTECTED_PHRASES = frozenset({
     "cho an", "can mau", "hao hut", "nhap kho", "xuat ban", "hoa don", "cong no",
-    "nha cung cap", "thuc an", "nhat ky", "bao cao", "viec hom nay",
+    "nha cung cap", "thuc an", "nhat ky", "bao cao", "viec hom nay", "xuat nhap noi bo",
 })
 
 _GRAMMAR_BOUNDARY_WORDS = frozenset({
@@ -76,6 +76,13 @@ _ADJACENT_UNIT_TRIGGERS = frozenset({
 _PRECEDING_UNIT_TRIGGERS = frozenset({
     "phay", "cham", "can", "ky", "ki", "con", "chet", "an", "do", "ghi", "them",
     "duoc", "nang", "tam", "khoang", "hon", "xuat", "ban", "nhap", "sua", "thanh",
+})
+
+_NON_UNIT_COLLISIONS = frozenset({
+    "báo", "bảo", "bão", "bạo",
+    "còn", "cần", "cán", "cạn", "cặn",
+    "lỗ", "lỡ", "lộ",
+    "kỳ", "kỷ", "kỹ",
 })
 
 
@@ -154,6 +161,12 @@ def _spoken_digits_to_str(raw_seq: str) -> str:
     return "".join(digits)
 
 
+def _match_initial_case(orig: str, repl: str) -> str:
+    if orig and orig[0].isupper() and repl:
+        return repl[0].upper() + repl[1:]
+    return repl
+
+
 # Phonetic patterns ordered from most specific to general
 _HIGRO_SPOKEN_DIGITS = re.compile(
     _B + r"(?:hai|hi|hy)\s*(?:gờ\s*|gơ\s*)?(?:rô|grô|gro)\s+((?:"
@@ -205,6 +218,54 @@ def _load_shared_phonetic_rules() -> list[tuple[re.Pattern[str], str]]:
 
 
 _STATIC_PHONETIC_RULES: list[tuple[re.Pattern[str], str]] = _load_shared_phonetic_rules()
+
+_ALL_MENU_TARGETS = (
+    r"(?:bảng\s+tin|khu\s+nuôi|việc\s+hôm\s+nay|ghi\s+nhật\s+ký|"
+    r"kho\s+hàng(?:\s+hóa)?|xuất\s+nhập\s+nội\s+bộ|hóa\s+đơn\s+nhập\s+hàng|"
+    r"quản\s+lý\s+bán\s+hàng|tài\s+khoản(?:\s*(?:&|và)\s*nhân\s+sự)?|"
+    r"thiết\s+bị\s+iot|báo\s+cáo(?:\s*(?:&|và)?\s*thống\s+kê)?|"
+    r"thiết\s+lập\s+(?:danh\s+mục|chăn\s+nuôi|chung))"
+)
+
+_UNCOUNTABLE_MENU_TARGETS = (
+    r"(?:bảng\s+tin|việc\s+hôm\s+nay|ghi\s+nhật\s+ký|xuất\s+nhập\s+nội\s+bộ|"
+    r"quản\s+lý\s+bán\s+hàng|báo\s+cáo(?:\s*(?:&|và)?\s*thống\s+kê)|"
+    r"thiết\s+lập\s+(?:danh\s+mục|chăn\s+nuôi|chung))"
+)
+
+_MENU_PHONETIC_RULES: list[tuple[re.Pattern[str], str]] = [
+    (
+        re.compile(
+            _B
+            + r"(?:xuất|suất)\s+(?:nhập|nhiệm|niệm|nghiệp|nhậm|nhấp|nhặp|nhật)"
+            + r"\s+(?:nội|đối|trộm|đội|lội|dội|nổi)\s+(?:bộ|vụ|bổ|bố)"
+            + _E,
+            _FLAGS,
+        ),
+        "xuất nhập nội bộ",
+    ),
+    (
+        re.compile(
+            _B + r"thiết\s+bị\s+(?:ai\s*ô\s*ti|ai\s*o\s*ti|i\s*ô\s*tê|i\s*o\s*t|i\s*ốt|ai\s*ốt)" + _E,
+            _FLAGS,
+        ),
+        "thiết bị IoT",
+    ),
+    (
+        re.compile(
+            _B + r"(?:mời|mơ|mờ|mớ)(?=\s+(?:(?:trang|mục|phần|màn\s+hình)\s+)?" + _ALL_MENU_TARGETS + r")" + _E,
+            _FLAGS,
+        ),
+        "mở",
+    ),
+    (
+        re.compile(
+            _B + r"(?:một|1)(?=\s+(?:(?:trang|mục|phần|màn\s+hình)\s+)?" + _UNCOUNTABLE_MENU_TARGETS + r")" + _E,
+            _FLAGS,
+        ),
+        "mở",
+    ),
+]
 
 _BARN_PHONETIC = re.compile(
     _B
@@ -361,8 +422,10 @@ def _word_numbers_to_digits(text: str) -> str:
         val, span = parsed
         # For single-word numbers ("một", "năm", ...), only convert when numerically meaningful
         if span == 1:
-            next_plain = remove_vietnamese_diacritics(_token_key(tokens, i + 1) or "")
-            prev_plain = remove_vietnamese_diacritics(_token_key(tokens, i - 1) or "")
+            next_raw = _token_key(tokens, i + 1) or ""
+            prev_raw = _token_key(tokens, i - 1) or ""
+            next_plain = "" if next_raw in _NON_UNIT_COLLISIONS else remove_vietnamese_diacritics(next_raw)
+            prev_plain = "" if prev_raw in _NON_UNIT_COLLISIONS else remove_vietnamese_diacritics(prev_raw)
             if next_plain not in _ADJACENT_UNIT_TRIGGERS and prev_plain not in _PRECEDING_UNIT_TRIGGERS:
                 out.append(tokens[i])
                 i += 1
@@ -444,7 +507,6 @@ def _match_dynamic_entities(
                 lead = lead_m.group(1) if lead_m else ""
                 trail = trail_m.group(3) if trail_m else ""
 
-                inner_tokens = tokens[i : i + slen]
                 inner_clean = raw_span
                 if lead and inner_clean.startswith(lead):
                     inner_clean = inner_clean[len(lead):]
@@ -525,6 +587,15 @@ def postprocess_vietnamese_phonetic(
     # 2. Static agricultural phonetics & spelling homophones
     for pattern, repl in _STATIC_PHONETIC_RULES:
         out = _sub_tracked(pattern, out, repl, corrections)
+
+    # 2b. Menu & navigation voice mishearings ("Mời xuất niệm đối bộ" -> "Mở xuất nhập nội bộ")
+    for pattern, repl in _MENU_PHONETIC_RULES:
+        out = _sub_tracked(
+            pattern,
+            out,
+            lambda m, r=repl: _match_initial_case(m.group(0), r),
+            corrections,
+        )
 
     # 3. Barn & Area codes ("nhà a một" -> "Nhà A1", "chuồng bê hai" -> "Chuồng B2", "nhà e2" -> "Nhà E2")
     def _barn_repl(m: re.Match[str]) -> str:
