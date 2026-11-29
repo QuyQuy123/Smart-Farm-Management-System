@@ -98,3 +98,7 @@ Không chạy với profile `test` hoặc khi URL AI trỏ tới server từ xa.
 - Log: `backendFarmShift/target/ai-service.log` nếu khởi động từ backendFarmShift.
 - Vẫn cần cài dependencies trong venv một lần và cấu hình `.env` của AI service.
 - Nếu AI khởi động lỗi, backend vẫn chạy và ghi cảnh báo kèm đường dẫn log.
+
+### Nhóm đàn xuất bán
+
+Mỗi dòng items có thể lưu `gender=MALE/FEMALE/MIXED`, cho phép cộng các đàn cùng loại trong lứa. UI chỉ hiện Cả lứa khi còn một loại; nhiều loại phải chọn Trống/Mái/Xô rõ ràng. OCR đã chứng minh giới tính giữ nhóm và kg từng dòng; thiếu phân loại cần người dùng chọn nhóm. Không lấy bù Xô cho Trống/Mái và không tự chia kg. JSONB cũ thiếu gender vẫn đọc được; sửa đơn hoàn lại từng phân bổ ID gốc.

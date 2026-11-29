@@ -11,6 +11,11 @@ public record SalesOrderLine(
  @NotNull @DecimalMin("0.001") @Digits(integer=14, fraction=3) BigDecimal totalWeight,
  @NotNull @DecimalMin("0.01") @Digits(integer=14, fraction=2) BigDecimal unitPrice,
  @Min(0) Integer maleQuantity,
- @Min(0) Integer femaleQuantity) {
+ @Min(0) Integer femaleQuantity,
+ FlockGender gender) {
+ public SalesOrderLine(Long flockId, String flockName, int quantity, BigDecimal totalWeight, BigDecimal unitPrice,
+                       Integer maleQuantity, Integer femaleQuantity) {
+  this(flockId, flockName, quantity, totalWeight, unitPrice, maleQuantity, femaleQuantity, null);
+ }
  public BigDecimal totalAmount() { return totalWeight.multiply(unitPrice).setScale(2, java.math.RoundingMode.HALF_UP); }
 }

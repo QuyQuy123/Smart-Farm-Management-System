@@ -10,7 +10,7 @@ import { RoutineTasksSettingsDialog } from './RoutineTasksSettingsDialog';
 import { useDailyPlanActions } from './useDailyPlanActions';
 import { WorkAssignmentPanel } from './WorkAssignmentView';
 import { MealScheduleDialog } from './MealScheduleDialog';
-import { addDaysIso, apiErrorMessage, formatAmount, formatDay, todayIso } from './farmAreaOptions';
+import { addDaysIso, apiErrorMessage, formatAmount, formatDay, isTaskOverdue, todayIso } from './farmAreaOptions';
 import styles from './TodayTasksView.module.css';
 import { dataCache } from '../../services/dataCache';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
@@ -32,6 +32,11 @@ export const TodayTasksView = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const today = todayIso();
   const [date, setDate] = useState(today);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   const [hideDone, setHideDone] = useState(false);
   const [mealSchedule, setMealSchedule] = useState(false);
   const [routineModalPlan, setRoutineModalPlan] = useState(null);
@@ -49,8 +54,6 @@ export const TodayTasksView = () => {
   const assigning = isOwner && searchParams.get('view') === 'assign';
   const switchView = view => {
     setSearchParams(view === 'assign' ? { view: 'assign' } : {});
-    // Phiếu việc chỉ có đến hôm nay; phân công thì xem được cả ngày tới.
-    if (view !== 'assign' && date > today) setDate(today);
   };
 
   useEffect(() => {
@@ -90,6 +93,8 @@ export const TodayTasksView = () => {
   // Đếm cả việc theo chương trình, việc được giao và việc hằng ngày mặc định của chuồng.
   const count = plan => plan.tasks.length + (plan.assignedTasks || []).length + (plan.routineTasks || []).length;
   const doneOf = plan => plan.doneCount + (plan.assignedTasks || []).filter(task => task.done).length + (plan.routineTasks || []).filter(task => task.done).length;
+  const overdueOf = plan => [...plan.tasks, ...(plan.assignedTasks || []), ...(plan.routineTasks || [])]
+    .filter(task => isTaskOverdue(plan.date, task, now)).length;
   const tasks = state.plans.reduce((sum, plan) => sum + count(plan), 0);
   const done = state.plans.reduce((sum, plan) => sum + doneOf(plan), 0);
   const opened = state.plans.find(plan => String(plan.cycleId) === openCycle);
@@ -111,9 +116,9 @@ export const TodayTasksView = () => {
       </div>}
       <div className={styles.dateNav}>
         <button type="button" className={styles.navButton} aria-label="Ngày trước" onClick={() => setDate(addDaysIso(date, -1))}><ChevronLeft size={18} /></button>
-        <input type="date" aria-label="Ngày làm việc" className="farmshift-form-control" value={date} max={assigning ? undefined : today}
-          onChange={event => event.target.value && (assigning || event.target.value <= today) && setDate(event.target.value)} />
-        <button type="button" className={styles.navButton} aria-label="Ngày sau" disabled={!assigning && date >= today} onClick={() => setDate(addDaysIso(date, 1))}><ChevronRight size={18} /></button>
+        <input type="date" aria-label="Ngày làm việc" className="farmshift-form-control" value={date}
+          onChange={event => event.target.value && setDate(event.target.value)} />
+        <button type="button" className={styles.navButton} aria-label="Ngày sau" onClick={() => setDate(addDaysIso(date, 1))}><ChevronRight size={18} /></button>
         {date !== today && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setDate(today)}>Hôm nay</button>}
         {isOwner && !assigning && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setMealSchedule(true)}>
           <Clock size={16} />Giờ cho ăn</button>}
@@ -177,6 +182,7 @@ export const TodayTasksView = () => {
                     <span className={styles.barnStatus}>{total === 0 ? 'Không có việc' : left === 0 ? 'Đã xong' : `Còn ${left} việc`}</span>
                   </span>
                   <span className={styles.bar}><i style={{ width: `${percent}%` }} /></span>
+                  {overdueOf(plan) > 0 && <span className={styles.overdue}><AlertTriangle size={14} />{overdueOf(plan)} việc quá hạn</span>}
                   {plan.warnings.length > 0 && <span className={styles.barnWarn}><AlertTriangle size={14} />{plan.warnings.length} cảnh báo</span>}
                 </button>;
               })}

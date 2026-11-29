@@ -10,7 +10,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { listBarns, listFarmAreas } from '../../services/farmAreaService';
 import {
   addExpense, addWeightSample, deleteExpense, deleteFeedRecord, deleteWeightSample,
-  assignCycleProgram, getBarn, getCycle, importFlock, listCycles, recordLoss, startCycle, transferFlock,
+  assignCycleProgram, getBarn, getCycle, importFlock, updateFlock, deleteFlock, listCycles, recordLoss, startCycle, transferFlock,
 } from '../../services/cycleService';
 import { CloseCycleDialog } from './CloseCycleDialog';
 import { BarnDialog } from './FarmAreaDialogs';
@@ -32,7 +32,7 @@ import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import { formatBarnOption, sortBarnsForOperation } from '../../utils/selectFormatters';
 import {
   DEFAULT_ROUTINE_CODES, EXPENSE_CATEGORIES, FLOCK_GENDERS, MAX_IMPORT_SPREAD_DAYS, MOVEMENT_TYPES, STEP_STATES, describeStep, stepCategoryLabel,
-  addDaysIso, apiErrorMessage, formatDay, labelOf, todayIso,
+  addDaysIso, apiErrorMessage, flockImportPolicy, formatDay, labelOf, todayIso,
 } from './farmAreaOptions';
 import styles from './BarnDetailView.module.css';
 
@@ -244,7 +244,18 @@ export const BarnDetailView = () => {
   const cycle = detail?.cycle;
   const metrics = detail?.metrics;
   const active = cycle?.status === 'ACTIVE';
-  const today = todayIso();
+  const [today, setToday] = useState(todayIso);
+  useEffect(() => {
+    const timer = setInterval(() => setToday(todayIso()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const importDeadline = metrics?.firstImportDate ? addDaysIso(metrics.firstImportDate, MAX_IMPORT_SPREAD_DAYS) : null;
+  const importPolicy = flockImportPolicy(detail?.flocks || []);
+  const importLocked = Boolean(importDeadline && today > importDeadline) || importPolicy.allowed.length === 0;
+  const importLockMessage = importPolicy.reason || 'Đã hết thời gian nhập thêm đàn.';
+  const cycleHasProgram = Boolean(detail?.programs?.length || detail?.flocks?.some(flock => flock.programId != null || flock.programName));
+  const canCorrectFlock = flock => isOwner && active && !cycleHasProgram && flock.status === 'ACTIVE'
+    && flock.sourceType === 'PURCHASE' && Number(flock.quantity) === Number(flock.importQuantity);
   const done = message => { setModal(null); showToast(message, 'success'); setRevision(value => value + 1); };
   // Xác nhận việc làm đổi nhật ký cám, chi phí và tồn kho: cập nhật phiếu việc ngay rồi tải lại chi tiết lứa (không hiện màn tải).
   const dailyActions = useDailyPlanActions(updated => {
@@ -303,13 +314,25 @@ export const BarnDetailView = () => {
 
   const openCloseCycle = () => setModal({ type: 'close' });
 
-  const room = barn ? barn.capacity - barn.currentQuantity : 0;
-  const openImport = () => {
-    const first = metrics.firstImportDate;
+  const openImport = (editingFlock = null) => {
+    const editing = Boolean(editingFlock);
+    if (editing && !canCorrectFlock(editingFlock)) {
+      showToast('Chỉ được sửa đàn trước khi lứa có chương trình nuôi và chưa phát sinh thay đổi số con.', 'warning');
+      return;
+    }
+    if (!editing && importDeadline && todayIso() > importDeadline) {
+      showToast(importLockMessage, 'warning');
+      return;
+    }
+    const others = (detail?.flocks || []).filter(flock => !editing || flock.id !== editingFlock.id);
+    const policy = flockImportPolicy(detail?.flocks || [], editingFlock?.id);
+    if (!policy.allowed.length) { showToast(policy.reason, 'warning'); return; }
+    const first = editing ? others.filter(flock => flock.sourceType === 'PURCHASE').map(flock => flock.importDate).sort()[0] : metrics.firstImportDate;
+    const room = barn.capacity - barn.currentQuantity + (editing ? Number(editingFlock.quantity) : 0);
     const windowEnd = first ? addDaysIso(first, MAX_IMPORT_SPREAD_DAYS) : null;
     const minImportDate = first ? [addDaysIso(first, -MAX_IMPORT_SPREAD_DAYS), cycle.startDate].sort()[1] : cycle.startDate;
     const maxImportDate = windowEnd && windowEnd < today ? windowEnd : today;
-    const firstFlock = (detail?.flocks || []).find(f => f.sourceType === 'PURCHASE') || (detail?.flocks || [])[0] || null;
+    const firstFlock = others.find(f => f.sourceType === 'PURCHASE') || others[0] || null;
     const ageBoundsFor = importDate => {
       if (!firstFlock || !importDate) return null;
       const firstHatch = addDaysIso(firstFlock.importDate, -(Number(firstFlock.ageAtImport || 1) - 1));
@@ -324,28 +347,29 @@ export const BarnDetailView = () => {
     const defaultAgeBounds = ageBoundsFor(maxImportDate);
     const defaultAge = defaultAgeBounds ? Math.min(365, Math.max(1, defaultAgeBounds.expectedAge)) : 1;
     setModal({
-      title: 'Nhập đàn vào lứa',
-      intro: `${first ? `Đàn đầu tiên nhập ngày ${formatDay(first)}: các đàn tiếp theo phải nhập trong khoảng ${formatDay(minImportDate)} – ${formatDay(maxImportDate)}. `
+      title: editing ? `Sửa đàn ${editingFlock.code}` : 'Nhập đàn vào lứa',
+      intro: `${editing ? 'Chỉnh lại thông tin đàn trước khi gắn chương trình nuôi. ' : ''}${first ? `Đàn đầu tiên nhập ngày ${formatDay(first)}: các đàn tiếp theo phải nhập trong khoảng ${formatDay(minImportDate)} – ${formatDay(maxImportDate)}. `
         : `Các đàn của lứa phải nhập cách nhau không quá ${MAX_IMPORT_SPREAD_DAYS} ngày. `}Chuồng còn chỗ cho ${num(room)} con (sức chứa ${num(barn.capacity)}).`,
       warning: room <= 0 ? 'Chuồng đã đầy sức chứa, không thể nhập thêm đàn.' : null,
-      initial: { name: '', gender: 'MALE', importDate: maxImportDate, ageAtImport: String(defaultAge), quantity: '', avgWeight: '0.04', unitPrice: '', supplierId: '', paymentStatus: 'Trả sau', note: '' },
+      initial: { name: editingFlock?.name || '', gender: editingFlock?.gender || policy.allowed[0], importDate: editingFlock?.importDate || maxImportDate, ageAtImport: String(editingFlock?.ageAtImport ?? defaultAge), quantity: editing ? String(editingFlock.importQuantity) : '', avgWeight: String(editingFlock?.importAvgWeight ?? '0.04'), unitPrice: editing ? String(editingFlock.unitPrice ?? 0) : '', supplierId: editingFlock?.supplierId ? String(editingFlock.supplierId) : '', paymentStatus: 'Trả sau', note: editingFlock?.note || '' },
       fields: [
         { key: 'name', label: 'Tên đàn', required: true, placeholder: 'Ví dụ: MÍA-DABACO TRỐNG' },
-        { key: 'gender', label: 'Giới tính', type: 'select', required: true, options: FLOCK_GENDERS },
+        { key: 'gender', label: 'Giới tính', type: 'select', required: true, options: policy.options },
         { key: 'importDate', label: 'Ngày nhập', type: 'date', required: true, min: minImportDate, max: maxImportDate },
         { key: 'ageAtImport', label: 'Ngày tuổi lúc nhập', type: 'number', required: true, min: 1, max: 365, step: 1, suffix: 'ngày',
           hint: firstFlock ? `Chênh lệch tối đa ${MAX_IMPORT_SPREAD_DAYS} ngày tuổi so với đàn đầu tiên.` : undefined },
         { key: 'quantity', label: 'Số lượng nhập (con)', type: 'number', required: true, min: 1, max: room > 0 ? room : undefined, showMaxButton: room > 0, step: 1, suffix: 'con' },
         { key: 'avgWeight', label: 'Trọng lượng TB (kg/con)', type: 'number', required: true, min: 0.001, max: 500, step: 0.001, suffix: 'kg' },
-        { key: 'supplierId', label: 'Nhà cung cấp con giống', required: true, full: true,
-          hint: 'Lưu xong, hệ thống tự tạo hóa đơn nhập hàng (số con × giá con giống) cho nhà cung cấp này ở mục Nhập hàng, liên kết với đàn và lứa.',
+        { key: 'supplierId', label: 'Nhà cung cấp con giống', required: !editing, full: true,
+          hint: editing ? 'Hóa đơn con giống chưa thanh toán được cập nhật cùng thông tin đàn.' : 'Lưu xong, hệ thống tự tạo hóa đơn nhập hàng (số con × giá con giống) cho nhà cung cấp này ở mục Nhập hàng, liên kết với đàn và lứa.',
           render: (props, setValue) => <SupplierPicker props={props} onPick={setValue} canCreate={isOwner} /> },
         { key: 'unitPrice', label: 'Giá con giống (đ/con)', type: 'number', required: true, min: 0, step: 1 },
-        { key: 'paymentStatus', label: 'Thanh toán', type: 'select', required: true, options: IMPORT_PAYMENT_OPTIONS },
+        ...(!editing ? [{ key: 'paymentStatus', label: 'Thanh toán', type: 'select', required: true, options: IMPORT_PAYMENT_OPTIONS }] : []),
         { key: 'note', label: 'Ghi chú', type: 'textarea', full: true },
       ],
       validate: values => {
-        const found = { importDate: dateRule(values.importDate, 'Ngày nhập') };
+        const found = { importDate: !editing && importDeadline && todayIso() > importDeadline ? importLockMessage : dateRule(values.importDate, 'Ngày nhập') };
+        if (!policy.allowed.includes(values.gender)) found.gender = 'Loại đàn đã có hoặc không thể nhập chung trong lứa này. Vui lòng chọn lại giới tính.';
         if (!found.importDate && first) {
           const earliest = values.importDate < first ? values.importDate : first;
           const latest = values.importDate > first ? values.importDate : first;
@@ -371,10 +395,27 @@ export const BarnDetailView = () => {
         return found;
       },
       onSubmit: async values => {
-        const created = await importFlock(cycle.id, { ...values, name: values.name.trim(), ageAtImport: Number(values.ageAtImport),
-          quantity: Number(values.quantity), avgWeight: Number(values.avgWeight), unitPrice: Number(values.unitPrice), supplierId: Number(values.supplierId), note: values.note.trim() });
+        const payload = { ...values, name: values.name.trim(), ageAtImport: Number(values.ageAtImport),
+          quantity: Number(values.quantity), avgWeight: Number(values.avgWeight), unitPrice: Number(values.unitPrice), supplierId: values.supplierId ? Number(values.supplierId) : null, note: values.note.trim(),
+          ...(editing ? { sourceNote: editingFlock.sourceNote || null } : {}) };
+        if (editing) {
+          await updateFlock(editingFlock.id, payload);
+          return `Đã cập nhật đàn ${values.name.trim()}.`;
+        }
+        const created = await importFlock(cycle.id, payload);
         return `Đã nhập đàn ${values.name.trim()} (${num(values.quantity)} con)${created?.purchaseInvoiceCode ? ` và tạo hóa đơn nhập hàng ${created.purchaseInvoiceCode}` : ''}.`;
       },
+    });
+  };
+
+  const openDeleteFlock = flock => {
+    if (!canCorrectFlock(flock)) return;
+    setModal({
+      title: `Xóa đàn ${flock.code}`,
+      intro: `Bạn muốn xóa đàn ${flock.name} và điều chỉnh lại số con của lứa?`,
+      warning: flock.purchaseInvoiceId ? 'Hóa đơn con giống chưa thanh toán gắn với đàn cũng sẽ được xóa.' : null,
+      initial: {}, fields: [], danger: true, submitLabel: 'Xóa đàn',
+      onSubmit: async () => { await deleteFlock(flock.id); return `Đã xóa đàn ${flock.name}.`; },
     });
   };
 
@@ -788,12 +829,13 @@ export const BarnDetailView = () => {
         </Card>
 
         <Card title={`Danh sách đàn (${detail.flocks.length})`} icon={Users}
-          actions={isOwner && active && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={openImport}><PlusCircle size={15} />Nhập đàn</button>}>
+          actions={isOwner && active && <button type="button" className={`farmshift-btn farmshift-btn-mint ${styles.importButton}`} onClick={() => openImport()} disabled={importLocked} title={importLocked ? importLockMessage : undefined}><PlusCircle size={15} />Nhập đàn</button>}>
           <Tabs value={flockTab} onChange={setFlockTab} tabs={[
             { value: 'ACTIVE', label: `Đang nuôi (${detail.flocks.filter(flock => flock.status === 'ACTIVE').length})` },
             { value: 'ARCHIVED', label: `Lưu trữ (${detail.flocks.filter(flock => flock.status === 'ARCHIVED').length})` },
           ]} />
-          {flocks.length === 0 ? <Empty>{flockTab === 'ACTIVE' ? (active ? 'Lứa chưa có đàn. Bấm "Nhập đàn" để nhập con giống.' : 'Không còn đàn đang nuôi.') : 'Chưa có đàn lưu trữ.'}</Empty> :
+          {isOwner && active && importLocked && <p className={styles.importNotice}>{importLockMessage}</p>}
+          {flocks.length === 0 ? <Empty>{flockTab === 'ACTIVE' ? (active && detail.flocks.length === 0 ? 'Lứa chưa có đàn. Bấm "Nhập đàn" để nhập con giống.' : 'Không còn đàn đang nuôi.') : 'Chưa có đàn lưu trữ.'}</Empty> :
             <div className={styles.tableWrap}><table className={styles.table}>
               {/* Chỉ hiện thông tin cần xem hằng ngày; số lượng nhập, nguồn nhập, giá, hóa đơn... xem ở nút Chi tiết. */}
               <thead><tr><th>Đàn</th><th>Ngày tuổi</th><th>Tồn</th><th /></tr></thead>
@@ -804,6 +846,10 @@ export const BarnDetailView = () => {
                 <td className={styles.rowActions}>
                   <button type="button" className={styles.iconButton} title="Xem chi tiết đàn" aria-label={`Chi tiết đàn ${flock.code}`}
                     onClick={() => setModal({ type: 'flock', flock })}><Eye size={15} /></button>
+                  {canCorrectFlock(flock) && <>
+                    <button type="button" className={styles.iconButton} title="Sửa đàn" aria-label={`Sửa đàn ${flock.code}`} onClick={() => openImport(flock)}><Pencil size={15} /></button>
+                    <button type="button" className={styles.iconButton} title="Xóa đàn" aria-label={`Xóa đàn ${flock.code}`} onClick={() => openDeleteFlock(flock)}><Trash2 size={15} /></button>
+                  </>}
                   {active && flock.status === 'ACTIVE' && isOwner && (
                     <button type="button" className={styles.iconButton} title="Tách / chuyển đàn" aria-label={`Chuyển đàn ${flock.code}`} onClick={() => openTransfer(flock)}><ArrowLeftRight size={15} /></button>
                   )}</td>

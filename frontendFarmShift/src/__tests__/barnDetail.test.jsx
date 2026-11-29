@@ -39,7 +39,7 @@ vi.mock('../services/cycleDiseaseService', () => ({
   listDiseaseMedicineSources: vi.fn(),
 }));
 vi.mock('../services/cycleService', () => ({
-  getBarn: vi.fn(), listCycles: vi.fn(), startCycle: vi.fn(), getCycle: vi.fn(), getCloseCyclePreview: vi.fn(), closeCycle: vi.fn(), importFlock: vi.fn(),
+  getBarn: vi.fn(), listCycles: vi.fn(), startCycle: vi.fn(), getCycle: vi.fn(), getCloseCyclePreview: vi.fn(), closeCycle: vi.fn(), importFlock: vi.fn(), updateFlock: vi.fn(), deleteFlock: vi.fn(),
   transferFlock: vi.fn(), assignFlockProgram: vi.fn(), assignCycleProgram: vi.fn(), recordLoss: vi.fn(), recordHarvest: vi.fn(), addFeedRecord: vi.fn(), deleteFeedRecord: vi.fn(),
   addWeightSample: vi.fn(), deleteWeightSample: vi.fn(), addExpense: vi.fn(), deleteExpense: vi.fn(),
 }));
@@ -127,6 +127,8 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     cycles.getCycle.mockResolvedValue(detail());
     dailyPlan.getBarnDailyPlan.mockResolvedValue(dayPlan());
     cycles.importFlock.mockResolvedValue({});
+    cycles.updateFlock.mockResolvedValue({});
+    cycles.deleteFlock.mockResolvedValue({});
     supplierService.listSuppliers.mockResolvedValue([{ id: 6, name: 'Giống Dabaco', productTypeName: 'Con giống' }]);
     cycles.transferFlock.mockResolvedValue({});
     cycles.startCycle.mockResolvedValue({ id: 70, cycleNumber: 1 });
@@ -193,16 +195,68 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     expect(within(transfer).getByText('Không có ảnh đính kèm.')).toBeInTheDocument();
   });
 
+  it('locks flock import after three days and explains the deadline', async () => {
+    const expired = detail(); expired.flocks = expired.flocks.slice(0, 1); cycles.getCycle.mockResolvedValue(expired);
+    renderAt('/barns/2');
+    const button = await screen.findByRole('button', { name: 'Nhập đàn' });
+    expect(button).toBeDisabled();
+    expect(screen.getByText('Đã hết thời gian nhập thêm đàn.')).toBeInTheDocument();
+    fireEvent.click(button);
+    expect(screen.queryByRole('dialog', { name: 'Nhập đàn vào lứa' })).not.toBeInTheDocument();
+    expect(cycles.importFlock).not.toHaveBeenCalled();
+  });
+
+  it('allows the first import even for a cycle declared more than three days ago', async () => {
+    const empty = detail();
+    empty.flocks = [];
+    empty.metrics.firstImportDate = null;
+    empty.metrics.importDeadline = null;
+    cycles.getCycle.mockResolvedValue(empty);
+    renderAt('/barns/2');
+    const button = await screen.findByRole('button', { name: 'Nhập đàn' });
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog', { name: 'Nhập đàn vào lứa' })).toBeInTheDocument();
+  });
+
+  it('rejects a form left open until after the import deadline', async () => {
+    const recent = detail();
+    recent.metrics.firstImportDate = iso(-3);
+    recent.flocks = recent.flocks.slice(0, 1).map(f => ({ ...f, importDate: iso(-3) }));
+    cycles.getCycle.mockResolvedValue(recent);
+    renderAt('/barns/2');
+    fireEvent.click(await screen.findByRole('button', { name: 'Nhập đàn' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nhập đàn vào lứa' });
+    fireEvent.change(field(dialog, /Tên đàn/), { target: { value: 'Đàn bổ sung' } });
+    fireEvent.change(field(dialog, /Số lượng nhập/), { target: { value: '100' } });
+    fireEvent.change(field(dialog, /Giá con giống/), { target: { value: '11000' } });
+    await within(dialog).findByRole('option', { name: /Giống Dabaco/ });
+    fireEvent.change(field(dialog, /Nhà cung cấp con giống/), { target: { value: '6' } });
+    const nextDay = `${iso(1)}T12:00:00+07:00`;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(nextDay));
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu và đóng lại' }));
+      expect(within(dialog).getByText('Đã hết thời gian nhập thêm đàn.')).toBeInTheDocument();
+      expect(cycles.importFlock).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('enforces the 3-day import window and barn capacity before importing a flock', async () => {
+    const recent = detail();
+    recent.metrics.firstImportDate = iso(-3);
+    recent.metrics.importDeadline = iso(0);
+    recent.flocks = recent.flocks.slice(0, 1).map(f => ({ ...f, importDate: iso(-3) }));
+    cycles.getCycle.mockResolvedValue(recent);
     renderAt('/barns/2');
     fireEvent.click(await screen.findByRole('button', { name: 'Nhập đàn' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Chuồng còn chỗ cho 20.000 con/)).toBeInTheDocument();
     expect(within(dialog).queryByLabelText(/Chương trình nuôi/)).not.toBeInTheDocument();
     fireEvent.change(field(dialog, /Tên đàn/), { target: { value: 'MÍA XÔ' } });
-    fireEvent.change(field(dialog, /Giới tính/), { target: { value: 'MIXED' } });
-    fireEvent.change(field(dialog, /Ngày nhập/), { target: { value: iso(-13) } });
-    expect(within(dialog).getByText(/quá 3 ngày/)).toBeInTheDocument();
+    fireEvent.change(field(dialog, /Giới tính/), { target: { value: 'FEMALE' } });
+    fireEvent.change(field(dialog, /Ngày nhập/), { target: { value: iso(-7) } });
+    expect(within(dialog).getByText(/Đàn nhập sau không được cách đàn đầu tiên/)).toBeInTheDocument();
     fireEvent.change(field(dialog, /Ngày tuổi lúc nhập/), { target: { value: '3222' } });
     expect(within(dialog).getByText('Ngày tuổi lúc nhập phải là số nguyên từ 1 đến 365.')).toBeInTheDocument();
     fireEvent.change(field(dialog, /Ngày tuổi lúc nhập/), { target: { value: '10' } });
@@ -215,13 +269,13 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu và đóng lại' }));
     expect(cycles.importFlock).not.toHaveBeenCalled();
 
-    fireEvent.change(field(dialog, /Ngày nhập/), { target: { value: iso(-14) } });
+    fireEvent.change(field(dialog, /Ngày nhập/), { target: { value: iso(0) } });
     fireEvent.change(field(dialog, /Ngày tuổi lúc nhập/), { target: { value: '1' } });
     fireEvent.change(field(dialog, /Số lượng nhập/), { target: { value: '5000' } });
     expect(within(dialog).queryByText('Ngày tuổi lúc nhập phải là số nguyên từ 1 đến 365.')).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu và đóng lại' }));
     await waitFor(() => expect(cycles.importFlock).toHaveBeenCalledWith(20, {
-      name: 'MÍA XÔ', gender: 'MIXED', importDate: iso(-14), ageAtImport: 1, quantity: 5000, avgWeight: 0.04, unitPrice: 11000,
+      name: 'MÍA XÔ', gender: 'FEMALE', importDate: iso(0), ageAtImport: 1, quantity: 5000, avgWeight: 0.04, unitPrice: 11000,
       supplierId: 6, paymentStatus: 'Trả sau', note: '',
     }));
     expect(mocks.showToast).toHaveBeenCalledWith('Đã nhập đàn MÍA XÔ (5.000 con).', 'success');
@@ -601,4 +655,116 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     const bar = await screen.findByTestId('routine-tasks-bar');
     expect(within(bar).getByRole('button', { name: 'Xong Kiểm tra nguồn nước uống' })).toBeInTheDocument();
   });
+  it.each([['MALE', 'FEMALE'], ['FEMALE', 'MALE']])('only offers the opposite type after %s was imported', async (existing, permitted) => {
+    const current = detail();
+    current.flocks = [{ ...current.flocks[0], gender: existing, importDate: iso(-1) }];
+    current.metrics.firstImportDate = iso(-1);
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    fireEvent.click(await screen.findByRole('button', { name: 'Nhập đàn' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nhập đàn vào lứa' });
+    const select = field(dialog, /Giới tính/);
+    expect(select).toHaveValue(permitted);
+    for (const option of within(select).getAllByRole('option')) {
+      expect(option.disabled).toBe(option.value !== permitted);
+    }
+    // Invalid direct DOM changes are still rejected before sending an API request.
+    fireEvent.change(select, { target: { value: existing } });
+    expect(within(dialog).getByText(/Loại đàn đã có hoặc không thể nhập chung/)).toBeInTheDocument();
+    expect(cycles.importFlock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [['MIXED'], /Lứa đã có đàn Xô/],
+    [['MALE', 'FEMALE'], /Lứa đã đủ đàn Trống và Mái/],
+    [['MALE', 'MALE'], /Lứa đang có các đàn trùng loại/],
+    [['MIXED', 'FEMALE'], /Lứa đang có các đàn trùng loại/],
+  ])('locks import for the existing gender combination %j', async (genders, message) => {
+    const current = detail();
+    current.flocks = genders.map((gender, index) => ({ ...current.flocks[0], id: 4 + index, code: `H${index}`, gender, importDate: iso(-1), status: genders.length === 1 || index ? 'ARCHIVED' : 'ACTIVE', quantity: genders.length === 1 || index ? 0 : current.flocks[0].quantity }));
+    current.metrics.firstImportDate = iso(-1);
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    const button = await screen.findByRole('button', { name: 'Nhập đàn' });
+    expect(button).toBeDisabled();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    if (genders.length === 1) {
+      expect(screen.getByText('Không còn đàn đang nuôi.')).toBeInTheDocument();
+      expect(screen.queryByText(/Lứa chưa có đàn/)).not.toBeInTheDocument();
+    }
+    fireEvent.click(button);
+    expect(screen.queryByRole('dialog', { name: 'Nhập đàn vào lứa' })).not.toBeInTheDocument();
+  });
+
+  it('allows all three types before the first flock is imported', async () => {
+    const current = detail(); current.flocks = []; current.metrics.firstImportDate = null;
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    fireEvent.click(await screen.findByRole('button', { name: 'Nhập đàn' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nhập đàn vào lứa' });
+    expect(within(field(dialog, /Giới tính/)).getAllByRole('option').every(option => !option.disabled)).toBe(true);
+  });
+
+  it('edits a pristine flock before a program is attached, including after the import deadline', async () => {
+    const current = detail(); current.programs = [];
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa đàn H0004' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sửa đàn H0004' });
+    expect(field(dialog, /Tên đàn/)).toHaveValue('MÍA-DABACO TRỐNG');
+    expect(within(field(dialog, /Giới tính/)).getByRole('option', { name: 'Mái' })).toBeDisabled();
+    fireEvent.change(field(dialog, /Số lượng nhập/), { target: { value: '15000' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu và đóng lại' }));
+    await waitFor(() => expect(cycles.updateFlock).toHaveBeenCalledWith(4, expect.objectContaining({ gender: 'MALE', quantity: 15000, importDate: START, supplierId: null })));
+    expect(cycles.importFlock).not.toHaveBeenCalled();
+  });
+
+  it('allows changing a duplicate legacy male flock to the missing female type', async () => {
+    const current = detail(); current.programs = [];
+    current.flocks = current.flocks.map(f => ({ ...f, gender: 'MALE' }));
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa đàn H0004' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sửa đàn H0004' });
+    fireEvent.change(field(dialog, /Giới tính/), { target: { value: 'FEMALE' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu và đóng lại' }));
+    await waitFor(() => expect(cycles.updateFlock).toHaveBeenCalledWith(4, expect.objectContaining({ gender: 'FEMALE' })));
+  });
+
+  it('confirms deleting an unprogrammed flock and exposes a server blocker when needed', async () => {
+    const current = detail(); current.programs = [];
+    current.flocks[0].purchaseInvoiceId = 31;
+    cycles.getCycle.mockResolvedValue(current);
+    cycles.deleteFlock.mockRejectedValueOnce({ response: { data: { message: 'Hóa đơn con giống đã thanh toán, không thể xóa đàn.' } } });
+    renderAt('/barns/2');
+    fireEvent.click(await screen.findByRole('button', { name: 'Xóa đàn H0004' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Xóa đàn H0004' });
+    expect(within(dialog).getByText(/Hóa đơn con giống chưa thanh toán/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xóa đàn' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Hóa đơn con giống đã thanh toán');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xóa đàn' }));
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith('Đã xóa đàn MÍA-DABACO TRỐNG.', 'success'));
+    expect(cycles.deleteFlock).toHaveBeenCalledWith(4);
+  });
+
+  it.each(['cycle', 'anotherFlock'])('hides all edit/delete controls after a program is assigned through %s', async source => {
+    const current = detail();
+    if (source === 'anotherFlock') { current.programs = []; current.flocks[1].programId = 9; }
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    await screen.findByRole('button', { name: 'Chi tiết đàn H0004' });
+    expect(screen.queryByRole('button', { name: /^Sửa đàn/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Xóa đàn/ })).not.toBeInTheDocument();
+  });
+
+  it('hides correction controls for transferred flocks or flocks whose headcount changed', async () => {
+    const current = detail(); current.programs = [];
+    current.flocks[0].quantity = 19000; current.flocks[1].sourceType = 'TRANSFER';
+    cycles.getCycle.mockResolvedValue(current);
+    renderAt('/barns/2');
+    await screen.findByRole('button', { name: 'Chi tiết đàn H0004' });
+    expect(screen.queryByRole('button', { name: /^Sửa đàn/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Xóa đàn/ })).not.toBeInTheDocument();
+  });
+
 });

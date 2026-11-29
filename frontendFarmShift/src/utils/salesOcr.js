@@ -18,13 +18,12 @@ const positiveText = value => typeof value === 'number' && Number.isFinite(value
 const grams = value => positiveText(value) && Number.isSafeInteger(Math.round(value * 1000))
   && Math.abs(value * 1000 - Math.round(value * 1000)) < 0.000001 ? Math.round(value * 1000) : null;
 
-export function buildOcrSalesLines(draft, flocks = []) {
-  const base = { flockId: '', quantity: countText(draft.quantity), totalWeight: positiveText(draft.totalWeight),
+export function buildOcrSalesLines(draft) {
+  const base = { flockId: '', gender: '', quantity: countText(draft.quantity), totalWeight: positiveText(draft.totalWeight),
     unitPrice: positiveText(draft.unitPrice) ? String(Math.round(draft.unitPrice)) : '',
     maleQuantity: '', femaleQuantity: '', ocrGender: null, ocrCodes: [] };
   const sourceLine = (gender, quantity, weight, codes = []) => {
-    const matching = flocks.filter(flock => flock.status === 'ACTIVE' && flock.gender === gender && flock.quantity > 0);
-    return { ...base, flockId: matching.length === 1 && matching[0].quantity >= quantity ? String(matching[0].id) : '',
+    return { ...base, flockId: '', gender,
       quantity: String(quantity), totalWeight: weight == null ? '' : String(weight / 1000),
       maleQuantity: gender === 'MALE' ? String(quantity) : '0', femaleQuantity: gender === 'FEMALE' ? String(quantity) : '0',
       ocrGender: gender, ocrCodes: codes, ocrNeedsWeight: weight == null };

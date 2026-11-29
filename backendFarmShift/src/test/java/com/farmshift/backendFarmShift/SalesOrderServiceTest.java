@@ -78,11 +78,12 @@ class SalesOrderServiceTest {
   assertEquals(List.of(1223, 1231, 546), f.birds.stream().map(Flock::getQuantity).toList());
   verify(f.movements, never()).save(any()); verify(f.flocks, never()).save(any());
  }
- @Test void wholeCycleAndSpecificLineShareTheSameStockPlan() {
+ @Test void genderGroupAndSpecificLineShareTheSameStockPlan() {
   var f = new HarvestFixture();
-  assertThrows(BadRequestException.class, () -> f.service.create(f.lines(line(null, 1200, "2400", "60000"), line(1L, 24, "48", "70000"))));
+  var group = new SalesOrderLine(null, null, 1200, new BigDecimal("2400"), new BigDecimal("60000"), null, null, FlockGender.MALE);
+  assertThrows(BadRequestException.class, () -> f.service.create(f.lines(group, line(1L, 24, "48", "70000"))));
   verify(f.movements, never()).save(any());
-  var order = f.service.create(f.lines(line(null, 1200, "2400", "60000"), line(1L, 23, "46", "70000")));
+  var order = f.service.create(f.lines(group, line(1L, 23, "46", "70000")));
   assertEquals(1223, order.getQuantity()); assertEquals(List.of(0, 1231, 546), f.birds.stream().map(Flock::getQuantity).toList());
  }
  @Test void updatingMultipleLinesReturnsEveryAllocationThenAppliesNewLines() {

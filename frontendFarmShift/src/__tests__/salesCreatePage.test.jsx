@@ -40,19 +40,19 @@ const multiFlocks = [
   { id: 12, code: 'H0012', name: 'Gà mái', quantity: 931, status: 'ACTIVE', gender: 'FEMALE' },
   { id: 13, code: 'H0013', name: 'Gà xô', quantity: 546, status: 'ACTIVE', gender: 'MIXED' },
 ];
-async function openMultiLineSale() {
-  getCycle.mockResolvedValue({ metrics: { currentQuantity: 1900 }, flocks: multiFlocks });
+async function openMultiLineSale(flocks = multiFlocks) {
+  getCycle.mockResolvedValue({ metrics: { currentQuantity: flocks.reduce((sum, flock) => sum + flock.quantity, 0) }, flocks });
   render(<MemoryRouter initialEntries={['/sales?tab=create']}><SalesView /></MemoryRouter>);
   const option = await screen.findByRole('option', { name: 'Khu A - Chuồng A - L000002' });
   fireEvent.change(option.closest('select'), { target: { value: '2' } });
-  await screen.findByRole('option', { name: /Gà mái/ });
+  await screen.findByRole('option', { name: /^Mái \(Còn/ });
   fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: 'Khách nhiều đàn' } });
   fireEvent.change(screen.getByLabelText(/Số điện thoại/), { target: { value: '0912345678' } });
   fireEvent.change(screen.getByLabelText(/Địa chỉ/), { target: { value: 'Hà Nội' } });
 }
 function fillSalesLine(index, flockId, quantity, weight, price) {
   const row = within(screen.getByRole('group', { name: `Dòng xuất bán ${index}` }));
-  fireEvent.change(row.getByLabelText('Đàn xuất bán'), { target: { value: flockId } });
+  fireEvent.change(row.getByLabelText('Đàn xuất bán'), { target: { value: [...row.getByLabelText('Đàn xuất bán').options].some(option => option.value === flockId) ? flockId : ({ 11: 'gender:MALE', 12: 'gender:FEMALE', 13: 'gender:MIXED' }[flockId] || flockId) } });
   fireEvent.change(row.getByPlaceholderText('VD: 1000'), { target: { value: String(quantity) } });
   fireEvent.change(row.getByPlaceholderText('VD: 2150'), { target: { value: String(weight) } });
   fireEvent.change(row.getByPlaceholderText('VD: 78.000'), { target: { value: String(price) } });
@@ -66,8 +66,8 @@ it('saves male and female lines as one order with separate weights and prices', 
   expect(screen.getByRole('group', { name: 'Dòng xuất bán 2' })).toHaveTextContent('17.500.000 đ');
   fireEvent.click(screen.getByRole('button', { name: 'Lưu đơn bán' }));
   await waitFor(() => expect(createSalesOrder).toHaveBeenCalledWith(expect.objectContaining({ quantity: 300, totalWeight: 550, flockId: null,
-    items: [expect.objectContaining({ flockId: 11, quantity: 100, totalWeight: 200, unitPrice: 60000 }),
-      expect.objectContaining({ flockId: 12, quantity: 200, totalWeight: 350, unitPrice: 50000 })] })));
+    items: [expect.objectContaining({ flockId: null, gender: 'MALE', quantity: 100, totalWeight: 200, unitPrice: 60000 }),
+      expect.objectContaining({ flockId: null, gender: 'FEMALE', quantity: 200, totalWeight: 350, unitPrice: 50000 })] })));
 });
 it('fills all from the remaining flock stock after reserving other lines and can remove the first line', async () => {
   await openMultiLineSale(); fillSalesLine(1, '11', 100, 200, 60000);
@@ -195,10 +195,10 @@ it('reviews OCR in a purchase-style draft dialog with two gender lines and no du
   expect(dialog).toHaveTextContent('chỉ là bản nháp');
   const first = within(within(dialog).getByRole('group', { name: 'Dòng xuất bán 1' }));
   const second = within(within(dialog).getByRole('group', { name: 'Dòng xuất bán 2' }));
-  expect(first.getByLabelText('Đàn xuất bán')).toHaveValue('11');
+  expect(first.getByLabelText('Đàn xuất bán')).toHaveValue('gender:MALE');
   expect(first.getByPlaceholderText('VD: 1000')).toHaveValue(300);
   expect(first.getByPlaceholderText('VD: 2150')).toHaveValue(560);
-  expect(second.getByLabelText('Đàn xuất bán')).toHaveValue('12');
+  expect(second.getByLabelText('Đàn xuất bán')).toHaveValue('gender:FEMALE');
   expect(second.getByPlaceholderText('VD: 1000')).toHaveValue(300);
   expect(second.getByPlaceholderText('VD: 2150')).toHaveValue(520);
   expect(screen.queryByLabelText('Số con trống')).not.toBeInTheDocument();
@@ -209,8 +209,8 @@ it('reviews OCR in a purchase-style draft dialog with two gender lines and no du
   expect(confirmWeightSlip).not.toHaveBeenCalled();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận và lưu đơn bán' }));
   await waitFor(() => expect(confirmWeightSlip).toHaveBeenCalledWith(expect.objectContaining({ quantity: 600, totalWeight: 1080,
-    items: [expect.objectContaining({ flockId: 11, quantity: 300, totalWeight: 560, maleQuantity: 300, femaleQuantity: 0 }),
-      expect.objectContaining({ flockId: 12, quantity: 300, totalWeight: 520, maleQuantity: 0, femaleQuantity: 300 })] }), expect.any(File)));
+    items: [expect.objectContaining({ flockId: null, gender: 'MALE', quantity: 300, totalWeight: 560, maleQuantity: 300, femaleQuantity: 0 }),
+      expect.objectContaining({ flockId: null, gender: 'FEMALE', quantity: 300, totalWeight: 520, maleQuantity: 0, femaleQuantity: 300 })] }), expect.any(File)));
 });
 it('edits a proven single-sex OCR line without leaving stale hidden headcounts', async () => {
   extractWeightSlip.mockResolvedValue(groupedSlip);
@@ -273,10 +273,10 @@ it('blocks unclear sex counts until a specific mixed flock is explicitly selecte
   fireEvent.click(screen.getByRole('button', { name: 'Xác nhận và lưu đơn bán' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa xác định đủ số trống/mái');
   expect(confirmWeightSlip).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText('Đàn xuất bán'), { target: { value: '13' } });
+  fireEvent.change(screen.getByLabelText('Đàn xuất bán'), { target: { value: 'gender:MIXED' } });
   fireEvent.change(screen.getByPlaceholderText('VD: 1000'), { target: { value: '100' } });
   fireEvent.click(screen.getByRole('button', { name: 'Xác nhận và lưu đơn bán' }));
-  await waitFor(() => expect(confirmWeightSlip).toHaveBeenCalledWith(expect.objectContaining({ flockId: 13,
+  await waitFor(() => expect(confirmWeightSlip).toHaveBeenCalledWith(expect.objectContaining({ flockId: null, items: [expect.objectContaining({ gender: 'MIXED' })],
     maleQuantity: null, femaleQuantity: null }), expect.any(File)));
   await screen.findByText('BH-MIXED');
 });
@@ -298,8 +298,8 @@ it('does not silently replace OCR gender counts when the user changes the select
   await uploadSlip(); await screen.findByDisplayValue('OCR Buyer');
   const first = within(screen.getByRole('group', { name: 'Dòng xuất bán 1' }));
   const second = within(screen.getByRole('group', { name: 'Dòng xuất bán 2' }));
-  await first.findByRole('option', { name: /MÍA MÁI/ });
-  fireEvent.change(first.getByLabelText('Đàn xuất bán'), { target: { value: '12' } });
+  await first.findByRole('option', { name: /Cả lứa · Mái/ });
+  fireEvent.change(first.getByLabelText('Đàn xuất bán'), { target: { value: 'gender:FEMALE' } });
   fireEvent.change(first.getByPlaceholderText('VD: 1000'), { target: { value: '100' } });
   fireEvent.change(first.getByPlaceholderText('VD: 2150'), { target: { value: '100' } });
   fireEvent.change(second.getByPlaceholderText('VD: 2150'), { target: { value: '150' } });
@@ -406,18 +406,17 @@ it('resolves headcount from BarnDto.currentQuantity for cycle option label and T
 
 it('selects a flock, fills its stock and saves manually without a weight slip', async () => {
   getCycle.mockResolvedValueOnce({ metrics: { currentQuantity: 3000 }, flocks: [
-    { id: 11, code: 'H0011', name: 'MIA TRONG', quantity: 1223, status: 'ACTIVE' },
-    { id: 12, code: 'H0012', name: 'MIA MAI', quantity: 1231, status: 'ACTIVE' },
-    { id: 13, code: 'H0013', name: 'MIA XO', quantity: 546, status: 'ACTIVE' },
+    { id: 11, code: 'H0011', name: 'MIA TRONG', quantity: 1223, status: 'ACTIVE', gender: 'MALE' },
+    { id: 12, code: 'H0012', name: 'MIA MAI', quantity: 1231, status: 'ACTIVE', gender: 'FEMALE' },
+    { id: 13, code: 'H0013', name: 'MIA XO', quantity: 546, status: 'ACTIVE', gender: 'MIXED' },
   ] });
   render(<MemoryRouter initialEntries={['/sales?tab=create']}><SalesView /></MemoryRouter>);
   const form = await screen.findByRole('region', { name: 'Tạo đơn bán hàng' });
   await within(form).findByRole('option', { name: 'Khu A - Chuồng A - L000002' });
   fireEvent.change(within(form).getAllByRole('combobox')[0], { target: { value: '2' } });
-  await screen.findByRole('option', { name: /MIA MAI/ });
-  fireEvent.click(within(form).getByRole('button', { name: 'Tất cả' }));
-  expect(within(form).getByPlaceholderText('VD: 1000')).toHaveValue(3000);
-  fireEvent.change(screen.getByLabelText('Đàn xuất bán'), { target: { value: '12' } });
+  await screen.findByRole('option', { name: /^Mái \(Còn/ });
+  expect(within(form).queryByRole('button', { name: 'Tất cả' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Đàn xuất bán'), { target: { value: 'gender:FEMALE' } });
   fireEvent.click(within(form).getByRole('button', { name: 'Tất cả' }));
   expect(within(form).getByPlaceholderText('VD: 1000')).toHaveValue(1231);
   fireEvent.change(within(form).getAllByRole('textbox')[0], { target: { value: 'Khách bắt lẻ' } });
@@ -427,7 +426,57 @@ it('selects a flock, fills its stock and saves manually without a weight slip', 
   fireEvent.change(within(form).getByPlaceholderText('VD: 78.000'), { target: { value: '50000' } });
   await waitFor(() => expect(within(form).getByRole('button', { name: 'Lưu đơn bán' })).toBeEnabled());
   fireEvent.click(within(form).getByRole('button', { name: 'Lưu đơn bán' }));
-  await waitFor(() => expect(createSalesOrder).toHaveBeenCalledWith(expect.objectContaining({ cycleId: 2, flockId: 12,
+  await waitFor(() => expect(createSalesOrder).toHaveBeenCalledWith(expect.objectContaining({ cycleId: 2, flockId: null, items: [expect.objectContaining({ gender: 'FEMALE' })],
     quantity: 1231, totalWeight: 2462, unitPrice: 50000 })));
   expect(confirmWeightSlip).not.toHaveBeenCalled();
+});
+
+it('combines multiple male flocks into one clearly labelled stock choice', async () => {
+  await openMultiLineSale([...multiFlocks, { id: 14, code: 'H0014', name: 'Đàn bổ sung', gender: 'MALE', quantity: 100, status: 'ACTIVE' }]);
+  const select=screen.getByLabelText('Đàn xuất bán');
+  expect(within(select).getByRole('option', { name: 'Trống (Còn 523 con)' })).toBeInTheDocument();
+  expect(within(select).getByRole('option', { name: 'Mái (Còn 931 con)' })).toBeInTheDocument();
+  expect(within(select).queryByRole('option', { name: /Cả lứa/ })).not.toBeInTheDocument();
+  fillSalesLine(1, 'gender:MALE', 1, 1046, 60000);
+  fireEvent.click(screen.getByRole('button', { name: 'Tất cả' }));
+  expect(screen.getByPlaceholderText('VD: 1000')).toHaveValue(523);
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu đơn bán' }));
+  await waitFor(()=>expect(createSalesOrder).toHaveBeenCalledWith(expect.objectContaining({
+    items:[expect.objectContaining({flockId:null,gender:'MALE',quantity:523})],
+  })));
+});
+
+it.each([['MALE','Trống'],['FEMALE','Mái'],['MIXED','Xô']])('allows the entire cycle when only %s stock remains', async (gender,label) => {
+  getCycle.mockResolvedValue({metrics:{currentQuantity:500},flocks:[
+    {id:11,gender,quantity:400,status:'ACTIVE'}, {id:12,gender,quantity:100,status:'ACTIVE'},
+  ]});
+  render(<MemoryRouter initialEntries={['/sales?tab=create']}><SalesView /></MemoryRouter>);
+  const option=await screen.findByRole('option',{name:'Khu A - Chuồng A - L000002'});
+  fireEvent.change(option.closest('select'),{target:{value:'2'}});
+  expect(await screen.findByRole('option',{name:`Cả lứa · ${label} (Còn 500 con)`})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Tất cả'}));
+  expect(screen.getByPlaceholderText('VD: 1000')).toHaveValue(500);
+});
+
+it('restores grouped quantities including depleted flocks when editing', async () => {
+  const saved={id:'group-edit',code:'BH-GROUP-EDIT',customer:'Khách sửa nhóm',phone:'0912345678',address:'Hà Nội',
+    date:'2026-11-29',flock:'Khu A - Chuồng A - L000002',cycleId:2,quantity:500,totalWeight:1000,unitPrice:60000,totalAmount:60000000,paidAmount:60000000,
+    items:[{flockId:null,gender:'MALE',quantity:500,totalWeight:1000,unitPrice:60000,maleQuantity:500,femaleQuantity:0}]};
+  listSalesOrders.mockResolvedValueOnce([saved]);
+  getCycle.mockResolvedValue({metrics:{currentQuantity:203},flocks:[
+    {id:11,name:'Trống cũ',gender:'MALE',quantity:0,status:'ARCHIVED'},
+    {id:14,name:'Trống mới',gender:'MALE',quantity:123,status:'ACTIVE'},
+    {id:12,name:'Mái',gender:'FEMALE',quantity:80,status:'ACTIVE'},
+  ]});
+  updateSalesOrder.mockImplementation(async (_id,body)=>({...body,code:saved.code}));
+  render(<MemoryRouter initialEntries={['/sales?tab=orders']}><SalesView /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button',{name:`Sửa hóa đơn ${saved.code}`}));
+  const dialog=await screen.findByRole('dialog');
+  await within(dialog).findByRole('option',{name:'Trống (Còn 623 con)'});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Tất cả'}));
+  expect(within(dialog).getByPlaceholderText('VD: 1000')).toHaveValue(623);
+  fireEvent.click(within(dialog).getByRole('button',{name:'Lưu thay đổi'}));
+  await waitFor(()=>expect(updateSalesOrder).toHaveBeenCalledWith(saved.id,expect.objectContaining({
+    items:[expect.objectContaining({flockId:null,gender:'MALE',quantity:623})],
+  })));
 });

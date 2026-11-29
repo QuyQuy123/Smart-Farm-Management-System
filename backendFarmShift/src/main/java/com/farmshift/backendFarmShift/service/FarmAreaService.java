@@ -131,7 +131,18 @@ public class FarmAreaService {
     }
 
     private FarmAreaResponse save(FarmArea area, FarmAreaRequest request) {
+        if (request.name() == null || request.name().isBlank()) {
+            throw new BadRequestException("Vui lòng nhập tên khu nuôi.", "MSG07");
+        }
         String name = normalizeName(request.name());
+        if (name.length() > 150) {
+            throw new BadRequestException("Tên khu nuôi không quá 150 ký tự.", "MSG07");
+        }
+        boolean usesDefaultWarehouses = (request.warehouseIds() == null || request.warehouseIds().isEmpty())
+                && request.warehouseId() == null;
+        if (usesDefaultWarehouses && AreaWarehouseService.name(name, AreaWarehouseService.MEDICINE).length() > 150) {
+            throw new BadRequestException("Tên khu nuôi quá dài để tạo kho tự động. Phần tên sau chữ Khu không quá 140 ký tự; vui lòng rút ngắn tên hoặc chọn kho có sẵn.", "MSG07");
+        }
         String key = name.toLowerCase(Locale.ROOT);
         boolean duplicate = area.getId() == null ? repository.existsByNameKey(key)
                 : repository.existsByNameKeyAndIdNot(key, area.getId());
@@ -142,52 +153,61 @@ public class FarmAreaService {
         area.setAnimalMetrics(String.join(",", metrics(request.animalMetrics(), ANIMAL_METRICS, "vật nuôi")));
         area.setDescription(request.description() == null ? "" : request.description().strip());
         boolean created = area.getId() == null;
+        FarmArea saved;
         try {
-            FarmArea saved = repository.saveAndFlush(area);
-
-            List<Long> selectedWarehouseIds = new ArrayList<>();
-            if (request.warehouseIds() != null && !request.warehouseIds().isEmpty()) {
-                selectedWarehouseIds.addAll(request.warehouseIds());
-            } else if (request.warehouseId() != null) {
-                selectedWarehouseIds.add(request.warehouseId());
-            }
-
-            if (request.warehouseIds() != null || request.warehouseId() != null) {
-                List<com.farmshift.backendFarmShift.entity.WarehouseCategory> oldLinked = warehouseCategoryRepository.findAllByArea_Id(saved.getId());
-                for (com.farmshift.backendFarmShift.entity.WarehouseCategory old : oldLinked) {
-                    if (!selectedWarehouseIds.contains(old.getId())) {
-                        if (old.getArea() != null && old.getArea().getId().equals(saved.getId())) {
-                            old.setArea(null);
-                            warehouseCategoryRepository.save(old);
-                        }
-                        saved.getWarehouses().remove(old);
-                    }
-                }
-                List<com.farmshift.backendFarmShift.entity.WarehouseCategory> chosen = warehouseCategoryRepository.findAllById(selectedWarehouseIds);
-                if (saved.getWarehouses() == null) {
-                    saved.setWarehouses(new ArrayList<>());
-                }
-                saved.getWarehouses().clear();
-                saved.getWarehouses().addAll(chosen);
-                saved = repository.saveAndFlush(saved);
-                if (selectedWarehouseIds.isEmpty()) {
-                    // An explicit empty list requests the default dedicated feed and medicine warehouses.
-                    areaWarehouses.ensure(saved);
-                }
-            } else {
-                // Mặc định: Mỗi khu có kho cám và kho thuốc riêng; đổi tên khu thì đổi tên kho theo.
-                if (created || saved.getWarehouses() == null || saved.getWarehouses().isEmpty()) {
-                    areaWarehouses.ensure(saved);
-                } else {
-                    areaWarehouses.rename(saved);
-                }
-            }
-            FarmAreaResponse res = response(saved, summaries().get(saved.getId()));
-            if (speechNormalizer != null) speechNormalizer.evictLexiconCache();
-            return res;
+            saved = repository.saveAndFlush(area);
         } catch (DataIntegrityViolationException exception) {
-            throw duplicateName();
+            // Only a unique violation from saving the area represents a duplicate area name.
+            Throwable cause = exception;
+            while (cause != null) {
+                if (cause instanceof java.sql.SQLException sql && "23505".equals(sql.getSQLState())) {
+                    throw duplicateName();
+                }
+                cause = cause.getCause();
+            }
+            throw exception;
         }
+
+        List<Long> selectedWarehouseIds = new ArrayList<>();
+        if (request.warehouseIds() != null && !request.warehouseIds().isEmpty()) {
+            selectedWarehouseIds.addAll(request.warehouseIds());
+        } else if (request.warehouseId() != null) {
+            selectedWarehouseIds.add(request.warehouseId());
+        }
+
+        if (request.warehouseIds() != null || request.warehouseId() != null) {
+            List<com.farmshift.backendFarmShift.entity.WarehouseCategory> oldLinked = warehouseCategoryRepository.findAllByArea_Id(saved.getId());
+            for (com.farmshift.backendFarmShift.entity.WarehouseCategory old : oldLinked) {
+                if (!selectedWarehouseIds.contains(old.getId())) {
+                    if (old.getArea() != null && old.getArea().getId().equals(saved.getId())) {
+                        old.setArea(null);
+                        warehouseCategoryRepository.save(old);
+                    }
+                    saved.getWarehouses().remove(old);
+                }
+            }
+            List<com.farmshift.backendFarmShift.entity.WarehouseCategory> chosen = warehouseCategoryRepository.findAllById(selectedWarehouseIds);
+            if (saved.getWarehouses() == null) {
+                saved.setWarehouses(new ArrayList<>());
+            }
+            saved.getWarehouses().clear();
+            saved.getWarehouses().addAll(chosen);
+            saved = repository.saveAndFlush(saved);
+            if (selectedWarehouseIds.isEmpty()) {
+                // An explicit empty list requests the default dedicated feed and medicine warehouses.
+                areaWarehouses.ensure(saved);
+            }
+        } else {
+            // Mặc định: Mỗi khu có kho cám và kho thuốc riêng; đổi tên khu thì đổi tên kho theo.
+            if (created || saved.getWarehouses() == null || saved.getWarehouses().isEmpty()) {
+                areaWarehouses.ensure(saved);
+            } else {
+                areaWarehouses.rename(saved);
+            }
+        }
+        FarmAreaResponse res = response(saved, summaries().get(saved.getId()));
+        if (speechNormalizer != null) speechNormalizer.evictLexiconCache();
+        return res;
     }
 
     /** Validates the selected metric codes and returns them de-duplicated in display order. */

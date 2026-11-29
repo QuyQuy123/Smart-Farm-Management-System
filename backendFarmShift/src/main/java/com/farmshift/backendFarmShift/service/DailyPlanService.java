@@ -99,7 +99,6 @@ public class DailyPlanService {
 
     public List<BarnDayPlan> farm(LocalDate date, boolean canSeeFinance, String workerEmail, boolean resolveStock) {
         LocalDate day = date == null ? today() : date;
-        if (day.isAfter(today())) throw new BadRequestException("Chỉ xem được phiếu việc đến hôm nay.", "DAILY_PLAN_FUTURE");
         PlanBatchContext ctx = loadPlanBatchContext(day, day, day, workerEmail, resolveStock, true);
         return buildPlansForDay(ctx, day, canSeeFinance, resolveStock);
     }
@@ -268,7 +267,7 @@ public class DailyPlanService {
         FarmingCycle cycle = cycleService.find(cycleId);
         LocalDate day = date == null ? (cycle.getEndDate() != null ? cycle.getEndDate() : today()) : date;
         LocalDate last = cycle.getEndDate() != null ? cycle.getEndDate() : today();
-        if (day.isBefore(cycle.getStartDate()) || day.isAfter(last)) {
+        if (day.isBefore(cycle.getStartDate()) || (cycle.getEndDate() != null && day.isAfter(last))) {
             throw new BadRequestException("Ngày xem phiếu việc phải từ " + format(cycle.getStartDate()) + " đến " + format(last) + ".", "CYCLE_DATE_OUT_OF_RANGE");
         }
         return response(cycle, day, compute(cycle, day, workerEmail), canSeeFinance, workerEmail);

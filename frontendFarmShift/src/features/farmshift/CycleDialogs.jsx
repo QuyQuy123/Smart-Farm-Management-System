@@ -81,7 +81,7 @@ export function FormDialog({ title, intro, warning, fields: allFields, initial, 
       'aria-invalid': Boolean(errors[field.key]), 'aria-describedby': errors[field.key] ? `${id}-error` : field.hint ? `${id}-hint` : undefined,
     };
     if (field.render) return field.render(common, value => set(field.key, value));
-    if (field.type === 'select') return <select {...common}>{optionsOf(field, values).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>;
+    if (field.type === 'select') return <select {...common}>{optionsOf(field, values).map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}</select>;
     if (field.type === 'textarea') return <textarea {...common} rows={3} maxLength={1000} placeholder={field.placeholder} />;
     if (field.type === 'currency' || field.key === 'unitPrice' || field.key === 'amount' || field.key === 'price') {
       const { className, ...rest } = common;

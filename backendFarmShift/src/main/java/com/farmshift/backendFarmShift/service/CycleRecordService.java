@@ -50,7 +50,7 @@ public class CycleRecordService {
     }
 
     public Long addFeed(Long cycleId, FeedRecordRequest request, String user) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.recordDate(), "Ngày cho ăn");
         FeedRecord record = new FeedRecord();
         record.setCycle(cycle);
@@ -64,14 +64,14 @@ public class CycleRecordService {
     }
 
     public void deleteFeed(Long cycleId, Long id) {
-        cycleService.requireActive(cycleId);
+        cycleService.requireActiveForBarnWrite(cycleId);
         if (taskLogRepository.existsByFeedRecordId(id)) throw fromDailyPlan("Nhật ký cám");
         feedRepository.delete(feedRepository.findByIdAndCycleId(id, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhật ký cám.")));
     }
 
     public Long addWeight(Long cycleId, WeightSampleRequest request, String user) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.sampleDate(), "Ngày cân");
         WeightSample sample = new WeightSample();
         sample.setCycle(cycle);
@@ -84,13 +84,13 @@ public class CycleRecordService {
     }
 
     public void deleteWeight(Long cycleId, Long id) {
-        cycleService.requireActive(cycleId);
+        cycleService.requireActiveForBarnWrite(cycleId);
         weightRepository.delete(weightRepository.findByIdAndCycleId(id, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lần cân mẫu.")));
     }
 
     public Long addExpense(Long cycleId, CycleExpenseRequest request, String user) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.expenseDate(), "Ngày chi");
         CycleExpense expense = new CycleExpense();
         expense.setCycle(cycle);
@@ -104,7 +104,7 @@ public class CycleRecordService {
     }
 
     public void deleteExpense(Long cycleId, Long id) {
-        cycleService.requireActive(cycleId);
+        cycleService.requireActiveForBarnWrite(cycleId);
         if (taskLogRepository.existsByExpenseId(id)) throw fromDailyPlan("Khoản chi");
         if (internalStockVoucherRepository != null && internalStockVoucherRepository.existsByExpense_Id(id)) {
             throw new BadRequestException("Khoản chi này được tạo từ phiếu xuất kho nội bộ. Vui lòng hủy tại màn hình Xuất nhập nội bộ.", "EXPENSE_FROM_INTERNAL_VOUCHER");

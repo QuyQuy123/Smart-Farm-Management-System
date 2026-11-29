@@ -27,6 +27,64 @@ class SalesInvoiceIntegrationTest {
  @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
 
  @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
+ void groupedGenderLinesAllocateAcrossMatchingFlocksAndRemainEditable() throws Exception {
+  var cycle = salesCycle();
+  var birds = em.createQuery("select f from Flock f where f.cycle.id=:id order by f.id", com.farmshift.backendFarmShift.entity.Flock.class)
+    .setParameter("id",cycle.getId()).getResultList();
+  birds.get(0).setGender(com.farmshift.backendFarmShift.entity.FlockGender.MALE);
+  birds.get(1).setGender(com.farmshift.backendFarmShift.entity.FlockGender.MALE);
+  birds.get(2).setGender(com.farmshift.backendFarmShift.entity.FlockGender.FEMALE);
+  em.flush();
+  String id=UUID.randomUUID().toString();
+  var request = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.valueToTree(harvestRequest(id,cycle.getId(),2000));
+  request.set("items",mapper.valueToTree(java.util.List.of(
+    Map.of("gender","MALE","quantity",1800,"totalWeight","3600.125","unitPrice",60000),
+    Map.of("gender","FEMALE","quantity",200,"totalWeight","400.250","unitPrice",50000))));
+  mvc.perform(post("/api/sales/orders").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.data.items[0].flockName").value("Trống"))
+    .andExpect(jsonPath("$.data.items[0].gender").value("MALE"))
+    .andExpect(jsonPath("$.data.items[1].flockName").value("Mái"));
+  em.flush(); em.clear();
+  var allocations=movements.findAllBySalesOrderIdOrderByIdAsc(id);
+  assertEquals(java.util.List.of(1223,577,200),allocations.stream().map(m->m.getQuantity()).toList());
+  assertEquals(java.util.List.of("MALE","MALE","FEMALE"),allocations.stream().map(m->m.getFlock().getGender().name()).toList());
+  assertEquals(1000,allocations.get(0).getFlock().getCycle().getBarn().getCurrentQuantity());
+  request.set("items",mapper.valueToTree(java.util.List.of(Map.of("gender","FEMALE","quantity",300,"totalWeight","600.333","unitPrice",55000))));
+  mvc.perform(put("/api/sales/orders/"+id).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request))).andExpect(status().isOk());
+  em.flush(); em.clear();
+  var replacement=movements.findAllBySalesOrderIdOrderByIdAsc(id);
+  assertEquals(1,replacement.size()); assertEquals(300,replacement.get(0).getQuantity());
+  assertEquals(com.farmshift.backendFarmShift.entity.FlockGender.FEMALE,replacement.get(0).getFlock().getGender());
+  assertEquals(2700,replacement.get(0).getFlock().getCycle().getBarn().getCurrentQuantity());
+ }
+
+ @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
+ void mixedGroupsNeverBorrowFromMaleFlocksAndCumulativeOverdrawDoesNotWriteMovements() throws Exception {
+  var cycle=salesCycle();
+  var birds=em.createQuery("select f from Flock f where f.cycle.id=:id order by f.id",com.farmshift.backendFarmShift.entity.Flock.class)
+    .setParameter("id",cycle.getId()).getResultList();
+  birds.get(0).setGender(com.farmshift.backendFarmShift.entity.FlockGender.MALE); em.flush();
+  String id=UUID.randomUUID().toString();
+  var request=(com.fasterxml.jackson.databind.node.ObjectNode)mapper.valueToTree(harvestRequest(id,cycle.getId(),1800));
+  request.set("items",mapper.valueToTree(java.util.List.of(
+    Map.of("gender","MIXED","quantity",1700,"totalWeight",3400,"unitPrice",60000),
+    Map.of("gender","MIXED","quantity",100,"totalWeight",200,"unitPrice",60000))));
+  mvc.perform(post("/api/sales/orders").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("MSG27"));
+  assertTrue(movements.findAllBySalesOrderIdOrderByIdAsc(id).isEmpty());
+  request.put("id",UUID.randomUUID().toString());
+  request.set("items",mapper.valueToTree(java.util.List.of(Map.of("gender","MIXED","quantity",1500,"totalWeight","3000.555","unitPrice",60000))));
+  mvc.perform(post("/api/sales/orders").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.data.items[0].flockName").value("Xô"));
+  var allocations=movements.findAllBySalesOrderIdOrderByIdAsc(request.get("id").asText());
+  assertEquals(2,allocations.size());
+  assertTrue(allocations.stream().allMatch(m->m.getFlock().getGender()==com.farmshift.backendFarmShift.entity.FlockGender.MIXED));
+  var unclassified=request.deepCopy(); unclassified.remove("items");
+  mvc.perform(put("/api/sales/orders/"+request.get("id").asText()).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(unclassified)))
+    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("MSG07"));
+ }
+
+ @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
  @Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
  void failedDetailLineEditRollsBackStockOrderAndCustomerDebt() throws Exception {
   var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);

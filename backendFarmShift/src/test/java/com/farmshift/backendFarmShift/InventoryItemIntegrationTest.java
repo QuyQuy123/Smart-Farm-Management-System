@@ -57,6 +57,36 @@ class InventoryItemIntegrationTest {
         return mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
     }
     @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
+    void averagePriceUsesRemainingStockAndDeletedCatalogCanBeCreatedAgain() throws Exception {
+        long first = create();
+        var depleted = inventory.findById(first).orElseThrow();
+        depleted.setPrice(new BigDecimal("335000"));
+        inventory.saveAndFlush(depleted);
+        var remaining = new InventoryItem();
+        remaining.setWarehouse(warehouses.findById(warehouseId).orElseThrow());
+        remaining.setProduct(products.findById(productId).orElseThrow());
+        remaining.setUnit(units.findById(unitId).orElseThrow());
+        remaining.setStock(new BigDecimal("200")); remaining.setPrice(new BigDecimal("345000"));
+        long second = inventory.saveAndFlush(remaining).getId();
+        mvc.perform(get(API).param("warehouseId", warehouseId.toString()))
+                .andExpect(jsonPath("$.data[0].averagePrice").value(345000))
+                .andExpect(jsonPath("$.data[1].averagePrice").value(345000));
+        depleted.setStock(new BigDecimal("10")); inventory.saveAndFlush(depleted);
+        mvc.perform(get(API).param("warehouseId", warehouseId.toString()))
+                .andExpect(jsonPath("$.data[0].averagePrice").value(344524));
+        depleted.setStock(BigDecimal.ZERO); inventory.saveAndFlush(depleted);
+        remaining.setStock(BigDecimal.ZERO); inventory.saveAndFlush(remaining);
+        mvc.perform(get(API).param("warehouseId", warehouseId.toString()))
+                .andExpect(jsonPath("$.data[0].averagePrice").value(0));
+        mvc.perform(delete(API + "/" + first)).andExpect(status().isOk());
+        mvc.perform(delete(API + "/" + second)).andExpect(status().isOk());
+        mvc.perform(post(API).contentType(MediaType.APPLICATION_JSON).content(payload(Map.of())))
+                .andExpect(status().isCreated());
+        assertTrue(inventory.findById(first).orElseThrow().isDeleted());
+        assertFalse(inventory.findByWarehouse_IdAndProduct_Id(warehouseId, productId).orElseThrow().isDeleted());
+    }
+
+    @Test @WithMockUser(authorities="ROLE_FARM_OWNER")
     void crudPersistsPhotoPriceAndReferencesAndStockCannotBeEdited() throws Exception {
         long id = create();
         String code = inventory.findById(id).orElseThrow().getCode();
@@ -181,12 +211,14 @@ class InventoryItemIntegrationTest {
         mvc.perform(get(API).with(workerAuth)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].price").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.data[0].averagePrice").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.data[0].receipt").value(org.hamcrest.Matchers.nullValue()));
         mvc.perform(get(API).with(workerAuth).param("warehouseId", warehouseId.toString()).param("includeReceipts", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(1))
                 .andExpect(jsonPath("$.data[0].stock").value(20))
                 .andExpect(jsonPath("$.data[0].price").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.data[0].averagePrice").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.data[0].receipt").value(org.hamcrest.Matchers.nullValue()));
         mvc.perform(get(API + "/" + unassignedItem.getId()).with(workerAuth))
                 .andExpect(status().isOk())
@@ -202,6 +234,7 @@ class InventoryItemIntegrationTest {
                 .andExpect(jsonPath("$.data.length()").value(1))
                 .andExpect(jsonPath("$.data[0].stock").value(10))
                 .andExpect(jsonPath("$.data[0].price").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.data[0].averagePrice").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.data[0].receipt").value(org.hamcrest.Matchers.nullValue()));
 
         mvc.perform(get(API + "/" + assignedItem.getId()).with(workerAuth))

@@ -838,6 +838,15 @@ public class CycleService {
         return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lứa nuôi."));
     }
 
+    /** Serialize journal/program-sensitive mutations with initial flock corrections. */
+    @Transactional
+    public FarmingCycle requireActiveForBarnWrite(Long cycleId) {
+        FarmingCycle cycle = find(cycleId);
+        lockBarn(cycle.getBarn().getId());
+        if (entityManager != null && entityManager.contains(cycle)) entityManager.refresh(cycle);
+        return requireActive(cycleId);
+    }
+
     FarmingCycle requireActive(Long id) {
         FarmingCycle cycle = find(id);
         if (cycle.getStatus() != CycleStatus.ACTIVE) {

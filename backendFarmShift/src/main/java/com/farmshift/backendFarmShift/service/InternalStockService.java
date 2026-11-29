@@ -456,7 +456,7 @@ public class InternalStockService {
     private Optional<InventoryItem> compatibleLot(Long warehouseId, Long productId, BigDecimal price,
                                                  MeasurementUnit unit, Brand brand) {
         return inventoryItemRepository.findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(warehouseId, productId)
-                .stream().filter(lot -> lot.getPrice().compareTo(price) == 0
+                .stream().filter(lot -> !lot.isDeleted() && lot.getPrice().compareTo(price) == 0
                         && java.util.Objects.equals(lot.getUnit() == null ? null : lot.getUnit().getId(), unit == null ? null : unit.getId())
                         && java.util.Objects.equals(lot.getBrand() == null ? null : lot.getBrand().getId(), brand == null ? null : brand.getId()))
                 .findFirst();

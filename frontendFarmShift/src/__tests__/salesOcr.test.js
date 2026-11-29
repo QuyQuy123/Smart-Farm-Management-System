@@ -13,8 +13,8 @@ it('groups only proven single-sex weighing rows and keeps their exact net weight
   { id: 11, gender: 'MALE', status: 'ACTIVE', quantity: 423 }, { id: 12, gender: 'FEMALE', status: 'ACTIVE', quantity: 931 }
  ]);
  expect(lines).toEqual([
-  expect.objectContaining({ flockId: '11', quantity: '300', totalWeight: '560', unitPrice: '78000', maleQuantity: '300', femaleQuantity: '0', ocrGender: 'MALE' }),
-  expect.objectContaining({ flockId: '12', quantity: '300', totalWeight: '520', unitPrice: '78000', maleQuantity: '0', femaleQuantity: '300', ocrGender: 'FEMALE' })
+  expect.objectContaining({ flockId: '', gender: 'MALE', quantity: '300', totalWeight: '560', unitPrice: '78000', maleQuantity: '300', femaleQuantity: '0', ocrGender: 'MALE' }),
+  expect.objectContaining({ flockId: '', gender: 'FEMALE', quantity: '300', totalWeight: '520', unitPrice: '78000', maleQuantity: '0', femaleQuantity: '300', ocrGender: 'FEMALE' })
  ]);
  expect(lines.reduce((sum, line) => sum + Number(line.totalWeight) * Number(line.unitPrice), 0)).toBe(84240000);
 });

@@ -43,6 +43,10 @@ public class FlockService {
     private final SupplierRepository supplierRepository;
     private final PurchaseService purchaseService;
     private final WebPushService webPushService;
+    private final FeedRecordRepository feedRecords;
+    private final DailyTaskLogRepository dailyTasks;
+    private final CycleDiseaseRepository diseases;
+    private final SalesOrderRepository salesOrders;
 
     @Autowired(required = false)
     private BarnRepository barnRepository;
@@ -50,15 +54,22 @@ public class FlockService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    @Autowired(required = false)
+    private java.time.Clock importClock = java.time.Clock.system(VN_ZONE);
+
     /** Nhập đàn con giống vào lứa đang nuôi. */
     @Transactional
     public FlockResponse importFlock(Long cycleId, FlockImportRequest request, String user) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         Barn barn = lockBarn(cycle.getBarn());
+        entityManager.refresh(cycle);
+        cycleService.requireActive(cycleId);
         LocalDate date = request.importDate();
         checkDate(cycle, date, "Ngày nhập đàn");
-        checkImportWindow(cycle, date);
-        checkAgeSpread(cycle, date, request.ageAtImport());
+        List<Flock> existing = repository.findAllByCycleIdOrderByImportDateAscIdAsc(cycleId);
+        checkImportWindow(cycle, date, existing, true);
+        checkComposition(existing, request.gender());
+        checkAgeSpread(existing, date, request.ageAtImport());
         checkCapacity(barn, request.quantity());
         Supplier supplier = request.supplierId() == null ? null : supplierRepository.findById(request.supplierId())
                 .orElseThrow(() -> new ResourceNotFoundException("Nhà cung cấp đã chọn không tồn tại."));
@@ -99,6 +110,106 @@ public class FlockService {
         PurchaseInvoice invoice = supplier != null && request.unitPrice().signum() > 0
                 ? purchaseService.createForFlock(flock, supplier, request.paymentStatus()) : null;
         return flockResponse(flock, today(), true, invoice);
+    }
+
+    /** Correct the initial declaration before a breeding program or downstream activity. */
+    @Transactional
+    public FlockResponse updateImport(Long flockId, FlockImportRequest request, String user) {
+        Flock flock = correctionTarget(flockId);
+        FarmingCycle cycle = flock.getCycle();
+        if (request.programId() != null) throw correctionLocked("Vui lòng lưu thông tin đàn trước, sau đó gắn chương trình nuôi riêng.");
+        List<Flock> others = repository.findAllByCycleIdOrderByImportDateAscIdAsc(cycle.getId()).stream()
+                .filter(other -> !other.getId().equals(flockId)).toList();
+        checkDate(cycle, request.importDate(), "Ngày nhập đàn");
+        checkImportWindow(cycle, request.importDate(), others, false);
+        checkComposition(others, request.gender());
+        checkAgeSpread(others, request.importDate(), request.ageAtImport());
+        Barn barn = cycle.getBarn();
+        int difference = request.quantity() - flock.getImportQuantity();
+        if (difference > 0) checkCapacity(barn, difference);
+        if ((long) barn.getCurrentQuantity() + difference < 0) throw correctionLocked("Số dư đàn và chuồng không khớp. Vui lòng kiểm tra lại nhật ký.");
+        Supplier supplier = request.supplierId() == null ? null : supplierRepository.findById(request.supplierId())
+                .orElseThrow(() -> new ResourceNotFoundException("Nhà cung cấp đã chọn không tồn tại."));
+        flock.setName(FarmAreaService.normalizeName(request.name()));
+        flock.setGender(request.gender());
+        flock.setImportDate(request.importDate());
+        flock.setAgeAtImport(request.ageAtImport());
+        flock.setImportQuantity(request.quantity());
+        flock.setQuantity(request.quantity());
+        flock.setImportAvgWeight(request.avgWeight());
+        flock.setUnitPrice(request.unitPrice());
+        flock.setSupplier(supplier);
+        flock.setSourceNote(supplier != null ? supplier.getName() : request.sourceNote() == null || request.sourceNote().isBlank() ? "Khác" : request.sourceNote().strip());
+        flock.setNote(clean(request.note()));
+        barn.setCurrentQuantity(barn.getCurrentQuantity() + difference);
+        List<FlockMovement> initial = movementRepository.findAllByFlock_Cycle_IdOrderByMovementDateAscIdAsc(cycle.getId()).stream()
+                .filter(m -> m.getFlock().getId().equals(flockId)).toList();
+        if (initial.isEmpty()) {
+            record(flock, FlockMovementType.IMPORT, request.importDate(), request.quantity(), weightOf(request.avgWeight(), request.quantity()), null, null, flock.getNote(), user);
+        } else {
+            FlockMovement imported = initial.get(0);
+            imported.setMovementDate(request.importDate()); imported.setQuantity(request.quantity());
+            imported.setWeightKg(weightOf(request.avgWeight(), request.quantity())); imported.setNote(flock.getNote());
+        }
+        repository.saveAndFlush(flock);
+        PurchaseInvoice invoice = purchaseService.syncCorrectedFlock(flock, supplier, request.paymentStatus());
+        return flockResponse(flock, today(), true, invoice);
+    }
+
+    @Transactional
+    public void deleteImport(Long flockId) {
+        Flock flock = correctionTarget(flockId);
+        Barn barn = flock.getCycle().getBarn();
+        if (barn.getCurrentQuantity() < flock.getQuantity()) throw correctionLocked("Số dư đàn và chuồng không khớp. Vui lòng kiểm tra lại nhật ký.");
+        purchaseService.deleteCorrectableFlockInvoices(flockId);
+        List<FlockMovement> initial = movementRepository.findAllByFlock_Cycle_IdOrderByMovementDateAscIdAsc(flock.getCycle().getId()).stream()
+                .filter(m -> m.getFlock().getId().equals(flockId)).toList();
+        movementRepository.deleteAll(initial); movementRepository.flush();
+        barn.setCurrentQuantity(barn.getCurrentQuantity() - flock.getQuantity());
+        repository.delete(flock); repository.flush();
+    }
+
+    private Flock correctionTarget(Long id) {
+        Flock original = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đàn."));
+        lockBarn(original.getCycle().getBarn());
+        FarmingCycle cycle = original.getCycle();
+        entityManager.refresh(cycle);
+        if (cycle.getStatus() != CycleStatus.ACTIVE) throw correctionLocked("Lứa nuôi đã kết thúc nên không thể sửa hoặc xóa đàn.");
+        List<Flock> all = repository.findAllByCycleIdForUpdate(cycle.getId());
+        all.forEach(entityManager::refresh);
+        Flock flock = all.stream().filter(f -> f.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đàn."));
+        if (all.stream().anyMatch(f -> f.getProgram() != null)) throw correctionLocked("Lứa đã có chương trình nuôi. Không thể sửa hoặc xóa thông tin nhập đàn.");
+        if (flock.getSourceType() != FlockSource.PURCHASE || flock.getStatus() != FlockStatus.ACTIVE || flock.getQuantity() != flock.getImportQuantity()) {
+            throw correctionLocked("Chỉ được sửa hoặc xóa đàn nhập mua còn nguyên số con ban đầu, chưa phát sinh chăn nuôi.");
+        }
+        List<FlockMovement> history = movementRepository.findAllByFlock_Cycle_IdOrderByMovementDateAscIdAsc(cycle.getId());
+        long imports = history.stream().filter(m -> m.getFlock().getId().equals(id) && m.getType() == FlockMovementType.IMPORT).count();
+        if (imports > 1 || history.stream().anyMatch(m -> (m.getFlock().getId().equals(id) && m.getType() != FlockMovementType.IMPORT)
+                || (m.getRelatedFlock() != null && m.getRelatedFlock().getId().equals(id)))
+                || repository.existsBySourceFlock_Id(id) || feedRecords.existsByCycleId(cycle.getId())
+                || weightRepository.existsByCycleId(cycle.getId()) || dailyTasks.existsByCycleId(cycle.getId())
+                || diseases.existsByCycleId(cycle.getId()) || salesOrders.existsByCycle_IdOrFlockId(cycle.getId(), id)) {
+            throw correctionLocked("Lứa đã có nhật ký, biến động đàn hoặc chứng từ liên quan. Không thể sửa hoặc xóa khai báo nhập đàn.");
+        }
+        purchaseService.requireCorrectableFlockInvoices(id);
+        return flock;
+    }
+
+    private static BadRequestException correctionLocked(String message) { return new BadRequestException(message, "FLOCK_CORRECTION_LOCKED"); }
+
+    private static void checkComposition(List<Flock> existing, FlockGender gender) {
+        java.util.Set<FlockGender> seen = java.util.EnumSet.noneOf(FlockGender.class);
+        boolean duplicate = existing.stream().anyMatch(f -> f.getGender() == null || !seen.add(f.getGender()));
+        if (duplicate || (seen.contains(FlockGender.MIXED) && existing.size() > 1)) {
+            throw new BadRequestException("Lứa đang có các đàn trùng giới tính hoặc trộn Xô với Trống/Mái. Vui lòng sửa khai báo trước khi nhập thêm.", "FLOCK_COMPOSITION_INVALID");
+        }
+        if (seen.contains(FlockGender.MIXED)) throw new BadRequestException("Lứa đã có đàn Xô. Không thể nhập thêm đàn vào lứa này.", "FLOCK_GENDER_MIXED");
+        if (seen.contains(FlockGender.MALE) && seen.contains(FlockGender.FEMALE)) throw new BadRequestException("Lứa đã đủ đàn Trống và Mái. Không thể nhập thêm đàn.", "FLOCK_GENDER_FULL");
+        if (gender == FlockGender.MIXED && !existing.isEmpty()) throw new BadRequestException("Không thể nhập đàn Xô vào lứa đã có đàn Trống hoặc Mái.", "FLOCK_GENDER_MIXED");
+        if (seen.contains(gender)) {
+            String label = gender == FlockGender.MALE ? "Trống" : gender == FlockGender.FEMALE ? "Mái" : "Xô";
+            throw new BadRequestException("Lứa đã có một đàn " + label + ". Mỗi giới tính chỉ được nhập tối đa một đàn.", "FLOCK_GENDER_DUPLICATE");
+        }
     }
 
     /**
@@ -176,7 +287,9 @@ public class FlockService {
      */
     @Transactional
     public FlockResponse assignProgram(Long flockId, FlockProgramRequest request) {
-        Flock flock = requireActive(flockId);
+        Flock original = requireActive(flockId);
+        lockBarn(original.getCycle().getBarn());
+        Flock flock = requireActiveForUpdate(flockId);
         FarmingProgram program = programService.find(request.programId());
         checkProgramFits(flock, program);
         flock.setProgram(program);
@@ -186,9 +299,14 @@ public class FlockService {
     /** Gắn cùng một chương trình nuôi cho tất cả đàn đang nuôi của lứa; đàn nào quá tuổi chương trình thì không gắn đàn nào. */
     @Transactional
     public List<FlockResponse> assignProgramToCycle(Long cycleId, FlockProgramRequest request) {
+        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        lockBarn(cycle.getBarn());
+        entityManager.refresh(cycle);
         cycleService.requireActive(cycleId);
+        List<Flock> locked = repository.findAllByCycleIdForUpdate(cycleId);
+        locked.forEach(entityManager::refresh);
         FarmingProgram program = programService.find(request.programId());
-        List<Flock> flocks = repository.findAllByCycleIdOrderByImportDateAscIdAsc(cycleId).stream()
+        List<Flock> flocks = locked.stream()
                 .filter(flock -> flock.getStatus() == FlockStatus.ACTIVE).toList();
         if (flocks.isEmpty()) {
             throw new BadRequestException("Lứa nuôi chưa có đàn đang nuôi để gắn chương trình.", "CYCLE_NO_ACTIVE_FLOCK");
@@ -220,8 +338,9 @@ public class FlockService {
         if (request.type() != FlockMovementType.DEATH && request.type() != FlockMovementType.CULL) {
             throw new BadRequestException("Chỉ ghi nhận hao hụt (chết) hoặc loại thải.", "FLOCK_LOSS_TYPE");
         }
+        Flock original = requireActive(flockId);
+        Barn barn = lockBarn(original.getCycle().getBarn());
         Flock flock = requireActiveForUpdate(flockId);
-        Barn barn = lockBarn(flock.getCycle().getBarn());
         checkStock(flock, request.quantity());
         checkDate(flock.getCycle(), request.movementDate(), "Ngày ghi nhận");
         checkNotBeforeImport(flock, request.movementDate());
@@ -273,8 +392,9 @@ public class FlockService {
     /** Xuất bán / thu hoạch, ghi doanh thu theo khối lượng và đơn giá. */
     @Transactional
     public FlockMovementResponse harvest(Long flockId, FlockHarvestRequest request, String user) {
+        Flock original = requireActive(flockId);
+        Barn barn = lockBarn(original.getCycle().getBarn());
         Flock flock = requireActiveForUpdate(flockId);
-        Barn barn = lockBarn(flock.getCycle().getBarn());
         checkStock(flock, request.quantity());
         checkDate(flock.getCycle(), request.movementDate(), "Ngày xuất bán");
         checkNotBeforeImport(flock, request.movementDate());
@@ -287,8 +407,8 @@ public class FlockService {
     // ---------------------------------------------------------------- rules
 
     /** Đàn nhập sau không được cách đàn nhập đầu tiên của lứa quá {@link CycleService#MAX_IMPORT_SPREAD_DAYS} ngày. */
-    private void checkImportWindow(FarmingCycle cycle, LocalDate date) {
-        List<LocalDate> imports = repository.findAllByCycleIdOrderByImportDateAscIdAsc(cycle.getId()).stream()
+    private void checkImportWindow(FarmingCycle cycle, LocalDate date, List<Flock> existing, boolean enforceDeadline) {
+        List<LocalDate> imports = existing.stream()
                 .filter(f -> f.getSourceType() == FlockSource.PURCHASE).map(Flock::getImportDate).toList();
         if (imports.isEmpty()) return;
         LocalDate first = imports.get(0).isBefore(date) ? imports.get(0) : date;
@@ -297,11 +417,15 @@ public class FlockService {
             throw new BadRequestException("Các đàn trong một lứa phải nhập cách nhau không quá " + MAX_IMPORT_SPREAD_DAYS
                     + " ngày (đàn đầu tiên nhập ngày " + format(imports.get(0)) + "). Hãy khai báo lứa nuôi mới cho đàn này.", "FLOCK_IMPORT_WINDOW");
         }
+        LocalDate deadline = imports.get(0).plusDays(MAX_IMPORT_SPREAD_DAYS);
+        if (enforceDeadline && LocalDate.now(importClock).isAfter(deadline)) {
+            throw new BadRequestException("Đã hết hạn nhập đàn vào lứa này. Hạn nhập thêm đến ngày " + format(deadline)
+                    + ". Chỉ được nhập thêm trong 3 ngày kể từ lần nhập đàn đầu tiên.", "FLOCK_IMPORT_CLOSED");
+        }
     }
 
     /** Ngày tuổi lúc nhập của các đàn trong cùng một chuồng/lứa không được chênh lệch quá {@link CycleService#MAX_IMPORT_SPREAD_DAYS} ngày. */
-    private void checkAgeSpread(FarmingCycle cycle, LocalDate importDate, int ageAtImport) {
-        List<Flock> all = repository.findAllByCycleIdOrderByImportDateAscIdAsc(cycle.getId());
+    private void checkAgeSpread(List<Flock> all, LocalDate importDate, int ageAtImport) {
         List<Flock> existing = all.stream().filter(f -> f.getSourceType() == FlockSource.PURCHASE).toList();
         if (existing.isEmpty()) existing = all;
         if (existing.isEmpty()) return;
@@ -362,6 +486,7 @@ public class FlockService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đàn."));
         if (entityManager != null && entityManager.contains(flock)) {
             entityManager.refresh(flock);
+            entityManager.refresh(flock.getCycle());
         }
         cycleService.requireActive(flock.getCycle().getId());
         if (flock.getStatus() != FlockStatus.ACTIVE) {

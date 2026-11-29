@@ -58,6 +58,8 @@
 .short { color: #b42318 !important; font-weight: 600; }
 .doneLine { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; color: #2d6a4f !important; }
 .error { color: #b42318 !important; }
+.slotTasks .task.overdue { background: var(--color-danger-light, #fff1f0); box-shadow: inset 3px 0 var(--color-farm-red); }
+.info .overdueText { display: flex; align-items: center; gap: 4px; color: var(--color-farm-red); font-weight: 600; }
 
 .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 .doneButton { background: #1b4332; border-color: #1b4332; color: #fff; min-width: 96px; justify-content: center; }

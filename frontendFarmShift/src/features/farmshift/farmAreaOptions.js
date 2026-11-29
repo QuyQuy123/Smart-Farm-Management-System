@@ -59,6 +59,22 @@ export const FLOCK_GENDERS = [
   { value: 'MIXED', label: 'Xô (trống mái lẫn)' },
 ];
 
+/** All flocks in the cycle count, including archived and transferred flocks. */
+export function flockImportPolicy(flocks = [], excludeId = null) {
+  const others = flocks.filter(flock => excludeId == null || String(flock.id) !== String(excludeId));
+  const counts = new Map();
+  others.forEach(flock => counts.set(flock.gender, (counts.get(flock.gender) || 0) + 1));
+  const invalid = [...counts.values()].some(count => count > 1)
+    || [...counts.keys()].some(gender => !FLOCK_GENDERS.some(option => option.value === gender))
+    || (counts.has('MIXED') && others.length > 1);
+  const allowed = invalid ? [] : FLOCK_GENDERS.map(option => option.value).filter(gender =>
+    !counts.has(gender) && (gender === 'MIXED' ? others.length === 0 : !counts.has('MIXED')));
+  const reason = invalid ? 'Lứa đang có các đàn trùng loại hoặc trộn Xô với Trống/Mái. Vui lòng sửa lại trước khi nhập thêm.'
+    : counts.has('MIXED') ? 'Lứa đã có đàn Xô, không thể nhập thêm đàn.'
+      : allowed.length === 0 ? 'Lứa đã đủ đàn Trống và Mái.' : '';
+  return { allowed, reason, options: FLOCK_GENDERS.map(option => ({ ...option, disabled: !allowed.includes(option.value) })) };
+}
+
 export const MOVEMENT_TYPES = [
   { value: 'IMPORT', label: 'Nhập đàn' },
   { value: 'TRANSFER_IN', label: 'Chuyển đến' },
@@ -318,6 +334,14 @@ export const STEP_STATES = {
 };
 
 export const VN_TIME_ZONE = 'Asia/Bangkok';
+
+export const isTaskOverdue = (date, task, now = new Date()) => {
+  if (task.done || !date) return false;
+  const today = todayIso(now);
+  if (date !== today) return date < today;
+  const due = task.time || task.dueTime;
+  return Boolean(due && now > new Date(`${date}T${String(due).slice(0, 5)}:00+07:00`));
+};
 
 export const todayIso = (now = new Date()) => {
   const parts = new Intl.DateTimeFormat('en-CA', {

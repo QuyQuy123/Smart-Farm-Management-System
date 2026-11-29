@@ -91,6 +91,24 @@ class FarmAreaIntegrationTest {
     }
 
     @Test
+    void longNamesReportLengthRatherThanDuplicateAndLeaveNoPartialArea() throws Exception {
+        long before = areaRepository.count();
+        mvc.perform(post(AREAS).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(area("A".repeat(141)))))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errorCode").value("MSG07"))
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("quá dài")));
+        assertEquals(before, areaRepository.count());
+        long valid = create(AREAS, area("A".repeat(140)));
+        assertEquals(150, warehouseRepository.findAllByArea_Id(valid).stream()
+                .filter(w -> "MEDICINE".equals(w.getKind())).findFirst().orElseThrow().getName().length());
+        mvc.perform(put(AREAS + "/" + valid).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(area("B".repeat(141)))))
+            .andExpect(status().isBadRequest());
+        assertEquals("A".repeat(140), areaRepository.findById(valid).orElseThrow().getName());
+    }
+
+    @Test
     void eachAreaGetsItsOwnFeedAndMedicineWarehouse() throws Exception {
         long id = create(AREAS, area("Khu Gà Hồ"));
         org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of("FEED", "Kho cám Gà Hồ", "MEDICINE", "Kho thuốc Gà Hồ"), warehousesOfArea("Khu Gà Hồ"));

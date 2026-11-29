@@ -29,6 +29,10 @@ public class InventoryItem {
     @JoinColumn(name = "unit_id", foreignKey = @ForeignKey(name = "fk_inventory_unit")) private MeasurementUnit unit;
     @Column(nullable = false, precision = 19, scale = 2) private BigDecimal price;
     @Column(nullable = false, precision = 19, scale = 6) private BigDecimal stock = BigDecimal.ZERO;
+    /** Hide depleted lots while retaining receipt, stock allocations and undo references. */
+    @Column(nullable = false)
+    @org.hibernate.annotations.ColumnDefault("false")
+    private boolean deleted;
     @CreationTimestamp @Column(name = "created_at", updatable = false) private LocalDateTime createdAt;
     @UpdateTimestamp @Column(name = "updated_at") private LocalDateTime updatedAt;
     @PrePersist void assignCode() { code = "SP" + UUID.randomUUID().toString().replace("-", "").toUpperCase(java.util.Locale.ROOT); }

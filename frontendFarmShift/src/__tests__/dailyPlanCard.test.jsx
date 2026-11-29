@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DailyPlanCard } from '../features/farmshift/DailyPlanCard';
-import { todayIso } from '../features/farmshift/farmAreaOptions';
+import { isTaskOverdue, todayIso } from '../features/farmshift/farmAreaOptions';
 
 const task = (key, category, name, extra = {}) => ({
   key, category, name, meal: null, mealsPerDay: null, method: null, doseText: null, plannedQuantity: null, unit: null, plannedStock: null, stockUnit: null,
@@ -250,4 +250,17 @@ describe('DailyPlanCard', () => {
     // Cannot undo someone else's routine task
     expect(screen.queryByRole('button', { name: 'Hoàn tác Vệ sinh máng' })).not.toBeInTheDocument();
   });
+});
+
+
+it('marks unfinished work overdue by Vietnam date and scheduled time', () => {
+  const now = new Date('2026-11-29T01:00:00Z'); // 08:00 in Vietnam
+  expect(isTaskOverdue('2026-11-29', { time: '07:00' }, now)).toBe(true);
+  expect(isTaskOverdue('2026-11-29', { dueTime: '07:30:00' }, now)).toBe(true);
+  expect(isTaskOverdue('2026-11-29', { time: '09:00' }, now)).toBe(false);
+  expect(isTaskOverdue('2026-11-29', {}, now)).toBe(false);
+  expect(isTaskOverdue('2026-11-28', {}, now)).toBe(true);
+  expect(isTaskOverdue('2026-11-28', { done: {} }, now)).toBe(false);
+  expect(isTaskOverdue('2026-11-30', { time: '07:00' }, now)).toBe(false);
+  expect(isTaskOverdue('2026-11-29', {}, new Date('2026-11-29T17:00:00Z'))).toBe(true);
 });

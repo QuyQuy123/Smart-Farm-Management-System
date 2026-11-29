@@ -25,7 +25,8 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
     List<InventoryItem> findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(Long warehouseId, Long productId);
     // Legacy product-only requests are safe only when the warehouse has a single lot.
     default java.util.Optional<InventoryItem> findByWarehouse_IdAndProduct_Id(Long warehouseId, Long productId) {
-        var lots = findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(warehouseId, productId);
+        var lots = findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(warehouseId, productId).stream()
+                .filter(lot -> !lot.isDeleted()).toList();
         if (lots.size() > 1) throw new com.farmshift.backendFarmShift.exception.BadRequestException("Hàng hóa có nhiều lô. Vui lòng chọn dòng tồn kho cụ thể.");
         return lots.stream().findFirst();
     }
@@ -53,8 +54,12 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
                   @org.springframework.data.repository.query.Param("quantity") java.math.BigDecimal quantity);
 
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
-    @org.springframework.data.jpa.repository.Query("update InventoryItem i set i.stock = i.stock + :quantity where i.id = :id")
+    @org.springframework.data.jpa.repository.Query("update InventoryItem i set i.stock = i.stock + :quantity, i.deleted = false where i.id = :id")
     int returnStock(@org.springframework.data.repository.query.Param("id") Long id,
                     @org.springframework.data.repository.query.Param("quantity") java.math.BigDecimal quantity);
-    boolean existsByWarehouse_IdAndProduct_IdAndIdNot(Long warehouseId, Long productId, Long id);
+    boolean existsByWarehouse_IdAndProduct_IdAndIdNotAndDeletedFalse(Long warehouseId, Long productId, Long id);
+
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("update InventoryItem i set i.deleted = true where i.id = :id and i.stock = 0")
+    int hideDepleted(@org.springframework.data.repository.query.Param("id") Long id);
 }

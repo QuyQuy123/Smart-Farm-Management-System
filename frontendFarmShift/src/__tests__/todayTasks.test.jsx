@@ -154,16 +154,35 @@ describe('Việc hôm nay: workers follow the plan and only tick tasks', () => {
     fireEvent.click(await screen.findByRole('tab', { name: /Phân công/ }));
     await waitFor(() => expect(workService.getWorkBoard).toHaveBeenCalledWith(today));
     expect(screen.getByRole('tab', { name: /Phân công/ })).toHaveAttribute('aria-selected', 'true');
-    // Assignments can be planned ahead, unlike the work sheet.
+    // Assignments and the work sheet can both be viewed ahead.
     expect(screen.getByRole('button', { name: 'Ngày sau' })).not.toBeDisabled();
     // Tổng kết việc giao nằm trên thanh công cụ, cùng chỗ với tổng kết của tab Việc hôm nay.
     expect(await screen.findByText(/việc giao đã xong/)).toHaveTextContent('0/0 việc giao đã xong');
   });
 
-  it('goes back a day to catch up and cannot go into the future', async () => {
+  it('shows future programme, assigned and routine work without completion controls', async () => {
+    const future = addDaysIso(today, 3);
+    service.getFarmDailyPlan.mockImplementation(async date => [{
+      ...plan(10, 'Chuồng 1', [meal(1)]), date,
+      assignedTasks: [{ id: 31, title: 'Thay trấu', assignee: { email: mocks.email, fullName: 'Công nhân A' } }],
+      routineTasks: [{ code: 'CLEAN', title: 'Vệ sinh chuồng' }],
+    }]);
     renderView();
     await screen.findByRole('button', { name: 'Mở việc chuồng Chuồng 1' });
-    expect(screen.getByRole('button', { name: 'Ngày sau' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Ngày làm việc'), { target: { value: future } });
+    await waitFor(() => expect(service.getFarmDailyPlan).toHaveBeenLastCalledWith(future));
+    const card = await openBarn('Chuồng 1');
+    expect(within(card).getByText(/Lịch dự kiến/)).toBeInTheDocument();
+    expect(within(card).getByText('Thay trấu')).toBeInTheDocument();
+    expect(within(card).getByText('Vệ sinh chuồng')).toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: /^Xong|Khác kế hoạch|Hoàn tác/ })).not.toBeInTheDocument();
+    expect(service.confirmDailyTask).not.toHaveBeenCalled();
+  });
+
+  it('goes back a day to catch up and can browse future work', async () => {
+    renderView();
+    await screen.findByRole('button', { name: 'Mở việc chuồng Chuồng 1' });
+    expect(screen.getByRole('button', { name: 'Ngày sau' })).not.toBeDisabled();
     service.getFarmDailyPlan.mockResolvedValue([]);
     fireEvent.click(screen.getByRole('button', { name: 'Ngày trước' }));
     await waitFor(() => expect(service.getFarmDailyPlan).toHaveBeenLastCalledWith(yesterday));

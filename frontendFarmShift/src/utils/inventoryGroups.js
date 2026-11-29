@@ -1,4 +1,15 @@
-/** Group stock for display only; receipt IDs remain intact for stock operations. */
+// Fixed decimal arithmetic for cached responses without the server's averagePrice.
+// Quantities have 6 decimals; unit prices have 2 decimals, matching the database.
+const scaled = (value, digits) => {
+  const match = String(value ?? 0).match(/^(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+  if (!match) return 0n;
+  const fraction = match[2] || '';
+  const shift = digits + Number(match[3] || 0) - fraction.length;
+  const integer = BigInt(match[1] + fraction);
+  return shift >= 0 ? integer * 10n ** BigInt(shift) : integer / 10n ** BigInt(-shift);
+};
+
+/** Group stock for display only; receipt IDs and prices remain intact for stock operations. */
 export function groupInventoryItems(items) {
   const groups = new Map();
   for (const item of items) {
@@ -9,15 +20,17 @@ export function groupInventoryItems(items) {
   }
   return [...groups.values()].map(group => {
     const lots = group.lots;
-    const priced = lots.filter(lot => lot.receipt || Number(lot.stock) > 0);
-    const priceSamples = priced.length ? priced : lots;
-    const price = priceSamples.reduce((sum, lot) => sum + Number(lot.receipt?.price ?? lot.price ?? 0), 0) / priceSamples.length;
+    const stock = lots.reduce((sum, lot) => sum + scaled(lot.stock, 6), 0n);
+    const value = lots.reduce((sum, lot) => sum + scaled(lot.stock, 6) * scaled(lot.price, 2), 0n);
+    const divisor = stock * 100n;
+    const weightedPrice = divisor > 0n ? Number((value * 2n + divisor) / (divisor * 2n)) : 0;
+    const price = lots.every(lot => lot.price == null) ? null : (lots[0].averagePrice ?? weightedPrice);
     const brands = [...new Set(lots.map(lot => lot.brandName).filter(Boolean))];
     return {
       ...lots[0],
       ...group,
       price,
-      stock: lots.reduce((sum, lot) => sum + Number(lot.stock || 0), 0),
+      stock: Number(stock) / 1e6,
       imageUrl: lots.find(lot => lot.imageUrl)?.imageUrl,
       brandName: brands.join(', ')
     };

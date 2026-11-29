@@ -308,7 +308,7 @@ class CycleDiseaseIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("STOCK_SOURCE_INVALID"));
 
-        // 2. Drain lot1 completely (2 bottles) via disease treatment, then DELETE /api/inventory-items/{lot1} -> 409 INVENTORY_IN_USE (not 500)
+        // 2. Depleted treatment lots may be hidden while all treatment references remain intact.
         mvc.perform(post(base + "/" + diseaseId + "/treatments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(Map.of(
@@ -320,8 +320,12 @@ class CycleDiseaseIntegrationTest {
         assertThat(inventoryRepository.findById(lot1.getId()).orElseThrow().getStock()).isEqualByComparingTo("0.000000");
 
         mvc.perform(delete("/api/inventory-items/" + lot1.getId()))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errorCode").value("INVENTORY_IN_USE"));
+                .andExpect(status().isOk());
+        assertThat(inventoryRepository.findById(lot1.getId()).orElseThrow().isDeleted()).isTrue();
+        mvc.perform(get(base)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].treatments[0].inventoryItemId").value(lot1.getId()));
+        // hideDepleted clears the persistence context; reload before changing cycle status.
+        cycle = cycleRepository.findById(cycle.getId()).orElseThrow();
 
         // 3. Closed cycle with ACTIVE disease (endDate == null) caps treatmentDays at cycle.endDate (3 days: -5 to -3)
         cycle.setStatus(CycleStatus.CLOSED);

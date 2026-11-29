@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CycleDiseaseRepository extends JpaRepository<CycleDisease, Long> {
+    boolean existsByCycleId(Long cycleId);
+
     @EntityGraph(attributePaths = {"flock", "cycle"})
     List<CycleDisease> findAllByCycleIdOrderByStartDateDescIdDesc(Long cycleId);
 

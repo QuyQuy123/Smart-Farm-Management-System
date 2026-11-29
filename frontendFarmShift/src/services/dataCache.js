@@ -222,6 +222,9 @@ export const INVALIDATION_MATRIX = {
   ],
   '/flocks': [
     '/flocks',
+    '/purchases',
+    '/debts',
+    '/suppliers',
     '/cycles',
     '/barns',
     '/journal',

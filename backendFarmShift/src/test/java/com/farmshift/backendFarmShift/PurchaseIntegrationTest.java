@@ -270,6 +270,29 @@ class PurchaseIntegrationTest {
     }
 
     @Test
+    void deletedCatalogIsNotReusedForANewPurchase() throws Exception {
+        var warehouse = new WarehouseCategory(); warehouse.setName("Deleted catalog warehouse"); warehouse.setNameKey("deleted catalog warehouse");
+        warehouse = warehouseCategoryRepository.saveAndFlush(warehouse);
+        var product = new ProductCategory(); product.setName("Deleted catalog feed"); product.setNameKey("deleted catalog feed"); product.setWarehouse(warehouse);
+        product = productCategoryRepository.saveAndFlush(product);
+        var placeholder = new InventoryItem(); placeholder.setWarehouse(warehouse); placeholder.setProduct(product); placeholder.setPrice(java.math.BigDecimal.TEN);
+        long oldId = inventoryRepository.saveAndFlush(placeholder).getId();
+        mvc.perform(delete("/api/inventory-items/" + oldId)).andExpect(status().isOk());
+        var row = new PurchaseInvoiceItemRequest(product.getId(), product.getName(), 1.0, "Kg", 345000L, 0.0, warehouse.getId());
+        var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(), List.of(row),
+                0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
+        mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+        entityManager.flush(); entityManager.clear();
+        var oldLot = inventoryRepository.findById(oldId).orElseThrow();
+        assertTrue(oldLot.isDeleted()); assertNull(oldLot.getPurchaseInvoiceItemId());
+        assertEquals(0, oldLot.getStock().signum());
+        var newLot = inventoryRepository.findByWarehouse_IdAndProduct_Id(warehouse.getId(), product.getId()).orElseThrow();
+        assertNotEquals(oldId, newLot.getId()); assertNotNull(newLot.getPurchaseInvoiceItemId());
+        assertEquals(345000, newLot.getPrice().intValue()); assertEquals(1, newLot.getStock().intValue());
+    }
+
+    @Test
     void purchaseReceiptsKeepSeparateQuantitiesPricesAndMetadata() throws Exception {
         var warehouse = new WarehouseCategory(); warehouse.setName("Lot warehouse"); warehouse.setNameKey("lot warehouse");
         warehouse = warehouseCategoryRepository.saveAndFlush(warehouse);

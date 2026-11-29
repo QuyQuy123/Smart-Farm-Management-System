@@ -293,7 +293,7 @@ export const InventoryView = () => {
         <tr>
           {!isTablet && <td><div className={styles.inventoryImage}>{item.imageUrl ? <img src={item.imageUrl} alt={item.name} width={56} height={56} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" /> : <Package size={25} color="#008577" />}</div></td>}
           <td><div className={styles.inventoryGroupName}><button type="button" className={styles.iconButton} aria-label={`${expanded.has(item.key) ? 'Thu gọn' : 'Mở'} lịch sử ${item.name}`} aria-expanded={expanded.has(item.key)} aria-controls={`inventory-history-${item.id}`} onClick={() => toggleHistory(item.key)}>{expanded.has(item.key) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}</button><strong>{item.name}</strong></div></td>
-          {canSeeFinance && <td title="Trung bình cộng đơn giá các lần nhập">{money(item.price)}</td>}
+          {canSeeFinance && <td title="Giá bình quân theo số lượng còn tồn">{money(item.price)}</td>}
           <td>{(() => {
             const breakdown = splitPackagedStock(item);
             if (!breakdown?.hasRemainder) return <span className={styles.count}>{stockQuantity(item.stock)}</span>;
@@ -314,7 +314,7 @@ export const InventoryView = () => {
         {expanded.has(item.key) && <tr className={styles.inventoryHistoryRow}><td colSpan={tableColSpan}>
           <section id={`inventory-history-${item.id}`} className={styles.inventoryHistory} aria-label={`Lịch sử nhập ${item.name}`}>
             <h3>Lịch sử nhập — {item.name}</h3>
-            <p>{canSeeFinance ? 'Giá trung bình = tổng đơn giá các lần nhập / số lần nhập. Tồn kho là tổng số lượng còn lại.' : 'Tồn kho là tổng số lượng còn lại của các đợt nhập trong kho.'}</p>
+            <p>{canSeeFinance ? 'Giá trung bình = tổng giá trị hàng còn tồn / tổng số lượng còn tồn. Lô đã hết tồn không tính vào giá trung bình; khi hết hàng, giá trung bình bằng 0.' : 'Tồn kho là tổng số lượng còn lại của các đợt nhập trong kho.'}</p>
             <table className="farmshift-table"><thead><tr><th>Ngày nhập</th><th>Số lượng nhập</th>{canSeeFinance && <th>Đơn giá nhập</th>}<th>Thao tác</th></tr></thead>
               <tbody>{item.lots.map((lot, lotIndex) => <tr key={lot.id}>
                 <td>{receiptDate(lot)}</td>

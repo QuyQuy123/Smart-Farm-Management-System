@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, ClipboardCheck, Clock, Droplets, RotateCcw, Scissors, Settings, SlidersHorizontal, Syringe, Thermometer, Utensils, Pill } from 'lucide-react';
-import { METHODS, formatAmount, labelOf, todayIso } from './farmAreaOptions';
+import { METHODS, formatAmount, isTaskOverdue, labelOf, todayIso } from './farmAreaOptions';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import { formatInventoryOption } from '../../utils/selectFormatters';
 import styles from './DailyPlanCard.module.css';
@@ -63,7 +63,15 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
   const [errors, setErrors] = useState({});
   const [sourceSelections, setSourceSelections] = useState({});
   const isOwner = role === 'ROLE_FARM_OWNER';
-  const canAct = isOwner || role === 'ROLE_FARM_WORKER';
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const future = plan.date > todayIso(now);
+  const canAct = !future && (isOwner || role === 'ROLE_FARM_WORKER');
+  const overdue = task => isTaskOverdue(plan.date, task, now);
+  const overdueLabel = task => overdue(task) && <small className={styles.overdueText}><AlertTriangle size={14} />{plan.date < todayIso(now) ? 'Quá hạn · chưa hoàn thành' : 'Quá giờ · chưa hoàn thành'}</small>;
   const assigned = plan.assignedTasks || [];
   const routine = plan.routineTasks || [];
   const total = plan.tasks.length + assigned.length + routine.length;
@@ -118,12 +126,13 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
   const renderTask = task => {
     const done = task.done;
     const busy = busyKey === `${plan.cycleId}:${task.key}`;
-    const isEditing = editing?.key === task.key;
+    const isEditing = canAct && editing?.key === task.key;
     const roundFeed = compact && task.category === 'FEED';
     const planned = amountText(task, roundFeed);
-    return <li key={task.key} className={`${styles.task} ${done ? styles.done : ''} ${done?.deviated ? styles.deviated : ''}`}>
+    return <li key={task.key} className={`${styles.task} ${done ? styles.done : ''} ${done?.deviated ? styles.deviated : ''} ${overdue(task) ? styles.overdue : ''}`}>
       <div className={styles.info}>
         <strong>{title(task)}</strong>
+        {overdueLabel(task)}
         <span className={styles.amount}>
           {task.category === 'TEMPERATURE' ? `Giữ ${formatAmount(task.tempMin)} – ${formatAmount(task.tempMax)} °C` : planned || (MEASURED.includes(task.category) ? 'Chưa tính được lượng' : '')}
         </span>
@@ -213,9 +222,10 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
     // Chuồng chỉ có một người phụ trách và việc giao đúng người đó thì "Giao cho …" lặp lại phần Phụ trách ở đầu thẻ.
     const soleWorker = plan.workers?.length === 1 && plan.workers[0].id === task.assignee.id;
     const showTime = task.dueTime && !compact;
-    return <li key={task.id} className={`${styles.task} ${task.done ? styles.done : ''}`}>
+    return <li key={task.id} className={`${styles.task} ${task.done ? styles.done : ''} ${overdue(task) ? styles.overdue : ''}`}>
       <div className={styles.info}>
         <strong>{task.title}{tagged && <span className={styles.tag}>Việc được giao</span>}</strong>
+        {overdueLabel(task)}
         {(showTime || !soleWorker) && <small className={styles.assignedMeta}>
           {showTime && <><Clock size={13} />{String(task.dueTime).slice(0, 5)}{!soleWorker && ' · '}</>}{!soleWorker && `Giao cho ${task.assignee.fullName}`}
         </small>}
@@ -235,9 +245,10 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
 
   const renderRoutine = item => {
     const busy = busyKey === `${plan.cycleId}:R:${item.code}`;
-    return <li key={item.code} className={`${styles.task} ${item.done ? styles.done : ''}`}>
+    return <li key={item.code} className={`${styles.task} ${item.done ? styles.done : ''} ${overdue(item) ? styles.overdue : ''}`}>
       <div className={styles.info}>
         <strong>{item.title}</strong>
+        {overdueLabel(item)}
         {item.done && <small className={styles.doneLine}><Check size={13} />Xong lúc {time(item.done.doneAt)}
           {!compact && ` · ${item.done.doneByName || item.done.doneBy}`}{!compact && item.done.note && ` · ${item.done.note}`}</small>}
         {errors[`R:${item.code}`] && <small role="alert" className={styles.error}>{errors[`R:${item.code}`]}</small>}
@@ -270,6 +281,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
 
     {compact && !showHeader && plan.workers?.length > 0 && <p className={styles.workers} style={{ margin: '0 0 10px 0' }}>Phụ trách: <strong>{plan.workers.map(w => w.fullName).join(', ')}</strong></p>}
 
+    {future && <p className={styles.empty}>Lịch dự kiến · Chỉ được xác nhận hoàn thành từ ngày làm việc.</p>}
     {plan.warnings.length > 0 && <ul className={styles.warnings}>
       {plan.warnings.map(warning => <li key={warning}><AlertTriangle size={14} />{warning}</li>)}
     </ul>}

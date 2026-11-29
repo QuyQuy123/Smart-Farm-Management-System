@@ -64,6 +64,44 @@ export const generateEmailFromName = (fullName) => {
 };
 
 const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const EDIT_STAFF_FIELDS = ['fullName', 'email', 'phone'];
+
+function EmployeeTextField({ field, label, value, error, touched, onChange, onBlur, disabled }) {
+  const id = `edit-staff-${field}`;
+  const invalid = Boolean(touched && error);
+  const valid = touched && !error && Boolean(value.trim());
+  const limit = { fullName: 100, email: 255, phone: 11 }[field];
+  return (
+    <div className="farmshift-form-group">
+      <div className={employeeFormStyles.fieldHeader}>
+        <label className="farmshift-form-label" htmlFor={id}>{label}</label>
+        <span className={`${employeeFormStyles.counter} ${invalid ? employeeFormStyles.counterInvalid : ''}`}>
+          {value.length}/{limit}{field === 'phone' ? ' số' : ''}
+        </span>
+        {valid && field !== 'phone' && <span className={employeeFormStyles.validHint}>
+          <CheckCircle size={12} /> Hợp lệ
+        </span>}
+      </div>
+      <input
+        id={id}
+        name={field}
+        type={field === 'phone' ? 'tel' : field === 'email' ? 'email' : 'text'}
+        required={field !== 'phone'}
+        maxLength={limit}
+        className={`farmshift-form-control ${invalid ? 'is-invalid' : valid ? 'is-valid' : ''}`}
+        value={value}
+        onChange={event => onChange(field, event.target.value)}
+        onBlur={() => onBlur(field)}
+        disabled={disabled}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? `${id}-error` : undefined}
+      />
+      {invalid && <div id={`${id}-error`} className="farmshift-field-error-msg" role="alert">
+        <AlertCircle size={13} /><span>{error}</span>
+      </div>}
+    </div>
+  );
+}
 
 // Dynamic Field Validation for Personal Profile (Real-time FE Validation)
 export const validateProfileField = (field, value, allValues = {}) => {
@@ -279,6 +317,17 @@ export const AccountView = () => {
     isActive: true,
     avatarUrl: ''
   });
+  const [editStaffTouched, setEditStaffTouched] = useState({});
+  const editStaffErrors = Object.fromEntries(EDIT_STAFF_FIELDS.map(field => [
+    field, validateProfileField(field, editStaff[field])
+  ]));
+  const handleEditStaffFieldChange = (field, value) => {
+    setEditStaff(current => ({ ...current, [field]: value }));
+    setEditStaffTouched(current => ({ ...current, [field]: true }));
+  };
+  const handleEditStaffFieldBlur = field => {
+    setEditStaffTouched(current => ({ ...current, [field]: true }));
+  };
 
   // Profile Form State initialized directly from auth user if available
   const [profileForm, setProfileForm] = useState(() => ({
@@ -543,6 +592,7 @@ export const AccountView = () => {
     };
     setEditStaff(snapshot);
     setEditStaffInitial(snapshot);
+    setEditStaffTouched({});
     setFormError('');
     setShowEditModal(true);
   };
@@ -568,18 +618,16 @@ export const AccountView = () => {
 
   const handleUpdateStaff = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFormError('');
+    setEditStaffTouched(Object.fromEntries(EDIT_STAFF_FIELDS.map(field => [field, true])));
 
+    const firstInvalidField = EDIT_STAFF_FIELDS.find(field => editStaffErrors[field]);
+    if (firstInvalidField) {
+      document.getElementById(`edit-staff-${firstInvalidField}`)?.focus();
+      return;
+    }
     const trimmedEmail = editStaff.email.trim();
-    if (!editStaff.fullName.trim() || !trimmedEmail) {
-      setFormError(getSystemMessage('MSG02'));
-      return;
-    }
-
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setFormError('Email không đúng định dạng (VD: ten@domain.com).');
-      return;
-    }
 
     const originalEmail = (editStaff.originalEmail || '').trim().toLowerCase();
     const currentUserEmail = (user?.email || '').trim().toLowerCase();
@@ -2001,7 +2049,7 @@ export const AccountView = () => {
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleUpdateStaff}>
+            <form onSubmit={handleUpdateStaff} noValidate>
               <div className="farmshift-modal-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
                   <div style={{ width: '72px', height: '72px', flexShrink: 0, borderRadius: '50%', overflow: 'hidden', background: '#edf7f4', display: 'grid', placeItems: 'center', border: '1px solid #dce9e5' }}>
@@ -2049,37 +2097,23 @@ export const AccountView = () => {
                   </div>
                 )}
 
-                <div className="farmshift-form-group">
-                  <label className="farmshift-form-label">Họ và tên *</label>
-                  <input
-                    type="text"
-                    required
-                    className="farmshift-form-control"
-                    value={editStaff.fullName}
-                    onChange={e => setEditStaff({ ...editStaff, fullName: e.target.value })}
-                  />
-                </div>
+                <EmployeeTextField
+                  field="fullName" label="Họ và tên *" value={editStaff.fullName}
+                  error={editStaffErrors.fullName} touched={editStaffTouched.fullName}
+                  onChange={handleEditStaffFieldChange} onBlur={handleEditStaffFieldBlur} disabled={isSubmitting}
+                />
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                  <div className="farmshift-form-group">
-                    <label className="farmshift-form-label">Email tài khoản *</label>
-                    <input
-                      type="email"
-                      required
-                      className="farmshift-form-control"
-                      value={editStaff.email}
-                      onChange={e => setEditStaff({ ...editStaff, email: e.target.value })}
-                    />
-                  </div>
-                  <div className="farmshift-form-group">
-                    <label className="farmshift-form-label">Số điện thoại</label>
-                    <input
-                      type="text"
-                      className="farmshift-form-control"
-                      value={editStaff.phone}
-                      onChange={e => setEditStaff({ ...editStaff, phone: e.target.value })}
-                    />
-                  </div>
+                <div className={employeeFormStyles.fieldRow}>
+                  <EmployeeTextField
+                    field="email" label="Email tài khoản *" value={editStaff.email}
+                    error={editStaffErrors.email} touched={editStaffTouched.email}
+                    onChange={handleEditStaffFieldChange} onBlur={handleEditStaffFieldBlur} disabled={isSubmitting}
+                  />
+                  <EmployeeTextField
+                    field="phone" label="Số điện thoại" value={editStaff.phone}
+                    error={editStaffErrors.phone} touched={editStaffTouched.phone}
+                    onChange={handleEditStaffFieldChange} onBlur={handleEditStaffFieldBlur} disabled={isSubmitting}
+                  />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>

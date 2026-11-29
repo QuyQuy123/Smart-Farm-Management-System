@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface FeedRecordRepository extends JpaRepository<FeedRecord, Long> {
+    boolean existsByCycleId(Long cycleId);
+
     @EntityGraph(attributePaths = {"cycle"})
     List<FeedRecord> findAllByOrderByRecordDateDescIdDesc();
 

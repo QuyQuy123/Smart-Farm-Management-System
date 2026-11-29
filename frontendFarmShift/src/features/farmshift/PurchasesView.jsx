@@ -2005,7 +2005,7 @@ export const PurchasesView = () => {
                 >
                   <Printer size={15} /> In phiếu
                 </button>
-                {!selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && Number(selectedOrder.paidAmount || 0) === 0 && (
+                {!selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && selectedOrder.stockStatus !== 'Đã hủy' && Number(selectedOrder.paidAmount || 0) === 0 && (
                   <button
                     className="farmshift-btn farmshift-btn-secondary"
                     style={{ color: 'var(--color-danger)' }}

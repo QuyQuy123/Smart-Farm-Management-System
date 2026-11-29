@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
-public interface SalesOrderRepository extends JpaRepository<SalesOrder, String> { @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+public interface SalesOrderRepository extends JpaRepository<SalesOrder, String> {
+    boolean existsByCycle_IdOrFlockId(Long cycleId, Long flockId);
+ @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
  @org.springframework.data.jpa.repository.Query("select o from SalesOrder o where o.id = :id")
  java.util.Optional<SalesOrder> findForUpdate(@org.springframework.data.repository.query.Param("id") String id);
  @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

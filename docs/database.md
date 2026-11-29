@@ -423,24 +423,27 @@ Entity: `InventoryItem`. Quản lý tồn kho thực tế, đơn giá theo từn
 | `unit_id` | BIGINT | FOREIGN KEY → `measurement_units.id` (`fk_inventory_unit`). Đơn vị tính định lượng. |
 | `price` | NUMERIC(19,2) | NOT NULL. Đơn giá vốn hoặc giá niêm yết của mặt hàng (VNĐ). |
 | `stock` | NUMERIC(19,6) | NOT NULL, DEFAULT 0.000000. Số lượng tồn kho thực tế hiện có của mặt hàng (nâng cấp độ chính xác 6 chữ số thập phân bởi `DailyStockAllocationSchemaUpgrade`). |
+| `deleted` | BOOLEAN | NOT NULL, DEFAULT FALSE. Ẩn lô hết tồn khỏi danh sách; giữ ID, chứng từ và phân bổ để hoàn kho. `returnStock` đặt lại FALSE. |
 | `image_url` | TEXT | Đường dẫn URL hình ảnh mặt hàng. |
 | `created_at`, `updated_at` | TIMESTAMP | Thời điểm tạo và cập nhật. |
 
 **Chỉ mục & Nâng cấp Schema (`InventoryLotSchemaUpgrade` & `PurchasingDebtSchemaUpgrade`):**
 - Khi khởi động, `InventoryLotSchemaUpgrade` tự động gỡ bỏ ràng buộc cũ `uq_inventory_warehouse_product` và sử dụng chỉ mục `idx_inventory_warehouse_product (warehouse_id, product_id)`, cho phép một sản phẩm tồn tại ở nhiều kho khác nhau cũng như lưu nhiều đợt nhập có đơn giá khác nhau trong cùng một kho.
+- `InventoryLotSchemaUpgrade` thêm `deleted BOOLEAN NOT NULL DEFAULT FALSE` bằng `ADD COLUMN IF NOT EXISTS`, giữ dữ liệu và cờ xóa khi chạy lại.
 - `PurchasingDebtSchemaUpgrade` tự động chạy `ALTER TABLE inventory_items DROP COLUMN IF EXISTS lot_number, DROP COLUMN IF EXISTS expiry_date, DROP COLUMN IF EXISTS min_stock` và `ALTER TABLE purchase_invoice_items DROP COLUMN IF EXISTS lot_number, DROP COLUMN IF EXISTS expiry_date`.
 
 **Quy tắc nghiệp vụ & Tương tác:**
 1. Khi xác nhận nhập kho hóa đơn mua hàng (`POST /api/purchases/{id}/import-stock` hoặc tạo đơn với `stock_status = 'Đã nhập kho'`), hệ thống ghi nhận tồn kho vào kho đích của từng dòng hàng (`purchase_invoice_items.warehouse_id` bắt buộc trước khi nhập kho; dòng chưa chọn kho nhận sẽ dùng Kho tổng tại thời điểm nhập) và bảo toàn đơn giá riêng của đợt nhập thông qua `purchase_invoice_item_id`.
 2. Khi hủy đơn nhập hàng (`POST /api/purchases/{id}/cancel`), lượng tồn kho tương ứng sẽ tự động được khấu trừ hoàn lại để bảo đảm số liệu sổ sách.
-3. Trên giao diện Kho, các dòng tồn kho cùng sản phẩm trong kho được gom nhóm tổng tồn và hỗ trợ xem chi tiết lịch sử các đợt nhập hàng.
+3. Trên giao diện Kho, các dòng tồn kho cùng sản phẩm/đơn vị trong kho được gom nhóm tổng tồn. `averagePrice` = SUM(stock × price) / SUM(stock), BigDecimal HALF_UP đến đồng; tổng tồn 0 thì giá bình quân 0. Lô hết tồn không đóng góp vào giá trung bình. Giá hóa đơn lịch sử vẫn giữ nguyên.
+4. Xóa lô chỉ khi `stock = 0` bằng UPDATE có điều kiện nguyên tử, đặt `deleted = TRUE`. Không xóa vật lý FK từ chương trình nuôi, nhật ký cám/thuốc hoặc phiếu nội bộ; danh sách và chi tiết hàng thông thường ẩn lô đã xóa. Hoàn tác vẫn trả đúng ID lô, đồng thời `returnStock` đặt `deleted = FALSE`. Nhập hóa đơn mới không tái dùng lô đã xóa, và tạo lại hàng không bị chặn bởi lô đã xóa.
 
 **API:**
 - `GET /api/inventory-items?warehouseId={id}&includeReceipts=false`: Danh sách mặt hàng thuộc một kho lưu trữ (hoặc tất cả kho). Khi `includeReceipts=true`, response đính kèm lịch sử các đợt nhập hàng; các trường giá vốn (`price`) tự động ẩn (`NULL`) đối với `ROLE_FARM_WORKER`.
 - `GET /api/inventory-items/{id}`: Chi tiết một mặt hàng tồn kho (ẩn giá vốn với `ROLE_FARM_WORKER`).
 - `POST /api/inventory-items`: Thêm mặt hàng mới vào kho (`ROLE_FARM_OWNER`).
 - `PUT /api/inventory-items/{id}`: Điều chỉnh đơn giá, đơn vị tính hoặc nhãn hiệu (`ROLE_FARM_OWNER`).
-- `DELETE /api/inventory-items/{id}`: Xóa mặt hàng chưa phát sinh giao dịch (`ROLE_FARM_OWNER`).
+- `DELETE /api/inventory-items/{id}`: Ẩn lô hết tồn, giữ chứng từ và khả năng hoàn tác (`ROLE_FARM_OWNER`).
 
 ### 4.2 Bảng `internal_stock_categories` & `transfer_categories` — Danh mục phiếu xuất nhập nội bộ
 
@@ -729,7 +732,11 @@ Entity: `Flock`. Quản lý từng lô giống nhập hoặc chuyển vào trong
 | `note` | VARCHAR(1000) | Ghi chú đặc tính đàn. |
 | `created_at`, `updated_at` | TIMESTAMP | Thời điểm tạo và cập nhật. |
 
-**Quy tắc cửa sổ nhập đàn:** Các đàn nhập của cùng một lứa cách nhau không quá 3 ngày (`FLOCK_IMPORT_WINDOW`).
+**Cơ cấu đàn khi nhập mua:** Mỗi lứa tối đa một đàn cho mỗi giới tính; chỉ chọn một đàn `MIXED` (Xô), hoặc một `MALE` (Trống) và/hoặc một `FEMALE` (Mái). Không trộn Xô với Trống/Mái. Kiểm tra tính cả đàn đã lưu trữ và đàn nhận chuyển; dữ liệu cũ vi phạm bị chặn nhập mua thêm, không tự gộp/xóa. Thao tác chuyển đàn có hợp đồng riêng. Backend kiểm tra dưới khóa chuồng để hai lượt nhập đồng thời không vượt cơ cấu.
+
+**Sửa/xóa khai báo đàn ban đầu:** `PUT /api/flocks/{id}` dùng `FlockImportRequest`, `DELETE /api/flocks/{id}` chỉ OWNER. Toàn lứa phải chưa có chương trình; đàn PURCHASE đang active còn nguyên số nhập, chưa có biến động ngoài IMPORT, nhật ký cám/cân, phiếu việc, bệnh án, bán hoặc liên kết chuyển đàn. Edit không nhận programId; sửa khai báo sau hạn nhập ba ngày vẫn được nếu đủ điều kiện, nhưng ngày nhập/tuổi vẫn trong kỳ và không lệch các đàn còn lại quá ba ngày. Xóa giảm tồn chuồng và xóa movement IMPORT. Hóa đơn con giống chưa trả được cập nhật cùng ID/code hoặc xóa cùng khai báo nếu không còn cần; hóa đơn có thanh toán bị chặn (`FLOCK_INVOICE_FINALIZED`). Mọi thay đổi số con/movement/hóa đơn trong một transaction. Công nợ nhà cung cấp được tính lại từ hóa đơn. Khóa theo thứ tự chuồng → đàn → hóa đơn; gắn chương trình và ghi nhật ký/bệnh án dùng cùng khóa chuồng.
+
+**Quy tắc cửa sổ nhập đàn:** Các đàn nhập của cùng một lứa cách nhau không quá 3 ngày (`FLOCK_IMPORT_WINDOW`). Ngày hiện tại theo Asia/Bangkok đã quá ngày nhập mua đầu tiên + 3 ngày thì khóa nút Nhập đàn và API (`FLOCK_IMPORT_CLOSED`), kể cả nhập lùi ngày. Ngày đầu + 3 còn mở; chưa có đàn mua thì chưa tính hạn; đàn mua đã lưu trữ vẫn giữ mốc đầu tiên. Chuyển đàn giữ luồng kiểm tra riêng.
 **Nhập đàn mua ngoài:** `POST /api/cycles/{id}/flocks` nhận thêm `supplierId` và `paymentStatus` (`Trả sau` | `Thanh toán hoàn tất`); có nhà cung cấp và giá > 0 thì tự tạo hóa đơn nhập con giống (xem 5.2). API đàn trả thêm `supplierId`, `supplierName` (mọi vai trò) và `purchaseInvoiceId`, `purchaseInvoiceCode` (chỉ chủ trại / kế toán).
 **API biến động đàn (`FlockController`):** `POST /api/flocks/{id}/transfer` (`ROLE_FARM_OWNER`), `PUT /api/flocks/{id}/program` (`ROLE_FARM_OWNER`), `POST /api/flocks/{id}/losses` (`ROLE_FARM_OWNER`, `ROLE_FARM_WORKER` phụ trách chuồng), `POST /api/flocks/{id}/harvests` (`ROLE_FARM_OWNER`, `ROLE_ACCOUNTANT`).
 
@@ -841,7 +848,7 @@ Entity: `CycleDisease`, `DiseaseTreatmentLog` & `@Embeddable DiseaseTreatmentSto
 | `medicine_name` | VARCHAR(200) | NOT NULL. Tên thuốc điều trị. |
 | `method` | VARCHAR(32) | Phương thức cấp (`AdministrationMethod`: `HAND_DRINKER`, `AUTO_DRINKER`, `MIX_WATER`, `MIX_FEED`, `INJECTION`, ...). |
 | `dosage_text` | VARCHAR(200) | Liều lượng / hướng dẫn pha. |
-| `inventory_item_id` | BIGINT | FOREIGN KEY → `inventory_items.id` (nullable nếu mua lẻ ngoài kho). Không cho xóa hàng hóa kho khi đang tham chiếu (`INVENTORY_IN_USE`). |
+| `inventory_item_id` | BIGINT | FOREIGN KEY → `inventory_items.id` (nullable nếu mua lẻ ngoài kho). Xóa lô hết tồn chỉ đặt `deleted = TRUE`, giữ tham chiếu để hoàn kho; hàng còn tồn vẫn bị chặn (`INVENTORY_IN_USE`). |
 | `stock_quantity` | NUMERIC(19,6) | Số đơn vị tồn kho đã xuất theo FIFO. |
 | `unit_price` | NUMERIC(19,2) | Đơn giá bình quân xuất kho (ẩn `null` khi `canSeeFinance = false`). |
 | `cost` | NUMERIC(19,2) | NOT NULL, DEFAULT 0. Thành tiền lần dùng thuốc (VNĐ, ẩn `null` khi `canSeeFinance = false`). |
@@ -1057,7 +1064,7 @@ Entity: `SalesOrder`. Quản lý chứng từ xuất bán gà thương phẩm, t
 | `flock_id` | BIGINT | Nullable, FOREIGN KEY → `flocks.id`. Đàn được chọn cụ thể; NULL là xuất gộp cả lứa. |
 | `male_quantity` | INTEGER | Nullable. Số con trống đã xác nhận; có số liệu thì phải >= 0, có đủ cặp với `female_quantity` và cộng đúng `quantity`. |
 | `female_quantity` | INTEGER | Nullable. Số con mái đã xác nhận; NULL cho đơn cũ/đơn chọn đàn xô chưa phân loại. |
-| `items` | JSONB | Nullable cho đơn cũ. Các dòng đã xác nhận: `flockId`, `flockName` do server xác định, `quantity`, `totalWeight`, `unitPrice`, `maleQuantity`, `femaleQuantity`. Các dòng dùng chung `cycle_id`; thêm cột idempotent qua `SalesOrderSchemaUpgrade`, không thêm bảng. |
+| `items` | JSONB | Nullable cho đơn cũ. Các dòng đã xác nhận: `flockId`, `flockName` do server xác định, `quantity`, `totalWeight`, `unitPrice`, `maleQuantity`, `femaleQuantity`, `gender` tùy chọn (`MALE`/`FEMALE`/`MIXED`). Các dòng dùng chung `cycle_id`; thêm cột idempotent qua `SalesOrderSchemaUpgrade`, không thêm bảng. |
 | `created_at` | TIMESTAMP | Thời điểm tạo đơn do server ghi nhận theo múi giờ `Asia/Bangkok`. |
 
 ### 7.2 Bảng `sales_invoice_numbers` — Bộ đếm mã hóa đơn bán hàng
@@ -1073,8 +1080,8 @@ Entity: `SalesInvoiceNumber`. Quản lý chuỗi số tự tăng để cấp ph�
    - Khi tạo đơn bán hàng (`POST /api/sales/orders`) có `cycleId` (nhận alias `batchId`; vẫn hỗ trợ khớp tên chuồng/lứa), hệ thống khóa chuồng và các đàn. Nếu có `flockId`, chỉ trừ đàn đó và kiểm tra đàn thuộc lứa; nếu không, kiểm tra tổng tồn ACTIVE rồi phân bổ theo `importDate ASC, id ASC`. Vượt tồn phạm vi tương ứng trả `MSG27`; không tạo đàn để bù tồn. Trừ `Barn.currentQuantity` đúng một lần. Mỗi đàn tạo một `HARVEST`, phân bổ tổng kg theo số con bằng `BigDecimal`, phần dư làm tròn đưa vào biến động cuối; tổng kg và doanh thu giữ nguyên. Hết tồn thì lưu đàn ARCHIVED, lứa CLOSED/end_date = ngày bán và chuồng INACTIVE.
    - `flock_movements.sales_order_id` (VARCHAR(80), nullable, index `idx_flock_movements_sales_order`) lưu ID đơn trên tất cả phân bổ; là khóa tra cứu, không có FK để cho phép lưu biến động trước đơn. `sales_orders.movement_id` tiếp tục trỏ biến động đầu tiên. Các cột/index mới được thêm idempotent qua `SalesOrderSchemaUpgrade` hiện có, không thêm bảng/entity/runner.
    - Khi cập nhật đơn bán hàng (`PUT /api/sales/orders/{id}`), hoàn trả toàn bộ phân bổ cũ về đúng từng đàn, mở lại lứa/chuồng nếu cần, xóa các biến động cũ rồi áp dụng đơn mới trong cùng transaction. Đơn cũ chưa có `sales_order_id` dùng `movement_id` để hoàn trả. Chặn sửa lứa đã đóng khi chuồng đã mở lứa khác (`MSG39`).
-   - Form cho phép chọn cả lứa hoặc đàn cụ thể; nút Tất cả dùng tồn của phạm vi được chọn. Số con, kg và giá có thể nhập tay, phiếu cân/OCR không bắt buộc. API JSON và multipart OCR giữ các trường cũ, chỉ bổ sung `flockId` tùy chọn; response trả `flockId` để giữ lựa chọn khi sửa đơn.
-   - API bổ sung cặp tùy chọn `maleQuantity`/`femaleQuantity` (lưu vào hai cột mới qua `SalesOrderSchemaUpgrade`). Khi có cặp, chọn cả lứa chỉ phân bổ vào đàn ACTIVE `MALE`/`FEMALE` tương ứng; không lấy từ `MIXED` khi thiếu tồn. Chọn một đàn cụ thể phải phù hợp giới tính; chọn rõ `MIXED` được phép vì người dùng đã xác nhận nguồn. Đơn nhập tay cũ không có cặp giữ FIFO cả lứa. Đơn OCR phải có ID lứa/đàn rõ ràng, và nếu không chọn đàn cụ thể thì phải đủ cặp giới tính. Sửa đơn OCR/đơn có phân loại phải giữ đủ cặp hoặc chọn rõ đàn, không âm thầm mất thông tin phân bổ. Chi tiết mẫu và bản nháp tại `docs/weight-slip-ocr.md`.
+   - Form mới chọn nhóm Trống/Mái/Xô theo giới tính đã lưu, cộng tồn các đàn cùng loại. Chỉ một loại còn tồn thì hiện Cả lứa kèm loại; nhiều loại bắt buộc chọn nhóm. Nút Tất cả dùng tồn nhóm sau khi trừ các dòng khác. Khi sửa đơn cũ, vẫn giữ được ID đàn cụ thể đã lưu. Số con, kg và giá có thể nhập tay, phiếu cân/OCR không bắt buộc. API JSON và multipart OCR giữ các trường cũ, chỉ bổ sung `flockId` tùy chọn; response trả `flockId` để giữ lựa chọn khi sửa đơn.
+   - API bổ sung cặp tùy chọn `maleQuantity`/`femaleQuantity` (lưu vào hai cột mới qua `SalesOrderSchemaUpgrade`). Khi có cặp, chọn cả lứa chỉ phân bổ vào đàn ACTIVE `MALE`/`FEMALE` tương ứng; không lấy từ `MIXED` khi thiếu tồn. Chọn một đàn cụ thể phải phù hợp giới tính; chọn rõ `MIXED` được phép vì người dùng đã xác nhận nguồn. Đơn nhập tay cũ không có cặp giữ FIFO cả lứa. Đơn OCR phải có ID lứa/đàn rõ ràng, và nếu không chọn đàn cụ thể thì phải đủ cặp giới tính hoặc chọn nhóm `gender` rõ ràng. `gender=MALE/FEMALE` chỉ lấy đúng loại; `MIXED` chỉ lấy Xô và không bịa cặp trống/mái. Thiếu tồn của nhóm không mượn loại khác; mỗi phân bổ vẫn ghi ID đàn gốc và ID đơn bán để hoàn tác đủ khi sửa. Sửa đơn OCR/đơn có phân loại phải giữ đủ cặp hoặc chọn rõ đàn, không âm thầm mất thông tin phân bổ. Chi tiết mẫu và bản nháp tại `docs/weight-slip-ocr.md`.
 2. **Nhận diện phiếu cân bằng AI OCR (`SalesWeightVisionClient` & `aiServiceFarmShift`)**:
    - Cho phép tải ảnh chụp hoặc PDF phiếu cân để bóc tách tự động bảng cân, số lượng con, tổng khối lượng, vẽ khung vị trí nhận diện (bounding boxes) trên ảnh xem trước độ phân giải cao và tự động gợi ý chuồng/đàn tương ứng.
 3. **Thông tin xuất hóa đơn bán hàng (`GET /api/sales/orders/{id}/invoice`)**:

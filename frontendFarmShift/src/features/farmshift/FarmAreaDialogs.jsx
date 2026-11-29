@@ -70,6 +70,12 @@ export function AreaDialog({ area, onClose, onSaved }) {
     if (saving) return;
     const name = form.name.trim();
     if (!name) { setErrors({ name: 'Vui lòng nhập tên khu nuôi.' }); return; }
+    if (name.length > 150) { setErrors({ name: 'Tên khu nuôi không quá 150 ký tự.' }); return; }
+    const place = name.normalize('NFC').replace(/\s+/g, ' ').replace(/^khu\s+/iu, '');
+    if (!form.warehouseIds.length && place.length > 140) {
+      setErrors({ name: 'Tên khu nuôi quá dài để tạo kho tự động. Phần tên sau chữ Khu không quá 140 ký tự; vui lòng rút ngắn tên hoặc chọn kho có sẵn.' });
+      return;
+    }
     setSaving(true);
     setError('');
     const payload = {

@@ -58,7 +58,7 @@ public class SalesOrderService {
   if (request.cycleId() == null && request.flockId() == null) {
    throw new BadRequestException("Vui lòng chọn rõ lứa nuôi hoặc đàn xuất bán sau khi đối chiếu phiếu cân.", "MSG07");
   }
-  if (effectiveLines(request).stream().anyMatch(line -> line.flockId() == null && (line.maleQuantity() == null || line.femaleQuantity() == null))) {
+  if (effectiveLines(request).stream().anyMatch(line -> line.flockId() == null && line.gender() == null && (line.maleQuantity() == null || line.femaleQuantity() == null))) {
    throw new BadRequestException("Chưa xác định đủ số trống/mái. Vui lòng đối chiếu số con hoặc chọn rõ đàn xuất bán.", "MSG07");
   }
   weightSlipStorage.validate(file);
@@ -151,8 +151,8 @@ public class SalesOrderService {
   }
   if (quantity > Integer.MAX_VALUE) throw new BadRequestException("Tổng số con xuất vượt giới hạn cho phép.", "MSG07");
   boolean needsClassification = order.getWeightSlipUrl() != null || order.getMaleQuantity() != null
-    || (order.getItems() != null && order.getItems().stream().anyMatch(line -> line.maleQuantity() != null));
-  if (needsClassification && lines.stream().anyMatch(line -> line.flockId() == null && (line.maleQuantity() == null || line.femaleQuantity() == null))) {
+    || (order.getItems() != null && order.getItems().stream().anyMatch(line -> line.maleQuantity() != null || line.gender() != null));
+  if (needsClassification && lines.stream().anyMatch(line -> line.flockId() == null && line.gender() == null && (line.maleQuantity() == null || line.femaleQuantity() == null))) {
    throw new BadRequestException("Vui lòng giữ đủ số trống/mái hoặc chọn rõ đàn xuất bán khi sửa đơn đã phân loại.", "MSG07");
   }
   if (request.items() != null) {
@@ -235,8 +235,16 @@ public class SalesOrderService {
  }
 
  private static List<SalesOrderLine> effectiveLines(SalesOrderRequest request) {
-  return request.items() != null ? request.items() : List.of(new SalesOrderLine(request.flockId(), null,
+  List<SalesOrderLine> lines = request.items() != null ? request.items() : List.of(new SalesOrderLine(request.flockId(), null,
     request.quantity(), request.totalWeight(), request.unitPrice(), request.maleQuantity(), request.femaleQuantity()));
+  return lines.stream().map(line -> {
+   if ((line.gender() == FlockGender.MALE || line.gender() == FlockGender.FEMALE)
+     && line.maleQuantity() == null && line.femaleQuantity() == null) {
+    return new SalesOrderLine(line.flockId(), line.flockName(), line.quantity(), line.totalWeight(), line.unitPrice(),
+      line.gender() == FlockGender.MALE ? line.quantity() : 0, line.gender() == FlockGender.FEMALE ? line.quantity() : 0, line.gender());
+   }
+   return line;
+  }).toList();
  }
 
  private void refreshManaged(Object value) {
@@ -303,8 +311,18 @@ public class SalesOrderService {
    if (line.flockId() != null && !stock.containsKey(line.flockId())) {
     throw new BadRequestException(prefix + "Đàn được chọn không thuộc lứa nuôi.", "MSG27");
    }
+   if (line.gender() != null && ((line.gender() == FlockGender.MALE && line.femaleQuantity() != null && line.femaleQuantity() > 0)
+     || (line.gender() == FlockGender.FEMALE && line.maleQuantity() != null && line.maleQuantity() > 0)
+     || (line.gender() == FlockGender.MIXED && (line.maleQuantity() != null || line.femaleQuantity() != null)))) {
+    throw new BadRequestException(prefix + "Số trống/mái không phù hợp với nhóm xuất bán đã chọn.", "MSG07");
+   }
+   if (request.items() != null && line.flockId() == null && line.gender() == null && line.maleQuantity() == null
+     && cycleFlocks.stream().filter(f -> stock.get(f.getId()) > 0).map(Flock::getGender).distinct().count() > 1) {
+    throw new BadRequestException(prefix + "Lứa có nhiều loại đàn. Vui lòng chọn rõ Trống, Mái hoặc Xô.", "MSG07");
+   }
    List<Flock> targets = cycleFlocks.stream().filter(f -> stock.get(f.getId()) > 0)
-     .filter(f -> line.flockId() == null || line.flockId().equals(f.getId())).toList();
+     .filter(f -> line.flockId() == null || line.flockId().equals(f.getId()))
+     .filter(f -> line.gender() == null || line.gender() == f.getGender()).toList();
    long available = targets.stream().mapToLong(f -> stock.get(f.getId())).sum();
    if (line.quantity() > available) {
     throw new BadRequestException(prefix + "Số lượng xuất bán (" + line.quantity() + ") vượt quá số lượng tồn hiện tại của "
@@ -346,8 +364,11 @@ public class SalesOrderService {
     if (flock.getGender() == FlockGender.FEMALE) remainingFemales -= taken;
     remainingWeight = remainingWeight.subtract(allocatedWeight);
    }
-   String name = line.flockId() == null ? "Cả lứa" : targets.get(0).getName();
-   confirmedLines.add(new SalesOrderLine(line.flockId(), name, line.quantity(), line.totalWeight(), line.unitPrice(), line.maleQuantity(), line.femaleQuantity()));
+   if (remaining != 0) throw new BadRequestException(prefix + "Không đủ tồn theo nhóm xuất bán đã chọn.", "MSG27");
+   String groupName = line.gender() == FlockGender.MALE ? "Trống" : line.gender() == FlockGender.FEMALE ? "Mái"
+     : line.gender() == FlockGender.MIXED ? "Xô" : "Cả lứa";
+   String name = line.flockId() == null ? groupName : targets.get(0).getName();
+   confirmedLines.add(new SalesOrderLine(line.flockId(), name, line.quantity(), line.totalWeight(), line.unitPrice(), line.maleQuantity(), line.femaleQuantity(), line.gender()));
   }
   // The entire plan is validated against cumulative stock before changing any flock.
   for (HarvestAllocation allocation : plan) {

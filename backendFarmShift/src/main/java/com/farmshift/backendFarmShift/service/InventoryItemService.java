@@ -22,8 +22,6 @@ public class InventoryItemService {
     private final ProductCategoryRepository products;
     private final BrandRepository brands;
     private final MeasurementUnitRepository units;
-    private final FarmingProgramStepRepository programSteps;
-    private final DailyTaskLogRepository taskLogs;
     private final PurchaseInvoiceItemRepository purchaseItems;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -34,8 +32,6 @@ public class InventoryItemService {
     private BarnRepository barnRepository;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private AccountRepository accountRepository;
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    private DiseaseTreatmentLogRepository diseaseTreatmentLogs;
     /** warehouseId null: mọi hàng hóa của mọi kho (dùng khi gắn hàng hóa vào chương trình nuôi). */
     public List<InventoryItemResponse> list(Long warehouseId) { return list(warehouseId, false, true); }
     public List<InventoryItemResponse> list(Long warehouseId, boolean includeReceipts) { return list(warehouseId, includeReceipts, true); }
@@ -66,6 +62,16 @@ public class InventoryItemService {
         } else {
             items = repository.findAllWithDetailsBy(Sort.by("warehouse.name", "product.name"));
         }
+        items = items.stream().filter(item -> !item.isDeleted() || item.getStock().signum() > 0).toList();
+        var totals = new java.util.HashMap<StockKey, BigDecimal[]>();
+        if (canSeeFinance) for (InventoryItem item : items) {
+            var total = totals.computeIfAbsent(stockKey(item), ignored -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            total[0] = total[0].add(item.getStock());
+            total[1] = total[1].add(item.getStock().multiply(item.getPrice()));
+        }
+        var averagePrices = new java.util.HashMap<StockKey, BigDecimal>();
+        totals.forEach((key, total) -> averagePrices.put(key, total[0].signum() > 0
+                ? total[1].divide(total[0], 0, java.math.RoundingMode.HALF_UP) : BigDecimal.ZERO));
         var receipts = new java.util.HashMap<Long, com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse>();
         if (effectiveIncludeReceipts) {
             var ids = items.stream().map(InventoryItem::getPurchaseInvoiceItemId).filter(java.util.Objects::nonNull).distinct().toList();
@@ -76,7 +82,7 @@ public class InventoryItemService {
                         invoice.getId(), invoice.getCode(), invoice.getImportedDate(), row.getQuantity(), row.getUnit(), unitPrice));
             }
         }
-        return items.stream().map(item -> response(item, receipts.get(item.getPurchaseInvoiceItemId()), canSeeFinance)).toList();
+        return items.stream().map(item -> response(item, receipts.get(item.getPurchaseInvoiceItemId()), canSeeFinance, averagePrices.get(stockKey(item)))).toList();
     }
     public InventoryItemResponse get(Long id) { return get(id, true); }
     public InventoryItemResponse get(Long id, boolean canSeeFinance) { return get(id, canSeeFinance, null); }
@@ -124,16 +130,21 @@ public class InventoryItemService {
     }
     @Transactional public InventoryItemResponse update(Long id, InventoryItemRequest request) { return save(find(id), request); }
     @Transactional public void delete(Long id) {
-        var item = find(id);
-        if (item.getStock().signum() != 0) throw new ConflictException("Không thể xóa hàng hóa đang còn tồn kho.", "INVENTORY_IN_USE", null);
-        if (programSteps.existsByInventoryItemId(id) || taskLogs.existsByInventoryItemId(id) || taskLogs.existsByStockAllocations_Item_Id(id)
-                || (diseaseTreatmentLogs != null && (diseaseTreatmentLogs.existsByInventoryItemId(id)
-                || diseaseTreatmentLogs.existsByStockAllocations_Item_Id(id)))) {
-            throw new ConflictException("Hàng hóa đang được dùng trong chương trình nuôi, phiếu việc hoặc sổ bệnh án nên không thể xóa.", "INVENTORY_IN_USE", null);
+        find(id);
+        // Atomic condition also protects against a concurrent undo returning stock to this lot.
+        if (repository.hideDepleted(id) == 0) {
+            throw new ConflictException("Không thể xóa hàng hóa đang còn tồn kho.", "INVENTORY_IN_USE", null);
         }
-        repository.delete(item);
+        if (speechNormalizer != null) speechNormalizer.evictLexiconCache();
     }
-    private InventoryItem find(Long id) { return repository.findWithDetailsById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa.")); }
+    private InventoryItem find(Long id) {
+        return repository.findWithDetailsById(id).filter(item -> !item.isDeleted())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa."));
+    }
+    private record StockKey(Long warehouseId, Long productId, Long unitId) { }
+    private static StockKey stockKey(InventoryItem item) {
+        return new StockKey(item.getWarehouse().getId(), item.getProduct().getId(), item.getUnit() == null ? null : item.getUnit().getId());
+    }
     private InventoryItemResponse save(InventoryItem item, InventoryItemRequest request) {
         warehouses.findAllForUpdate();
         var warehouse = warehouses.findByIdAndDeletedFalse(request.warehouseId()).orElseThrow(() -> new ResourceNotFoundException("Kho đã chọn không tồn tại."));
@@ -152,7 +163,7 @@ public class InventoryItemService {
         boolean identityChanged = item.getId() == null
                 || !item.getWarehouse().getId().equals(warehouse.getId())
                 || !item.getProduct().getId().equals(product.getId());
-        if (identityChanged && repository.existsByWarehouse_IdAndProduct_IdAndIdNot(warehouse.getId(), product.getId(), item.getId() == null ? -1L : item.getId())) throw duplicate();
+        if (identityChanged && repository.existsByWarehouse_IdAndProduct_IdAndIdNotAndDeletedFalse(warehouse.getId(), product.getId(), item.getId() == null ? -1L : item.getId())) throw duplicate();
         if (item.getId() != null && item.getStock().signum() != 0 && (!item.getWarehouse().getId().equals(warehouse.getId()) || !item.getProduct().getId().equals(product.getId()))) {
             throw new ConflictException("Không thể đổi kho hoặc tên hàng hóa đang còn tồn kho.", "INVENTORY_IN_USE", null);
         }
@@ -171,11 +182,15 @@ public class InventoryItemService {
     private ConflictException duplicate() { return new ConflictException("Hàng hóa này đã có trong kho.", "INVENTORY_DUPLICATE", "productId"); }
     private InventoryItemResponse response(InventoryItem item) { return response(item, null, true); }
     private InventoryItemResponse response(InventoryItem item, com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse receipt, boolean canSeeFinance) {
+        return response(item, receipt, canSeeFinance, null);
+    }
+    private InventoryItemResponse response(InventoryItem item, com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse receipt,
+                                           boolean canSeeFinance, BigDecimal averagePrice) {
         BigDecimal price = canSeeFinance ? item.getPrice() : null;
         return new InventoryItemResponse(item.getId(), item.getWarehouse().getId(), item.getWarehouse().getName(), item.getProduct().getId(), item.getProduct().getName(),
                 item.getImageUrl(), price, item.getStock(), item.getBrand() == null ? null : item.getBrand().getId(), item.getBrand() == null ? "" : item.getBrand().getName(), item.getCreatedAt(),
                 item.getUnit() == null ? null : item.getUnit().getId(), item.getUnit() == null ? "" : item.getUnit().getName(), item.getUnit() == null ? "" : item.getUnit().getCode(),
                 item.getUnit() == null ? null : item.getUnit().getContentQuantity(), item.getUnit() == null ? null : item.getUnit().getContentUnit(),
-                item.getProduct().getProductType(), receipt);
+                item.getProduct().getProductType(), receipt, canSeeFinance ? averagePrice : null);
     }
 }

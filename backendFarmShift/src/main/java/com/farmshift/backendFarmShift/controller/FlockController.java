@@ -24,6 +24,19 @@ public class FlockController {
     private final FlockService service;
     private final WorkAssignmentService workAssignment;
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    public ApiResponse<FlockResponse> update(@PathVariable Long id, @Valid @RequestBody com.farmshift.backendFarmShift.dto.request.FlockImportRequest request, Authentication authentication) {
+        return ApiResponse.success("Đã cập nhật thông tin nhập đàn", service.updateImport(id, request, authentication.getName()));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    public ApiResponse<Void> delete(@PathVariable Long id) {
+        service.deleteImport(id);
+        return ApiResponse.success("Đã xóa khai báo nhập đàn");
+    }
+
     @PostMapping("/{id}/transfer")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")

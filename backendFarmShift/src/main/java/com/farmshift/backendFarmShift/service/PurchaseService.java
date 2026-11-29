@@ -234,6 +234,59 @@ public class PurchaseService {
         return saved;
     }
 
+    /** Called only while correcting pristine flock imports, under the barn lock. */
+    void requireCorrectableFlockInvoices(Long flockId) {
+        for (PurchaseInvoice invoice : invoiceRepository.findAllForFlockForUpdate(flockId)) {
+            if (invoice.getPaidAmount() > 0 || paymentRepository.existsByInvoice_Id(invoice.getId())
+                    || (!STOCK_TO_BARN.equals(invoice.getStockStatus()) && !"Đã hủy".equals(invoice.getStockStatus()))) {
+                throw new BadRequestException("Hóa đơn con giống đã phát sinh thanh toán hoặc nhập kho. Không thể sửa hoặc xóa đàn; vui lòng thực hiện điều chỉnh chứng từ.", "FLOCK_INVOICE_FINALIZED");
+            }
+        }
+    }
+
+    @Transactional
+    public PurchaseInvoice syncCorrectedFlock(Flock flock, Supplier supplier, String paymentStatus) {
+        requireCorrectableFlockInvoices(flock.getId());
+        List<PurchaseInvoice> invoices = invoiceRepository.findAllForFlockForUpdate(flock.getId());
+        if (supplier == null || flock.getUnitPrice().signum() == 0) {
+            invoiceRepository.deleteAll(invoices);
+            invoiceRepository.flush();
+            return null;
+        }
+        PurchaseInvoice invoice = invoices.stream().filter(p -> !"Đã hủy".equals(p.getStockStatus())).findFirst().orElse(null);
+        if (invoice == null) return createForFlock(flock, supplier, paymentStatus);
+        if (invoices.stream().filter(p -> !"Đã hủy".equals(p.getStockStatus())).count() > 1) {
+            throw new BadRequestException("Đàn có nhiều hóa đơn liên kết. Vui lòng kiểm tra chứng từ trước khi sửa.", "FLOCK_INVOICE_FINALIZED");
+        }
+        long price, total;
+        try {
+            price = flock.getUnitPrice().setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
+            total = Math.multiplyExact(price, (long) flock.getImportQuantity());
+        } catch (ArithmeticException e) { throw new BadRequestException("Giá trị hóa đơn vượt giới hạn cho phép."); }
+        invoice.setSupplier(supplier);
+        invoice.setInvoiceDate(flock.getImportDate());
+        invoice.setImportedDate(flock.getImportDate());
+        invoice.setTotalAmount(total);
+        invoice.getItems().clear();
+        String name = "Con giống " + flock.getName() + " (đàn " + CycleService.flockCode(flock) + ")";
+        invoice.addItem(new PurchaseInvoiceItem(invoice, null, name.length() > 200 ? name.substring(0, 200) : name,
+                (double) flock.getImportQuantity(), "Con", price, 0.0, total));
+        invoice.setNote("Nhập đàn " + flock.getName() + " vào " + flock.getCycle().getBarn().getName() + " · lứa " + flock.getCycle().getCycleNumber());
+        boolean paid = "Thanh toán hoàn tất".equals(paymentStatus);
+        invoice.setPaidAmount(paid ? total : 0L);
+        invoice.setPaymentStatus(paid ? "Thanh toán hoàn tất" : "Trả sau");
+        PurchaseInvoice saved = invoiceRepository.saveAndFlush(invoice);
+        if (paid) recordPayment(saved, total, flock.getImportDate(), "Tiền mặt", "Thanh toán nhập đàn " + flock.getName());
+        return saved;
+    }
+
+    @Transactional
+    public void deleteCorrectableFlockInvoices(Long flockId) {
+        requireCorrectableFlockInvoices(flockId);
+        invoiceRepository.deleteAll(invoiceRepository.findAllForFlockForUpdate(flockId));
+        invoiceRepository.flush();
+    }
+
     @Transactional
     public PurchaseInvoiceResponse importStock(Long id) {
         return importStock(id, null);
@@ -395,7 +448,7 @@ public class PurchaseService {
             // Only an unused zero-stock catalog row may become the first receipt lot.
             // Later receipts always insert a row, including receipts at the same price.
             InventoryItem inventoryItem = lots.stream()
-                    .filter(lot -> lot.getPurchaseInvoiceItemId() == null && lot.getStock().signum() == 0)
+                    .filter(lot -> !lot.isDeleted() && lot.getPurchaseInvoiceItemId() == null && lot.getStock().signum() == 0)
                     .findFirst().orElseGet(InventoryItem::new);
             if (inventoryItem.getId() == null && template != null) {
                 inventoryItem.setBrand(template.getBrand());

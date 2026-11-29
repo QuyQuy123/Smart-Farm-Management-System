@@ -1,5 +1,5 @@
 import { SalesDetailLines } from './SalesDetailLines';
-import { emptySalesLine } from '../../utils/salesLines';
+import { emptySalesLine, salesGroups, salesLineGender, editableSalesFlocks, remainingForSalesLine } from '../../utils/salesLines';
 import { buildOcrSalesLines, matchOcrCycle, resolveSaleGender } from '../../utils/salesOcr';
 import { WeightSlipDetails } from './WeightSlipDetails';
 import { toUserMessage } from '../../utils/userMessages';
@@ -157,7 +157,7 @@ export const SalesView = () => {
     paidAmount: '',
     date: new Date().toISOString().split('T')[0],
     flock: '',
-    flockId: '',
+    flockId: '', gender: '',
     maleQuantity: '', femaleQuantity: '',
     quantity: '',
     totalWeight: '',
@@ -246,15 +246,10 @@ export const SalesView = () => {
     });
     return () => { cancelled = true; };
   }, [selectedCycleId, flockRevision, flockLookupReady]);
-  const availableFlocks = (flockDetails?.flocks || []).filter(flock =>
-    (flock.status === 'ACTIVE' && flock.quantity > 0) || String(flock.id) === String(editingSale?.flockId)
-    || editingSale?.items?.some(line => String(line.flockId) === String(flock.id)));
-  const editableFlocks = availableFlocks.map(flock => {
-    const previous = String(selectedCycleId) === String(editingSale?.cycleId)
-      ? (editingSale.items?.length ? editingSale.items.filter(line => String(line.flockId) === String(flock.id)).reduce((sum, line) => sum + line.quantity, 0)
-        : String(editingSale.flockId) === String(flock.id) ? editingSale.quantity : 0) : 0;
-    return { ...flock, quantity: flock.quantity + previous };
-  });
+  const editingSameCycle = String(selectedCycleId) === String(editingSale?.cycleId);
+  const previousLines = editingSameCycle ? (editingSale.items?.length ? editingSale.items : [editingSale]) : [];
+  const availableFlocks = (flockDetails?.flocks || []).filter(flock => editingSameCycle || flock.status === 'ACTIVE' && flock.quantity > 0);
+  const editableFlocks = editableSalesFlocks(availableFlocks, previousLines);
 
   const openSaleModal = async (sale = null) => {
     clearOcr();
@@ -274,7 +269,7 @@ export const SalesView = () => {
         taxCode: buyer?.taxCode || '', paymentMethod: sale.paymentMethod ?? buyer?.paymentMethod ?? 'Tiền mặt',
         maleQuantity: sale.maleQuantity == null ? '' : String(sale.maleQuantity),
         femaleQuantity: sale.femaleQuantity == null ? '' : String(sale.femaleQuantity),
-        date: sale.date, flock: '__existing__', flockId: sale.flockId ? String(sale.flockId) : '', quantity: String(sale.quantity), totalWeight: String(sale.totalWeight),
+        date: sale.date, flock: '__existing__', gender: savedLines?.[0]?.gender || '', flockId: sale.flockId ? String(sale.flockId) : '', quantity: String(sale.quantity), totalWeight: String(sale.totalWeight),
         unitPrice: String(sale.unitPrice), note: sale.note || '',
         paymentStatus: sale.totalAmount <= sale.paidAmount ? 'PAID' : sale.paidAmount > 0 ? 'PARTIAL' : 'DEBT',
         paidAmount: String(sale.paidAmount),
@@ -283,7 +278,7 @@ export const SalesView = () => {
     } else {
       setNewSale({ customer: '', phone: '', address: '', taxCode: '', paymentMethod: 'Tiền mặt',
         paymentStatus: 'PAID', paidAmount: '', date: new Date().toISOString().split('T')[0],
-        flock: '', flockId: '', maleQuantity: '', femaleQuantity: '', quantity: '', totalWeight: '', unitPrice: '', note: '' });
+        flock: '', flockId: '', gender: '', maleQuantity: '', femaleQuantity: '', quantity: '', totalWeight: '', unitPrice: '', note: '' });
     }
     setShowAddModal(Boolean(sale));
     setCyclesLoading(true);
@@ -343,10 +338,19 @@ export const SalesView = () => {
       }
       const flock = availableFlocks.find(flock => String(flock.id) === line.flockId);
       if (line.flockId && !flock) { setSaveError(`Dòng ${index + 1}: vui lòng chọn lại đàn xuất bán.`); return; }
+      if (editableFlocks.length && quantity > remainingForSalesLine(editableFlocks, detailLines, index)) {
+        setSaveError(`Dòng ${index + 1}: tổng số con xuất vượt tồn của nhóm đã chọn.`); return;
+      }
+      const groups = salesGroups(editableFlocks);
+      const selectedGender = salesLineGender(line) || (!ocrDraft && !editingSale?.weightSlipUrl && groups.length === 1 ? groups[0].gender : null);
+      if (!line.flockId && !selectedGender && groups.length > 1) {
+        setSaveError(`Dòng ${index + 1}: vui lòng chọn Trống, Mái hoặc Xô.`); return;
+      }
       const gender = resolveSaleGender({ quantity, maleQuantity: line.maleQuantity, femaleQuantity: line.femaleQuantity,
-        hasGenderColumns: Boolean(ocrDraft || editingSale?.weightSlipUrl || editingSale?.maleQuantity != null || editingSale?.items?.some(item => item.maleQuantity != null)), flock });
+        hasGenderColumns: Boolean(selectedGender || ocrDraft || editingSale?.weightSlipUrl || editingSale?.maleQuantity != null || editingSale?.items?.some(item => item.maleQuantity != null)),
+        flock: flock || (selectedGender ? { gender: selectedGender } : null) });
       if (gender.error) { setSaveError(`Dòng ${index + 1}: ${gender.error}`); return; }
-      items.push({ flockId: line.flockId ? Number(line.flockId) : null, quantity, totalWeight, unitPrice, ...gender });
+      items.push({ flockId: line.flockId ? Number(line.flockId) : null, gender: line.flockId ? null : selectedGender, quantity, totalWeight, unitPrice, ...gender });
     }
     const qty = saleTotals.quantity, weight = saleTotals.weight, totalAmount = saleTotals.amount;
     const price = Math.round(totalAmount / weight * 100) / 100;
@@ -817,7 +821,7 @@ export const SalesView = () => {
                     required
                     disabled={cyclesLoading || !!cyclesError}
                     value={newSale.flock}
-                    onChange={event => { setNewSale(previous => ({ ...previous, flock: event.target.value, flockId: '' })); setExtraLines(previous => previous.map(line => ({ ...line, flockId: '' }))); setSaveError(''); }}
+                    onChange={event => { setNewSale(previous => ({ ...previous, flock: event.target.value, flockId: '', ...(!ocrDraft ? { gender: '', maleQuantity: '', femaleQuantity: '', ocrGender: null } : {}) })); setExtraLines(previous => previous.map(line => ({ ...line, flockId: '', ...(!ocrDraft ? { gender: '', maleQuantity: '', femaleQuantity: '', ocrGender: null } : {}) }))); setSaveError(''); }}
                   >
                     <option value="">{cyclesLoading ? 'Đang tải...' : 'Chọn khu nuôi - chuồng - lứa'}</option>
                     {cycleOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}

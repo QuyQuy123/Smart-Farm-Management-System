@@ -434,6 +434,17 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       });
     });
 
+    it('hides cancellation for an already cancelled unpaid invoice', async () => {
+      const cancelled = { ...mockPurchases[0], stockStatus: 'Đã hủy', paidAmount: 0 };
+      purchaseService.listPurchases.mockResolvedValue([cancelled]);
+      purchaseService.getPurchase.mockResolvedValue(cancelled);
+      renderComponent();
+      await screen.findByText(cancelled.code);
+      fireEvent.click(screen.getByRole('button', { name: /Xem hóa đơn/i }));
+      await screen.findByText(`Chi tiết hóa đơn ${cancelled.code}`);
+      expect(screen.queryByRole('button', { name: /Hủy đơn/i })).not.toBeInTheDocument();
+    });
+
     it('allows cancelling an invoice that is not yet imported and unpaid', async () => {
       const unpaidInvoice = {
         id: 99,
