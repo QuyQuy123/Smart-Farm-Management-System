@@ -42,7 +42,7 @@ public class AuthController {
 
         LoginResponse response = authService.login(request);
         return ResponseEntity.ok(
-                ApiResponse.success("Login successful", response));
+                ApiResponse.success("Đăng nhập thành công", response));
     }
 
     /**
@@ -59,7 +59,7 @@ public class AuthController {
 
         authService.requestPasswordReset(request);
         return ResponseEntity.ok(
-                ApiResponse.success("If an account exists for that email, you will receive an OTP shortly."));
+                ApiResponse.success("Nếu email đã được đăng ký, bạn sẽ nhận được mã xác thực trong ít phút."));
     }
 
     /**
@@ -74,7 +74,7 @@ public class AuthController {
 
         authService.verifyOtp(request);
         return ResponseEntity.ok(
-                ApiResponse.success("OTP verified successfully."));
+                ApiResponse.success("Xác thực mã thành công."));
     }
 
     /**
@@ -89,6 +89,6 @@ public class AuthController {
 
         authService.resetPassword(request);
         return ResponseEntity.ok(
-                ApiResponse.success("Password has been reset successfully. Please log in with your new password."));
+                ApiResponse.success("Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới."));
     }
 }

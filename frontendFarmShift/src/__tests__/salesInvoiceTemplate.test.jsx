@@ -5,6 +5,18 @@ import { SalesInvoiceTemplate } from '../features/farmshift/SalesInvoiceTemplate
 import { getSalesInvoice } from '../services/salesCustomerService';
 vi.mock('../services/salesCustomerService', () => ({ getSalesInvoice: vi.fn() }));
 beforeEach(() => { vi.resetAllMocks(); });
+it('prints individual flock lines with their own price and amount', async () => {
+ getSalesInvoice.mockResolvedValue({ createdDate: '2026-11-29', seller: {}, buyer: {}, order: { code: 'BH-LINES', quantity: 300,
+  totalWeight: 550, totalAmount: 29500000, items: [
+   { flockName: 'Đàn trống', quantity: 100, totalWeight: 200, unitPrice: 60000 },
+   { flockName: 'Đàn mái', quantity: 200, totalWeight: 350, unitPrice: 50000 }] } });
+ render(<SalesInvoiceTemplate orderId="lines" />);
+ expect(await screen.findByText('Đàn trống')).toBeInTheDocument();
+ expect(screen.getByText('Đàn mái')).toBeInTheDocument();
+ expect(screen.getByText('60.000 đ')).toBeInTheDocument();
+ expect(screen.getByText('12.000.000 đ')).toBeInTheDocument();
+ expect(screen.getByText('17.500.000 đ')).toBeInTheDocument();
+});
 it('displays server creation date, configured seller and database buyer without old labels', async () => {
  getSalesInvoice.mockResolvedValue({ createdDate: '2026-10-27', order: { code: 'SALE001', quantity: 10, totalWeight: 20, unitPrice: 50000, totalAmount: 1000000, paidAmount: 300000, debtAmount: 700000 }, seller: { name: 'Trang trại kiểm thử', taxCode: 'SELLER01', address: 'Địa chỉ bên bán', phone: '0981234567', fax: '0241234567', bankAccount: '0123456789' }, buyer: { name: 'Nguyễn Văn A', taxCode: 'BUYER01', address: 'Địa chỉ khách hàng', paymentMethod: 'Chuyển khoản' } });
  render(<SalesInvoiceTemplate orderId="order-1" />);

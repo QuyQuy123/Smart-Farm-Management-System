@@ -38,6 +38,6 @@ public class FileUploadController {
 
         String url = fileUploadService.uploadFile(file, normalizedFolder);
         
-        return ResponseEntity.ok(ApiResponse.success("File uploaded successfully", Map.of("url", url)));
+        return ResponseEntity.ok(ApiResponse.success("Đã tải tệp lên thành công", Map.of("url", url)));
     }
 }

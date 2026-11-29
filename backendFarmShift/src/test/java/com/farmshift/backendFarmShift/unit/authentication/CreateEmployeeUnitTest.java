@@ -90,7 +90,7 @@ class CreateEmployeeUnitTest {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         var violations = validator.validate(create("Invalid Phone Worker", "unit.worker.105@smartfarm.com", "091234567", RoleNames.FARM_WORKER, "Worker123"));
         assertFalse(violations.isEmpty());
-        assertEquals("Phone number must be 10-11 digits", violations.iterator().next().getMessage());
+        assertEquals("Số điện thoại phải có 10 hoặc 11 chữ số.", violations.iterator().next().getMessage());
     }
 
     @Test void UTC054_blankFullNameFailsRequestValidation() {

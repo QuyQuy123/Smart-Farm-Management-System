@@ -81,7 +81,7 @@ public class UserServiceImpl implements UserService {
             boolean conflict = existingWithPhone.stream()
                     .anyMatch(c -> c.getAccount() == null || !Objects.equals(c.getAccount().getId(), currentAccountId));
             if (conflict) {
-                throw new ConflictException("This phone number is already in use.", "MSG49", "phone");
+                throw new ConflictException("Số điện thoại này đã được sử dụng. Vui lòng chọn số khác.", "MSG49", "phone");
             }
         }
 
@@ -115,14 +115,14 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void changePassword(String email, ChangePasswordRequest request) {
         if (request.getNewPassword() != null && request.getNewPassword().chars().anyMatch(Character::isWhitespace)) {
-            throw new BadRequestException("New password must not contain whitespace.");
+            throw new BadRequestException("Mật khẩu mới không được chứa khoảng trắng.");
         }
         Account account = getAccountByEmail(email);
         
         // Verify current password
         if (!passwordEncoder.matches(request.getCurrentPassword(), account.getPassword())) {
             log.warn("Failed password change attempt for user: {}", email);
-            throw new BadRequestException("Incorrect current password.");
+            throw new BadRequestException("Mật khẩu hiện tại không chính xác.");
         }
         
         account.setPassword(passwordEncoder.encode(request.getNewPassword()));
@@ -157,7 +157,7 @@ public class UserServiceImpl implements UserService {
 
     private Account getAccountByEmail(String email) {
         return accountRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found for email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản với email: " + email));
     }
 
     private UserProfileResponse mapToResponse(Account account, Customer customer) {

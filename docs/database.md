@@ -740,6 +740,7 @@ Entity: `FlockMovement`. Nhật ký ghi nhận mọi biến động số lượn
 | :--- | :--- | :--- |
 | `id` | BIGINT | PRIMARY KEY, tự tăng. |
 | `flock_id` | BIGINT | NOT NULL, FOREIGN KEY → `flocks.id`. Đàn chịu biến động. |
+| `sales_order_id` | VARCHAR(80) | Nullable. ID đơn bán trên từng phân bổ HARVEST; index `idx_flock_movements_sales_order`, không có FK (biến động được lưu trước đơn). |
 | `type` | VARCHAR(20) | NOT NULL. `IMPORT`, `TRANSFER_IN`, `TRANSFER_OUT`, `DEATH` (chết hao hụt), `CULL` (loại thải), `HARVEST` (xuất bán). |
 | `movement_date` | DATE | NOT NULL. Ngày ghi nhận sự kiện. |
 | `quantity` | INT | NOT NULL. Số con biến động (luôn ≥ 1). |
@@ -1041,9 +1042,9 @@ Entity: `SalesOrder`. Quản lý chứng từ xuất bán gà thương phẩm, t
 | `address` | VARCHAR(255) | Địa chỉ người mua. |
 | `flock` | VARCHAR(255) | Tên chuồng / đàn / lứa xuất bán hiển thị trên đơn (VD: `Khu Mía Thịt - Nhà A1 - L000001`). |
 | `quantity` | INT | NOT NULL. Số lượng con gia cầm xuất bán. |
-| `total_weight` | NUMERIC(19,2) | Tổng khối lượng cân thực tế của đợt xuất bán (kg). |
+| `total_weight` | NUMERIC(19,3) | Tổng khối lượng cân thực tế của đợt xuất bán (kg), giữ chính xác 3 chữ số thập phân khi cộng nhiều dòng; `SalesOrderSchemaUpgrade` nâng scale nếu DB cũ nhỏ hơn 3. |
 | `unit_price` | NUMERIC(19,2) | Đơn giá bán (VNĐ/kg). |
-| `total_amount` | NUMERIC(19,2) | Tổng thành tiền của đơn hàng = `total_weight * unit_price` (VNĐ). |
+| `total_amount` | NUMERIC(19,2) | Tổng thành tiền (VNĐ): đơn cũ = `total_weight * unit_price`; đơn có `items` = tổng `kg * đơn giá` từng dòng, làm tròn HALF_UP đến 2 số thập phân từng dòng. Không tính từ giá bình quân đã làm tròn. |
 | `paid_amount` | NUMERIC(19,2) | Số tiền khách đã thanh toán (VNĐ). |
 | `payment_method` | VARCHAR(100) | Hình thức thanh toán (VD: `Tiền mặt`, `Chuyển khoản`). Bổ sung qua `SalesOrderSchemaUpgrade`. |
 | `status` | VARCHAR(255) | Trạng thái thanh toán (mã enum lưu DB): `PAID` (Đã thanh toán), `DEBT` (Chưa thanh toán / Trả sau), `PARTIAL` (Thanh toán một phần). |
@@ -1052,6 +1053,10 @@ Entity: `SalesOrder`. Quản lý chứng từ xuất bán gà thương phẩm, t
 | `customer_id` | BIGINT | FOREIGN KEY → `customer_contacts.id`. Liên kết khách hàng trong danh bạ để đồng bộ công nợ và xuất hóa đơn. |
 | `cycle_id` | BIGINT | FOREIGN KEY → `farming_cycles.id`. Lứa nuôi được chọn khi xuất bán. |
 | `movement_id` | BIGINT | UNIQUE, FOREIGN KEY → `flock_movements.id`. Biến động xuất bán (`HARVEST`) gắn với đơn hàng. |
+| `flock_id` | BIGINT | Nullable, FOREIGN KEY → `flocks.id`. Đàn được chọn cụ thể; NULL là xuất gộp cả lứa. |
+| `male_quantity` | INTEGER | Nullable. Số con trống đã xác nhận; có số liệu thì phải >= 0, có đủ cặp với `female_quantity` và cộng đúng `quantity`. |
+| `female_quantity` | INTEGER | Nullable. Số con mái đã xác nhận; NULL cho đơn cũ/đơn chọn đàn xô chưa phân loại. |
+| `items` | JSONB | Nullable cho đơn cũ. Các dòng đã xác nhận: `flockId`, `flockName` do server xác định, `quantity`, `totalWeight`, `unitPrice`, `maleQuantity`, `femaleQuantity`. Các dòng dùng chung `cycle_id`; thêm cột idempotent qua `SalesOrderSchemaUpgrade`, không thêm bảng. |
 | `created_at` | TIMESTAMP | Thời điểm tạo đơn do server ghi nhận theo múi giờ `Asia/Bangkok`. |
 
 ### 7.2 Bảng `sales_invoice_numbers` — Bộ đếm mã hóa đơn bán hàng
@@ -1064,8 +1069,11 @@ Entity: `SalesInvoiceNumber`. Quản lý chuỗi số tự tăng để cấp ph�
 
 **Quy tắc nghiệp vụ & Tương tác Xuất bán:**
 1. **Tự động trừ đàn & cộng doanh thu lứa nuôi (`applyHarvest` / `revertPreviousHarvest`)**:
-   - Khi tạo đơn bán hàng (`POST /api/sales/orders`) có gắn `cycleId` (hoặc khớp tên chuồng/đàn), hệ thống tự động trừ `quantity` vào `Flock.quantity` và `Barn.currentQuantity`, đồng thời tạo bản ghi `FlockMovement` (`type = HARVEST`, `quantity`, `weightKg = totalWeight`, `unitPrice`). Nhờ đó báo cáo lứa nuôi (`CycleService.metrics()`) tự động cộng dồn sản lượng thịt xuất chuồng và doanh thu thực tế của lứa.
-   - Khi cập nhật đơn bán hàng (`PUT /api/sales/orders/{id}`), hệ thống hoàn trả số lượng của biến động `HARVEST` cũ trước khi áp dụng số lượng mới.
+   - Khi tạo đơn bán hàng (`POST /api/sales/orders`) có `cycleId` (nhận alias `batchId`; vẫn hỗ trợ khớp tên chuồng/lứa), hệ thống khóa chuồng và các đàn. Nếu có `flockId`, chỉ trừ đàn đó và kiểm tra đàn thuộc lứa; nếu không, kiểm tra tổng tồn ACTIVE rồi phân bổ theo `importDate ASC, id ASC`. Vượt tồn phạm vi tương ứng trả `MSG27`; không tạo đàn để bù tồn. Trừ `Barn.currentQuantity` đúng một lần. Mỗi đàn tạo một `HARVEST`, phân bổ tổng kg theo số con bằng `BigDecimal`, phần dư làm tròn đưa vào biến động cuối; tổng kg và doanh thu giữ nguyên. Hết tồn thì lưu đàn ARCHIVED, lứa CLOSED/end_date = ngày bán và chuồng INACTIVE.
+   - `flock_movements.sales_order_id` (VARCHAR(80), nullable, index `idx_flock_movements_sales_order`) lưu ID đơn trên tất cả phân bổ; là khóa tra cứu, không có FK để cho phép lưu biến động trước đơn. `sales_orders.movement_id` tiếp tục trỏ biến động đầu tiên. Các cột/index mới được thêm idempotent qua `SalesOrderSchemaUpgrade` hiện có, không thêm bảng/entity/runner.
+   - Khi cập nhật đơn bán hàng (`PUT /api/sales/orders/{id}`), hoàn trả toàn bộ phân bổ cũ về đúng từng đàn, mở lại lứa/chuồng nếu cần, xóa các biến động cũ rồi áp dụng đơn mới trong cùng transaction. Đơn cũ chưa có `sales_order_id` dùng `movement_id` để hoàn trả. Chặn sửa lứa đã đóng khi chuồng đã mở lứa khác (`MSG39`).
+   - Form cho phép chọn cả lứa hoặc đàn cụ thể; nút Tất cả dùng tồn của phạm vi được chọn. Số con, kg và giá có thể nhập tay, phiếu cân/OCR không bắt buộc. API JSON và multipart OCR giữ các trường cũ, chỉ bổ sung `flockId` tùy chọn; response trả `flockId` để giữ lựa chọn khi sửa đơn.
+   - API bổ sung cặp tùy chọn `maleQuantity`/`femaleQuantity` (lưu vào hai cột mới qua `SalesOrderSchemaUpgrade`). Khi có cặp, chọn cả lứa chỉ phân bổ vào đàn ACTIVE `MALE`/`FEMALE` tương ứng; không lấy từ `MIXED` khi thiếu tồn. Chọn một đàn cụ thể phải phù hợp giới tính; chọn rõ `MIXED` được phép vì người dùng đã xác nhận nguồn. Đơn nhập tay cũ không có cặp giữ FIFO cả lứa. Đơn OCR phải có ID lứa/đàn rõ ràng, và nếu không chọn đàn cụ thể thì phải đủ cặp giới tính. Sửa đơn OCR/đơn có phân loại phải giữ đủ cặp hoặc chọn rõ đàn, không âm thầm mất thông tin phân bổ. Chi tiết mẫu và bản nháp tại `docs/weight-slip-ocr.md`.
 2. **Nhận diện phiếu cân bằng AI OCR (`SalesWeightVisionClient` & `aiServiceFarmShift`)**:
    - Cho phép tải ảnh chụp hoặc PDF phiếu cân để bóc tách tự động bảng cân, số lượng con, tổng khối lượng, vẽ khung vị trí nhận diện (bounding boxes) trên ảnh xem trước độ phân giải cao và tự động gợi ý chuồng/đàn tương ứng.
 3. **Thông tin xuất hóa đơn bán hàng (`GET /api/sales/orders/{id}/invoice`)**:

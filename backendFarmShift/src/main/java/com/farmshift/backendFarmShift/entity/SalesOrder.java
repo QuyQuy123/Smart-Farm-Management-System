@@ -13,7 +13,13 @@ public class SalesOrder {
  private String address;
  private String flock;
  private int quantity;
- private BigDecimal totalWeight;
+ @Column(name="flock_id") private Long flockId;
+ @Column(name="male_quantity") private Integer maleQuantity;
+ @Column(name="female_quantity") private Integer femaleQuantity;
+ @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+ @Column(name="items", columnDefinition="jsonb")
+ private java.util.List<SalesOrderLine> items;
+ @Column(precision=19, scale=3) private BigDecimal totalWeight;
  private BigDecimal unitPrice;
  private BigDecimal totalAmount;
  private BigDecimal paidAmount;

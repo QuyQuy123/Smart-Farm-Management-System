@@ -9,6 +9,7 @@ import {
   ArrowUpRight, PenLine, ThumbsUp, ThumbsDown
 } from 'lucide-react';
 import * as aiAssistantService from '../../services/aiAssistantService';
+import { stripMessageCodes } from '../../utils/userMessages';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { useViewport } from '../../hooks/useViewport';
 import { createAdaptiveVoiceRecorder, NO_SPEECH_HINT, VAD_CONFIG } from '../../utils/audioRecorder';
@@ -195,7 +196,7 @@ const TECHNICAL_ENUM_PATTERN = /\b(?:INTERNAL_STOCK_VOUCHER|COMPOUND_LOG_FEED|CO
 
 const cleanTextForSpeech = (val) => {
   if (!val) return '';
-  return String(val)
+  return stripMessageCodes(val)
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/\s*[→➔]\s*/g, ' sang ')
@@ -257,7 +258,7 @@ const buildSpokenConfirmationSummary = (replyText, pendingAction) => {
   return `${base}. Bấm Đồng ý lưu để thực hiện.`;
 };
 
-const stripEnumTags = (str) => String(str).replace(/\s*\(`?(?:EXPORT|TRANSFER|IMPORT)`?\)/gi, '');
+const stripEnumTags = (str) => stripMessageCodes(str).replace(/\s*\(`?(?:EXPORT|TRANSFER|IMPORT)`?\)/gi, '');
 
 const renderRichInlineTokens = (str, badgeClassName = styles.inlineCodeBadge) => {
   if (str === null || str === undefined) return null;

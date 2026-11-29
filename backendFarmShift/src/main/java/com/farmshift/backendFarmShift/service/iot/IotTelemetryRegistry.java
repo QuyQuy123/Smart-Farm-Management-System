@@ -62,7 +62,7 @@ public class IotTelemetryRegistry {
             String source
     ) {
         if (barnId == null) {
-            throw new IllegalArgumentException("barnId is required");
+            throw new IllegalArgumentException("Vui lòng chọn chuồng.");
         }
         BarnTelemetrySnapshot prev = snapshots.get(barnId);
         boolean noIncomingSensors = temp1 == null && humi1 == null && temp3 == null && humi3 == null;

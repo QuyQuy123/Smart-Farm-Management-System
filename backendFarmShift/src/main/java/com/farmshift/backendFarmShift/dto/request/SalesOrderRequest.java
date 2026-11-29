@@ -2,6 +2,7 @@ package com.farmshift.backendFarmShift.dto.request;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import com.farmshift.backendFarmShift.entity.SalesOrderLine;
 public record SalesOrderRequest(
  @NotBlank @Size(max=80) String id,
  @NotNull LocalDate date,
@@ -17,7 +18,26 @@ public record SalesOrderRequest(
  @Size(max=5000) String note,
  @Size(max=50) String taxCode,
  @Size(max=100) String paymentMethod,
- Long cycleId) {
+ @com.fasterxml.jackson.annotation.JsonAlias("batchId") Long cycleId,
+ Long flockId,
+ @Min(0) Integer maleQuantity,
+ @Min(0) Integer femaleQuantity,
+ @Size(min=1, max=100) java.util.List<@jakarta.validation.Valid @NotNull SalesOrderLine> items) {
+ public SalesOrderRequest(String id, LocalDate date, String customer, String phone, String address, String flock,
+                          int quantity, BigDecimal totalWeight, BigDecimal unitPrice, String status, BigDecimal paidAmount, String note,
+                          String taxCode, String paymentMethod, Long cycleId, Long flockId, Integer maleQuantity, Integer femaleQuantity) {
+  this(id,date,customer,phone,address,flock,quantity,totalWeight,unitPrice,status,paidAmount,note,taxCode,paymentMethod,cycleId,flockId,maleQuantity,femaleQuantity,null);
+ }
+ public SalesOrderRequest(String id, LocalDate date, String customer, String phone, String address, String flock,
+                          int quantity, BigDecimal totalWeight, BigDecimal unitPrice, String status, BigDecimal paidAmount, String note,
+                          String taxCode, String paymentMethod, Long cycleId, Long flockId) {
+  this(id,date,customer,phone,address,flock,quantity,totalWeight,unitPrice,status,paidAmount,note,taxCode,paymentMethod,cycleId,flockId,null,null);
+ }
+ public SalesOrderRequest(String id, LocalDate date, String customer, String phone, String address, String flock,
+                          int quantity, BigDecimal totalWeight, BigDecimal unitPrice, String status, BigDecimal paidAmount, String note,
+                          String taxCode, String paymentMethod, Long cycleId) {
+  this(id,date,customer,phone,address,flock,quantity,totalWeight,unitPrice,status,paidAmount,note,taxCode,paymentMethod,cycleId,null);
+ }
  public SalesOrderRequest(String id, LocalDate date, String customer, String phone, String address, String flock,
                           int quantity, BigDecimal totalWeight, BigDecimal unitPrice, String status, BigDecimal paidAmount, String note) {
   this(id,date,customer,phone,address,flock,quantity,totalWeight,unitPrice,status,paidAmount,note,null,null,null);

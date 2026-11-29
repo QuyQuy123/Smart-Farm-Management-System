@@ -1,4 +1,5 @@
 import { api } from '../utils/api';
+import { toUserMessage } from '../utils/userMessages';
 
 // Browser transport for the same broker used by the ESP32 on TCP port 1883.
 export const ESP32_BROKER_URL = import.meta.env?.VITE_MQTT_BROKER_URL || 'wss://broker.emqx.io:8084/mqtt';
@@ -47,7 +48,7 @@ export async function connectEsp32({
     ];
     client.subscribe([...relStatuses, ...devNames, ...sensors], { qos: 0 }, error => {
       if (closed) return;
-      if (error) { onConnection('error'); onError(error.message); }
+      if (error) { onConnection('error'); onError(toUserMessage(error.message, 'Không thể kết nối thiết bị. Vui lòng thử lại.')); }
       else onConnection('connected');
     });
   });
@@ -57,7 +58,7 @@ export async function connectEsp32({
   client.on('reconnect', () => { if (!closed) onConnection('connecting'); });
   client.on('offline', () => { if (!closed) onConnection('disconnected'); });
   client.on('close', () => { if (!closed) onConnection('disconnected'); });
-  client.on('error', error => { if (!closed) onError(error.message); });
+  client.on('error', error => { if (!closed) onError(toUserMessage(error.message, 'Không thể kết nối thiết bị. Vui lòng thử lại.')); });
   return {
     // The firmware's actual ON/OFF payload must be supplied by the caller.
     publishRelay(relay, payload) {

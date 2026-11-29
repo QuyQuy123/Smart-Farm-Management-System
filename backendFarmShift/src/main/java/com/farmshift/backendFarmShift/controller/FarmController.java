@@ -18,13 +18,13 @@ public class FarmController {
 
     @GetMapping
     public ApiResponse<Farm> getFarm() {
-        return ApiResponse.success("Farm fetched successfully", service.getCurrentFarm());
+        return ApiResponse.success("Đã tải thông tin trang trại", service.getCurrentFarm());
     }
 
     @PutMapping
     @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
     public ApiResponse<Farm> updateFarm(@Valid @RequestBody UpdateFarmRequest request) {
-        return ApiResponse.success("Farm updated successfully", service.updateCurrentFarm(request));
+        return ApiResponse.success("Đã cập nhật thông tin trang trại", service.updateCurrentFarm(request));
     }
 
     /** Giờ cữ ăn đầu tiên; giờ các cữ sau trên phiếu việc tự tính theo số cữ. */

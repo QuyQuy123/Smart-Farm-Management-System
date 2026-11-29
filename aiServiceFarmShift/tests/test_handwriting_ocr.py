@@ -72,7 +72,7 @@ class HandwritingVerificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(draft.date)  # No automatic choice of a plausible year.
         self.assertEqual(774, draft.quantity)
         self.assertIn('date', draft.reviewFields)
-        self.assertIn('quantity', draft.reviewFields)
+        self.assertNotIn('quantity', draft.reviewFields)  # Independently corroborated by complete rows.
         prompt = post.call_args.args[0]['messages'][0]['content'][0]['text']
         self.assertNotIn('2021-10-15', prompt)
         self.assertNotIn('779', prompt)

@@ -1,3 +1,8 @@
+import { SalesDetailLines } from './SalesDetailLines';
+import { emptySalesLine } from '../../utils/salesLines';
+import { buildOcrSalesLines, matchOcrCycle, resolveSaleGender } from '../../utils/salesOcr';
+import { WeightSlipDetails } from './WeightSlipDetails';
+import { toUserMessage } from '../../utils/userMessages';
 // src/features/farmshift/SalesView.jsx
 // Quản lý bán hàng và danh sách khách hàng.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -6,7 +11,7 @@ import { readLocalSales } from '../../services/localSalesStorage';
 import { useSearchParams } from 'react-router-dom';
 import { listSalesCustomers, listSalesOrders, createSalesOrder, updateSalesOrder, paySalesOrders } from '../../services/salesCustomerService';
 import { listBarns } from '../../services/farmAreaService';
-import { listCycles } from '../../services/cycleService';
+import { listCycles, getCycle } from '../../services/cycleService';
 import styles from './SalesView.module.css';
 import { extractWeightSlip, confirmWeightSlip } from '../../services/weightSlipService';
 import { WeightSlipPreview } from './WeightSlipPreview';
@@ -18,7 +23,6 @@ import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { useViewport } from '../../hooks/useViewport';
 import { ResponsiveDataTable } from '../../components/common/ResponsiveDataTable';
 import { CurrencyInput } from '../../components/CurrencyInput/CurrencyInput';
-import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import { DateInput } from '../../components/DateInput/DateInput';
 import { getSystemMessage } from '../../constants/systemMessages';
 import { sortBarnsForOperation } from '../../utils/selectFormatters';
@@ -109,12 +113,14 @@ export const SalesView = () => {
   const [customersError, setCustomersError] = useState('');
   const [ordersRevision, setOrdersRevision] = useState(0);
   const [customerRevision, setCustomerRevision] = useState(0);
+  const [flockRevision, setFlockRevision] = useState(0);
 
   useRealtimeRefresh(
     ['/sales', '/sales-orders', '/customer-contacts', '/customers', '/cycles', '/flocks', '/barns'],
     () => {
       setOrdersRevision(r => r + 1);
       setCustomerRevision(r => r + 1);
+      setFlockRevision(r => r + 1);
     }
   );
 
@@ -151,15 +157,34 @@ export const SalesView = () => {
     paidAmount: '',
     date: new Date().toISOString().split('T')[0],
     flock: '',
+    flockId: '',
+    maleQuantity: '', femaleQuantity: '',
     quantity: '',
     totalWeight: '',
     unitPrice: '',
     note: ''
   });
 
+  const [extraLines, setExtraLines] = useState([]);
+  const detailLines = [newSale, ...extraLines];
+  const changeDetailLine = (index, patch) => {
+    setSaveError('');
+    if (index === 0) setNewSale(previous => ({ ...previous, ...patch }));
+    else setExtraLines(previous => previous.map((line, i) => i === index - 1 ? { ...line, ...patch } : line));
+  };
+  const removeDetailLine = index => {
+    if (index === 0) {
+      setNewSale(previous => ({ ...previous, ...extraLines[0] }));
+      setExtraLines(previous => previous.slice(1));
+    } else setExtraLines(previous => previous.filter((_, i) => i !== index - 1));
+    setSaveError('');
+  };
+  const saleTotals = detailLines.reduce((total, line) => ({ quantity: total.quantity + Number(line.quantity || 0),
+    weight: total.weight + Number(line.totalWeight || 0), amount: total.amount + Math.round(Number(line.totalWeight || 0) * Number(line.unitPrice || 0) * 100) / 100 }), { quantity: 0, weight: 0, amount: 0 });
   const [showCapture, setShowCapture] = useState(false);
   const [ocrFile, setOcrFile] = useState(null), [ocrPreview, setOcrPreview] = useState('');
   const [ocrBusy, setOcrBusy] = useState(false), [ocrError, setOcrError] = useState(''), [ocrDraft, setOcrDraft] = useState(null);
+  const isSaleDialog = showAddModal || Boolean(ocrFile);
   const ocrReviewClass = field => ocrDraft?.reviewFields?.includes(field) ? styles.ocrNeedsReview : '';
   const ocrRequest = useRef(null);
   useEffect(() => {
@@ -178,48 +203,68 @@ export const SalesView = () => {
     try {
       const draft = await extractWeightSlip(file, controller.signal);
       if (controller.signal.aborted) return;
-      setOcrDraft(draft);
-      const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const numOnly = value => String(value || '').replace(/[^0-9]/g, '');
-      let matched = cycleOptions.find(option => {
-        if (!option.id || option.id === '__existing__' || option.id.startsWith('ocr_')) return false;
-        const barnMatch = draft.barnName && (
-          normalize(option.barnName) === normalize(draft.barnName) ||
-          (numOnly(option.barnName) && parseInt(numOnly(option.barnName), 10) === parseInt(numOnly(draft.barnName), 10))
-        );
-        const areaMatch = !draft.areaName || (
-          normalize(option.areaName).includes(normalize(draft.areaName)) ||
-          normalize(draft.areaName).includes(normalize(option.areaName))
-        );
-        const cycleMatch = !draft.cycleCode || (
-          normalize(option.cycleCode).includes(normalize(draft.cycleCode)) ||
-          normalize(draft.cycleCode).includes(normalize(option.cycleCode)) ||
-          (numOnly(option.cycleCode) && parseInt(numOnly(option.cycleCode), 10) === parseInt(numOnly(draft.cycleCode), 10))
-        );
-        return barnMatch && areaMatch && cycleMatch;
-      });
-
+      const matched = matchOcrCycle(draft, cycleOptions);
       const selectedFlockId = matched ? matched.id : '';
-
-      const numeric = value => typeof value === 'number' && Number.isFinite(value) && value > 0 ? String(value) : '';
+      let detail = null;
+      if (matched) {
+        try { detail = await getCycle(matched.id); } catch { /* Source loading can be retried without discarding the extracted draft. */ }
+      }
+      if (controller.signal.aborted) return;
+      const lines = buildOcrSalesLines(draft, detail?.flocks || []);
+      setOcrDraft(draft);
+      setExtraLines(lines.slice(1));
+      if (detail) setFlockLookup({ cycleId: matched.id, revision: flockRevision, detail });
       const integerMoney = value => typeof value === 'number' && Number.isFinite(value) && value > 0 ? String(Math.round(value)) : '';
       const ocrStatus = ['PAID', 'DEBT', 'PARTIAL'].includes(draft.status) ? draft.status : 'DEBT';
       const ocrMethod = ocrStatus === 'DEBT' ? '' : (draft.paymentMethod || 'Tiền mặt');
       setNewSale(previous => ({ ...previous, customer: draft.customer || '', phone: String(draft.phone || '').replace(/[^0-9]/g, ''),
         address: draft.address || '', taxCode: draft.taxCode || '', date: draft.date || '',
-        quantity: numeric(draft.quantity), totalWeight: numeric(draft.totalWeight), unitPrice: integerMoney(draft.unitPrice),
+        ...lines[0],
         paymentMethod: ocrMethod, paymentStatus: ocrStatus,
         paidAmount: integerMoney(draft.paidAmount), flock: selectedFlockId, note: previous.note || '' }));
     } catch (error) {
-      if (!controller.signal.aborted) setOcrError(error.response?.data?.message || error.message || 'Không bóc tách được phiếu cân. Vui lòng thử lại.');
+      if (!controller.signal.aborted) setOcrError(toUserMessage(error.response?.data?.message || error.message, 'Không bóc tách được phiếu cân. Vui lòng thử lại.'));
     } finally { if (!controller.signal.aborted) setOcrBusy(false); }
   }
   const [cycleOptions, setCycleOptions] = useState([]);
   const [cyclesLoading, setCyclesLoading] = useState(false);
   const [cyclesError, setCyclesError] = useState('');
+  const [flockLookup, setFlockLookup] = useState(null);
+  const selectedCycleId = newSale.flock === '__existing__' ? editingSale?.cycleId : newSale.flock;
+  const flockLookupReady = flockLookup?.cycleId === selectedCycleId && flockLookup?.revision === flockRevision;
+  const flockDetails = flockLookupReady ? flockLookup?.detail : null;
+  const flocksLoading = Boolean(selectedCycleId) && !flockLookupReady;
+  const flocksError = flockLookupReady ? flockLookup?.error || '' : '';
+  useEffect(() => {
+    if (!selectedCycleId || flockLookupReady) return;
+    let cancelled = false;
+    getCycle(selectedCycleId).then(detail => {
+      if (!cancelled) setFlockLookup({ cycleId: selectedCycleId, revision: flockRevision, detail });
+    }).catch(() => {
+      if (!cancelled) setFlockLookup({ cycleId: selectedCycleId, revision: flockRevision,
+        error: 'Không thể tải danh sách đàn. Vui lòng thử lại.' });
+    });
+    return () => { cancelled = true; };
+  }, [selectedCycleId, flockRevision, flockLookupReady]);
+  const availableFlocks = (flockDetails?.flocks || []).filter(flock =>
+    (flock.status === 'ACTIVE' && flock.quantity > 0) || String(flock.id) === String(editingSale?.flockId)
+    || editingSale?.items?.some(line => String(line.flockId) === String(flock.id)));
+  const editableFlocks = availableFlocks.map(flock => {
+    const previous = String(selectedCycleId) === String(editingSale?.cycleId)
+      ? (editingSale.items?.length ? editingSale.items.filter(line => String(line.flockId) === String(flock.id)).reduce((sum, line) => sum + line.quantity, 0)
+        : String(editingSale.flockId) === String(flock.id) ? editingSale.quantity : 0) : 0;
+    return { ...flock, quantity: flock.quantity + previous };
+  });
+
   const openSaleModal = async (sale = null) => {
     clearOcr();
+    setFlockLookup(null);
     setEditingSale(sale);
+    const savedLines = sale?.items?.length ? sale.items : null;
+    const toFormLine = line => ({ ...line, flockId: line.flockId ? String(line.flockId) : '', quantity: String(line.quantity),
+      totalWeight: String(line.totalWeight), unitPrice: String(line.unitPrice),
+      maleQuantity: line.maleQuantity == null ? '' : String(line.maleQuantity), femaleQuantity: line.femaleQuantity == null ? '' : String(line.femaleQuantity) });
+    setExtraLines(savedLines ? savedLines.slice(1).map(toFormLine) : []);
     setCycleOptions(sale ? [{ id: '__existing__', label: sale.flock }] : []);
     setSaveError('');
     requestId.current = null;
@@ -227,15 +272,18 @@ export const SalesView = () => {
       const buyer = customers.find(customer => customer.name === sale.customer && customer.phone === sale.phone);
       setNewSale({ customer: sale.customer, phone: sale.phone || '', address: sale.address || '',
         taxCode: buyer?.taxCode || '', paymentMethod: sale.paymentMethod ?? buyer?.paymentMethod ?? 'Tiền mặt',
-        date: sale.date, flock: '__existing__', quantity: String(sale.quantity), totalWeight: String(sale.totalWeight),
+        maleQuantity: sale.maleQuantity == null ? '' : String(sale.maleQuantity),
+        femaleQuantity: sale.femaleQuantity == null ? '' : String(sale.femaleQuantity),
+        date: sale.date, flock: '__existing__', flockId: sale.flockId ? String(sale.flockId) : '', quantity: String(sale.quantity), totalWeight: String(sale.totalWeight),
         unitPrice: String(sale.unitPrice), note: sale.note || '',
         paymentStatus: sale.totalAmount <= sale.paidAmount ? 'PAID' : sale.paidAmount > 0 ? 'PARTIAL' : 'DEBT',
         paidAmount: String(sale.paidAmount),
+        ...(savedLines ? toFormLine(savedLines[0]) : {}),
       });
     } else {
       setNewSale({ customer: '', phone: '', address: '', taxCode: '', paymentMethod: 'Tiền mặt',
         paymentStatus: 'PAID', paidAmount: '', date: new Date().toISOString().split('T')[0],
-        flock: '', quantity: '', totalWeight: '', unitPrice: '', note: '' });
+        flock: '', flockId: '', maleQuantity: '', femaleQuantity: '', quantity: '', totalWeight: '', unitPrice: '', note: '' });
     }
     setShowAddModal(Boolean(sale));
     setCyclesLoading(true);
@@ -278,18 +326,33 @@ export const SalesView = () => {
   }, [activeTab]);
 
   const closeSaleForm = () => {
+    clearOcr();
     setShowAddModal(false);
     if (activeTab === 'create') setActiveTab('orders');
   };
 
   const handleCreateSale = async (e) => {
     e.preventDefault();
-    if (saving || ocrBusy || (ocrFile && (!ocrDraft || ocrError))) return;
-    const qty = Number(newSale.quantity) || 0;
-    const weight = Number(newSale.totalWeight) || 0;
-    const price = Number(newSale.unitPrice) || 0;
-    const totalAmount = weight * price;
-
+    if (saving || ocrBusy || flocksLoading || flocksError || (ocrFile && (!ocrDraft || ocrError))) return;
+    const items = [];
+    for (let index = 0; index < detailLines.length; index++) {
+      const line = detailLines[index];
+      const quantity = Number(line.quantity), totalWeight = Number(line.totalWeight), unitPrice = Number(line.unitPrice);
+      if (!Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isFinite(totalWeight) || totalWeight <= 0 || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+        setSaveError(`Dòng ${index + 1}: vui lòng nhập số con nguyên dương, khối lượng và đơn giá lớn hơn 0.`); return;
+      }
+      const flock = availableFlocks.find(flock => String(flock.id) === line.flockId);
+      if (line.flockId && !flock) { setSaveError(`Dòng ${index + 1}: vui lòng chọn lại đàn xuất bán.`); return; }
+      const gender = resolveSaleGender({ quantity, maleQuantity: line.maleQuantity, femaleQuantity: line.femaleQuantity,
+        hasGenderColumns: Boolean(ocrDraft || editingSale?.weightSlipUrl || editingSale?.maleQuantity != null || editingSale?.items?.some(item => item.maleQuantity != null)), flock });
+      if (gender.error) { setSaveError(`Dòng ${index + 1}: ${gender.error}`); return; }
+      items.push({ flockId: line.flockId ? Number(line.flockId) : null, quantity, totalWeight, unitPrice, ...gender });
+    }
+    const qty = saleTotals.quantity, weight = saleTotals.weight, totalAmount = saleTotals.amount;
+    const price = Math.round(totalAmount / weight * 100) / 100;
+    const completeGender = items.every(line => line.maleQuantity != null && line.femaleQuantity != null);
+    const gender = { maleQuantity: completeGender ? items.reduce((sum, line) => sum + line.maleQuantity, 0) : null,
+      femaleQuantity: completeGender ? items.reduce((sum, line) => sum + line.femaleQuantity, 0) : null };
     const paidAmount = newSale.paymentStatus === 'PAID' ? totalAmount : newSale.paymentStatus === 'DEBT' ? 0 : Number(newSale.paidAmount);
     if (newSale.paymentStatus === 'PARTIAL' && (!Number.isFinite(paidAmount) || paidAmount <= 0 || paidAmount >= totalAmount)) {
       setSaveError('Số tiền đã trả phải lớn hơn 0 và nhỏ hơn tổng doanh thu.');
@@ -303,6 +366,16 @@ export const SalesView = () => {
     const cycleId = flockOption && flockOption.id !== '__existing__' && !flockOption.id.startsWith('ocr_')
       ? Number(flockOption.id)
       : (editingSale?.cycleId || null);
+    if (!cycleId && items.length > 1) { setSaveError('Vui lòng chọn lứa nuôi trước khi lưu nhiều dòng xuất bán.'); return; }
+    const stock = flockDetails?.metrics?.currentQuantity;
+    const previousQuantity = editingSale && cycleId === editingSale.cycleId ? editingSale.quantity : 0;
+    if (stock != null && qty > stock + previousQuantity) { setSaveError(getSystemMessage('MSG27')); return; }
+    if (!editingSale) {
+      for (const flock of availableFlocks) {
+        const requested = items.filter(line => line.flockId === flock.id).reduce((sum, line) => sum + line.quantity, 0);
+        if (requested > flock.quantity) { setSaveError(`Tổng số con xuất của đàn ${flock.name} vượt tồn (${flock.quantity.toLocaleString('vi-VN')} con).`); return; }
+      }
+    }
     requestId.current ||= crypto.randomUUID();
     setSaving(true);
     setSaveError('');
@@ -311,17 +384,21 @@ export const SalesView = () => {
         id: editingSale?.id || requestId.current, date: newSale.date, customer: newSale.customer.trim(),
         phone: newSale.phone.trim(), address: newSale.address.trim(), taxCode: newSale.taxCode.trim(), paymentMethod: newSale.paymentMethod, flock,
         cycleId,
+        flockId: items.length === 1 ? items[0].flockId : null,
+        ...(cycleId ? { items } : {}),
+        maleQuantity: gender.maleQuantity, femaleQuantity: gender.femaleQuantity,
         quantity: qty, totalWeight: weight, unitPrice: price,
         status: newSale.paymentStatus, paidAmount, note: newSale.note,
       };
       const created = editingSale ? await updateSalesOrder(editingSale.id, body) : ocrFile ? await confirmWeightSlip(body, ocrFile) : await createSalesOrder(body);
       clearOcr();
+      setExtraLines([]);
       requestId.current = null;
       setSales(previous => editingSale ? previous.map(sale => sale.id === created.id ? created : sale) : [created, ...previous]);
       setCustomerRevision(value => value + 1);
       setShowAddModal(false);
       if (!editingSale) setActiveTab('orders');
-      setNewSale(previous => ({ ...previous, customer: '', phone: '', address: '', taxCode: '', paymentMethod: 'Tiền mặt', quantity: '', totalWeight: '', unitPrice: '', note: '', paymentStatus: 'PAID', paidAmount: '' }));
+      setNewSale(previous => ({ ...previous, customer: '', phone: '', address: '', taxCode: '', paymentMethod: 'Tiền mặt', maleQuantity: '', femaleQuantity: '', quantity: '', totalWeight: '', unitPrice: '', note: '', paymentStatus: 'PAID', paidAmount: '' }));
       broadcastFarmAreasChanged();
     } catch (error) {
       setSaveError(error.response?.data?.message || 'Không thể lưu đơn bán. Vui lòng thử lại.');
@@ -633,16 +710,16 @@ export const SalesView = () => {
 
       {/* Creation lives in its own tab; editing keeps the existing dialog. */}
       {(activeTab === 'create' || showAddModal) && (
-        <div className={showAddModal ? 'farmshift-modal-backdrop' : styles.salePage} onClick={event => {
+        <div className={isSaleDialog ? 'farmshift-modal-backdrop' : styles.salePage} onClick={event => {
           const isSaleFormDirty = Boolean(
-            newSale.customer || newSale.quantity || newSale.totalWeight || newSale.unitPrice || newSale.note
+            ocrFile || newSale.customer || newSale.quantity || newSale.totalWeight || newSale.unitPrice || newSale.note
           );
           if (showAddModal && event.target === event.currentTarget && !saving && !isSaleFormDirty) closeSaleForm();
         }}>
-          <div className={showAddModal ? `farmshift-modal ${styles.modal} ${styles.saleModal}` : `farmshift-card ${styles.salePageCard}`} role={showAddModal ? 'dialog' : 'region'} aria-modal={showAddModal ? true : undefined} aria-labelledby="sale-modal-title">
+          <div className={isSaleDialog ? `farmshift-modal ${styles.modal} ${styles.saleModal} ${ocrFile ? styles.ocrModal : ''}` : `farmshift-card ${styles.salePageCard}`} role={isSaleDialog ? 'dialog' : 'region'} aria-modal={isSaleDialog ? true : undefined} aria-labelledby="sale-modal-title">
             <div className="farmshift-modal-header">
-              <h3 id="sale-modal-title" className="farmshift-modal-title">{editingSale ? `Chỉnh sửa hóa đơn ${editingSale.code}` : 'Tạo đơn bán hàng'}</h3>
-              {!editingSale && (
+              <h3 id="sale-modal-title" className="farmshift-modal-title">{editingSale ? `Chỉnh sửa hóa đơn ${editingSale.code}` : ocrFile ? 'Đối chiếu phiếu cân & Tạo đơn bán hàng' : 'Tạo đơn bán hàng'}</h3>
+              {!editingSale && !ocrFile && (
                 <button
                   type="button"
                   className="farmshift-btn farmshift-btn-mint"
@@ -662,7 +739,7 @@ export const SalesView = () => {
                   )}
                 </button>
               )}
-              {showAddModal && <button
+              {isSaleDialog && <button
                 disabled={saving}
                 onClick={closeSaleForm}
                 type="button"
@@ -672,9 +749,9 @@ export const SalesView = () => {
                 <X size={18} />
               </button>}
             </div>
-            <div className={[showAddModal && styles.saleDialogContent, ocrFile && styles.ocrReview].filter(Boolean).join(' ')}>
+            <div className={[isSaleDialog && styles.saleDialogContent, ocrFile && styles.ocrReview].filter(Boolean).join(' ')}>
             {ocrFile && <aside className={styles.weightPreview} aria-label="Phiếu cân gốc">
-              <h4>Phiếu cân gốc</h4>
+              <h4 title={ocrFile.name}>Phiếu cân gốc · {ocrFile.name}</h4>
               <WeightSlipPreview file={ocrFile} imageUrl={ocrPreview} />
               <div className={styles.captureActions}><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving || ocrBusy} onClick={() => setShowCapture(true)}>Chọn phiếu khác</button><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving} onClick={clearOcr}>Bỏ phiếu cân</button></div>
             </aside>}
@@ -687,6 +764,7 @@ export const SalesView = () => {
                   </div>
                 )}
                 {ocrError && <p role="alert" className={`${styles.error} ${styles.fullField}`}>{ocrError}</p>}
+                {ocrDraft && <div role="status" className={`${styles.ocrNotice} ${styles.fullField}`}>{getSystemMessage('MSG30')}</div>}
                 {ocrDraft && (ocrDraft.warnings?.length > 0 || ocrDraft.reviewFields?.length > 0) && (
                   <div role="status" aria-label="Đối chiếu dữ liệu OCR" className={`${styles.ocrReviewWarning} ${styles.fullField}`}>
                     <strong>{getSystemMessage('MSG55')}</strong>
@@ -739,7 +817,7 @@ export const SalesView = () => {
                     required
                     disabled={cyclesLoading || !!cyclesError}
                     value={newSale.flock}
-                    onChange={(e) => setNewSale({ ...newSale, flock: e.target.value })}
+                    onChange={event => { setNewSale(previous => ({ ...previous, flock: event.target.value, flockId: '' })); setExtraLines(previous => previous.map(line => ({ ...line, flockId: '' }))); setSaveError(''); }}
                   >
                     <option value="">{cyclesLoading ? 'Đang tải...' : 'Chọn khu nuôi - chuồng - lứa'}</option>
                     {cycleOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
@@ -748,60 +826,17 @@ export const SalesView = () => {
                   {!cyclesLoading && !cyclesError && cycleOptions.length === 0 && <p className={styles.hint}>Chưa có lứa nuôi trong cơ sở dữ liệu.</p>}
                 </div>
 
-                {(() => {
-                  const selectedCycleOpt = cycleOptions.find(opt => String(opt.id) === String(newSale.flock));
-                  const maxHeads = selectedCycleOpt?.headcount > 0 ? selectedCycleOpt.headcount : undefined;
-                  const qtyNum = Number(newSale.quantity || 0);
-                  const weightNum = Number(newSale.totalWeight || 0);
-                  const avgWeight = qtyNum > 0 && weightNum > 0 ? weightNum / qtyNum : 0;
-                  const avgWeightWarn = avgWeight > 6
-                    ? `Trọng lượng bình quân cao bất thường (${avgWeight.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} kg/con). Vui lòng kiểm tra lại.`
-                    : '';
-                  return (
-                    <div className={styles.fieldRow}>
-                      <div className={`farmshift-form-group ${ocrReviewClass('quantity')}`}>
-                        <label className="farmshift-form-label">Số con xuất <span className={styles.required}>*</span></label>
-                        <QuantityInput
-                          required
-                          suffix="con"
-                          max={maxHeads}
-                          showMaxButton={Boolean(maxHeads)}
-                          placeholder="VD: 1000"
-                          inputClassName="farmshift-form-control"
-                          value={newSale.quantity}
-                          onChange={(e) => setNewSale({ ...newSale, quantity: e.target.value })}
-                        />
-                      </div>
-                      <div className={`farmshift-form-group ${ocrReviewClass('totalWeight')}`}>
-                        <label className="farmshift-form-label">Tổng khối lượng (kg) <span className={styles.required}>*</span></label>
-                        <QuantityInput
-                          allowDecimal
-                          required
-                          suffix="kg"
-                          warning={avgWeightWarn}
-                          placeholder="VD: 2150"
-                          inputClassName="farmshift-form-control"
-                          value={newSale.totalWeight}
-                          onChange={(e) => setNewSale({ ...newSale, totalWeight: e.target.value })}
-                        />
-                      </div>
-                      <div className={`farmshift-form-group ${ocrReviewClass('unitPrice')}`}>
-                        <label className="farmshift-form-label">Đơn giá (đ/kg) <span className={styles.required}>*</span></label>
-                        <CurrencyInput
-                          suffix="đ/kg"
-                          showWords={false}
-                          pattern="[1-9][0-9.]*"
-                          title="Nhập đơn giá lớn hơn 0"
-                          required
-                          placeholder="VD: 78.000"
-                          inputClassName="farmshift-form-control"
-                          value={newSale.unitPrice}
-                          onChange={(e) => setNewSale({ ...newSale, unitPrice: e.target.value })}
-                        />
-                      </div>
-                    </div>
-                  );
-                })()}
+                {flocksLoading && <p className={`${styles.hint} ${styles.fullField}`}>Đang tải đàn...</p>}
+                {flocksError && <p role="alert" className={`${styles.error} ${styles.fullField}`}>{flocksError} <button type="button" onClick={() => setFlockRevision(value => value + 1)}>Thử lại</button></p>}
+                <SalesDetailLines lines={detailLines} flocks={editableFlocks} totalStock={flockDetails?.metrics?.currentQuantity ?? cycleOptions.find(option => option.id === newSale.flock)?.headcount}
+                  stockKnown={Boolean(flockDetails?.flocks?.length) || (flockDetails?.metrics?.currentQuantity ?? cycleOptions.find(option => option.id === newSale.flock)?.headcount) != null}
+                  disabled={saving || ocrBusy || flocksLoading || Boolean(flocksError)}
+                  showGender={Boolean(ocrDraft || editingSale?.weightSlipUrl || editingSale?.maleQuantity != null || editingSale?.items?.some(line => line.maleQuantity != null) || detailLines.some(line => line.maleQuantity !== '' && line.maleQuantity != null))}
+                  onChange={changeDetailLine} onAdd={() => setExtraLines(previous => [...previous, emptySalesLine()])} onRemove={removeDetailLine} reviewClass={ocrReviewClass} />
+                {ocrDraft && <details className={`${styles.ocrOriginalRows} ${styles.fullField}`}>
+                  <summary>Chi tiết lượt cân gốc ({ocrDraft.weighings?.length || 0} lượt)</summary>
+                  <WeightSlipDetails draft={ocrDraft} />
+                </details>}
 
                 <div className="farmshift-form-group">
                   <label className="farmshift-form-label" htmlFor="sale-tax-code">Mã số thuế</label>
@@ -891,10 +926,11 @@ export const SalesView = () => {
                   />
                 </div>
                 <p className={styles.saleTotal}>
-                  {Number(newSale.quantity) > 0 && Number(newSale.totalWeight) > 0 && (
-                    <>Bình quân: <strong>{(Number(newSale.totalWeight) / Number(newSale.quantity)).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg/con</strong> · </>
+                  <span>{saleTotals.quantity.toLocaleString('vi-VN')} con · {saleTotals.weight.toLocaleString('vi-VN', { maximumFractionDigits: 3 })} kg · </span>
+                  {saleTotals.quantity > 0 && saleTotals.weight > 0 && (
+                    <>Bình quân: <strong>{(saleTotals.weight / saleTotals.quantity).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg/con</strong> · </>
                   )}
-                  Tổng tiền: <strong>{formatMoney(Number(newSale.totalWeight) * Number(newSale.unitPrice))}</strong>
+                  Tổng tiền: <strong>{formatMoney(saleTotals.amount)}</strong>
                 </p>
               </div>
 
@@ -907,7 +943,7 @@ export const SalesView = () => {
                 >
                   Hủy
                 </button>
-                <button type="submit" disabled={saving || ocrBusy || !!ocrError || (ocrFile && !ocrDraft)} className="farmshift-btn farmshift-btn-mint">
+                <button type="submit" disabled={saving || ocrBusy || flocksLoading || !!flocksError || !!ocrError || (ocrFile && !ocrDraft)} className="farmshift-btn farmshift-btn-mint">
                   {saving ? 'Đang lưu...' : editingSale ? 'Lưu thay đổi' : ocrFile ? 'Xác nhận và lưu đơn bán' : 'Lưu đơn bán'}
                 </button>
               </div>

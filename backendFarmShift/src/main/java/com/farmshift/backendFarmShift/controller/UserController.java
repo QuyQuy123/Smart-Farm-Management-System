@@ -26,7 +26,7 @@ public class UserController {
             Principal principal, @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         String url = fileUploadService.uploadFile(file, "avatars");
         userService.updateAvatar(principal.getName(), url);
-        return ResponseEntity.ok(ApiResponse.success("Avatar updated successfully", java.util.Map.of("url", url)));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật ảnh đại diện", java.util.Map.of("url", url)));
     }
 
     @GetMapping("/profile")
@@ -34,14 +34,14 @@ public class UserController {
             Principal principal) {
         
         UserProfileResponse profile = userService.getUserProfile(principal.getName());
-        return ResponseEntity.ok(ApiResponse.success("Profile fetched successfully", profile));
+        return ResponseEntity.ok(ApiResponse.success("Đã tải hồ sơ cá nhân", profile));
     }
 
     @GetMapping("/all")
     @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
     public ResponseEntity<ApiResponse<java.util.List<UserProfileResponse>>> getAllUsers() {
         java.util.List<UserProfileResponse> users = userService.getAllUsers();
-        return ResponseEntity.ok(ApiResponse.success("Users fetched successfully", users));
+        return ResponseEntity.ok(ApiResponse.success("Đã tải danh sách tài khoản", users));
     }
 
     @PutMapping("/profile")
@@ -56,7 +56,7 @@ public class UserController {
                     java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(updatedProfile.getRole())));
             updatedProfile.setToken(jwtProvider.generateToken(authentication));
         }
-        return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", updatedProfile));
+        return ResponseEntity.ok(ApiResponse.success("Đã cập nhật hồ sơ cá nhân", updatedProfile));
     }
 
     @PutMapping("/password")
@@ -65,6 +65,6 @@ public class UserController {
             @Valid @RequestBody ChangePasswordRequest request) {
         
         userService.changePassword(principal.getName(), request);
-        return ResponseEntity.ok(ApiResponse.success("Password changed successfully"));
+        return ResponseEntity.ok(ApiResponse.success("Đổi mật khẩu thành công"));
     }
 }

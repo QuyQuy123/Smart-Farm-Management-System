@@ -62,7 +62,7 @@ class ResetPasswordUnitTest {
         stubToken(token("623368"));
         BadRequestException error = assertThrows(BadRequestException.class,
                 () -> service.resetPassword(request("dg.hungdung@gmail.com", "000000", "NewPass123")));
-        assertEquals("Invalid OTP code. Please try again.", error.getMessage());
+        assertEquals("Mã xác thực không hợp lệ. Vui lòng thử lại.", error.getMessage());
         verify(accountRepository, never()).save(any());
     }
 

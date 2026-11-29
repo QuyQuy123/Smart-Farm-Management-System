@@ -5,8 +5,11 @@ import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { AppRouter } from './router/AppRouter';
 import { IotSessionRuntime } from './components/IotSessionRuntime';
+import { installVietnameseValidation } from './utils/vietnameseValidation';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
 
 function App() {
+  React.useEffect(() => installVietnameseValidation(), []);
   React.useEffect(() => {
     const theme = localStorage.getItem('theme') || 'system';
     const root = document.documentElement;
@@ -19,14 +22,14 @@ function App() {
   }, []);
 
   return (
-    <AuthProvider>
+    <AppErrorBoundary><AuthProvider>
       <IotSessionRuntime />
       <NotificationProvider>
         <BrowserRouter>
           <AppRouter />
         </BrowserRouter>
       </NotificationProvider>
-    </AuthProvider>
+    </AuthProvider></AppErrorBoundary>
   );
 }
 

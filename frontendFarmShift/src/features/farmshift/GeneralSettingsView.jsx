@@ -27,6 +27,7 @@ import {
 } from '../../services/webPushClient';
 import { BarnResponsibilities } from './BarnResponsibilities';
 import styles from './GeneralSettingsView.module.css';
+import { toUserMessage } from '../../utils/userMessages';
 
 const VALID_TABS = ['info', 'barn_roles', 'roles', 'notifications'];
 
@@ -36,14 +37,14 @@ const RBAC_DOMAINS = [
     owner: { label: 'Toàn quyền', variant: 'success' },
     accountant: { label: 'Xem quy mô & đầu con', variant: 'neutral' },
     worker: { label: 'Theo khu/chuồng giao', variant: 'info' },
-    guardrail: 'Chặn truy cập chuồng ngoài phạm vi (MSG51)',
+    guardrail: 'Chặn truy cập chuồng ngoài phạm vi',
   },
   {
     domain: '2. Việc hôm nay & Ghi nhật ký',
     owner: { label: 'Toàn quyền + Hoàn tác', variant: 'success' },
     accountant: { label: 'Xem đối chiếu', variant: 'neutral' },
     worker: { label: 'Ghi cám, cân mẫu, hao hụt', variant: 'success' },
-    guardrail: 'Tự động trừ kho nguyên tử (MSG27) & hoàn tác 1:1',
+    guardrail: 'Tự động trừ kho nguyên tử & hoàn tác 1:1',
   },
   {
     domain: '3. Kho hàng hóa & Xuất nhập nội bộ',
@@ -57,28 +58,28 @@ const RBAC_DOMAINS = [
     owner: { label: 'Toàn quyền', variant: 'success' },
     accountant: { label: 'Toàn quyền (Nháp OCR, Thanh toán)', variant: 'success' },
     worker: { label: 'Không có quyền', variant: 'danger' },
-    guardrail: 'Chặn tuyệt đối truy cập tài chính & công nợ (MSG05 / MSG60)',
+    guardrail: 'Chặn tuyệt đối truy cập tài chính & công nợ',
   },
   {
     domain: '5. Thiết bị IoT & Camera chuồng',
     owner: { label: 'Cấu hình ngưỡng & Điều khiển', variant: 'success' },
     accountant: { label: 'Không truy cập /iot', variant: 'danger' },
     worker: { label: 'Nhận cảnh báo đẩy theo chuồng', variant: 'neutral' },
-    guardrail: 'Hysteresis 1°C, chặn sửa ngưỡng (MSG33) & đẩy VAPID',
+    guardrail: 'Giữ khoảng chênh lệch 1°C khi bật/tắt tự động và giới hạn quyền sửa ngưỡng',
   },
   {
     domain: '6. Báo cáo & Phân tích (8 Tab)',
     owner: { label: 'Toàn bộ 8 tab + Xuất CSV', variant: 'success' },
     accountant: { label: 'Toàn bộ 8 tab + Xuất CSV', variant: 'success' },
     worker: { label: 'Chỉ xem FCR & Tăng trọng tại chuồng', variant: 'neutral' },
-    guardrail: 'Chặn /reports (MSG05); ẩn lãi/lỗ (realizedProfit), doanh thu & chi phí (wipCost)',
+    guardrail: 'Giới hạn quyền xem báo cáo; ẩn lãi/lỗ, doanh thu và chi phí',
   },
   {
     domain: '7. Trợ lý AI, Giọng nói & OCR',
     owner: { label: 'Toàn quyền + Xác nhận 2 bước', variant: 'success' },
     accountant: { label: 'Nghiệp vụ kho/hóa đơn + OCR', variant: 'info' },
     worker: { label: 'Ghi nhật ký giọng nói', variant: 'neutral' },
-    guardrail: 'AiRbacPolicy chặn 32 lệnh sửa giá/xóa/tài chính (MSG60)',
+    guardrail: 'Chặn thao tác sửa giá, xóa dữ liệu và tài chính ngoài quyền',
   },
 ];
 
@@ -274,7 +275,7 @@ export const GeneralSettingsView = () => {
         showToast(msg, 'success');
       }
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || 'Không thể cập nhật cài đặt thông báo đẩy.';
+      const msg = toUserMessage(err?.response?.data?.message || err?.message, 'Không thể cập nhật cài đặt thông báo đẩy.');
       setPushFeedback({ text: msg, isError: true });
       showToast(msg, 'warning');
     } finally {
@@ -298,7 +299,7 @@ export const GeneralSettingsView = () => {
       setPushFeedback({ text: msg, isError: !ok });
       showToast(msg, ok ? 'success' : 'warning');
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || 'Không thể gửi thông báo thử nghiệm.';
+      const msg = toUserMessage(err?.response?.data?.message || err?.message, 'Không thể gửi thông báo thử nghiệm.');
       setPushFeedback({ text: msg, isError: true });
       showToast(msg, 'error');
     } finally {

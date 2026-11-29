@@ -1031,7 +1031,7 @@ export const PurchasesView = () => {
       setOcrBanner(true); setIsOcrDraft(true);
       setShowOcrModal(false);
       setShowAddModal(true);
-      showToast('MSG30: Dữ liệu trích xuất từ OCR chỉ là bản nháp. Vui lòng kiểm tra và xác nhận mọi trường trước khi lưu bản ghi chính thức.', 'info');
+      showToast('Dữ liệu trích xuất từ OCR chỉ là bản nháp. Vui lòng kiểm tra và xác nhận mọi trường trước khi lưu bản ghi chính thức.', 'info');
     } catch (err) {
       let errMsg = 'Lỗi bóc tách hóa đơn. Vui lòng thử lại.';
       if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
@@ -2318,7 +2318,7 @@ export const PurchasesView = () => {
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <AlertTriangle size={18} style={{ flexShrink: 0 }} />
-                        <span><strong>MSG30:</strong> Dữ liệu trích xuất từ OCR chỉ là bản nháp. Vui lòng kiểm tra và xác nhận mọi trường trước khi lưu bản ghi chính thức.</span>
+                        <span>Dữ liệu trích xuất từ OCR chỉ là bản nháp. Vui lòng kiểm tra và xác nhận mọi trường trước khi lưu bản ghi chính thức.</span>
                       </div>
                       {ocrWarnings && ocrWarnings.length > 0 && (
                         <ul style={{ margin: '8px 0 0 28px', padding: 0, fontSize: '12.5px', color: '#873800' }}>

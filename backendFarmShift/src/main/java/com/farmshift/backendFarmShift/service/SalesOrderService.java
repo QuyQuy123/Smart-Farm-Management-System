@@ -9,11 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
 
 @Service
+@Transactional(readOnly = true)
 public class SalesOrderService {
  private final SalesOrderRepository orders;
  private final CustomerContactRepository customers;
@@ -54,6 +54,12 @@ public class SalesOrderService {
   if (existing.isPresent()) {
    if (existing.get().getWeightSlipUrl() == null) throw new BadRequestException("Mã đơn đã tồn tại. Vui lòng tạo đơn mới.");
    return existing.get();
+  }
+  if (request.cycleId() == null && request.flockId() == null) {
+   throw new BadRequestException("Vui lòng chọn rõ lứa nuôi hoặc đàn xuất bán sau khi đối chiếu phiếu cân.", "MSG07");
+  }
+  if (effectiveLines(request).stream().anyMatch(line -> line.flockId() == null && (line.maleQuantity() == null || line.femaleQuantity() == null))) {
+   throw new BadRequestException("Chưa xác định đủ số trống/mái. Vui lòng đối chiếu số con hoặc chọn rõ đàn xuất bán.", "MSG07");
   }
   weightSlipStorage.validate(file);
   var order = create(request);
@@ -126,7 +132,48 @@ public class SalesOrderService {
  }
 
  private SalesOrder save(SalesOrder order, SalesOrderRequest request) {
-  BigDecimal total = request.totalWeight().multiply(request.unitPrice()).setScale(2, RoundingMode.HALF_UP);
+  List<SalesOrderLine> lines = effectiveLines(request);
+  if (lines.isEmpty() || lines.size() > 100) throw new BadRequestException("Đơn bán phải có từ 1 đến 100 dòng chi tiết.", "MSG07");
+  long quantity = 0;
+  BigDecimal weight = BigDecimal.ZERO, total = BigDecimal.ZERO;
+  for (SalesOrderLine line : lines) {
+   if (line == null || line.quantity() <= 0 || line.totalWeight() == null || line.totalWeight().signum() <= 0
+     || line.unitPrice() == null || line.unitPrice().signum() <= 0) {
+    throw new BadRequestException("Mỗi dòng phải có số con, khối lượng và đơn giá lớn hơn 0.", "MSG07");
+   }
+   if ((line.maleQuantity() != null || line.femaleQuantity() != null)
+     && (line.maleQuantity() == null || line.femaleQuantity() == null || line.maleQuantity() < 0 || line.femaleQuantity() < 0
+       || (long) line.maleQuantity() + line.femaleQuantity() != line.quantity())) {
+    throw new BadRequestException("Vui lòng nhập đủ số trống và số mái không âm; tổng phải bằng số con xuất.", "MSG07");
+   }
+   quantity += line.quantity();
+   weight = weight.add(line.totalWeight()); total = total.add(line.totalAmount());
+  }
+  if (quantity > Integer.MAX_VALUE) throw new BadRequestException("Tổng số con xuất vượt giới hạn cho phép.", "MSG07");
+  boolean needsClassification = order.getWeightSlipUrl() != null || order.getMaleQuantity() != null
+    || (order.getItems() != null && order.getItems().stream().anyMatch(line -> line.maleQuantity() != null));
+  if (needsClassification && lines.stream().anyMatch(line -> line.flockId() == null && (line.maleQuantity() == null || line.femaleQuantity() == null))) {
+   throw new BadRequestException("Vui lòng giữ đủ số trống/mái hoặc chọn rõ đàn xuất bán khi sửa đơn đã phân loại.", "MSG07");
+  }
+  if (request.items() != null) {
+   if (request.cycleId() == null && request.flockId() == null) throw new BadRequestException("Vui lòng chọn lứa nuôi cho các dòng xuất bán.", "MSG07");
+   boolean completeGender = lines.stream().allMatch(line -> line.maleQuantity() != null && line.femaleQuantity() != null);
+   request = new SalesOrderRequest(request.id(), request.date(), request.customer(), request.phone(), request.address(), request.flock(),
+     (int) quantity, weight, total.divide(weight, 2, RoundingMode.HALF_UP), request.status(), request.paidAmount(), request.note(),
+     request.taxCode(), request.paymentMethod(), request.cycleId(), lines.size() == 1 ? lines.get(0).flockId() : null,
+     completeGender ? lines.stream().mapToInt(SalesOrderLine::maleQuantity).sum() : null,
+     completeGender ? lines.stream().mapToInt(SalesOrderLine::femaleQuantity).sum() : null, lines);
+  }
+  if (request.maleQuantity() != null || request.femaleQuantity() != null) {
+   if (request.cycleId() == null && request.flockId() == null) {
+    throw new BadRequestException("Vui lòng chọn rõ lứa nuôi hoặc đàn khi xuất theo số trống/mái.", "MSG07");
+   }
+   if (request.maleQuantity() == null || request.femaleQuantity() == null
+     || request.maleQuantity() < 0 || request.femaleQuantity() < 0
+     || (long) request.maleQuantity() + request.femaleQuantity() != request.quantity()) {
+    throw new BadRequestException("Vui lòng nhập đủ số trống và số mái không âm; tổng phải bằng số con xuất.", "MSG07");
+   }
+  }
   BigDecimal paid = switch (request.status()) {
    case "PAID" -> total;
    case "DEBT" -> BigDecimal.ZERO;
@@ -165,9 +212,16 @@ public class SalesOrderService {
   order.setTotalAmount(total); order.setPaidAmount(paid); order.setStatus(request.status()); order.setNote(request.note());
   order.setPaymentMethod(request.paymentMethod());
 
+  order.setFlockId(request.flockId());
+  order.setMaleQuantity(request.maleQuantity());
+  order.setFemaleQuantity(request.femaleQuantity());
+  order.setItems(request.items() == null ? null : List.copyOf(lines));
   FarmingCycle cycle = resolveCycle(request);
+  if (cycle == null && request.maleQuantity() != null) {
+   throw new BadRequestException("Vui lòng chọn lứa nuôi hoặc đàn cụ thể để xuất bán theo số trống/mái.", "MSG07");
+  }
   if (cycle != null) {
-   applyHarvest(order, request, cycle);
+   applyHarvest(order, request, cycle, lines);
   } else if (order.getHarvestMovement() != null) {
    FlockMovement orphanedMovement = order.getHarvestMovement();
    order.setHarvestMovement(null);
@@ -180,107 +234,147 @@ public class SalesOrderService {
   return orders.save(order);
  }
 
- private void revertPreviousHarvest(SalesOrder order) {
-  FlockMovement oldMovement = order.getHarvestMovement();
-  if (oldMovement == null) return;
-  int oldQty = oldMovement.getQuantity();
-  Flock oldFlock = oldMovement.getFlock();
-  if (oldFlock != null) {
-   Barn oldBarn = oldFlock.getCycle() != null ? oldFlock.getCycle().getBarn() : null;
-   if (oldBarn != null && oldBarn.getId() != null && barns != null) {
-    oldBarn = barns.findByIdForUpdate(oldBarn.getId()).orElse(oldBarn);
-    if (entityManager != null && entityManager.contains(oldBarn)) entityManager.refresh(oldBarn);
-   }
-   if (oldFlock.getId() != null && flocks != null) {
-    oldFlock = flocks.findByIdForUpdate(oldFlock.getId()).orElse(oldFlock);
-    if (entityManager != null && entityManager.contains(oldFlock)) entityManager.refresh(oldFlock);
-   }
-   oldFlock.setQuantity(oldFlock.getQuantity() + oldQty);
-   if (oldFlock.getStatus() == FlockStatus.ARCHIVED && oldFlock.getQuantity() > 0) {
-    oldFlock.setStatus(FlockStatus.ACTIVE);
-   }
-   if (flocks != null) flocks.save(oldFlock);
-   if (oldBarn != null && barns != null) {
-    oldBarn.setCurrentQuantity(oldBarn.getCurrentQuantity() + oldQty);
-    barns.save(oldBarn);
-   }
-   if (entityManager != null) entityManager.flush();
-  }
+ private static List<SalesOrderLine> effectiveLines(SalesOrderRequest request) {
+  return request.items() != null ? request.items() : List.of(new SalesOrderLine(request.flockId(), null,
+    request.quantity(), request.totalWeight(), request.unitPrice(), request.maleQuantity(), request.femaleQuantity()));
  }
 
- private void applyHarvest(SalesOrder order, SalesOrderRequest request, FarmingCycle cycle) {
-  if (cycle == null || flocks == null || movements == null) return;
-  Barn initialBarn = cycle.getBarn();
-  if (initialBarn != null && initialBarn.getId() != null && barns != null) {
-   initialBarn = barns.findByIdForUpdate(initialBarn.getId()).orElse(initialBarn);
-   if (entityManager != null && entityManager.contains(initialBarn)) entityManager.refresh(initialBarn);
+ private void refreshManaged(Object value) {
+  if (entityManager != null && entityManager.contains(value)) entityManager.refresh(value);
+ }
+
+ private void revertPreviousHarvest(SalesOrder order) {
+  if (movements == null) return;
+  List<FlockMovement> allocations = movements.findAllBySalesOrderIdOrderByIdAsc(order.getId());
+  if (allocations.isEmpty() && order.getHarvestMovement() != null) allocations = List.of(order.getHarvestMovement());
+  if (allocations.isEmpty()) return;
+  FarmingCycle cycle = allocations.get(0).getFlock().getCycle();
+  Barn barn = barns.findByIdForUpdate(cycle.getBarn().getId()).orElseThrow();
+  refreshManaged(barn);
+  refreshManaged(cycle);
+  if (cycle.getStatus() == CycleStatus.CLOSED && cycles.findFirstByBarnIdAndStatus(barn.getId(), CycleStatus.ACTIVE)
+    .filter(active -> !active.getId().equals(cycle.getId())).isPresent()) {
+   throw new BadRequestException("Không thể sửa xuất bán của lứa đã kết thúc khi chuồng đã mở lứa mới (MSG39).");
   }
-  final Barn barn = initialBarn;
-  List<Flock> lockedFlocks = flocks.findAllByCycleIdForUpdate(cycle.getId());
-  final List<Flock> cycleFlocks = lockedFlocks.isEmpty()
-    ? flocks.findAllByCycleIdOrderByImportDateAscIdAsc(cycle.getId())
-    : lockedFlocks;
-  if (entityManager != null) {
-   for (Flock f : cycleFlocks) {
-    if (entityManager.contains(f)) entityManager.refresh(f);
+  List<Flock> locked = flocks.findAllByCycleIdForUpdate(cycle.getId());
+  java.util.Map<Long, Flock> byId = new java.util.HashMap<>();
+  for (Flock flock : locked) { refreshManaged(flock); byId.put(flock.getId(), flock); }
+  int returned = 0;
+  for (FlockMovement allocation : allocations) {
+   Flock flock = byId.get(allocation.getFlock().getId());
+   if (flock == null) throw new BadRequestException("Không tìm thấy đàn của đơn bán (MSG27).");
+   flock.setQuantity(flock.getQuantity() + allocation.getQuantity());
+   flock.setStatus(FlockStatus.ACTIVE);
+   flocks.save(flock);
+   returned += allocation.getQuantity();
+  }
+  barn.setCurrentQuantity(barn.getCurrentQuantity() + returned);
+  barn.setStatus(BarnStatus.ACTIVE);
+  barns.save(barn);
+  refreshManaged(cycle);
+  if (cycle.getStatus() == CycleStatus.CLOSED) {
+   cycle.setStatus(CycleStatus.ACTIVE);
+   cycle.setEndDate(null);
+   cycles.save(cycle);
+  }
+  order.setHarvestMovement(null);
+  order.setCycle(null);
+  if (entityManager != null) entityManager.flush();
+  movements.deleteAll(allocations);
+  if (entityManager != null) entityManager.flush();
+ }
+
+ private record HarvestAllocation(Flock flock, int quantity, BigDecimal weight, BigDecimal price) {}
+
+ private void applyHarvest(SalesOrder order, SalesOrderRequest request, FarmingCycle cycle, List<SalesOrderLine> lines) {
+  Barn barn = barns.findByIdForUpdate(cycle.getBarn().getId()).orElseThrow();
+  refreshManaged(barn);
+  refreshManaged(cycle);
+  List<Flock> cycleFlocks = flocks.findAllByCycleIdForUpdate(cycle.getId());
+  for (Flock flock : cycleFlocks) refreshManaged(flock);
+  if (cycle.getStatus() == CycleStatus.CLOSED) throw new BadRequestException("Lứa nuôi đã kết thúc (MSG39).");
+  java.util.Map<Long, Integer> stock = new java.util.HashMap<>();
+  for (Flock flock : cycleFlocks) stock.put(flock.getId(), flock.getStatus() == FlockStatus.ACTIVE ? flock.getQuantity() : 0);
+  List<HarvestAllocation> plan = new ArrayList<>();
+  List<SalesOrderLine> confirmedLines = new ArrayList<>();
+  for (int index = 0; index < lines.size(); index++) {
+   SalesOrderLine line = lines.get(index);
+   String prefix = lines.size() > 1 ? "Dòng " + (index + 1) + ": " : "";
+   if (line.flockId() != null && !stock.containsKey(line.flockId())) {
+    throw new BadRequestException(prefix + "Đàn được chọn không thuộc lứa nuôi.", "MSG27");
    }
+   List<Flock> targets = cycleFlocks.stream().filter(f -> stock.get(f.getId()) > 0)
+     .filter(f -> line.flockId() == null || line.flockId().equals(f.getId())).toList();
+   long available = targets.stream().mapToLong(f -> stock.get(f.getId())).sum();
+   if (line.quantity() > available) {
+    throw new BadRequestException(prefix + "Số lượng xuất bán (" + line.quantity() + ") vượt quá số lượng tồn hiện tại của "
+      + (line.flockId() == null ? "lứa" : "đàn") + " (" + available + " con). Vui lòng kiểm tra lại số dư tồn.", "MSG27");
+   }
+   boolean genderAllocation = line.maleQuantity() != null;
+   if (genderAllocation && line.flockId() == null) {
+    long maleStock = targets.stream().filter(f -> f.getGender() == FlockGender.MALE).mapToLong(f -> stock.get(f.getId())).sum();
+    long femaleStock = targets.stream().filter(f -> f.getGender() == FlockGender.FEMALE).mapToLong(f -> stock.get(f.getId())).sum();
+    if (line.maleQuantity() > maleStock || line.femaleQuantity() > femaleStock) {
+     throw new BadRequestException(prefix + "Không đủ tồn theo phân loại: cần " + line.maleQuantity() + " con trống và "
+       + line.femaleQuantity() + " con mái; hiện còn " + maleStock + " con trống và " + femaleStock
+       + " con mái. Vui lòng đối chiếu số liệu hoặc chọn rõ đàn xuất bán; hệ thống không tự lấy từ đàn xô.", "MSG27");
+    }
+   } else if (genderAllocation && !targets.isEmpty()) {
+    FlockGender gender = targets.get(0).getGender();
+    if ((gender == FlockGender.MALE && line.femaleQuantity() > 0) || (gender == FlockGender.FEMALE && line.maleQuantity() > 0)) {
+     throw new BadRequestException(prefix + "Số trống/mái không phù hợp với đàn đã chọn. Vui lòng chọn lại đàn hoặc sửa số con theo phiếu.", "MSG07");
+    }
+   }
+   int remaining = line.quantity();
+   int remainingMales = genderAllocation ? line.maleQuantity() : 0;
+   int remainingFemales = genderAllocation ? line.femaleQuantity() : 0;
+   BigDecimal remainingWeight = line.totalWeight();
+   for (Flock flock : targets) {
+    if (remaining == 0) break;
+    int wanted = remaining;
+    if (genderAllocation && line.flockId() == null) {
+     wanted = flock.getGender() == FlockGender.MALE ? remainingMales : flock.getGender() == FlockGender.FEMALE ? remainingFemales : 0;
+    }
+    int taken = Math.min(wanted, stock.get(flock.getId()));
+    if (taken == 0) continue;
+    BigDecimal allocatedWeight = taken == remaining ? remainingWeight : line.totalWeight().multiply(BigDecimal.valueOf(taken))
+      .divide(BigDecimal.valueOf(line.quantity()), request.items() == null ? 2 : 3, RoundingMode.HALF_UP).min(remainingWeight);
+    plan.add(new HarvestAllocation(flock, taken, allocatedWeight, line.unitPrice()));
+    stock.put(flock.getId(), stock.get(flock.getId()) - taken);
+    remaining -= taken;
+    if (flock.getGender() == FlockGender.MALE) remainingMales -= taken;
+    if (flock.getGender() == FlockGender.FEMALE) remainingFemales -= taken;
+    remainingWeight = remainingWeight.subtract(allocatedWeight);
+   }
+   String name = line.flockId() == null ? "Cả lứa" : targets.get(0).getName();
+   confirmedLines.add(new SalesOrderLine(line.flockId(), name, line.quantity(), line.totalWeight(), line.unitPrice(), line.maleQuantity(), line.femaleQuantity()));
   }
-  Flock targetFlock = cycleFlocks.stream()
-    .filter(f -> f.getStatus() == FlockStatus.ACTIVE && f.getQuantity() > 0)
-    .findFirst()
-    .or(() -> cycleFlocks.stream().findFirst())
-    .orElseGet(() -> {
-     Flock f = new Flock();
-     f.setCycle(cycle);
-     f.setName("Đàn " + (barn != null ? barn.getName() : "xuất bán"));
-     f.setGender(FlockGender.MIXED);
-     f.setSourceType(FlockSource.PURCHASE);
-     f.setSourceNote("Tạo từ đơn bán");
-     f.setImportDate(order.getDate() != null ? order.getDate() : LocalDate.now(CycleService.VN_ZONE));
-     f.setAgeAtImport(1);
-     int initialQty = barn != null ? Math.max(barn.getCurrentQuantity(), order.getQuantity()) : order.getQuantity();
-     f.setImportQuantity(initialQty);
-     f.setImportAvgWeight(order.getQuantity() > 0 && order.getTotalWeight() != null
-       ? order.getTotalWeight().divide(BigDecimal.valueOf(order.getQuantity()), 3, RoundingMode.HALF_UP)
-       : BigDecimal.ONE);
-     f.setUnitPrice(BigDecimal.ZERO);
-     f.setQuantity(initialQty);
-     f.setStatus(FlockStatus.ACTIVE);
-     return flocks.save(f);
-    });
-
-  int deductQty = order.getQuantity();
-  if (deductQty > targetFlock.getQuantity()) {
-   throw new BadRequestException("Số lượng xuất bán (" + deductQty + ") vượt quá số lượng tồn hiện tại của đàn (" + targetFlock.getQuantity() + " con). Vui lòng kiểm tra lại số dư tồn (MSG27).");
+  // The entire plan is validated against cumulative stock before changing any flock.
+  for (HarvestAllocation allocation : plan) {
+   Flock flock = allocation.flock();
+   flock.setQuantity(flock.getQuantity() - allocation.quantity());
+   if (flock.getQuantity() == 0) flock.setStatus(FlockStatus.ARCHIVED);
+   flocks.save(flock);
+   FlockMovement movement = new FlockMovement();
+   movement.setSalesOrderId(order.getId()); movement.setFlock(flock); movement.setType(FlockMovementType.HARVEST);
+   movement.setMovementDate(order.getDate()); movement.setQuantity(allocation.quantity());
+   movement.setWeightKg(allocation.weight()); movement.setUnitPrice(allocation.price());
+   movement.setNote("Đơn bán " + (order.getCode() != null ? order.getCode() : "")
+     + (order.getNote() != null && !order.getNote().isBlank() ? " - " + order.getNote().strip() : ""));
+   movement.setCreatedBy("Bán hàng"); movement = movements.save(movement);
+   if (order.getHarvestMovement() == null) order.setHarvestMovement(movement);
   }
-  targetFlock.setQuantity(targetFlock.getQuantity() - deductQty);
-  if (targetFlock.getQuantity() == 0) {
-   targetFlock.setStatus(FlockStatus.ARCHIVED);
+  if (request.items() != null) order.setItems(confirmedLines);
+  barn.setCurrentQuantity(Math.max(0, barn.getCurrentQuantity() - order.getQuantity()));
+  barns.save(barn);
+  if (cycleFlocks.stream().mapToLong(Flock::getQuantity).sum() == 0) {
+   barn.setStatus(BarnStatus.INACTIVE);
+   cycle.setStatus(CycleStatus.CLOSED);
+   cycle.setEndDate(order.getDate());
+   cycles.save(cycle);
   }
-  flocks.save(targetFlock);
-
-  if (barn != null && barns != null) {
-   barn.setCurrentQuantity(Math.max(0, barn.getCurrentQuantity() - deductQty));
-   barns.save(barn);
-  }
-
-  FlockMovement movement = order.getHarvestMovement();
-  if (movement == null) {
-   movement = new FlockMovement();
-  }
-  movement.setFlock(targetFlock);
-  movement.setType(FlockMovementType.HARVEST);
-  movement.setMovementDate(order.getDate() != null ? order.getDate() : LocalDate.now(CycleService.VN_ZONE));
-  movement.setQuantity(deductQty);
-  movement.setWeightKg(order.getTotalWeight());
-  movement.setUnitPrice(order.getUnitPrice());
-  movement.setNote("Đơn bán " + (order.getCode() != null ? order.getCode() : "")
-    + (order.getNote() != null && !order.getNote().isBlank() ? " - " + order.getNote().strip() : ""));
-  movement.setCreatedBy("Bán hàng");
-  movement = movements.save(movement);
-
-  order.setHarvestMovement(movement);
   order.setCycle(cycle);
+  order.setFlockId(request.flockId());
  }
 
  private FarmingCycle resolveCycle(SalesOrderRequest request) {
@@ -288,6 +382,11 @@ public class SalesOrderService {
   if (request.cycleId() != null) {
    var c = cycles.findById(request.cycleId());
    if (c.isPresent()) return c.get();
+   throw new BadRequestException("Không tìm thấy lứa nuôi (MSG27).");
+  }
+  if (request.flockId() != null) {
+   return flocks.findById(request.flockId()).map(Flock::getCycle)
+     .orElseThrow(() -> new BadRequestException("Không tìm thấy đàn (MSG27)."));
   }
   String flockStr = request.flock();
   if (flockStr == null || flockStr.isBlank()) return null;

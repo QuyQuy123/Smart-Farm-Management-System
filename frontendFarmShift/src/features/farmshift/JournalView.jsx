@@ -1,3 +1,4 @@
+import { toUserMessage } from '../../utils/userMessages';
 // src/features/farmshift/JournalView.jsx
 // Ghi nhật ký chăn nuôi chuẩn FarmShift & DESIGN.md (Cữ ăn, IoT môi trường, Sức khỏe, Xử lý vật nuôi, Ghi công việc)
 import { useState, useEffect, useRef } from 'react';
@@ -7,7 +8,6 @@ import {
 } from 'lucide-react';
 import { FarmShiftLayout } from '../../layouts/FarmShiftLayout';
 import { useNotification } from '../../context/NotificationContext';
-import { getSystemMessage } from '../../constants/systemMessages';
 import { CctvPlayer } from '../../components/CctvPlayer';
 import { EnvironmentalTab } from './EnvironmentalTab';
 import { IotDevicesTab } from './IotDevicesTab';
@@ -280,7 +280,7 @@ export const JournalView = () => {
   };
 
   const showToast = (msg, type = 'success') => {
-    const text = typeof msg === 'string' && msg.startsWith('MSG') ? getSystemMessage(msg) : msg;
+    const text = toUserMessage(msg);
     setIotToast(text);
     if (showGlobalToast) {
       showGlobalToast(msg, type);

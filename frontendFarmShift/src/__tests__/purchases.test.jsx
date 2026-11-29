@@ -608,7 +608,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       });
     });
 
-    it('opens RapidOCR modal, triggers extraction and fills data with MSG30 warning banner', async () => {
+    it('opens RapidOCR modal, triggers extraction and fills data with Vietnamese warning banner without an internal code', async () => {
       renderComponent();
       await screen.findByText('NH000000');
 
@@ -622,13 +622,14 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       await waitFor(() => {
         expect(purchaseService.ocrPurchase).toHaveBeenCalled();
         expect(mockToast).toHaveBeenCalledWith(
-          expect.stringContaining('MSG30: Dữ liệu trích xuất từ OCR chỉ là bản nháp'),
+          expect.stringContaining('Dữ liệu trích xuất từ OCR chỉ là bản nháp'),
           'info'
         );
       });
 
       // Creation modal should now be visible with MSG30 banner and Side-by-side split view
-      expect(await screen.findByText(/MSG30:/i)).toBeInTheDocument();
+      expect(await screen.findByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).toBeInTheDocument();
+      expect(screen.queryByText(/MSG30:/i)).not.toBeInTheDocument();
       expect(screen.getByText(/Đối chiếu chứng từ & Tạo đơn nhập hàng/i)).toBeInTheDocument();
       expect(screen.getByAltText(/Chứng từ gốc hóa đơn A4/i)).toBeInTheDocument();
       expect(screen.getByTitle(/Phóng to/i)).toBeInTheDocument();
@@ -652,11 +653,12 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       await waitFor(() => {
         expect(purchaseService.ocrPurchase).toHaveBeenCalledWith(file);
         expect(mockToast).toHaveBeenCalledWith(
-          expect.stringContaining('MSG30: Dữ liệu trích xuất từ OCR chỉ là bản nháp'),
+          expect.stringContaining('Dữ liệu trích xuất từ OCR chỉ là bản nháp'),
           'info'
         );
       });
-      expect(await screen.findByText(/MSG30:/i)).toBeInTheDocument();
+      expect(await screen.findByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).toBeInTheDocument();
+      expect(screen.queryByText(/MSG30:/i)).not.toBeInTheDocument();
       expect(screen.getByAltText(/Chứng từ gốc hóa đơn A4/i)).toBeInTheDocument();
     });
 

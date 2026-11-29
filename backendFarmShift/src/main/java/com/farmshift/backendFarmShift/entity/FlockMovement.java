@@ -26,6 +26,9 @@ public class FlockMovement {
     private LocalDate movementDate;
     @Column(nullable = false)
     private int quantity;
+    /** All allocations belonging to a sales order, including its first movement. */
+    @Column(name = "sales_order_id", length = 80)
+    private String salesOrderId;
     /** Tổng khối lượng (kg) của số con biến động, nếu có cân. */
     @Column(name = "weight_kg", precision = 14, scale = 3)
     private BigDecimal weightKg;

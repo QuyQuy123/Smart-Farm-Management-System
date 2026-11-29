@@ -8,12 +8,12 @@ import lombok.Data;
 @Data
 public class LoginRequest {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be a valid email address")
-    @Size(max = 255, message = "Email must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập email.")
+    @Email(message = "Địa chỉ email không hợp lệ.")
+    @Size(max = 255, message = "Email không được vượt quá 255 ký tự.")
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Size(max = 100, message = "Password must not exceed 100 characters")
+    @NotBlank(message = "Vui lòng nhập mật khẩu.")
+    @Size(max = 100, message = "Mật khẩu không được vượt quá 100 ký tự.")
     private String password;
 }

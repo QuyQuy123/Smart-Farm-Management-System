@@ -107,7 +107,8 @@ class WeightSlipOcrTests(unittest.IsolatedAsyncioTestCase):
         ):
             factory.return_value.__aenter__.return_value = client
             result = await extract_weight_slip(self.image(), "image/png")
-            self.assertEqual(4, len(result["warnings"]))
+            self.assertIn('totalWeight', result['reviewFields'])
+            self.assertIn('netWeight', result['weighings'][0]['reviewFields'])
             self.assertTrue(any("Lượt cân 1" in w for w in result["warnings"]))
             self.assertEqual(250, result["totalWeight"])
 

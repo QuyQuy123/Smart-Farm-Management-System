@@ -21,16 +21,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class EmployeeUpdateRequest {
 
-    @NotBlank(message = "Full name is required")
-    @Size(max = 255, message = "Full name must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập họ và tên.")
+    @Size(max = 255, message = "Họ và tên không được vượt quá 255 ký tự.")
     private String fullName;
 
-    @NotBlank(message = "Email is required")
-    @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", message = "Email format is invalid")
-    @Size(max = 255, message = "Email must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập email.")
+    @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", message = "Địa chỉ email không hợp lệ.")
+    @Size(max = 255, message = "Email không được vượt quá 255 ký tự.")
     private String email;
 
-    @Pattern(regexp = "^(\\d{10,11})?$", message = "Phone number must be 10-11 digits")
+    @Pattern(regexp = "^(\\d{10,11})?$", message = "Số điện thoại phải có 10 hoặc 11 chữ số.")
     private String phone;
 
     private String avatarUrl;

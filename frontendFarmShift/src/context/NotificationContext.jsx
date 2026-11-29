@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { INITIAL_FARMSHIFT_DATA } from '../data/farmshiftMockData';
 import { SYSTEM_MESSAGES, getSystemMessage } from '../constants/systemMessages';
+import { stripMessageCodes, toUserMessage } from '../utils/userMessages';
 import {
   NOTIFICATION_PREFS_EVENT,
   loadLocalNotificationPrefs,
@@ -79,8 +80,8 @@ const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  */
 export const renderNotificationContent = (barn, value, isSuccess = false, isRead = false) => {
   if (!value) return null;
-  let valTrimmed = String(value).trim();
-  const barnTrimmed = String(barn || '').trim();
+  let valTrimmed = toUserMessage(String(value), 'Bạn có một thông báo mới từ hệ thống FarmShift.');
+  const barnTrimmed = stripMessageCodes(barn);
 
   // 1. Nếu bản thân value đã bị lặp prefix ở đầu:
   // Ví dụ: "Hồ sơ cá nhân: Hồ sơ cá nhân đã..." -> "Hồ sơ cá nhân đã..."
@@ -160,7 +161,8 @@ export const NotificationProvider = ({ children }) => {
         return {
           ...al,
           createdAt,
-          value: cleanValue,
+          value: toUserMessage(cleanValue, ''),
+          status: toUserMessage(al.status, ''),
           read
         };
       });
@@ -230,6 +232,10 @@ export const NotificationProvider = ({ children }) => {
    * @param {string} param0.status - Trạng thái / Hành động xử lý
    */
   const sendNotification = ({ barn = 'Toàn trại', type = 'Cảnh báo IoT', value = '', level = 'Cảnh báo', status = 'Hệ thống đã ghi nhận' }) => {
+    value = toUserMessage(value, '');
+    status = toUserMessage(status, 'Hệ thống đã ghi nhận');
+    barn = stripMessageCodes(barn);
+    type = stripMessageCodes(type);
     const createdAt = Date.now();
     const now = new Date(createdAt);
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -318,6 +324,7 @@ export const NotificationProvider = ({ children }) => {
       else toastLevel = 'Thông báo';
       msgType = toastLevel;
     }
+    text = toUserMessage(text, type === 'success' ? getSystemMessage('MSG03') : getSystemMessage('MSG04'));
 
     const createdAt = Date.now();
     const now = new Date(createdAt);

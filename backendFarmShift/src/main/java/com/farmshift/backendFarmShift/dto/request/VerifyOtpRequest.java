@@ -9,12 +9,12 @@ import lombok.Data;
 @Data
 public class VerifyOtpRequest {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email format is invalid")
-    @Size(max = 255, message = "Email must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập email.")
+    @Email(message = "Địa chỉ email không hợp lệ.")
+    @Size(max = 255, message = "Email không được vượt quá 255 ký tự.")
     private String email;
 
-    @NotBlank(message = "OTP is required")
-    @Pattern(regexp = "\\d{6}", message = "OTP must be exactly 6 digits")
+    @NotBlank(message = "Vui lòng nhập mã xác thực.")
+    @Pattern(regexp = "\\d{6}", message = "Mã xác thực phải có đúng 6 chữ số.")
     private String otp;
 }

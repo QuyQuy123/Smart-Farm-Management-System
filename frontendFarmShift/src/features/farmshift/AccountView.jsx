@@ -173,7 +173,7 @@ export const validatePasswordField = (field, value, allValues = {}) => {
 
     case 'newPassword':
       if (!val) return 'Vui lòng nhập mật khẩu mới.';
-      if (val.length < 8) return 'Mật khẩu mới phải có ít nhất 8 ký tự (MSG17).';
+      if (val.length < 8) return 'Mật khẩu mới phải có ít nhất 8 ký tự.';
       if (allValues.currentPassword && val === allValues.currentPassword) {
         return 'Mật khẩu mới không được trùng với mật khẩu hiện tại.';
       }

@@ -41,7 +41,7 @@ class ChangePasswordUnitTest {
         when(passwordEncoder.matches("123456789", "old-hash")).thenReturn(false);
         var error = assertThrows(com.farmshift.backendFarmShift.exception.BadRequestException.class,
                 () -> service.changePassword(account.getEmail(), request("123456789", "NewPass123")));
-        assertEquals("Incorrect current password.", error.getMessage());
+        assertEquals("Mật khẩu hiện tại không chính xác.", error.getMessage());
         verify(accountRepository, never()).save(any());
     }
 

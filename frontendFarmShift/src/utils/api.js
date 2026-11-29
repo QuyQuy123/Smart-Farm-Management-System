@@ -3,6 +3,7 @@ import axios from 'axios';
 import { getAuthToken, clearAuthToken } from './authStorage';
 import { dataCache, buildCacheKey, shouldSkipCache } from '../services/dataCache';
 import { CLIENT_SESSION_ID } from './clientSession';
+import { normalizeApiError, normalizeResponseMessages } from './userMessages';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -31,6 +32,7 @@ api.interceptors.request.use(
 // Response interceptor to handle mutations and 401s globally
 api.interceptors.response.use(
   (response) => {
+    response.data = normalizeResponseMessages(response.data);
     const method = response.config?.method?.toLowerCase();
     const url = String(response.config?.url || '');
     if (
@@ -50,7 +52,7 @@ api.interceptors.response.use(
       // Dispatch event for AuthContext to catch and clear user state
       window.dispatchEvent(new Event('unauthorized'));
     }
-    return Promise.reject(error);
+    return Promise.reject(normalizeApiError(error));
   }
 );
 
@@ -90,7 +92,10 @@ api.get = (url, config = {}) => {
         ttl
       }
     )
-    .then((result) => ensureAxiosResponse(result, restConfig));
+    .then((result) => {
+      const response = ensureAxiosResponse(result, restConfig);
+      return { ...response, data: normalizeResponseMessages(response.data) };
+    });
 
   if (!signal) {
     return cachePromise;

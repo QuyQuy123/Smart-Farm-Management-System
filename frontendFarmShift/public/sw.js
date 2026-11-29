@@ -1,4 +1,5 @@
 /* FarmShift PWA Service Worker - Web Push Notifications (RFC 8030 / VAPID) */
+self.importScripts('/notificationMessages.js');
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -34,7 +35,7 @@ self.addEventListener('push', (event) => {
   }
 
   const options = {
-    body: payload.body,
+    body: self.farmshiftNotificationText(payload.body, 'Bạn có một thông báo mới từ hệ thống FarmShift.'),
     icon: payload.icon || '/favicon.png',
     badge: payload.badge || '/favicon.png',
     tag: payload.tag || 'farmshift-alert',
@@ -47,7 +48,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'FarmShift · Thông báo', options)
+    self.registration.showNotification(self.farmshiftNotificationText(payload.title, 'FarmShift · Thông báo'), options)
   );
 });
 

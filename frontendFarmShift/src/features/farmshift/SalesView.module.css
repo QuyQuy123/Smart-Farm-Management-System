@@ -148,6 +148,19 @@
 .ocrNotice { padding: 12px; border: 1px solid #cce5dc; border-radius: 10px; background: #f0faf6; font-size: 14px; }
 .ocrNotice p { margin: 6px 0; }
 .weighingTable { overflow-x: auto; }
+.weighingReview { min-width: 0; padding: 14px; border: 1px solid var(--color-border, #dce7e2); border-radius: 10px; }
+.weighingReview h4 { margin: 0 0 8px; }
+.weighingReview p { margin: 6px 0 12px; color: var(--color-text-muted, #607781); font-size: 13px; }
+.weighingTable table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 12px; }
+.weighingTable :is(th, td) { padding: 8px; border: 1px solid var(--color-border, #dce7e2); text-align: right; }
+.weighingTable th { background: var(--color-background-secondary, #f3f7f5); }
+.weighingTable th:first-child, .weighingTable td:first-child { text-align: left; }
+.weighingTable small { display: block; margin-top: 4px; color: #9a5a00; }
+.weighingNeedsReview { background: #fff8e8; }
+.weighingTotals { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 12px 0 0; }
+.weighingTotals div { display: grid; gap: 3px; font-size: 12px; }
+.weighingTotals dt { color: var(--color-text-muted, #607781); }
+.weighingTotals dd { margin: 0; font-weight: 600; }
 @media (max-width: 1000px) { .ocrReview { grid-template-columns: 1fr; } .weightPreview { position: static; border-right: 0; border-bottom: 1px solid #dce7e2; } }
 @media (max-width: 600px) { .ocrReview .saleBody { grid-template-columns: 1fr; } }
 
@@ -320,8 +333,56 @@
   color: var(--color-ink, #181d26);
   line-height: 1.5;
 }
+.salesLines { min-width: 0; border-top: 1px solid var(--color-border, #e2e5e8); padding-top: 20px; }
+.salesLinesHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.salesLine { padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--color-border, #e2e5e8); }
+.salesLineGrid { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(140px, 1fr) minmax(140px, 1fr) minmax(120px, 1fr) 32px; gap: 12px; align-items: start; }
+.salesLineGrid > *, .salesLineGenders > * { min-width: 0; }
+.salesLineAmount { display: flex; align-items: center; justify-content: flex-end; padding: 12px; min-height: 46px; border: 1px solid var(--color-border, #e2e5e8); border-radius: var(--rounded-sm, 6px); background: var(--color-bg, #f7f9fa); font-weight: 600; }
+.removeSalesLine { display: flex; align-items: center; justify-content: center; align-self: start; margin-top: 30px; min-height: 44px; border: 0; background: transparent; color: var(--color-danger, #c82a3b); cursor: pointer; }
+.removeSalesLine:disabled { opacity: .35; cursor: default; }
+.salesLineGenders { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 12px; margin-top: 12px; }
+@media (max-width: 1200px) { .salesLineGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) 40px; } .salesLineGrid > :first-child { grid-column: span 2; } .removeSalesLine { grid-column: 3; grid-row: 1; } }
+@media (max-width: 600px) { .salesLinesHeading { align-items: flex-start; flex-direction: column; } .salesLineGrid { grid-template-columns: minmax(0, 1fr) 40px; } .salesLineGrid > :first-child { grid-column: 1; } .salesLineGrid > :not(:first-child):not(.removeSalesLine) { grid-column: 1 / -1; } .removeSalesLine { grid-column: 2; } .salesLineGenders { grid-template-columns: 1fr; } }
 .ocrReviewWarning ul { margin: 8px 0 0; padding-left: 20px; }
 .ocrNeedsReview :is(input, select) {
   border-color: var(--color-warning-border, #d9a441);
   background-color: var(--color-signature-cream, #f5e9d4);
+}
+
+/* Review the extracted draft in the same two-pane dialog as purchase invoices. */
+.ocrModal.ocrModal { width: min(1600px, 96vw); max-width: 1600px; height: 92dvh; max-height: 94dvh; }
+.ocrModal .ocrReview { flex: 1; min-height: 0; overflow: hidden; align-items: stretch; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+.ocrModal .weightPreview { position: static; display: flex; flex-direction: column; min-height: 0; overflow: auto; padding: 16px; }
+.ocrModal .weightPreview h4 { font-size: 14px; overflow-wrap: anywhere; }
+.ocrModal .documentViewport { flex: 1; height: auto; min-height: 180px; }
+.ocrModal .captureActions { margin-bottom: 0; }
+.ocrModal .saleBody { padding: 16px 20px; }
+.ocrModal .saleForm { min-width: 0; container-type: inline-size; }
+.ocrModal .salesLineGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) 32px; gap: 12px; }
+.ocrModal .salesLineGrid > :first-child { grid-column: span 2; }
+.ocrModal .removeSalesLine { grid-row: 1; grid-column: 3; }
+.ocrModal .salesLineGrid > :nth-child(2), .ocrModal .salesLineGrid > :nth-child(4) { grid-column: 1; }
+.ocrModal .salesLineGrid > :nth-child(3), .ocrModal .salesLineGrid > :nth-child(5) { grid-column: 2; }
+.ocrModal .salesLinesHeading { flex-wrap: wrap; }
+.ocrOriginalRows summary { padding: 12px 0; color: var(--color-muted); cursor: pointer; font-weight: 600; }
+.ocrOriginalRows > .weighingReview { margin-top: 4px; }
+.ocrLineLabel { margin: 6px 0 0; color: var(--fg-teal, #008577); font-size: 12px; }
+@container (max-width: 480px) {
+  .ocrModal .saleBody { grid-template-columns: 1fr; }
+  .ocrModal .salesLineGrid { grid-template-columns: minmax(0, 1fr) 32px; }
+  .ocrModal .salesLineGrid > :first-child { grid-column: 1; }
+  .ocrModal .removeSalesLine { grid-column: 2; }
+  .ocrModal .salesLineGrid > :not(:first-child):not(.removeSalesLine) { grid-column: 1 / -1; }
+  .ocrModal .salesLineGenders { grid-template-columns: 1fr; }
+}
+@media (max-width: 1000px) {
+  .ocrModal.ocrModal { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .ocrModal .ocrReview { display: flex; flex-direction: column; overflow-y: auto; }
+  .ocrModal .weightPreview { flex: 0 0 auto; height: 340px; overflow: hidden; }
+  .ocrModal .weightPreview .documentViewport { min-height: 120px; }
+  .ocrModal .documentHint { display: none; }
+  .ocrModal .saleForm { flex: 0 0 auto; overflow: visible; }
+  .ocrModal .saleForm > .saleBody { overflow-y: visible; }
+  .ocrModal :global(.farmshift-modal-footer) { position: sticky; bottom: 0; z-index: 1; background: var(--color-canvas, white); }
 }

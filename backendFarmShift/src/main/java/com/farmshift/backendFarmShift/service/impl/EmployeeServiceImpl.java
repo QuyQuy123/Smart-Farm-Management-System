@@ -229,14 +229,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponse createEmployee(EmployeeCreateRequest request) {
         String email = normalizeEmail(request.getEmail());
         if (accountRepository.existsByEmailIgnoreCase(email)) {
-            throw new ConflictException("This email address is already in use.", MSG_EMAIL_IN_USE, "email");
+            throw new ConflictException("Địa chỉ email này đã được sử dụng. Vui lòng chọn email khác.", MSG_EMAIL_IN_USE, "email");
         }
 
         String phone = blankToNull(request.getPhone());
         if (phone != null) {
             List<Customer> existingWithPhone = customerRepository.findAll((root, query, cb) -> cb.equal(root.get("phone"), phone));
             if (!existingWithPhone.isEmpty()) {
-                throw new ConflictException("This phone number is already in use.", "MSG49", "phone");
+                throw new ConflictException("Số điện thoại này đã được sử dụng. Vui lòng chọn số khác.", "MSG49", "phone");
             }
         }
 
@@ -246,11 +246,11 @@ public class EmployeeServiceImpl implements EmployeeService {
         account.setEmail(email);
         if (request.getPassword() != null && !request.getPassword().isEmpty()
                 && request.getPassword().chars().anyMatch(Character::isWhitespace)) {
-            throw new BadRequestException("Password must not contain whitespace.");
+            throw new BadRequestException("Mật khẩu không được chứa khoảng trắng.");
         }
         String rawPassword = StringUtils.hasText(request.getPassword()) ? request.getPassword() : "123456";
         if (rawPassword.length() < 6) {
-            throw new BadRequestException("Password must be at least 6 characters.");
+            throw new BadRequestException("Mật khẩu phải có ít nhất 6 ký tự.");
         }
         account.setPassword(passwordEncoder.encode(rawPassword));
         account.setFullName(request.getFullName().trim());
@@ -278,7 +278,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         String email = normalizeEmail(request.getEmail());
         if (!email.equalsIgnoreCase(account.getEmail())
                 && accountRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
-            throw new ConflictException("This email address is already in use.", MSG_EMAIL_IN_USE, "email");
+            throw new ConflictException("Địa chỉ email này đã được sử dụng. Vui lòng chọn email khác.", MSG_EMAIL_IN_USE, "email");
         }
 
         String phone = blankToNull(request.getPhone());
@@ -286,7 +286,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             List<Customer> existingWithPhone = customerRepository.findAll((root, query, cb) -> cb.equal(root.get("phone"), phone));
             boolean conflict = existingWithPhone.stream().anyMatch(c -> c.getAccount() == null || !c.getAccount().getId().equals(id));
             if (conflict) {
-                throw new ConflictException("This phone number is already in use.", "MSG49", "phone");
+                throw new ConflictException("Số điện thoại này đã được sử dụng. Vui lòng chọn số khác.", "MSG49", "phone");
             }
         }
 
@@ -346,7 +346,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private Account findAccount(Long id) {
         return accountRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân viên có mã: " + id));
     }
 
     /** Owners keep their role and stay active; only profile fields may be edited. */
@@ -369,7 +369,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                     MSG_INVALID_EMPLOYEE_ROLE);
         }
         return roleRepository.findByName(normalized)
-                .orElseThrow(() -> new ResourceNotFoundException("Role not configured: " + normalized));
+                .orElseThrow(() -> new ResourceNotFoundException("Vai trò chưa được cấu hình: " + normalized));
     }
 
     /** Login lower-cases the email (AuthServiceImpl), so stored emails must be lower-case too. */

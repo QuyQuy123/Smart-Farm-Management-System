@@ -45,7 +45,7 @@ class VerifyOtpUnitTest {
         stubToken("dg.hungdung@gmail.com", otp("623368"));
         BadRequestException error = assertThrows(BadRequestException.class,
                 () -> service.verifyOtp(request("dg.hungdung@gmail.com", "000000")));
-        assertEquals("Invalid OTP code. Please try again.", error.getMessage());
+        assertEquals("Mã xác thực không hợp lệ. Vui lòng thử lại.", error.getMessage());
     }
 
     @Test void UTC017_fiveDigitOtpIsRejectedByBeanValidation() {

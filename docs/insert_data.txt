@@ -7,6 +7,12 @@
 -- =====================================================================
 
 -- 0. Dọn bỏ các cột lịch sử không còn dùng & làm sạch toàn bộ bảng dữ liệu
+-- SalesOrderSchemaUpgrade: sales_orders.flock_id BIGINT NULL REFERENCES flocks(id);
+-- flock_movements.sales_order_id VARCHAR(80) NULL, index idx_flock_movements_sales_order.
+-- Các đơn mẫu cũ giữ movement_id; hai cột mới mặc định NULL, service hỗ trợ hoàn trả theo movement_id.
+-- sales_orders.male_quantity/female_quantity INTEGER NULL (SalesOrderSchemaUpgrade): đơn mẫu lịch sử chưa phân loại giữ NULL; không suy lại từ tên đàn.
+-- sales_orders.items JSONB NULL (SalesOrderSchemaUpgrade): đơn nhiều dòng lưu nguồn đàn/số con/kg/giá từng dòng; đơn mẫu cũ giữ NULL và tiếp tục dùng các trường tổng hợp.
+-- sales_orders.total_weight nâng thành NUMERIC(19,3) để tổng kg không mất chữ số thập phân thứ ba.
 DO $$
 DECLARE v_tables TEXT;
 BEGIN

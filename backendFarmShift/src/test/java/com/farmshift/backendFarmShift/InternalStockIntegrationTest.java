@@ -188,7 +188,9 @@ class InternalStockIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(reqExcess)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("MSG27")));
+                .andExpect(jsonPath("$.message", org.hamcrest.Matchers.not(containsString("MSG27"))))
+                .andExpect(jsonPath("$.message", containsString("Tồn kho khả dụng không đủ")))
+                .andExpect(jsonPath("$.errorCode").value("MSG27"));
 
         // Xuất 4 -> Thành công, còn 6
         InternalStockVoucherRequest reqValid = new InternalStockVoucherRequest(
