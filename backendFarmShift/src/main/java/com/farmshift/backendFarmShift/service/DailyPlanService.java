@@ -787,7 +787,9 @@ public class DailyPlanService {
         if (step.getQuantity() == null) return null;
         switch (step.getCategory()) {
             case FEED:
+                
                 return grams(step.getQuantity(), flockDay.heads()).divide(BigDecimal.valueOf(1000), 3, RoundingMode.HALF_UP);
+
             case MEDICINE, DRINKING_MEDICINE, VACCINE: {
                 UsageMath.Basis basis = UsageMath.basis(step.getCategory(), step.getUnit());
                 if (basis == null || UsageMath.usageUnit(step.getCategory(), step.getUnit()) == null) return null;
