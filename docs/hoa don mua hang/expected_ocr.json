@@ -1,0 +1,5685 @@
+{
+  "note": "Dữ liệu giả lập. Tên cửa hàng là thông tin giả lập. Quy cách đóng gói, giá và lô hàng dùng để test; không phải báo giá nhà sản xuất. Chiết khấu là số tiền trên từng dòng. Thành tiền = SL × đơn giá − chiết khấu. Viết bằng chữ là tổng cộng. Tên cám mô tả ba giai đoạn, không đại diện mã sản phẩm chính thức.",
+  "sources": [
+    "https://vemedim.com/vi/1/chuyen-nganh-chan-nuoi-gia-suc-gia-cam/products/276/vimedox",
+    "https://vemedim.com/en/1/specialized-in-livestock-and-poultry/products/149/doxy-tylo",
+    "https://vemedim.com/vi/1/chuyen-nganh-chan-nuoi-gia-suc-gia-cam/products/49/doxy-200",
+    "https://vemedim.com/vi/1/chuyen-nganh-chan-nuoi-gia-suc-gia-cam/products/470/vime-cipam",
+    "https://vemedim.com/en/1/specialized-in-livestock-and-poultry/products/576/colenro",
+    "https://vemedim.com/ms/1/specialized-in-livestock-and-poultry/products/147/vicox-toltra-ga",
+    "https://vemedim.com/en/1/specialized-in-livestock-and-poultry/products/299/tylofos",
+    "https://nanovetpharma.com.vn/tylo-doxy",
+    "https://congbao.chinhphu.vn/tai-ve-van-ban-so-10-2016-tt-bnnptnt-19889-14297?format=pdf",
+    "https://dabacobinhphuoc.com.vn/tin-tuc/post/ky-thuat-chan-nuoi-ga-long-mau-dabaco/77"
+  ],
+  "invoices": [
+    {
+      "code": "HD103573",
+      "category": "thuoc_ga",
+      "filename": "01_thuoc_ga.html",
+      "date": "2026-09-25",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 97000,
+          "discount": 0,
+          "amount": 873000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 230000,
+          "discount": 0,
+          "amount": 2530000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 380000,
+          "discount": 0,
+          "amount": 4180000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 422000,
+          "discount": 0,
+          "amount": 1266000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 353000,
+          "discount": 0,
+          "amount": 353000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 1911000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 616000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 340000,
+          "discount": 0,
+          "amount": 1360000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 2,
+          "unit_price": 118000,
+          "discount": 0,
+          "amount": 236000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 55000,
+          "discount": 0,
+          "amount": 220000
+        }
+      ],
+      "total_quantity": 59,
+      "total": 13545000
+    },
+    {
+      "code": "HD103574",
+      "category": "thuoc_ga",
+      "filename": "02_thuoc_ga.html",
+      "date": "2026-09-26",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 220000,
+          "discount": 0,
+          "amount": 1980000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 482000,
+          "discount": 0,
+          "amount": 5302000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 107000,
+          "discount": 0,
+          "amount": 963000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 274000,
+          "discount": 0,
+          "amount": 3014000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 351000,
+          "discount": 0,
+          "amount": 2808000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 172000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 396000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 258000,
+          "discount": 0,
+          "amount": 1806000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 379000,
+          "discount": 0,
+          "amount": 1516000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 422000,
+          "discount": 0,
+          "amount": 844000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 97000,
+          "discount": 0,
+          "amount": 194000
+        }
+      ],
+      "total_quantity": 71,
+      "total": 18995000
+    },
+    {
+      "code": "HD103575",
+      "category": "thuoc_ga",
+      "filename": "03_thuoc_ga.html",
+      "date": "2026-09-27",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 106000,
+          "discount": 0,
+          "amount": 954000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 354000,
+          "discount": 0,
+          "amount": 708000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 380000,
+          "discount": 30400,
+          "amount": 1489600
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 422000,
+          "discount": 0,
+          "amount": 1688000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 288000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 68000,
+          "discount": 0,
+          "amount": 408000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 342000,
+          "discount": 0,
+          "amount": 342000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 92000,
+          "discount": 18400,
+          "amount": 349600
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 479000,
+          "discount": 0,
+          "amount": 4311000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 1911000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 77000,
+          "discount": 0,
+          "amount": 924000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 222000,
+          "discount": 31080,
+          "amount": 1522920
+        }
+      ],
+      "total_quantity": 66,
+      "total": 14896120
+    },
+    {
+      "code": "HD103576",
+      "category": "thuoc_ga",
+      "filename": "04_thuoc_ga.html",
+      "date": "2026-09-28",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 85000,
+          "discount": 0,
+          "amount": 1020000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 420000,
+          "discount": 0,
+          "amount": 840000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 594000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 121000,
+          "discount": 0,
+          "amount": 847000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 103000,
+          "discount": 0,
+          "amount": 309000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 339000,
+          "discount": 0,
+          "amount": 339000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 74000,
+          "discount": 0,
+          "amount": 148000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 286000,
+          "discount": 0,
+          "amount": 2860000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 528000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 91000,
+          "discount": 0,
+          "amount": 1001000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 704000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 274000,
+          "discount": 0,
+          "amount": 548000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 4,
+          "unit_price": 79000,
+          "discount": 0,
+          "amount": 316000
+        }
+      ],
+      "total_quantity": 81,
+      "total": 10054000
+    },
+    {
+      "code": "HD103577",
+      "category": "thuoc_ga",
+      "filename": "05_thuoc_ga.html",
+      "date": "2026-09-29",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 504000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 354000,
+          "discount": 0,
+          "amount": 2832000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 341000,
+          "discount": 0,
+          "amount": 3069000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 469000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 69000,
+          "discount": 0,
+          "amount": 276000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 870000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 326000,
+          "discount": 0,
+          "amount": 2282000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 420000,
+          "discount": 0,
+          "amount": 4620000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 106000,
+          "discount": 0,
+          "amount": 106000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 359000,
+          "discount": 0,
+          "amount": 4308000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 80000,
+          "discount": 0,
+          "amount": 560000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 84000,
+          "discount": 0,
+          "amount": 168000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 2312000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 71000,
+          "discount": 0,
+          "amount": 497000
+        }
+      ],
+      "total_quantity": 102,
+      "total": 22873000
+    },
+    {
+      "code": "HD103578",
+      "category": "thuoc_ga",
+      "filename": "06_thuoc_ga.html",
+      "date": "2026-09-30",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 2730000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 311000,
+          "discount": 18660,
+          "amount": 914340
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 262000,
+          "discount": 131000,
+          "amount": 2489000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 353000,
+          "discount": 0,
+          "amount": 1765000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 233000,
+          "discount": 0,
+          "amount": 1864000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 361000,
+          "discount": 198550,
+          "amount": 3772450
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 55000,
+          "discount": 0,
+          "amount": 220000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 86000,
+          "discount": 38700,
+          "amount": 735300
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 478000,
+          "discount": 0,
+          "amount": 4302000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 421000,
+          "discount": 67360,
+          "amount": 3300640
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 93000,
+          "discount": 0,
+          "amount": 279000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 90000,
+          "discount": 12600,
+          "amount": 617400
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 78000,
+          "discount": 35100,
+          "amount": 666900
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 118000,
+          "discount": 25960,
+          "amount": 1272040
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 69000,
+          "discount": 10350,
+          "amount": 196650
+        }
+      ],
+      "total_quantity": 110,
+      "total": 25124720
+    },
+    {
+      "code": "HD103579",
+      "category": "thuoc_ga",
+      "filename": "07_thuoc_ga.html",
+      "date": "2026-10-01",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 82000,
+          "discount": 0,
+          "amount": 820000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 332000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 352000,
+          "discount": 0,
+          "amount": 2112000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 267000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 1040000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 1638000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 528000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 221000,
+          "discount": 0,
+          "amount": 2652000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 480000,
+          "discount": 0,
+          "amount": 1440000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 95000,
+          "discount": 0,
+          "amount": 95000
+        }
+      ],
+      "total_quantity": 61,
+      "total": 10924000
+    },
+    {
+      "code": "HD103580",
+      "category": "thuoc_ga",
+      "filename": "08_thuoc_ga.html",
+      "date": "2026-10-02",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 70000,
+          "discount": 0,
+          "amount": 490000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 70000,
+          "discount": 0,
+          "amount": 770000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 59000,
+          "discount": 0,
+          "amount": 531000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 361000,
+          "discount": 0,
+          "amount": 722000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 64000,
+          "discount": 0,
+          "amount": 576000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 324000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 380000,
+          "discount": 0,
+          "amount": 3420000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 3456000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 260000,
+          "discount": 0,
+          "amount": 1040000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 270000,
+          "discount": 0,
+          "amount": 1620000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 95000,
+          "discount": 0,
+          "amount": 855000
+        }
+      ],
+      "total_quantity": 84,
+      "total": 13804000
+    },
+    {
+      "code": "HD103581",
+      "category": "thuoc_ga",
+      "filename": "09_thuoc_ga.html",
+      "date": "2026-10-03",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 72000,
+          "discount": 14400,
+          "amount": 273600
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 66000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 59000,
+          "discount": 0,
+          "amount": 531000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 378000,
+          "discount": 0,
+          "amount": 4158000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 8,
+          "unit_price": 122000,
+          "discount": 48800,
+          "amount": 927200
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 339000,
+          "discount": 50850,
+          "amount": 966150
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 91000,
+          "discount": 0,
+          "amount": 364000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 774000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 362000,
+          "discount": 0,
+          "amount": 1086000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 327000,
+          "discount": 0,
+          "amount": 3270000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 353000,
+          "discount": 0,
+          "amount": 3883000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 576000
+        }
+      ],
+      "total_quantity": 75,
+      "total": 16874950
+    },
+    {
+      "code": "HD103582",
+      "category": "thuoc_ga",
+      "filename": "10_thuoc_ga.html",
+      "date": "2026-10-04",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 286000,
+          "discount": 0,
+          "amount": 1716000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 144000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 91000,
+          "discount": 0,
+          "amount": 637000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 339000,
+          "discount": 0,
+          "amount": 1017000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 95000,
+          "discount": 0,
+          "amount": 665000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 10,
+          "unit_price": 120000,
+          "discount": 0,
+          "amount": 1200000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 329000,
+          "discount": 0,
+          "amount": 2303000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 2,
+          "unit_price": 314000,
+          "discount": 0,
+          "amount": 628000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 233000,
+          "discount": 0,
+          "amount": 1864000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 720000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 106000,
+          "discount": 0,
+          "amount": 954000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 112000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 220000,
+          "discount": 0,
+          "amount": 2420000
+        }
+      ],
+      "total_quantity": 82,
+      "total": 14380000
+    },
+    {
+      "code": "HD103583",
+      "category": "thuoc_ga",
+      "filename": "11_thuoc_ga.html",
+      "date": "2026-10-05",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 172000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 271000,
+          "discount": 0,
+          "amount": 2168000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 230000,
+          "discount": 0,
+          "amount": 1380000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 1,
+          "unit_price": 80000,
+          "discount": 0,
+          "amount": 80000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 118000,
+          "discount": 0,
+          "amount": 1416000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 84000,
+          "discount": 0,
+          "amount": 504000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 286000,
+          "discount": 0,
+          "amount": 3146000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 261000,
+          "discount": 0,
+          "amount": 3132000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 832000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 2,
+          "unit_price": 478000,
+          "discount": 0,
+          "amount": 956000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 1068000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 220000,
+          "discount": 0,
+          "amount": 1760000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 224000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 616000
+        }
+      ],
+      "total_quantity": 103,
+      "total": 17454000
+    },
+    {
+      "code": "HD103584",
+      "category": "thuoc_ga",
+      "filename": "12_thuoc_ga.html",
+      "date": "2026-10-06",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 81000,
+          "discount": 0,
+          "amount": 243000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 482000,
+          "discount": 0,
+          "amount": 3374000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 258000,
+          "discount": 0,
+          "amount": 516000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 360000,
+          "discount": 64800,
+          "amount": 3175200
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 354000,
+          "discount": 0,
+          "amount": 3894000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 286000,
+          "discount": 0,
+          "amount": 1144000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 90000,
+          "discount": 21600,
+          "amount": 1058400
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 53000,
+          "discount": 0,
+          "amount": 530000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 93000,
+          "discount": 0,
+          "amount": 465000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 74000,
+          "discount": 22200,
+          "amount": 421800
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 134000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 86000,
+          "discount": 43000,
+          "amount": 817000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 103000,
+          "discount": 41200,
+          "amount": 782800
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 329000,
+          "discount": 148050,
+          "amount": 2812950
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 120000,
+          "discount": 0,
+          "amount": 1320000
+        }
+      ],
+      "total_quantity": 109,
+      "total": 20688150
+    },
+    {
+      "code": "HD103585",
+      "category": "thuoc_ga",
+      "filename": "13_thuoc_ga.html",
+      "date": "2026-10-07",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 2,
+          "unit_price": 480000,
+          "discount": 0,
+          "amount": 960000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 81000,
+          "discount": 0,
+          "amount": 324000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 338000,
+          "discount": 0,
+          "amount": 3718000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 272000,
+          "discount": 0,
+          "amount": 1632000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 329000,
+          "discount": 0,
+          "amount": 1645000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 96000,
+          "discount": 0,
+          "amount": 96000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 287000,
+          "discount": 0,
+          "amount": 1435000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 486000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 720000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 354000,
+          "discount": 0,
+          "amount": 708000
+        }
+      ],
+      "total_quantity": 53,
+      "total": 11724000
+    },
+    {
+      "code": "HD103586",
+      "category": "thuoc_ga",
+      "filename": "14_thuoc_ga.html",
+      "date": "2026-10-08",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 92000,
+          "discount": 0,
+          "amount": 920000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 220000,
+          "discount": 0,
+          "amount": 1320000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 378000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 79000,
+          "discount": 0,
+          "amount": 869000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 5,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 1550000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 97000,
+          "discount": 0,
+          "amount": 1067000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 1068000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 422000,
+          "discount": 0,
+          "amount": 2954000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 288000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 792000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 232000,
+          "discount": 0,
+          "amount": 2552000
+        }
+      ],
+      "total_quantity": 92,
+      "total": 13758000
+    },
+    {
+      "code": "HD103587",
+      "category": "thuoc_ga",
+      "filename": "15_thuoc_ga.html",
+      "date": "2026-10-09",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 95000,
+          "discount": 0,
+          "amount": 950000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 609000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 54000,
+          "discount": 32400,
+          "amount": 615600
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 378000,
+          "discount": 0,
+          "amount": 3780000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 747000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 479000,
+          "discount": 0,
+          "amount": 3353000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 70000,
+          "discount": 0,
+          "amount": 420000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 106000,
+          "discount": 0,
+          "amount": 1166000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 330000,
+          "discount": 0,
+          "amount": 2310000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 221000,
+          "discount": 0,
+          "amount": 1547000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 261000,
+          "discount": 13050,
+          "amount": 247950
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 59000,
+          "discount": 0,
+          "amount": 531000
+        }
+      ],
+      "total_quantity": 96,
+      "total": 16276550
+    },
+    {
+      "code": "HD103588",
+      "category": "thuoc_ga",
+      "filename": "16_thuoc_ga.html",
+      "date": "2026-10-10",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 74000,
+          "discount": 0,
+          "amount": 74000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 60000,
+          "discount": 0,
+          "amount": 540000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 63000,
+          "discount": 0,
+          "amount": 630000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 1445000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 119000,
+          "discount": 0,
+          "amount": 1309000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 660000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 261000,
+          "discount": 0,
+          "amount": 261000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 418000,
+          "discount": 0,
+          "amount": 418000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 504000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 381000,
+          "discount": 0,
+          "amount": 1524000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 353000,
+          "discount": 0,
+          "amount": 706000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 273000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 358000,
+          "discount": 0,
+          "amount": 3938000
+        }
+      ],
+      "total_quantity": 75,
+      "total": 12282000
+    },
+    {
+      "code": "HD103589",
+      "category": "thuoc_ga",
+      "filename": "17_thuoc_ga.html",
+      "date": "2026-10-11",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 420000,
+          "discount": 0,
+          "amount": 3780000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 482000,
+          "discount": 0,
+          "amount": 5784000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 329000,
+          "discount": 0,
+          "amount": 329000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 231000,
+          "discount": 0,
+          "amount": 2310000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 359000,
+          "discount": 0,
+          "amount": 1436000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 60000,
+          "discount": 0,
+          "amount": 60000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 57000,
+          "discount": 0,
+          "amount": 171000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 221000,
+          "discount": 0,
+          "amount": 1105000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 86000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 360000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 76000,
+          "discount": 0,
+          "amount": 532000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 356000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 288000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 6,
+          "unit_price": 120000,
+          "discount": 0,
+          "amount": 720000
+        }
+      ],
+      "total_quantity": 68,
+      "total": 17317000
+    },
+    {
+      "code": "HD103590",
+      "category": "thuoc_ga",
+      "filename": "18_thuoc_ga.html",
+      "date": "2026-10-12",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 105000,
+          "discount": 0,
+          "amount": 420000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 289000,
+          "discount": 173400,
+          "amount": 3294600
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 330000,
+          "discount": 132000,
+          "amount": 2508000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 350000,
+          "discount": 0,
+          "amount": 350000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 63000,
+          "discount": 6300,
+          "amount": 119700
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 6,
+          "unit_price": 481000,
+          "discount": 144300,
+          "amount": 2741700
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 274000,
+          "discount": 0,
+          "amount": 3288000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 249000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 6,
+          "unit_price": 119000,
+          "discount": 35700,
+          "amount": 678300
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 96000,
+          "discount": 28800,
+          "amount": 547200
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 418000,
+          "discount": 229900,
+          "amount": 4368100
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 860000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 71000,
+          "discount": 11360,
+          "amount": 556640
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 358000,
+          "discount": 21480,
+          "amount": 1052520
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 57000,
+          "discount": 17100,
+          "amount": 324900
+        }
+      ],
+      "total_quantity": 98,
+      "total": 21358660
+    },
+    {
+      "code": "HD103591",
+      "category": "thuoc_ga",
+      "filename": "19_thuoc_ga.html",
+      "date": "2026-10-13",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 67000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 3720000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 352000,
+          "discount": 0,
+          "amount": 2464000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 93000,
+          "discount": 0,
+          "amount": 558000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 8,
+          "unit_price": 119000,
+          "discount": 0,
+          "amount": 952000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 54000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 880000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 339000,
+          "discount": 0,
+          "amount": 2034000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 696000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 289000
+        }
+      ],
+      "total_quantity": 60,
+      "total": 11714000
+    },
+    {
+      "code": "HD103592",
+      "category": "thuoc_ga",
+      "filename": "20_thuoc_ga.html",
+      "date": "2026-10-14",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y An Phát",
+      "items": [
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 2304000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 272000,
+          "discount": 0,
+          "amount": 544000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 792000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 430000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 166000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 720000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 97000,
+          "discount": 0,
+          "amount": 582000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 222000,
+          "discount": 0,
+          "amount": 1998000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 418000,
+          "discount": 0,
+          "amount": 836000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 338000,
+          "discount": 0,
+          "amount": 2366000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 382000,
+          "discount": 0,
+          "amount": 1146000
+        }
+      ],
+      "total_quantity": 63,
+      "total": 11884000
+    },
+    {
+      "code": "HD103593",
+      "category": "thuoc_ga",
+      "filename": "21_thuoc_ga.html",
+      "date": "2026-10-15",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 70000,
+          "discount": 5600,
+          "amount": 274400
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 178000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 118000,
+          "discount": 64900,
+          "amount": 1233100
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 220000,
+          "discount": 0,
+          "amount": 440000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 97000,
+          "discount": 15520,
+          "amount": 760480
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 382000,
+          "discount": 61120,
+          "amount": 2994880
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 53000,
+          "discount": 12720,
+          "amount": 623280
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 63000,
+          "discount": 12600,
+          "amount": 617400
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 362000,
+          "discount": 162900,
+          "amount": 3095100
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 92000,
+          "discount": 0,
+          "amount": 276000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 262000,
+          "discount": 0,
+          "amount": 262000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 313000,
+          "discount": 75120,
+          "amount": 3680880
+        }
+      ],
+      "total_quantity": 82,
+      "total": 14435520
+    },
+    {
+      "code": "HD103594",
+      "category": "thuoc_ga",
+      "filename": "22_thuoc_ga.html",
+      "date": "2026-10-16",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 259000,
+          "discount": 0,
+          "amount": 1295000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 271000,
+          "discount": 0,
+          "amount": 2981000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 801000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 222000,
+          "discount": 0,
+          "amount": 1332000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 362000,
+          "discount": 0,
+          "amount": 3258000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 3410000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 338000,
+          "discount": 0,
+          "amount": 4056000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 602000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 93000,
+          "discount": 0,
+          "amount": 744000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 201000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 8,
+          "unit_price": 78000,
+          "discount": 0,
+          "amount": 624000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 234000,
+          "discount": 0,
+          "amount": 2574000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 134000
+        }
+      ],
+      "total_quantity": 102,
+      "total": 22012000
+    },
+    {
+      "code": "HD103595",
+      "category": "thuoc_ga",
+      "filename": "23_thuoc_ga.html",
+      "date": "2026-10-17",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 361000,
+          "discount": 0,
+          "amount": 3610000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 328000,
+          "discount": 0,
+          "amount": 2624000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 53000,
+          "discount": 0,
+          "amount": 477000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 720000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 3179000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 262000,
+          "discount": 0,
+          "amount": 1310000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 351000,
+          "discount": 0,
+          "amount": 4212000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 70000,
+          "discount": 0,
+          "amount": 770000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 122000,
+          "discount": 0,
+          "amount": 854000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 97000,
+          "discount": 0,
+          "amount": 582000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 1248000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 87000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 234000,
+          "discount": 0,
+          "amount": 2808000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 3432000
+        }
+      ],
+      "total_quantity": 125,
+      "total": 25913000
+    },
+    {
+      "code": "HD103596",
+      "category": "thuoc_ga",
+      "filename": "24_thuoc_ga.html",
+      "date": "2026-10-18",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 233000,
+          "discount": 13980,
+          "amount": 685020
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 481000,
+          "discount": 105820,
+          "amount": 5185180
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 118000,
+          "discount": 0,
+          "amount": 826000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 76000,
+          "discount": 0,
+          "amount": 532000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 85000,
+          "discount": 0,
+          "amount": 935000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 258000,
+          "discount": 0,
+          "amount": 2580000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 326000,
+          "discount": 0,
+          "amount": 652000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 270000,
+          "discount": 27000,
+          "amount": 513000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 1044000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 419000,
+          "discount": 251400,
+          "amount": 4776600
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 360000,
+          "discount": 0,
+          "amount": 3240000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 287000,
+          "discount": 0,
+          "amount": 287000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 67000,
+          "discount": 26800,
+          "amount": 509200
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 63000,
+          "discount": 12600,
+          "amount": 617400
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 55000,
+          "discount": 0,
+          "amount": 55000
+        }
+      ],
+      "total_quantity": 106,
+      "total": 22437400
+    },
+    {
+      "code": "HD103597",
+      "category": "thuoc_ga",
+      "filename": "25_thuoc_ga.html",
+      "date": "2026-10-19",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 122000,
+          "discount": 0,
+          "amount": 366000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 274000,
+          "discount": 0,
+          "amount": 2466000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 74000,
+          "discount": 0,
+          "amount": 666000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 330000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 313000,
+          "discount": 0,
+          "amount": 2191000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 231000,
+          "discount": 0,
+          "amount": 2079000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 381000,
+          "discount": 0,
+          "amount": 4572000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 329000,
+          "discount": 0,
+          "amount": 2632000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 262000,
+          "discount": 0,
+          "amount": 524000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 350000,
+          "discount": 0,
+          "amount": 3500000
+        }
+      ],
+      "total_quantity": 74,
+      "total": 19326000
+    },
+    {
+      "code": "HD103598",
+      "category": "thuoc_ga",
+      "filename": "26_thuoc_ga.html",
+      "date": "2026-10-20",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 6,
+          "unit_price": 80000,
+          "discount": 0,
+          "amount": 480000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 342000,
+          "discount": 0,
+          "amount": 3078000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 1156000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 58000,
+          "discount": 0,
+          "amount": 348000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 421000,
+          "discount": 0,
+          "amount": 5052000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 274000,
+          "discount": 0,
+          "amount": 2192000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 361000,
+          "discount": 0,
+          "amount": 361000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 81000,
+          "discount": 0,
+          "amount": 891000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 53000,
+          "discount": 0,
+          "amount": 371000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 68000,
+          "discount": 0,
+          "amount": 816000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 5,
+          "unit_price": 122000,
+          "discount": 0,
+          "amount": 610000
+        }
+      ],
+      "total_quantity": 81,
+      "total": 15355000
+    },
+    {
+      "code": "HD103599",
+      "category": "thuoc_ga",
+      "filename": "27_thuoc_ga.html",
+      "date": "2026-10-21",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 261000,
+          "discount": 0,
+          "amount": 1305000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 53000,
+          "discount": 13250,
+          "amount": 251750
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 338000,
+          "discount": 13520,
+          "amount": 662480
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 358000,
+          "discount": 125300,
+          "amount": 2380700
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 272000,
+          "discount": 65280,
+          "amount": 3198720
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 95000,
+          "discount": 47500,
+          "amount": 902500
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 313000,
+          "discount": 109550,
+          "amount": 2081450
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 379000,
+          "discount": 189500,
+          "amount": 3600500
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 5,
+          "unit_price": 120000,
+          "discount": 0,
+          "amount": 600000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 327000,
+          "discount": 0,
+          "amount": 1962000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 233000,
+          "discount": 4660,
+          "amount": 228340
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 57000,
+          "discount": 0,
+          "amount": 171000
+        }
+      ],
+      "total_quantity": 73,
+      "total": 17344440
+    },
+    {
+      "code": "HD103600",
+      "category": "thuoc_ga",
+      "filename": "28_thuoc_ga.html",
+      "date": "2026-10-22",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 594000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 360000,
+          "discount": 0,
+          "amount": 720000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 262000,
+          "discount": 0,
+          "amount": 786000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 481000,
+          "discount": 0,
+          "amount": 1443000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 270000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 79000,
+          "discount": 0,
+          "amount": 711000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 329000,
+          "discount": 0,
+          "amount": 3948000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 783000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 220000,
+          "discount": 0,
+          "amount": 1760000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 103000,
+          "discount": 0,
+          "amount": 1133000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 1080000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 6,
+          "unit_price": 120000,
+          "discount": 0,
+          "amount": 720000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 2457000
+        }
+      ],
+      "total_quantity": 96,
+      "total": 16405000
+    },
+    {
+      "code": "HD103601",
+      "category": "thuoc_ga",
+      "filename": "29_thuoc_ga.html",
+      "date": "2026-10-23",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 290000,
+          "discount": 0,
+          "amount": 290000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 232000,
+          "discount": 0,
+          "amount": 2552000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 272000,
+          "discount": 0,
+          "amount": 2720000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 57000,
+          "discount": 0,
+          "amount": 684000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 890000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 178000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 594000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 56000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 70000,
+          "discount": 0,
+          "amount": 420000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 350000,
+          "discount": 0,
+          "amount": 1050000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 118000,
+          "discount": 0,
+          "amount": 354000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 249000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 221000,
+          "discount": 0,
+          "amount": 2431000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 361000,
+          "discount": 0,
+          "amount": 361000
+        }
+      ],
+      "total_quantity": 83,
+      "total": 12829000
+    },
+    {
+      "code": "HD103602",
+      "category": "thuoc_ga",
+      "filename": "30_thuoc_ga.html",
+      "date": "2026-10-24",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 71000,
+          "discount": 28400,
+          "amount": 539600
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 64000,
+          "discount": 0,
+          "amount": 320000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 76000,
+          "discount": 0,
+          "amount": 684000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 747000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 92000,
+          "discount": 36800,
+          "amount": 699200
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 481000,
+          "discount": 0,
+          "amount": 5291000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 86000,
+          "discount": 38700,
+          "amount": 735300
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 70000,
+          "discount": 31500,
+          "amount": 598500
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 80000,
+          "discount": 0,
+          "amount": 240000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 56000,
+          "discount": 6720,
+          "amount": 329280
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 93000,
+          "discount": 1860,
+          "amount": 91140
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 4,
+          "unit_price": 313000,
+          "discount": 0,
+          "amount": 1252000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 353000,
+          "discount": 0,
+          "amount": 1765000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 287000,
+          "discount": 157850,
+          "amount": 2999150
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 1040000
+        }
+      ],
+      "total_quantity": 108,
+      "total": 17331170
+    },
+    {
+      "code": "HD103603",
+      "category": "thuoc_ga",
+      "filename": "31_thuoc_ga.html",
+      "date": "2026-10-25",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 260000,
+          "discount": 0,
+          "amount": 3120000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 271000,
+          "discount": 0,
+          "amount": 2981000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 84000,
+          "discount": 0,
+          "amount": 168000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 422000,
+          "discount": 0,
+          "amount": 4642000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 218000,
+          "discount": 0,
+          "amount": 2180000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 8,
+          "unit_price": 76000,
+          "discount": 0,
+          "amount": 608000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 119000,
+          "discount": 0,
+          "amount": 1309000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 339000,
+          "discount": 0,
+          "amount": 678000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 880000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 5,
+          "unit_price": 479000,
+          "discount": 0,
+          "amount": 2395000
+        }
+      ],
+      "total_quantity": 82,
+      "total": 18961000
+    },
+    {
+      "code": "HD103604",
+      "category": "thuoc_ga",
+      "filename": "32_thuoc_ga.html",
+      "date": "2026-10-26",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 66000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 478000,
+          "discount": 0,
+          "amount": 5736000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 360000,
+          "discount": 0,
+          "amount": 1800000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 418000,
+          "discount": 0,
+          "amount": 836000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 104000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 286000,
+          "discount": 0,
+          "amount": 3146000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 73000,
+          "discount": 0,
+          "amount": 365000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 260000,
+          "discount": 0,
+          "amount": 520000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 85000,
+          "discount": 0,
+          "amount": 935000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 92000,
+          "discount": 0,
+          "amount": 1104000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 8,
+          "unit_price": 80000,
+          "discount": 0,
+          "amount": 640000
+        }
+      ],
+      "total_quantity": 70,
+      "total": 15252000
+    },
+    {
+      "code": "HD103605",
+      "category": "thuoc_ga",
+      "filename": "33_thuoc_ga.html",
+      "date": "2026-10-27",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 327000,
+          "discount": 0,
+          "amount": 1308000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 1445000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 482000,
+          "discount": 72300,
+          "amount": 1373700
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 540000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 87000,
+          "discount": 0,
+          "amount": 870000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 118000,
+          "discount": 70800,
+          "amount": 1345200
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 82000,
+          "discount": 0,
+          "amount": 164000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 92000,
+          "discount": 0,
+          "amount": 736000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 338000,
+          "discount": 0,
+          "amount": 1352000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 230000,
+          "discount": 0,
+          "amount": 2070000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 380000,
+          "discount": 0,
+          "amount": 1900000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 218000,
+          "discount": 43600,
+          "amount": 828400
+        }
+      ],
+      "total_quantity": 76,
+      "total": 13932300
+    },
+    {
+      "code": "HD103606",
+      "category": "thuoc_ga",
+      "filename": "34_thuoc_ga.html",
+      "date": "2026-10-28",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 74000,
+          "discount": 0,
+          "amount": 814000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 420000,
+          "discount": 0,
+          "amount": 4620000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 93000,
+          "discount": 0,
+          "amount": 1023000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 270000,
+          "discount": 0,
+          "amount": 1890000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 286000,
+          "discount": 0,
+          "amount": 3432000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 231000,
+          "discount": 0,
+          "amount": 1848000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 120000,
+          "discount": 0,
+          "amount": 360000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 81000,
+          "discount": 0,
+          "amount": 648000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 314000,
+          "discount": 0,
+          "amount": 2826000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 670000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 168000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 103000,
+          "discount": 0,
+          "amount": 103000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 91000,
+          "discount": 0,
+          "amount": 455000
+        }
+      ],
+      "total_quantity": 99,
+      "total": 18857000
+    },
+    {
+      "code": "HD103607",
+      "category": "thuoc_ga",
+      "filename": "35_thuoc_ga.html",
+      "date": "2026-10-29",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 3,
+          "unit_price": 78000,
+          "discount": 0,
+          "amount": 234000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 378000,
+          "discount": 0,
+          "amount": 4158000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 219000,
+          "discount": 0,
+          "amount": 657000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 273000,
+          "discount": 0,
+          "amount": 546000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 402000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 96000,
+          "discount": 0,
+          "amount": 384000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 2184000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 92000,
+          "discount": 0,
+          "amount": 828000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 107000,
+          "discount": 0,
+          "amount": 963000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 864000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 362000,
+          "discount": 0,
+          "amount": 1086000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 88000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 63000,
+          "discount": 0,
+          "amount": 378000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 616000
+        }
+      ],
+      "total_quantity": 87,
+      "total": 13388000
+    },
+    {
+      "code": "HD103608",
+      "category": "thuoc_ga",
+      "filename": "36_thuoc_ga.html",
+      "date": "2026-10-30",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 312000,
+          "discount": 56160,
+          "amount": 2751840
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 208000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 341000,
+          "discount": 136400,
+          "amount": 2591600
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 378000,
+          "discount": 0,
+          "amount": 2268000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 80000,
+          "discount": 12000,
+          "amount": 228000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 70000,
+          "discount": 38500,
+          "amount": 731500
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 219000,
+          "discount": 0,
+          "amount": 1095000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 84000,
+          "discount": 0,
+          "amount": 84000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 95000,
+          "discount": 9500,
+          "amount": 180500
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 4,
+          "unit_price": 77000,
+          "discount": 0,
+          "amount": 308000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 88000,
+          "discount": 8800,
+          "amount": 167200
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 2,
+          "unit_price": 70000,
+          "discount": 7000,
+          "amount": 133000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 351000,
+          "discount": 0,
+          "amount": 351000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 290000,
+          "discount": 130500,
+          "amount": 2479500
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 59000,
+          "discount": 0,
+          "amount": 590000
+        }
+      ],
+      "total_quantity": 75,
+      "total": 14167140
+    },
+    {
+      "code": "HD103609",
+      "category": "thuoc_ga",
+      "filename": "37_thuoc_ga.html",
+      "date": "2026-10-31",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 97000,
+          "discount": 0,
+          "amount": 679000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 382000,
+          "discount": 0,
+          "amount": 2292000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 326000,
+          "discount": 0,
+          "amount": 978000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 7,
+          "unit_price": 66000,
+          "discount": 0,
+          "amount": 462000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 288000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 231000,
+          "discount": 0,
+          "amount": 231000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 201000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 5,
+          "unit_price": 76000,
+          "discount": 0,
+          "amount": 380000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 221000,
+          "discount": 0,
+          "amount": 221000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 103000,
+          "discount": 0,
+          "amount": 824000
+        }
+      ],
+      "total_quantity": 45,
+      "total": 6556000
+    },
+    {
+      "code": "HD103610",
+      "category": "thuoc_ga",
+      "filename": "38_thuoc_ga.html",
+      "date": "2026-11-01",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 421000,
+          "discount": 0,
+          "amount": 421000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 55000,
+          "discount": 0,
+          "amount": 330000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 230000,
+          "discount": 0,
+          "amount": 690000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 288000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 78000,
+          "discount": 0,
+          "amount": 702000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 382000,
+          "discount": 0,
+          "amount": 764000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 63000,
+          "discount": 0,
+          "amount": 252000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 350000,
+          "discount": 0,
+          "amount": 1750000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 218000,
+          "discount": 0,
+          "amount": 2180000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 578000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 84000,
+          "discount": 0,
+          "amount": 336000
+        }
+      ],
+      "total_quantity": 50,
+      "total": 8291000
+    },
+    {
+      "code": "HD103611",
+      "category": "thuoc_ga",
+      "filename": "39_thuoc_ga.html",
+      "date": "2026-11-02",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 479000,
+          "discount": 0,
+          "amount": 4311000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 72000,
+          "discount": 0,
+          "amount": 576000
+        },
+        {
+          "name": "Vimegenco - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 233000,
+          "discount": 23300,
+          "amount": 1141700
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 7,
+          "unit_price": 271000,
+          "discount": 94850,
+          "amount": 1802150
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 63000,
+          "discount": 10080,
+          "amount": 493920
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 259000,
+          "discount": 0,
+          "amount": 1295000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 990000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 56000,
+          "discount": 11200,
+          "amount": 212800
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 10,
+          "unit_price": 94000,
+          "discount": 18800,
+          "amount": 921200
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 360000,
+          "discount": 0,
+          "amount": 3240000
+        },
+        {
+          "name": "Doxyt - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 89000,
+          "discount": 0,
+          "amount": 979000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 7,
+          "unit_price": 78000,
+          "discount": 0,
+          "amount": 546000
+        }
+      ],
+      "total_quantity": 94,
+      "total": 16508770
+    },
+    {
+      "code": "HD103612",
+      "category": "thuoc_ga",
+      "filename": "40_thuoc_ga.html",
+      "date": "2026-11-03",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 418000,
+          "discount": 0,
+          "amount": 836000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 90000,
+          "discount": 0,
+          "amount": 360000
+        },
+        {
+          "name": "Vime Cipam - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 219000,
+          "discount": 0,
+          "amount": 1752000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 4,
+          "unit_price": 80000,
+          "discount": 0,
+          "amount": 320000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 330000,
+          "discount": 0,
+          "amount": 990000
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 274000,
+          "discount": 0,
+          "amount": 2740000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 74000,
+          "discount": 0,
+          "amount": 370000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 55000,
+          "discount": 0,
+          "amount": 660000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 67000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 341000,
+          "discount": 0,
+          "amount": 3069000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 351000,
+          "discount": 0,
+          "amount": 351000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 996000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 688000
+        }
+      ],
+      "total_quantity": 79,
+      "total": 13199000
+    },
+    {
+      "code": "HD103613",
+      "category": "thuoc_ga",
+      "filename": "41_thuoc_ga.html",
+      "date": "2026-11-04",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 86000,
+          "discount": 0,
+          "amount": 774000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 268000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 4,
+          "unit_price": 358000,
+          "discount": 0,
+          "amount": 1432000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 64000,
+          "discount": 0,
+          "amount": 704000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 9,
+          "unit_price": 479000,
+          "discount": 0,
+          "amount": 4311000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 60000,
+          "discount": 0,
+          "amount": 180000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 6,
+          "unit_price": 53000,
+          "discount": 0,
+          "amount": 318000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 1734000
+        },
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 11,
+          "unit_price": 73000,
+          "discount": 0,
+          "amount": 803000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 341000,
+          "discount": 0,
+          "amount": 2046000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 3,
+          "unit_price": 104000,
+          "discount": 0,
+          "amount": 312000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 6,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 1872000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 419000,
+          "discount": 0,
+          "amount": 4609000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 260000,
+          "discount": 0,
+          "amount": 520000
+        }
+      ],
+      "total_quantity": 91,
+      "total": 19883000
+    },
+    {
+      "code": "HD103614",
+      "category": "thuoc_ga",
+      "filename": "42_thuoc_ga.html",
+      "date": "2026-11-05",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 81000,
+          "discount": 0,
+          "amount": 81000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 340000,
+          "discount": 0,
+          "amount": 3400000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 288000,
+          "discount": 11520,
+          "amount": 564480
+        },
+        {
+          "name": "Vimecox (SPE3) - 500 g",
+          "unit": "Hộp",
+          "quantity": 12,
+          "unit_price": 272000,
+          "discount": 65280,
+          "amount": 3198720
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 58000,
+          "discount": 0,
+          "amount": 696000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 8,
+          "unit_price": 53000,
+          "discount": 8480,
+          "amount": 415520
+        },
+        {
+          "name": "Vicox Toltra (gà) - 100 ml",
+          "unit": "Chai",
+          "quantity": 1,
+          "unit_price": 119000,
+          "discount": 0,
+          "amount": 119000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 312000,
+          "discount": 68640,
+          "amount": 3363360
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 1,
+          "unit_price": 76000,
+          "discount": 0,
+          "amount": 76000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 84000,
+          "discount": 1680,
+          "amount": 82320
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 382000,
+          "discount": 19100,
+          "amount": 362900
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 105000,
+          "discount": 0,
+          "amount": 105000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 88000,
+          "discount": 0,
+          "amount": 440000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 328000,
+          "discount": 0,
+          "amount": 328000
+        },
+        {
+          "name": "Tylo Doxy Nanovet - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 358000,
+          "discount": 0,
+          "amount": 3580000
+        }
+      ],
+      "total_quantity": 77,
+      "total": 16812300
+    },
+    {
+      "code": "HD103615",
+      "category": "thuoc_ga",
+      "filename": "43_thuoc_ga.html",
+      "date": "2026-11-06",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Genta-Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 70000,
+          "discount": 0,
+          "amount": 840000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 262000,
+          "discount": 0,
+          "amount": 2358000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 289000,
+          "discount": 0,
+          "amount": 2601000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 421000,
+          "discount": 0,
+          "amount": 842000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 340000,
+          "discount": 0,
+          "amount": 3060000
+        },
+        {
+          "name": "Doxery - 500 g",
+          "unit": "Hộp",
+          "quantity": 5,
+          "unit_price": 330000,
+          "discount": 0,
+          "amount": 1650000
+        },
+        {
+          "name": "Vimedox - 500 g",
+          "unit": "Hộp",
+          "quantity": 3,
+          "unit_price": 381000,
+          "discount": 0,
+          "amount": 1143000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 79000,
+          "discount": 0,
+          "amount": 869000
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 85000,
+          "discount": 0,
+          "amount": 765000
+        },
+        {
+          "name": "Doxery - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 747000
+        }
+      ],
+      "total_quantity": 78,
+      "total": 14875000
+    },
+    {
+      "code": "HD103616",
+      "category": "thuoc_ga",
+      "filename": "44_thuoc_ga.html",
+      "date": "2026-11-07",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 340000,
+          "discount": 0,
+          "amount": 2720000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 482000,
+          "discount": 0,
+          "amount": 5784000
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 58000,
+          "discount": 0,
+          "amount": 58000
+        },
+        {
+          "name": "Doxy 200 - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 63000,
+          "discount": 0,
+          "amount": 315000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 1,
+          "unit_price": 259000,
+          "discount": 0,
+          "amount": 259000
+        },
+        {
+          "name": "Vimedox - 100 g",
+          "unit": "Gói",
+          "quantity": 1,
+          "unit_price": 93000,
+          "discount": 0,
+          "amount": 93000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 11,
+          "unit_price": 421000,
+          "discount": 0,
+          "amount": 4631000
+        },
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 8,
+          "unit_price": 290000,
+          "discount": 0,
+          "amount": 2320000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 12,
+          "unit_price": 54000,
+          "discount": 0,
+          "amount": 648000
+        },
+        {
+          "name": "Tylofos - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 107000,
+          "discount": 0,
+          "amount": 535000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 78000,
+          "discount": 0,
+          "amount": 858000
+        }
+      ],
+      "total_quantity": 75,
+      "total": 18221000
+    },
+    {
+      "code": "HD103617",
+      "category": "thuoc_ga",
+      "filename": "45_thuoc_ga.html",
+      "date": "2026-11-08",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thuốc thú y Minh Tâm",
+      "items": [
+        {
+          "name": "Genta-Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 2,
+          "unit_price": 288000,
+          "discount": 0,
+          "amount": 576000
+        },
+        {
+          "name": "Colenro - 500 ml",
+          "unit": "Chai",
+          "quantity": 2,
+          "unit_price": 312000,
+          "discount": 31200,
+          "amount": 592800
+        },
+        {
+          "name": "Doxy Tylo - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 83000,
+          "discount": 0,
+          "amount": 415000
+        },
+        {
+          "name": "Vime Cipam - 100 g",
+          "unit": "Gói",
+          "quantity": 9,
+          "unit_price": 55000,
+          "discount": 0,
+          "amount": 495000
+        },
+        {
+          "name": "Colenro - 100 ml",
+          "unit": "Chai",
+          "quantity": 12,
+          "unit_price": 78000,
+          "discount": 18720,
+          "amount": 917280
+        },
+        {
+          "name": "Vimegenco - 100 g",
+          "unit": "Gói",
+          "quantity": 4,
+          "unit_price": 56000,
+          "discount": 0,
+          "amount": 224000
+        },
+        {
+          "name": "Doxy 200 - 500 g",
+          "unit": "Hộp",
+          "quantity": 9,
+          "unit_price": 259000,
+          "discount": 0,
+          "amount": 2331000
+        },
+        {
+          "name": "Vimecox (SPE3) - 100 g",
+          "unit": "Gói",
+          "quantity": 5,
+          "unit_price": 67000,
+          "discount": 0,
+          "amount": 335000
+        },
+        {
+          "name": "Tylofos - 500 g",
+          "unit": "Hộp",
+          "quantity": 6,
+          "unit_price": 422000,
+          "discount": 0,
+          "amount": 2532000
+        },
+        {
+          "name": "Doxyt - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 354000,
+          "discount": 0,
+          "amount": 3540000
+        },
+        {
+          "name": "Doxy Tylo - 500 g",
+          "unit": "Hộp",
+          "quantity": 10,
+          "unit_price": 342000,
+          "discount": 171000,
+          "amount": 3249000
+        },
+        {
+          "name": "Vicox Toltra (gà) - 500 ml",
+          "unit": "Chai",
+          "quantity": 11,
+          "unit_price": 480000,
+          "discount": 0,
+          "amount": 5280000
+        }
+      ],
+      "total_quantity": 85,
+      "total": 20487080
+    },
+    {
+      "code": "HD103618",
+      "category": "cam_dabaco",
+      "filename": "46_cam_dabaco.html",
+      "date": "2026-11-09",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+      "items": [
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 32500000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 62400000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 295000,
+          "discount": 0,
+          "amount": 44250000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 323000,
+          "discount": 0,
+          "amount": 41990000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 31200000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 294000,
+          "discount": 0,
+          "amount": 58800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 48750000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 40300000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 294000,
+          "discount": 0,
+          "amount": 29400000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 326000,
+          "discount": 0,
+          "amount": 65200000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 46500000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 296000,
+          "discount": 0,
+          "amount": 38480000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 326000,
+          "discount": 0,
+          "amount": 32600000
+        }
+      ],
+      "total_quantity": 1840,
+      "total": 572370000
+    },
+    {
+      "code": "HD103619",
+      "category": "cam_dabaco",
+      "filename": "47_cam_dabaco.html",
+      "date": "2026-11-10",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+      "items": [
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 324000,
+          "discount": 0,
+          "amount": 64800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 311000,
+          "discount": 0,
+          "amount": 46650000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 294000,
+          "discount": 0,
+          "amount": 38220000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 323000,
+          "discount": 0,
+          "amount": 32300000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 62400000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 296000,
+          "discount": 0,
+          "amount": 44400000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 324000,
+          "discount": 0,
+          "amount": 42120000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 309000,
+          "discount": 0,
+          "amount": 30900000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 296000,
+          "discount": 0,
+          "amount": 59200000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 48750000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 40300000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 294000,
+          "discount": 0,
+          "amount": 29400000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 324000,
+          "discount": 0,
+          "amount": 64800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 46500000
+        }
+      ],
+      "total_quantity": 2090,
+      "total": 650740000
+    },
+    {
+      "code": "HD103620",
+      "category": "cam_dabaco",
+      "filename": "48_cam_dabaco.html",
+      "date": "2026-11-11",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+      "items": [
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 324000,
+          "discount": 0,
+          "amount": 48600000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 308000,
+          "discount": 0,
+          "amount": 40040000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 295000,
+          "discount": 590000,
+          "amount": 28910000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 65000000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 312000,
+          "discount": 2340000,
+          "amount": 44460000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 293000,
+          "discount": 0,
+          "amount": 38090000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 32500000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 311000,
+          "discount": 3110000,
+          "amount": 59090000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 294000,
+          "discount": 0,
+          "amount": 44100000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 323000,
+          "discount": 839800,
+          "amount": 41150200
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 309000,
+          "discount": 1545000,
+          "amount": 29355000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 295000,
+          "discount": 0,
+          "amount": 59000000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 327000,
+          "discount": 2452500,
+          "amount": 46597500
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 310000,
+          "discount": 806000,
+          "amount": 39494000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 294000,
+          "discount": 588000,
+          "amount": 28812000
+        }
+      ],
+      "total_quantity": 2120,
+      "total": 645198700
+    },
+    {
+      "code": "HD103621",
+      "category": "cam_dabaco",
+      "filename": "49_cam_dabaco.html",
+      "date": "2026-11-12",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+      "items": [
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 42250000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 308000,
+          "discount": 0,
+          "amount": 30800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 294000,
+          "discount": 0,
+          "amount": 58800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 324000,
+          "discount": 0,
+          "amount": 48600000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 309000,
+          "discount": 0,
+          "amount": 40170000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 297000,
+          "discount": 0,
+          "amount": 29700000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 65000000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 312000,
+          "discount": 0,
+          "amount": 46800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 297000,
+          "discount": 0,
+          "amount": 38610000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 32500000
+        }
+      ],
+      "total_quantity": 1390,
+      "total": 433230000
+    },
+    {
+      "code": "HD103622",
+      "category": "cam_dabaco",
+      "filename": "50_cam_dabaco.html",
+      "date": "2026-11-13",
+      "customer": "Anh Miền Bính",
+      "address": "Yên Sơn xã Yên Lãng, Phú Thọ",
+      "phone": "0989149421",
+      "store_name": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+      "items": [
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 327000,
+          "discount": 0,
+          "amount": 32700000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 310000,
+          "discount": 0,
+          "amount": 62000000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 296000,
+          "discount": 0,
+          "amount": 44400000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 324000,
+          "discount": 0,
+          "amount": 42120000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 308000,
+          "discount": 0,
+          "amount": 30800000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 293000,
+          "discount": 0,
+          "amount": 58600000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 323000,
+          "discount": 0,
+          "amount": 48450000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 130,
+          "unit_price": 309000,
+          "discount": 0,
+          "amount": 40170000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 3 - J3",
+          "unit": "Bao",
+          "quantity": 100,
+          "unit_price": 296000,
+          "discount": 0,
+          "amount": 29600000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 1 - J1",
+          "unit": "Bao",
+          "quantity": 200,
+          "unit_price": 325000,
+          "discount": 0,
+          "amount": 65000000
+        },
+        {
+          "name": "Cám gà Dabaco giai đoạn 2 - J2",
+          "unit": "Bao",
+          "quantity": 150,
+          "unit_price": 309000,
+          "discount": 0,
+          "amount": 46350000
+        }
+      ],
+      "total_quantity": 1610,
+      "total": 500190000
+    }
+  ]
+}

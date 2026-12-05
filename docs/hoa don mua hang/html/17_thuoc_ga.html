@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Dữ liệu giả lập phục vụ kiểm thử OCR hóa đơn mua hàng">
+<title>HD103589 - Hóa đơn bán hàng</title><style>
+@page { size: A4 landscape; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #111; background: #e7e7e7; font-family: "Times New Roman", serif; font-size: 15px; }
+.invoice { width: 277mm; min-height: 190mm; margin: 18px auto; padding: 8mm 4mm; background: white; }
+.meta { display: flex; justify-content: space-between; font-style: italic; margin-bottom: 5px; }
+h1 { text-align: center; font-size: 24px; margin: 0 0 7px; }
+.customer { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-bottom: 7px; }
+.address { grid-column: 1 / -1; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+th, td { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; }
+th { font-weight: bold; text-align: center; }
+.center { text-align: center; }
+.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.summary td { padding-top: 3px; padding-bottom: 3px; }
+.total { font-weight: bold; }
+.in-words { font-style: italic; margin: 7px 0 17px; }
+.signatures { display: flex; justify-content: space-around; text-align: center; min-height: 60px; }
+.signatures strong { font-size: 16px; }
+@media print { body { background: white; } .invoice { width: 100%; min-height: 0; margin: 0; padding: 0; } }
+</style></head>
+<body><!-- Synthetic OCR fixture. Store details, prices, quantities and packages are simulated. -->
+<main class="invoice">
+<div class="meta"><span>Số: <b>HD103589</b></span><span>Ngày 11 tháng 10 năm 2026</span></div>
+<h1>HÓA ĐƠN BÁN HÀNG</h1>
+<div class="customer"><div class="address">Tên cửa hàng: Cửa hàng thuốc thú y An Phát</div>
+<div>Khách hàng: Anh Miền Bính</div><div>Số điện thoại: 0989149421</div>
+<div class="address">Địa chỉ: Yên Sơn xã Yên Lãng, Phú Thọ</div></div>
+<table aria-label="Chi tiết hàng hóa">
+<colgroup><col style="width:4%"><col style="width:39%"><col style="width:6%"><col style="width:6%"><col style="width:14%"><col style="width:12%"><col style="width:19%"></colgroup>
+<thead><tr><th>STT</th><th>Tên Hàng</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Chiết khấu</th><th>Thành tiền</th></tr></thead>
+<tbody><tr class="item" data-index="1"><td class="center">1</td><td>Tylofos - 500 g</td><td class="center">Hộp</td><td class="number">9</td><td class="number">420,000</td><td class="number">0</td><td class="number">3,780,000</td></tr>
+<tr class="item" data-index="2"><td class="center">2</td><td>Vicox Toltra (gà) - 500 ml</td><td class="center">Chai</td><td class="number">12</td><td class="number">482,000</td><td class="number">0</td><td class="number">5,784,000</td></tr>
+<tr class="item" data-index="3"><td class="center">3</td><td>Doxery - 500 g</td><td class="center">Hộp</td><td class="number">1</td><td class="number">329,000</td><td class="number">0</td><td class="number">329,000</td></tr>
+<tr class="item" data-index="4"><td class="center">4</td><td>Vimegenco - 500 g</td><td class="center">Hộp</td><td class="number">10</td><td class="number">231,000</td><td class="number">0</td><td class="number">2,310,000</td></tr>
+<tr class="item" data-index="5"><td class="center">5</td><td>Tylo Doxy Nanovet - 500 g</td><td class="center">Hộp</td><td class="number">4</td><td class="number">359,000</td><td class="number">0</td><td class="number">1,436,000</td></tr>
+<tr class="item" data-index="6"><td class="center">6</td><td>Vimegenco - 100 g</td><td class="center">Gói</td><td class="number">1</td><td class="number">60,000</td><td class="number">0</td><td class="number">60,000</td></tr>
+<tr class="item" data-index="7"><td class="center">7</td><td>Vime Cipam - 100 g</td><td class="center">Gói</td><td class="number">3</td><td class="number">57,000</td><td class="number">0</td><td class="number">171,000</td></tr>
+<tr class="item" data-index="8"><td class="center">8</td><td>Vime Cipam - 500 g</td><td class="center">Hộp</td><td class="number">5</td><td class="number">221,000</td><td class="number">0</td><td class="number">1,105,000</td></tr>
+<tr class="item" data-index="9"><td class="center">9</td><td>Doxy Tylo - 100 g</td><td class="center">Gói</td><td class="number">1</td><td class="number">86,000</td><td class="number">0</td><td class="number">86,000</td></tr>
+<tr class="item" data-index="10"><td class="center">10</td><td>Tylo Doxy Nanovet - 100 g</td><td class="center">Gói</td><td class="number">4</td><td class="number">90,000</td><td class="number">0</td><td class="number">360,000</td></tr>
+<tr class="item" data-index="11"><td class="center">11</td><td>Colenro - 100 ml</td><td class="center">Chai</td><td class="number">7</td><td class="number">76,000</td><td class="number">0</td><td class="number">532,000</td></tr>
+<tr class="item" data-index="12"><td class="center">12</td><td>Doxyt - 100 g</td><td class="center">Gói</td><td class="number">4</td><td class="number">89,000</td><td class="number">0</td><td class="number">356,000</td></tr>
+<tr class="item" data-index="13"><td class="center">13</td><td>Genta-Tylo - 500 g</td><td class="center">Hộp</td><td class="number">1</td><td class="number">288,000</td><td class="number">0</td><td class="number">288,000</td></tr>
+<tr class="item" data-index="14"><td class="center">14</td><td>Vicox Toltra (gà) - 100 ml</td><td class="center">Chai</td><td class="number">6</td><td class="number">120,000</td><td class="number">0</td><td class="number">720,000</td></tr></tbody><tfoot><tr class="summary total"><td></td><td colspan="2">Tổng cộng</td><td class="number">68</td><td></td><td></td><td class="number">17,317,000</td></tr></tfoot></table>
+<p class="in-words">Viết bằng chữ: Mười bảy triệu ba trăm mười bảy nghìn đồng chẵn</p>
+<div class="signatures"><div><strong>KHÁCH HÀNG</strong></div><div><strong>NGƯỜI BÁN HÀNG</strong></div></div>
+</main></body></html>
