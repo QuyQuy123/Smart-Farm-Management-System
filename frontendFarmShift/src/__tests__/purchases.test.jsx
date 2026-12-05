@@ -403,11 +403,13 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       await screen.findByText('NH000003');
       fireEvent.click(screen.getAllByRole('button', { name: /Xem hóa đơn/i })[3]);
       fireEvent.click(await screen.findByRole('button', { name: /Xác nhận nhập kho/i }));
-      expect(await screen.findByRole('option', { name: 'Mặc định: Kho B (Kho tổng)' })).toBeInTheDocument();
+      expect(await screen.findByRole('option', { name: 'Kho B', exact: true })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: /Mặc định:/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: 'Kho nhận dòng 1' })).toHaveValue('2');
       const confirm = screen.getByRole('button', { name: 'Đồng ý' });
       await waitFor(() => expect(confirm).toBeEnabled());
       fireEvent.click(confirm);
-      await waitFor(() => expect(purchaseService.importStock).toHaveBeenCalledWith(4, [{ itemId: 41, warehouseId: null }]));
+      await waitFor(() => expect(purchaseService.importStock).toHaveBeenCalledWith(4, [{ itemId: 41, warehouseId: 2 }]));
     });
 
     it('allows recording payment for invoices with remaining debt', async () => {

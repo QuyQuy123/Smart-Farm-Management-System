@@ -2129,13 +2129,14 @@ export const PurchasesView = () => {
               <div>
                 <button
                   type="button"
+                  className={styles.purchaseFormClose}
+                  aria-label="Đóng form nhập hàng"
                   disabled={savingPo} onClick={() => {
                     setShowAddModal(false);
                     setIsOcrDraft(false);
                     setOcrPreviewUrl(null);
                     setOcrRotation(0);
                   }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-muted)', fontSize: '16px', lineHeight: 1 }}
                 >
                   ✕
                 </button>
