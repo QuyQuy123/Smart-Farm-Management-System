@@ -67,6 +67,17 @@ describe('Farm area management', () => {
     service.createBarn.mockImplementation(async data => { const created = barn(3, data.areaId, data.name, data); barns.push(created); return created; });
   });
 
+  it('explains a name too long for automatic warehouses before saving', async () => {
+    renderAt('/areas');
+    fireEvent.click(await screen.findByRole('button', { name: 'Tạo khu nuôi' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/Tên khu nuôi/), { target: { value: 'A'.repeat(141) } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu và đóng lại' }));
+    expect(within(dialog).getByText(/quá dài để tạo kho tự động/)).toBeInTheDocument();
+    expect(service.createFarmArea).not.toHaveBeenCalled();
+    expect(within(dialog).queryByText('Tên khu nuôi đã tồn tại.')).not.toBeInTheDocument();
+  });
+
   it('lists areas with live barn counts and creates an area with tracked metrics', async () => {
     renderAt('/areas');
     const row = (await screen.findByRole('link', { name: 'Khu Mía Thịt' })).closest('tr');

@@ -34,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockUser(username = "owner@farm.test", authorities = "ROLE_FARM_OWNER")
 class FlockPurchaseInvoiceIntegrationTest {
     private static final LocalDate START = LocalDate.now().minusDays(5);
+    @Autowired com.farmshift.backendFarmShift.service.FlockService flockService;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired ProductTypeRepository types;
@@ -61,6 +62,11 @@ class FlockPurchaseInvoiceIntegrationTest {
     }
 
     private ResultActions send(String url, Object body) throws Exception {
+        if (url.endsWith("/flocks") && body instanceof Map<?, ?> values && values.get("importDate") instanceof String importDate) {
+            return HistoricalFlockImports.onDate(flockService, LocalDate.parse(importDate), () ->
+                    mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(url)
+                            .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(body))));
+        }
         return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(body)));
     }
 
@@ -162,32 +168,35 @@ class FlockPurchaseInvoiceIntegrationTest {
     }
 
     @Test
-    void paidOnDeliveryAndLegacyImportsWithoutInvoice() throws Exception {
+    void paidOnDeliveryCreatesThePayment() throws Exception {
         Map<String, Object> paid = flock(supplierId, 1000, 12000);
         paid.put("paymentStatus", "Thanh toán hoàn tất");
         long invoiceId = data(send("/api/cycles/" + cycleId + "/flocks", paid).andExpect(status().isCreated())).path("purchaseInvoiceId").asLong();
         mvc.perform(get("/api/purchases/" + invoiceId)).andExpect(jsonPath("$.data.paidAmount").value(12_000_000))
                 .andExpect(jsonPath("$.data.debtAmount").value(0));
+    }
 
-        // Kiểu cũ: chỉ ghi nguồn nhập bằng chữ → không có nhà cung cấp, không có hóa đơn.
+    @Test
+    void legacyImportWithoutSupplierDoesNotCreateAnInvoice() throws Exception {
         Map<String, Object> legacy = flock(null, 500, 12000);
-        legacy.put("name", "J-DABACO MÁI");
+        legacy.put("name", "J-DABACO MÁI"); legacy.put("gender", "FEMALE");
         legacy.put("sourceNote", "Trại giống Hòa Bình");
         JsonNode flock = data(send("/api/cycles/" + cycleId + "/flocks", legacy).andExpect(status().isCreated()));
         assertEquals("Trại giống Hòa Bình", flock.path("sourceNote").asText());
-        assertTrue(flock.path("supplierId").isNull());
-        assertTrue(flock.path("purchaseInvoiceId").isNull());
+        assertTrue(flock.path("supplierId").isNull()); assertTrue(flock.path("purchaseInvoiceId").isNull());
+        assertEquals(500, data(mvc.perform(get("/api/cycles/" + cycleId))).path("metrics").path("currentQuantity").asInt());
+    }
 
-        // Con giống cho không (giá 0) thì không lập hóa đơn.
-        Map<String, Object> free = flock(supplierId, 100, 0);
-        free.put("name", "J-DABACO XÔ");
-        assertTrue(data(send("/api/cycles/" + cycleId + "/flocks", free).andExpect(status().isCreated())).path("purchaseInvoiceId").isNull());
-
+    @Test
+    void validatesSupplierAndPaymentBeforeImportingAFreeMixedFlockWithoutInvoice() throws Exception {
         Map<String, Object> wrongSupplier = flock(9_999_999L, 100, 12000);
         send("/api/cycles/" + cycleId + "/flocks", wrongSupplier).andExpect(status().isNotFound());
         Map<String, Object> wrongStatus = flock(supplierId, 100, 12000);
         wrongStatus.put("paymentStatus", "Ghi sổ");
         send("/api/cycles/" + cycleId + "/flocks", wrongStatus).andExpect(status().isBadRequest());
-        assertEquals(1600, data(mvc.perform(get("/api/cycles/" + cycleId))).path("metrics").path("currentQuantity").asInt());
+        Map<String, Object> free = flock(supplierId, 100, 0);
+        free.put("name", "J-DABACO XÔ"); free.put("gender", "MIXED");
+        assertTrue(data(send("/api/cycles/" + cycleId + "/flocks", free).andExpect(status().isCreated())).path("purchaseInvoiceId").isNull());
+        assertEquals(100, data(mvc.perform(get("/api/cycles/" + cycleId))).path("metrics").path("currentQuantity").asInt());
     }
 }

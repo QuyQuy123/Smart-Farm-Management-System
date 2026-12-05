@@ -182,6 +182,9 @@ function LossForm({ detail, barnName, onSaved }) {
           suffix="con"
           placeholder="VD: 5"
           value={form.quantity}
+          max={flock?.quantity}
+          showMaxButton
+          disabled={Boolean(saving)}
           onChange={event => set('quantity', event.target.value)}
           warning={flock && Number(form.quantity) > 0 && Number(form.quantity) <= flock.quantity && Number(form.quantity) > flock.quantity * 0.05
             ? 'Hao hụt vượt quá 5% đàn trong ngày. Vui lòng kiểm tra lại số con.'

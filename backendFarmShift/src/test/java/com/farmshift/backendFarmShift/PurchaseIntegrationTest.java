@@ -53,9 +53,77 @@ class PurchaseIntegrationTest {
 
     private Long supplierId;
     private Long tagId;
+    private Long destinationId;
+
+    @Test
+    void purchaseAndMergedTransfersExposeTheirOwnReceiptDatesQuantitiesAndOriginalCost() throws Exception {
+        var sourceWarehouse = warehouseCategoryRepository.findById(destinationId).orElseThrow();
+        var targetWarehouse = new WarehouseCategory();
+        targetWarehouse.setName("Kho con lịch sử"); targetWarehouse.setNameKey("kho con lịch sử");
+        targetWarehouse = warehouseCategoryRepository.saveAndFlush(targetWarehouse);
+        var product = new ProductCategory(); product.setName("Cám lịch sử"); product.setNameKey("cám lịch sử"); product.setWarehouse(sourceWarehouse);
+        product = productCategoryRepository.saveAndFlush(product);
+        var purchase = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(),
+                List.of(new PurchaseInvoiceItemRequest(product.getId(), product.getName(), 100.0, "Kg", 375000L, 0.0, destinationId)),
+                0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
+        var purchased = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(purchase)))
+                .andExpect(status().isCreated()).andReturn();
+        long invoiceId = mapper.readTree(purchased.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(post("/api/purchases/" + invoiceId + "/import-stock")).andExpect(status().isOk());
+        var source = inventoryRepository.findByWarehouse_IdAndProduct_Id(destinationId, product.getId()).orElseThrow();
+        Long originalPurchaseItemId = source.getPurchaseInvoiceItemId();
+        // A legacy display price of zero must not replace a documented purchase cost during transfer.
+        source.setPrice(java.math.BigDecimal.ZERO); inventoryRepository.saveAndFlush(source);
+        String firstDate = LocalDate.now().minusDays(1).toString();
+        String secondDate = LocalDate.now().toString();
+        long lastVoucherId = 0;
+        for (var receipt : List.of(new String[]{ firstDate, "7.125" }, new String[]{ secondDate, "2.875" })) {
+            var request = java.util.Map.of("movementType", "TRANSFER", "categoryId", internalCategories.findByNameKey("chuyển kho nội bộ").orElseThrow().getId(), "sourceWarehouseId", destinationId,
+                    "targetWarehouseId", targetWarehouse.getId(), "movementDate", receipt[0],
+                    "items", List.of(java.util.Map.of("inventoryItemId", source.getId(), "productId", product.getId(), "quantity", receipt[1], "unitPrice", 99)));
+            var transferred = mvc.perform(post("/api/internal-stock/vouchers").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated()).andReturn();
+            lastVoucherId = mapper.readTree(transferred.getResponse().getContentAsString()).path("data").path("id").asLong();
+        }
+        entityManager.flush(); entityManager.clear();
+        var target = inventoryRepository.findByWarehouse_IdAndProduct_Id(targetWarehouse.getId(), product.getId()).orElseThrow();
+        assertEquals(0, new java.math.BigDecimal("375000").compareTo(target.getPrice()));
+        assertEquals(originalPurchaseItemId, inventoryRepository.findById(source.getId()).orElseThrow().getPurchaseInvoiceItemId());
+        // Keep the purchase's unique receipt identity; transfer lines retain the source/target lineage.
+        assertNull(target.getPurchaseInvoiceItemId());
+        mvc.perform(get("/api/inventory-items").param("warehouseId", destinationId.toString()).param("includeReceipts", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].receipt.sourceType").value("PURCHASE"))
+                .andExpect(jsonPath("$.data[0].receipt.importedDate").isNotEmpty())
+                .andExpect(jsonPath("$.data[0].receipt.quantity").value(100))
+                .andExpect(jsonPath("$.data[0].receipt.price").value(375000));
+        // Consumption changes stock, not the quantities that originally arrived.
+        inventoryRepository.takeStock(target.getId(), java.math.BigDecimal.ONE); entityManager.clear();
+        mvc.perform(get("/api/inventory-items").param("warehouseId", targetWarehouse.getId().toString()).param("includeReceipts", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].stock").value(9))
+                .andExpect(jsonPath("$.data[0].receipts.length()").value(2))
+                .andExpect(jsonPath("$.data[0].receipts[0].sourceType").value("TRANSFER"))
+                .andExpect(jsonPath("$.data[0].receipts[0].invoiceId").value(invoiceId))
+                .andExpect(jsonPath("$.data[0].receipts[0].sourceInventoryItemId").value(source.getId()))
+                .andExpect(jsonPath("$.data[0].receipts[0].importedDate").value(firstDate))
+                .andExpect(jsonPath("$.data[0].receipts[0].quantity").value(7.125))
+                .andExpect(jsonPath("$.data[0].receipts[0].price").value(375000))
+                .andExpect(jsonPath("$.data[0].receipts[1].importedDate").value(secondDate))
+                .andExpect(jsonPath("$.data[0].receipts[1].quantity").value(2.875))
+                .andExpect(jsonPath("$.data[0].receipts[1].unit").isNotEmpty());
+        mvc.perform(post("/api/internal-stock/vouchers/" + lastVoucherId + "/cancel")).andExpect(status().isOk());
+        entityManager.flush(); entityManager.clear();
+        mvc.perform(get("/api/inventory-items/" + target.getId()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.receipts.length()").value(1))
+                .andExpect(jsonPath("$.data.receipts[0].quantity").value(7.125));
+    }
 
     @BeforeEach
     void setUp() {
+        var destination = warehouseCategoryRepository.findByGeneralWarehouseTrue().orElseGet(() -> {
+            var general = new WarehouseCategory(); general.setName("Explicit destination"); general.setNameKey("explicit destination");
+            general.setGeneralWarehouse(true); return warehouseCategoryRepository.saveAndFlush(general);
+        });
+        destinationId = destination.getId();
         invoiceRepository.deleteAll();
         inventoryRepository.deleteAll();
         supplierRepository.deleteAll();
@@ -117,7 +185,7 @@ class PurchaseIntegrationTest {
     @Test
     void testCreatePurchaseInvoiceAutoCodeAndInventoryIncrease() throws Exception {
         var items = List.of(
-                new PurchaseInvoiceItemRequest(null, "Cám Gà thịt Higro 02", 50.0, "Bao (25kg)", 335000L, 0.0)
+                new PurchaseInvoiceItemRequest(null, "Cám Gà thịt Higro 02", 50.0, "Bao (25kg)", 335000L, 0.0, destinationId)
         );
         var req = new PurchaseInvoiceRequest(
                 supplierId,
@@ -165,7 +233,7 @@ class PurchaseIntegrationTest {
     @Test
     void recordsActualImportDateAndPreservesInvoiceDate() throws Exception {
         var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.of(2020, 1, 2),
-                List.of(new PurchaseInvoiceItemRequest(null, "Date test product", 2.0, "Kg", 1000L, 0.0)),
+                List.of(new PurchaseInvoiceItemRequest(null, "Date test product", 2.0, "Kg", 1000L, 0.0, destinationId)),
                 0L, 0L, 0L, "Trả sau", "Chưa nhập kho", null, null, null, null);
         var result = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.data.importedDate").isEmpty()).andReturn();
@@ -186,7 +254,7 @@ class PurchaseIntegrationTest {
     @Test
     void editsMetadataWithoutChangingStockAndDeletesOnlyUnpostedInvoices() throws Exception {
         var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(),
-                List.of(new PurchaseInvoiceItemRequest(null, "Menu action product", 3.0, "Kg", 1000L, 0.0)),
+                List.of(new PurchaseInvoiceItemRequest(null, "Menu action product", 3.0, "Kg", 1000L, 0.0, destinationId)),
                 0L, 0L, 0L, "Trả sau", "Chưa nhập kho", null, null, null, null);
         var result = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
                 .andExpect(status().isCreated()).andReturn();
@@ -216,7 +284,7 @@ class PurchaseIntegrationTest {
         var warehouse = new WarehouseCategory(); warehouse.setName("Selected warehouse"); warehouse.setNameKey("selected warehouse"); warehouse = warehouseCategoryRepository.saveAndFlush(warehouse);
         var product = new ProductCategory(); product.setName("Selected feed"); product.setNameKey("selected feed"); product.setWarehouse(warehouse); product = productCategoryRepository.saveAndFlush(product);
         var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(),
-                List.of(new PurchaseInvoiceItemRequest(product.getId(), "Untrusted supplied name", 4.0, "Kg", 1000L, 0.0)),
+                List.of(new PurchaseInvoiceItemRequest(product.getId(), "Untrusted supplied name", 4.0, "Kg", 1000L, 0.0, warehouse.getId())),
                 0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
         mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.data.items[0].name").value("Selected feed"));
@@ -264,6 +332,29 @@ class PurchaseIntegrationTest {
     }
 
     @Test
+    void deletedCatalogIsNotReusedForANewPurchase() throws Exception {
+        var warehouse = new WarehouseCategory(); warehouse.setName("Deleted catalog warehouse"); warehouse.setNameKey("deleted catalog warehouse");
+        warehouse = warehouseCategoryRepository.saveAndFlush(warehouse);
+        var product = new ProductCategory(); product.setName("Deleted catalog feed"); product.setNameKey("deleted catalog feed"); product.setWarehouse(warehouse);
+        product = productCategoryRepository.saveAndFlush(product);
+        var placeholder = new InventoryItem(); placeholder.setWarehouse(warehouse); placeholder.setProduct(product); placeholder.setPrice(java.math.BigDecimal.TEN);
+        long oldId = inventoryRepository.saveAndFlush(placeholder).getId();
+        mvc.perform(delete("/api/inventory-items/" + oldId)).andExpect(status().isOk());
+        var row = new PurchaseInvoiceItemRequest(product.getId(), product.getName(), 1.0, "Kg", 345000L, 0.0, warehouse.getId());
+        var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(), List.of(row),
+                0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
+        mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+        entityManager.flush(); entityManager.clear();
+        var oldLot = inventoryRepository.findById(oldId).orElseThrow();
+        assertTrue(oldLot.isDeleted()); assertNull(oldLot.getPurchaseInvoiceItemId());
+        assertEquals(0, oldLot.getStock().signum());
+        var newLot = inventoryRepository.findByWarehouse_IdAndProduct_Id(warehouse.getId(), product.getId()).orElseThrow();
+        assertNotEquals(oldId, newLot.getId()); assertNotNull(newLot.getPurchaseInvoiceItemId());
+        assertEquals(345000, newLot.getPrice().intValue()); assertEquals(1, newLot.getStock().intValue());
+    }
+
+    @Test
     void purchaseReceiptsKeepSeparateQuantitiesPricesAndMetadata() throws Exception {
         var warehouse = new WarehouseCategory(); warehouse.setName("Lot warehouse"); warehouse.setNameKey("lot warehouse");
         warehouse = warehouseCategoryRepository.saveAndFlush(warehouse);
@@ -306,7 +397,7 @@ class PurchaseIntegrationTest {
                     .andExpect(jsonPath("$.data[1].receipt.quantity").value(200))
                     .andExpect(jsonPath("$.data[1].receipt.price").value(400000))
                     .andExpect(jsonPath("$.data[0].receipt.invoiceCode").isNotEmpty());
-            assertEquals(3, statistics.getPrepareStatementCount(), "history is fetched once for all receipt lots");
+            assertEquals(4, statistics.getPrepareStatementCount(), "purchase and transfer history are each fetched once for all lots");
         } finally {
             statistics.setStatisticsEnabled(statisticsEnabled);
         }
@@ -362,6 +453,93 @@ class PurchaseIntegrationTest {
     }
 
     @Test
+    void importedCreationDefaultsToConfiguredGeneralWarehouse() throws Exception {
+        var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(com.farmshift.backendFarmShift.service.CycleService.VN_ZONE),
+                List.of(new PurchaseInvoiceItemRequest(null, "Missing destination", 2.0, "Kg", 1000L, 0.0)),
+                0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
+        mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.items[0].warehouseId").value(destinationId));
+        assertEquals(destinationId, inventoryRepository.findByProduct_NameContainingIgnoreCase("Missing destination").getFirst().getWarehouse().getId());
+    }
+
+    @Test
+    void pendingInvoiceUsesCurrentGeneralAndPreservesExplicitDestination() throws Exception {
+        var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(com.farmshift.backendFarmShift.service.CycleService.VN_ZONE),
+                List.of(new PurchaseInvoiceItemRequest(null, "Default pending row", 2.0, "Kg", 1000L, 0.0),
+                        new PurchaseInvoiceItemRequest(null, "Explicit pending row", 3.0, "Kg", 1000L, 0.0, destinationId)),
+                0L, 0L, 0L, "Trả sau", "Chưa nhập kho", null, null, null, null);
+        var result = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated()).andReturn();
+        long id = mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
+        var other = new WarehouseCategory(); other.setName("New general destination"); other.setNameKey("new general destination");
+        other = warehouseCategoryRepository.saveAndFlush(other);
+        mvc.perform(put("/api/warehouse-categories/" + other.getId()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"New general destination\",\"generalWarehouse\":true}"))
+            .andExpect(status().isOk());
+        mvc.perform(post("/api/purchases/"+id+"/import-stock")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items[0].warehouseId").value(other.getId()))
+            .andExpect(jsonPath("$.data.items[1].warehouseId").value(destinationId));
+        assertEquals(other.getId(), inventoryRepository.findByProduct_NameContainingIgnoreCase("Default pending row").getFirst().getWarehouse().getId());
+        assertEquals(destinationId, inventoryRepository.findByProduct_NameContainingIgnoreCase("Explicit pending row").getFirst().getWarehouse().getId());
+    }
+
+    @Autowired InternalStockCategoryRepository internalCategories;
+    @Autowired FarmAreaRepository farmAreas;
+
+    @Test
+    void deletingStockedWarehousePreservesLotsDocumentsAndVoucherUndoInGeneralWarehouse() throws Exception {
+        var source = new WarehouseCategory(); source.setName("Warehouse to retire"); source.setNameKey("warehouse to retire");
+        source = warehouseCategoryRepository.saveAndFlush(source);
+        Long sourceId = source.getId();
+        var product = new ProductCategory(); product.setName("Retirement feed"); product.setNameKey("retirement feed"); product.setWarehouse(source);
+        product = productCategoryRepository.saveAndFlush(product);
+        var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(com.farmshift.backendFarmShift.service.CycleService.VN_ZONE),
+                List.of(new PurchaseInvoiceItemRequest(product.getId(), product.getName(), 4.0, "Kg", 1000L, 0.0, sourceId),
+                        new PurchaseInvoiceItemRequest(product.getId(), product.getName(), 6.0, "Kg", 2000L, 0.0, sourceId)),
+                0L, 0L, 0L, "Trả sau", "Đã nhập kho", null, null, null, null);
+        var result = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated()).andReturn();
+        long invoiceId = mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
+        var lots = inventoryRepository.findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(sourceId, product.getId());
+        Long firstId = lots.getFirst().getId(), secondId = lots.getLast().getId();
+        String firstCode = lots.getFirst().getCode();
+        var existing = new InventoryItem(); existing.setWarehouse(warehouseCategoryRepository.findById(destinationId).orElseThrow()); existing.setProduct(product);
+        existing.setPrice(new java.math.BigDecimal("3000")); existing.setStock(new java.math.BigDecimal("8"));
+        Long existingId = inventoryRepository.saveAndFlush(existing).getId();
+        var area = new FarmArea(); area.setName("Retirement area"); area.setNameKey("retirement area"); area.getWarehouses().add(source);
+        Long areaId = farmAreas.saveAndFlush(area).getId();
+        var voucherBody = java.util.Map.of("movementType", "EXPORT", "categoryId", internalCategories.findByMovementType("EXPORT").getFirst().getId(),
+                "sourceWarehouseId", sourceId, "movementDate", LocalDate.now(com.farmshift.backendFarmShift.service.CycleService.VN_ZONE).toString(),
+                "items", List.of(java.util.Map.of("inventoryItemId", firstId, "productId", product.getId(), "quantity", 1)));
+        var voucherResult = mvc.perform(post("/api/internal-stock/vouchers").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(voucherBody)))
+                .andExpect(status().isCreated()).andReturn();
+        long voucherId = mapper.readTree(voucherResult.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(delete("/api/warehouse-categories/" + sourceId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.targetWarehouseId").value(destinationId)).andExpect(jsonPath("$.data.movedLots").value(2));
+        entityManager.flush(); entityManager.clear();
+        assertTrue(warehouseCategoryRepository.findById(sourceId).orElseThrow().isDeleted());
+        assertEquals(3, inventoryRepository.findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(destinationId, product.getId()).size());
+        assertEquals(destinationId, inventoryRepository.findById(firstId).orElseThrow().getWarehouse().getId());
+        assertEquals(firstCode, inventoryRepository.findById(firstId).orElseThrow().getCode());
+        assertEquals(3, inventoryRepository.findById(firstId).orElseThrow().getStock().intValueExact());
+        assertEquals(1000, inventoryRepository.findById(firstId).orElseThrow().getPrice().intValueExact());
+        assertEquals(6, inventoryRepository.findById(secondId).orElseThrow().getStock().intValueExact());
+        assertEquals(8, inventoryRepository.findById(existingId).orElseThrow().getStock().intValueExact());
+        assertTrue(warehouseCategoryRepository.findAllByArea_Id(areaId).stream().anyMatch(w -> w.getId().equals(destinationId)));
+        assertEquals(destinationId, productCategoryRepository.findById(product.getId()).orElseThrow().getWarehouse().getId());
+        mvc.perform(get("/api/purchases/"+invoiceId)).andExpect(jsonPath("$.data.items[0].warehouseId").value(sourceId));
+        mvc.perform(get("/api/internal-stock/vouchers/"+voucherId)).andExpect(status().isOk()).andExpect(jsonPath("$.data.sourceWarehouseId").value(sourceId));
+        mvc.perform(post("/api/internal-stock/vouchers/"+voucherId+"/cancel")).andExpect(status().isOk());
+        entityManager.flush(); entityManager.clear();
+        assertEquals(4, inventoryRepository.findById(firstId).orElseThrow().getStock().intValueExact());
+        mvc.perform(delete("/api/warehouse-categories/"+sourceId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.alreadyDeleted").value(true)).andExpect(jsonPath("$.data.movedLots").value(0));
+        mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request))).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/warehouse-categories").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Warehouse to retire\"}"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void preservesOcrRowsAndOnlyIncreasesStockAfterExplicitConfirmation() throws Exception {
         var rows = List.of(
                 new PurchaseInvoiceItemRequest(null, "OCR AGR bottle", 2.0, "Chai OCR", 30000L, 0.0),
@@ -377,7 +555,30 @@ class PurchaseIntegrationTest {
         long id = mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
         assertTrue(inventoryRepository.findByProduct_NameContainingIgnoreCase("OCR AGR bottle").isEmpty());
         assertFalse(productCategoryRepository.existsByNameKey("ocr agr bottle"));
-        mvc.perform(post("/api/purchases/"+id+"/import-stock")).andExpect(status().isOk());
+        long warehouseCount = warehouseCategoryRepository.count();
+        assertEquals(warehouseCount, warehouseCategoryRepository.count());
+        assertFalse(productCategoryRepository.existsByNameKey("ocr agr bottle"));
+        var data = mapper.readTree(result.getResponse().getContentAsString()).path("data");
+        long first = data.path("items").get(0).path("id").asLong();
+        long second = data.path("items").get(1).path("id").asLong();
+        var other = new WarehouseCategory(); other.setName("Other destination"); other.setNameKey("other destination");
+        long otherId = warehouseCategoryRepository.saveAndFlush(other).getId();
+        var destinations = java.util.Map.of("items", List.of(
+            java.util.Map.of("itemId", first, "warehouseId", destinationId),
+            java.util.Map.of("itemId", second, "warehouseId", otherId)));
+        for (var invalid : List.of(
+            List.of(java.util.Map.of("itemId", 999999999L, "warehouseId", destinationId)),
+            List.of(java.util.Map.of("itemId", first, "warehouseId", 999999999L)),
+            List.of(java.util.Map.of("itemId", first, "warehouseId", destinationId), java.util.Map.of("itemId", first, "warehouseId", otherId)))) {
+            mvc.perform(post("/api/purchases/"+id+"/import-stock").contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(java.util.Map.of("items", invalid)))).andExpect(status().isBadRequest());
+        }
+        mvc.perform(post("/api/purchases/"+id+"/import-stock").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(destinations))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].warehouseId").value(destinationId))
+                .andExpect(jsonPath("$.data.items[1].warehouseId").value(otherId));
+        assertEquals(destinationId, inventoryRepository.findByProduct_NameContainingIgnoreCase("OCR AGR bottle").getFirst().getWarehouse().getId());
+        assertEquals(otherId, inventoryRepository.findByProduct_NameContainingIgnoreCase("OCR GRF bottle").getFirst().getWarehouse().getId());
         assertEquals(2, inventoryRepository.findByProduct_NameContainingIgnoreCase("OCR AGR bottle").getFirst().getStock().intValue());
         mvc.perform(post("/api/purchases/"+id+"/import-stock")).andExpect(status().isOk());
         assertEquals(2, inventoryRepository.findByProduct_NameContainingIgnoreCase("OCR AGR bottle").getFirst().getStock().intValue());
@@ -387,7 +588,7 @@ class PurchaseIntegrationTest {
     @Test
     void testDeferredPaymentAndPayEndpoint() throws Exception {
         var items = List.of(
-                new PurchaseInvoiceItemRequest(null, "Cám Gà úm Higro 01", 100.0, "Bao (25kg)", 345000L, 0.0)
+                new PurchaseInvoiceItemRequest(null, "Cám Gà úm Higro 01", 100.0, "Bao (25kg)", 345000L, 0.0, destinationId)
         );
         var req = new PurchaseInvoiceRequest(
                 supplierId,
@@ -439,7 +640,7 @@ class PurchaseIntegrationTest {
     void testCancelProtectionOnFinalizedOrImportedInvoice() throws Exception {
         // 1. Create an invoice marked as IMPORTED
         var items = List.of(
-                new PurchaseInvoiceItemRequest(null, "Kháng sinh", 10.0, "Gói", 200000L, 0.0)
+                new PurchaseInvoiceItemRequest(null, "Kháng sinh", 10.0, "Gói", 200000L, 0.0, destinationId)
         );
         var reqImported = new PurchaseInvoiceRequest(
                 supplierId, null, LocalDate.now(), items, 0L, 0L, 0L,
@@ -544,7 +745,7 @@ class PurchaseIntegrationTest {
     @Test
     void testCreatePurchaseInvoiceRejectsUnsafeAttachmentUrlScheme() throws Exception {
         var items = List.of(
-                new PurchaseInvoiceItemRequest(null, "Cám Higro 01", 5.0, "Bao (25kg)", 345000L, 0.0)
+                new PurchaseInvoiceItemRequest(null, "Cám Higro 01", 5.0, "Bao (25kg)", 345000L, 0.0, destinationId)
         );
         var req = new PurchaseInvoiceRequest(
                 supplierId, null, LocalDate.now(), items, 0L, 0L, 0L,

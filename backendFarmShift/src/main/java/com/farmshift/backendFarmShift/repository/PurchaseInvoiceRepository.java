@@ -13,6 +13,10 @@ public interface PurchaseInvoiceRepository extends JpaRepository<PurchaseInvoice
     @Query("SELECT p FROM PurchaseInvoice p WHERE p.id = :id")
     Optional<PurchaseInvoice> findForUpdate(@Param("id") Long id);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from PurchaseInvoice p where p.flock.id = :flockId order by p.id")
+    List<PurchaseInvoice> findAllForFlockForUpdate(@Param("flockId") Long flockId);
+
     Optional<PurchaseInvoice> findByCode(String code);
 
     @Query("SELECT p FROM PurchaseInvoice p " +

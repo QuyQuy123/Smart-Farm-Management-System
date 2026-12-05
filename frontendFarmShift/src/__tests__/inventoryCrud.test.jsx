@@ -137,7 +137,7 @@ describe('Persistent inventory CRUD', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Upload thất bại');
     expect(service.createInventoryItem).not.toHaveBeenCalled();
   });
-  it('shows one summary with arithmetic average and expands original purchase history', async () => {
+  it('shows a weighted remaining-stock average and preserves original purchase history', async () => {
     const common = { warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg', brandName: 'Nhãn hiệu A' };
     items = [
       { ...common, id: 21, price: 300000, stock: 100, receipt: { invoiceCode: 'NH000001', importedDate: '2026-10-28', quantity: 100, unit: 'Kg', price: 300000 } },
@@ -147,7 +147,7 @@ describe('Persistent inventory CRUD', () => {
     const expand = await screen.findByRole('button', { name: 'Mở lịch sử Cám gà' });
     expect(screen.getByText('1 hàng hóa')).toBeInTheDocument();
     expect(screen.getByText('300')).toBeInTheDocument();
-    expect(screen.getByTitle('Trung bình cộng đơn giá các lần nhập')).toHaveTextContent('350.000');
+    expect(screen.getByTitle('Giá bình quân theo số lượng còn tồn')).toHaveTextContent('366.667');
     expect(screen.queryByText('NH000001')).not.toBeInTheDocument();
     fireEvent.click(expand);
     expect(expand).toHaveAttribute('aria-expanded', 'true');
@@ -162,6 +162,75 @@ describe('Persistent inventory CRUD', () => {
     fireEvent.change(within(dialog).getByLabelText(/Giá tiền/), { target: { value: '410000' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu hàng hóa' }));
     await waitFor(() => expect(service.updateInventoryItem).toHaveBeenCalledWith(22, expect.objectContaining({ price: '410000' })));
+  });
+
+  it('shows each incoming transfer on a merged lot without duplicating its remaining stock', async () => {
+    items = [{ id: 21, warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg', price: 320000, stock: 5,
+      receipts: [
+        { sourceType: 'TRANSFER', voucherId: 1, importedDate: '2026-11-28', quantity: 7.125, unit: 'Kg', price: 320000 },
+        { sourceType: 'TRANSFER', voucherId: 2, importedDate: '2026-11-29', quantity: 2.875, unit: 'Kg', price: 320000 },
+      ],
+    }];
+    renderView();
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở lịch sử Cám gà' }));
+    const history = within(screen.getByRole('region', { name: 'Lịch sử nhập Cám gà' }));
+    expect(history.getByText('28/11/2026')).toBeInTheDocument();
+    expect(history.getByText('29/11/2026')).toBeInTheDocument();
+    expect(history.getByText('7,125 Kg')).toBeInTheDocument();
+    expect(history.getByText('2,875 Kg')).toBeInTheDocument();
+    expect(history.getAllByRole('row')).toHaveLength(3);
+    expect(screen.getByText('1 hàng hóa')).toBeInTheDocument();
+    expect(screen.getByTitle('Giá bình quân theo số lượng còn tồn')).toHaveTextContent('320.000');
+  });
+
+  it('uses creation date, stock and unit for legacy responses without receipt metadata', async () => {
+    items = [{ id: 21, warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg', price: 323200, stock: 12.345,
+      createdAt: '2026-11-27T08:30:00' }];
+    renderView();
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở lịch sử Cám gà' }));
+    const history = within(screen.getByRole('region', { name: 'Lịch sử nhập Cám gà' }));
+    expect(history.getByText('27/11/2026')).toBeInTheDocument();
+    expect(history.getByText('12,345 Kg')).toBeInTheDocument();
+    expect(history.queryByText('—')).not.toBeInTheDocument();
+  });
+
+  it('renders incoming transfer events on mobile cards as well', async () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 });
+    try {
+      items = [{ id: 21, warehouseId: 1, productId: 11, name: 'Cám gà', unitName: 'Kg', price: 320000, stock: 2,
+        receipts: [
+          { sourceType: 'TRANSFER', importedDate: '2026-11-28', quantity: 3.5, unit: 'Kg', price: 320000 },
+          { sourceType: 'TRANSFER', importedDate: '2026-11-29', quantity: 1.25, unit: 'Kg', price: 320000 },
+        ] }];
+      renderView();
+      fireEvent.click(await screen.findByRole('button', { name: 'Xem 2 đợt nhập' }));
+      const history = within(screen.getByRole('region', { name: 'Lịch sử nhập Cám gà' }));
+      expect(history.getByText('28/11/2026')).toBeInTheDocument();
+      expect(history.getByText(/3,5 Kg/)).toBeInTheDocument();
+      expect(history.getByText('29/11/2026')).toBeInTheDocument();
+      expect(history.getByText(/1,25 Kg/)).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+    }
+  });
+  it('recalculates the summary after deleting a depleted receipt and keeps the remaining lot', async () => {
+    const common = { warehouseId: 1, productId: 11, name: 'Cám gà', unitId: 7, unitName: 'Kg' };
+    items = [
+      { ...common, id: 21, stock: 0, price: 335000, receipt: { quantity: 10, price: 335000 } },
+      { ...common, id: 22, stock: 200, price: 345000, receipt: { quantity: 200, price: 345000 } },
+    ];
+    renderView();
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở lịch sử Cám gà' }));
+    expect(screen.getByTitle('Giá bình quân theo số lượng còn tồn')).toHaveTextContent('345.000');
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa Cám gà, dòng 1' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xóa hàng hóa' }));
+    await waitFor(() => expect(service.deleteInventoryItem).toHaveBeenCalledWith(21));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByTitle('Giá bình quân theo số lượng còn tồn')).toHaveTextContent('345.000');
+    expect(items).toHaveLength(1);
+    expect(items[0].id).toBe(22);
   });
   it('does not expose mutation buttons to workers', async () => {
     mocks.role = 'ROLE_FARM_WORKER'; renderView();

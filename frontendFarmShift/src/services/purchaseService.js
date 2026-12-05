@@ -22,8 +22,8 @@ export const createPurchase = async (payload) => {
   return res.data.data;
 };
 
-export const importStock = async (id) => {
-  const res = await api.post(`/purchases/${id}/import-stock`);
+export const importStock = async (id, items) => {
+  const res = await api.post(`/purchases/${id}/import-stock`, { items });
   notifyInventoryChanged();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(WAREHOUSE_CATEGORIES_CHANGED));

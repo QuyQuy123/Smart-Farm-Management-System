@@ -27,6 +27,16 @@ public class ApiResponse<T> {
     private String errorCode;
     private T data;
 
+    public String getMessage() {
+        return com.farmshift.backendFarmShift.exception.PublicMessages.vietnamese(message,
+                success ? "Thao tác thành công." : com.farmshift.backendFarmShift.exception.PublicMessages.FALLBACK);
+    }
+
+    public String getErrorCode() {
+        return errorCode != null ? errorCode : success ? null
+                : com.farmshift.backendFarmShift.exception.PublicMessages.codeIn(message);
+    }
+
     public static <T> ApiResponse<T> success(String message, T data) {
         return ApiResponse.<T>builder()
                 .success(true)

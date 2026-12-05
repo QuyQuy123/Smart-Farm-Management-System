@@ -435,7 +435,7 @@ export const SYSTEM_MESSAGES = {
 export function getSystemMessage(code, params = {}, lang = 'vi') {
   const item = SYSTEM_MESSAGES[code];
   if (!item) {
-    return code;
+    return SYSTEM_MESSAGES.MSG07.vi;
   }
 
   let text = item[lang] || item.vi || item.en || '';

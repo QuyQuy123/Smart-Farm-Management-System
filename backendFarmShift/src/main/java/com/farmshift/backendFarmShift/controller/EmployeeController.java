@@ -54,7 +54,7 @@ public class EmployeeController {
             @RequestParam(required = false) Boolean isActive) {
 
         List<EmployeeResponse> employees = employeeService.getEmployees(keyword, role, isActive);
-        return ResponseEntity.ok(ApiResponse.success("Employees fetched successfully", employees));
+        return ResponseEntity.ok(ApiResponse.success("Đã tải danh sách nhân viên", employees));
     }
 
     @GetMapping("/summary")
@@ -76,7 +76,7 @@ public class EmployeeController {
 
         EmployeeResponse created = employeeService.createEmployee(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Employee created successfully", created));
+                .body(ApiResponse.success("Đã tạo nhân viên thành công", created));
     }
 
     @PutMapping("/{id}")

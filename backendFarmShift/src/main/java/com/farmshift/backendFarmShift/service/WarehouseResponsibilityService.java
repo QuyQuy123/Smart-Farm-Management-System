@@ -48,7 +48,8 @@ public class WarehouseResponsibilityService {
 
     @Transactional
     public List<WorkBoard.WorkerRef> setWorkers(Long warehouseId, List<Long> ids) {
-        var warehouse = warehouses.findById(warehouseId)
+        warehouses.findAllForUpdate();
+        var warehouse = warehouses.findByIdAndDeletedFalse(warehouseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy kho hàng."));
         Map<Long, Account> available = activeWorkers().stream().collect(Collectors.toMap(Account::getId, worker -> worker));
         List<Account> chosen = new ArrayList<>();

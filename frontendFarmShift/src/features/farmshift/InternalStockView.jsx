@@ -31,10 +31,16 @@ import { useViewport } from '../../hooks/useViewport';
 import { CurrencyInput } from '../../components/CurrencyInput/CurrencyInput';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import { formatInventoryOption, formatStockAfterExport } from '../../utils/selectFormatters';
+import { groupInventoryItems } from '../../utils/inventoryGroups';
+import { formatDay } from './farmAreaOptions';
 import { ResponsiveDataTable } from '../../components/common/ResponsiveDataTable';
 import { MobileFilterSheet } from '../../components/common/MobileFilterSheet';
 
 const MSG27 = 'Số lượng xuất kho vượt quá số lượng tồn kho khả dụng hiện tại.';
+const emptyVoucherItem = () => ({
+  productGroupKey: '', inventoryItemId: '', productName: '', unitName: '',
+  availableStock: 0, quantity: 1, unitPrice: 0, amount: 0, note: '', error: ''
+});
 
 export const InternalStockView = () => {
   const { user } = useAuth();
@@ -64,13 +70,14 @@ export const InternalStockView = () => {
 
   const cachedCats = dataCache.peek('/internal-stock/categories');
   const cachedWhs = dataCache.peek('/warehouse-categories');
-  const cachedItems = dataCache.peek('/inventory-items');
   const cachedVouchers = dataCache.peek('/internal-stock/vouchers');
 
   // Shared master data
   const [categories, setCategories] = useState(() => (Array.isArray(cachedCats) ? cachedCats : []));
   const [warehouses, setWarehouses] = useState(() => (Array.isArray(cachedWhs) ? cachedWhs : []));
-  const [availableItems, setAvailableItems] = useState(() => (Array.isArray(cachedItems) ? cachedItems : []));
+  const [availableItems, setAvailableItems] = useState([]);
+  const [itemsLoading, setItemsLoading] = useState(false);
+  const [itemsError, setItemsError] = useState(false);
 
   // Tab 2: Vouchers List State
   const [vouchers, setVouchers] = useState(() => (Array.isArray(cachedVouchers?.content) ? cachedVouchers.content : (Array.isArray(cachedVouchers) ? cachedVouchers : [])));
@@ -105,20 +112,17 @@ export const InternalStockView = () => {
     farmingCycleId: '',
     date: new Date().toISOString().split('T')[0],
     description: '',
-    items: [
-      {
-        inventoryItemId: '',
-        productName: '',
-        unitName: '',
-        availableStock: 0,
-        quantity: 1,
-        unitPrice: 0,
-        amount: 0,
-        note: '',
-        error: ''
-      }
-    ]
+    items: [emptyVoucherItem()]
   });
+
+  const productGroups = groupInventoryItems(availableItems.filter(item =>
+    voucherForm.sourceWarehouseId && String(item.warehouseId) === String(voucherForm.sourceWarehouseId)
+    && Number.isFinite(Number(item.stock)) && Number(item.stock) > 0
+  ).map(item => ({
+    ...item,
+    warehouseId: String(item.warehouseId),
+    name: item.name || item.productName,
+  })));
 
   const loadCategories = async () => {
     try {
@@ -147,19 +151,28 @@ export const InternalStockView = () => {
   // Load vouchers & items silently on remote updates
   const [itemsRevision, setItemsRevision] = useState(0);
   useEffect(() => {
+    let active = true;
     const fetchItems = async () => {
+      setItemsLoading(Boolean(voucherForm.sourceWarehouseId));
+      setItemsError(false);
       try {
         if (voucherForm.sourceWarehouseId) {
-          const items = await listInventoryItems(voucherForm.sourceWarehouseId);
-          setAvailableItems(items || []);
+          const items = await listInventoryItems(voucherForm.sourceWarehouseId, true);
+          if (active) setAvailableItems(items || []);
         } else {
           setAvailableItems([]);
         }
       } catch {
-        setAvailableItems([]);
+        if (active) {
+          setAvailableItems([]);
+          setItemsError(true);
+        }
+      } finally {
+        if (active) setItemsLoading(false);
       }
     };
     fetchItems();
+    return () => { active = false; };
   }, [voucherForm.sourceWarehouseId, itemsRevision]);
 
   const loadVouchers = async ({ silent = false } = {}) => {
@@ -211,19 +224,7 @@ export const InternalStockView = () => {
       categoryId: matchingCats[0]?.id || '',
       sourceWarehouseId: prev.sourceWarehouseId,
       targetWarehouseId: type === 'EXPORT' ? '' : prev.targetWarehouseId,
-      items: [
-        {
-          inventoryItemId: '',
-          productName: '',
-          unitName: '',
-          availableStock: 0,
-          quantity: 1,
-          unitPrice: 0,
-          amount: 0,
-          note: '',
-          error: ''
-        }
-      ]
+      items: [emptyVoucherItem()]
     }));
   };
 
@@ -232,17 +233,7 @@ export const InternalStockView = () => {
       ...prev,
       items: [
         ...prev.items,
-        {
-          inventoryItemId: '',
-          productName: '',
-          unitName: '',
-          availableStock: 0,
-          quantity: 1,
-          unitPrice: 0,
-          amount: 0,
-          note: '',
-          error: ''
-        }
+        emptyVoucherItem()
       ]
     }));
   };
@@ -255,39 +246,33 @@ export const InternalStockView = () => {
     }));
   };
 
-  const handleItemSelect = (index, inventoryItemId) => {
-    const selected = availableItems.find(it => String(it.id) === String(inventoryItemId));
+  const handleSourceWarehouseChange = sourceWarehouseId => {
+    setAvailableItems([]);
+    setVoucherForm(prev => ({ ...prev, sourceWarehouseId, items: prev.items.map(() => emptyVoucherItem()) }));
+  };
+
+  const handleItemSelect = (index, productGroupKey, inventoryItemId) => {
+    const group = productGroups.find(item => item.key === productGroupKey);
+    // A product change auto-selects its sole lot; multiple lots require an explicit choice.
+    const selected = inventoryItemId === undefined
+      ? (group?.lots.length === 1 ? group.lots[0] : null)
+      : group?.lots.find(lot => String(lot.id) === String(inventoryItemId));
     setVoucherForm(prev => {
       const updated = [...prev.items];
-      if (selected) {
-        const availableStock = Number(selected.stock || 0);
-        const qty = Number(updated[index].quantity || 1);
-        const price = Number(selected.price || 0);
-        const isExceeding = (prev.movementType === 'EXPORT' || prev.movementType === 'TRANSFER') && qty > availableStock;
-        updated[index] = {
-          ...updated[index],
-          inventoryItemId: selected.id,
-          productId: selected.productId || selected.id,
-          unitId: selected.unitId || null,
-          productName: selected.productName || selected.name || '',
-          unitName: selected.unitName || selected.unit || 'Kg',
-          availableStock,
-          unitPrice: price,
-          amount: qty * price,
-          error: isExceeding ? MSG27 : ''
-        };
-      } else {
-        updated[index] = {
-          ...updated[index],
-          inventoryItemId: '',
-          productName: '',
-          unitName: '',
-          availableStock: 0,
-          unitPrice: 0,
-          amount: 0,
-          error: ''
-        };
-      }
+      const price = Number(selected?.price || 0);
+      updated[index] = {
+        ...updated[index],
+        productGroupKey: group?.key || '',
+        inventoryItemId: selected?.id || '',
+        productId: selected?.productId ?? group?.productId ?? null,
+        unitId: selected?.unitId ?? group?.unitId ?? null,
+        productName: group?.name || '',
+        unitName: selected?.unitName || group?.unitName || '',
+        availableStock: Number(selected?.stock || 0),
+        unitPrice: price,
+        amount: Number(updated[index].quantity) * price,
+        error: ''
+      };
       return { ...prev, items: updated };
     });
   };
@@ -297,13 +282,12 @@ export const InternalStockView = () => {
     setVoucherForm(prev => {
       const updated = [...prev.items];
       const it = updated[index];
-      const isExceeding = (prev.movementType === 'EXPORT' || prev.movementType === 'TRANSFER') && qty > it.availableStock;
       const unitPrice = Number(it.unitPrice || 0);
       updated[index] = {
         ...it,
         quantity: value,
         amount: qty * unitPrice,
-        error: isExceeding ? MSG27 : ''
+        error: ''
       };
       return { ...prev, items: updated };
     });
@@ -332,13 +316,31 @@ export const InternalStockView = () => {
     });
   };
 
-  const hasItemErrors = voucherForm.items.some(it => !!it.error || !it.inventoryItemId || Number(it.quantity) <= 0);
+  // Re-read live lot stock, including remote refreshes, instead of trusting the selection snapshot.
+  const formItems = voucherForm.items.map(it => {
+    const group = productGroups.find(group => group.key === it.productGroupKey);
+    const lot = group?.lots.find(lot => String(lot.id) === String(it.inventoryItemId));
+    const availableStock = Number(lot?.stock || 0);
+    const requested = voucherForm.items.filter(row => row.inventoryItemId && row.inventoryItemId === it.inventoryItemId)
+      .reduce((sum, row) => sum + (Number(row.quantity) || 0), 0);
+    const others = requested - (Number(it.quantity) || 0);
+    // Voucher quantities have 3 decimals, while inventory balances have 6.
+    const maxQuantity = Math.floor(Math.max(0, Number((availableStock - others).toFixed(6))) * 1000 + 1e-7) / 1000;
+    let error = '';
+    if (it.inventoryItemId && !lot) error = 'Lô đã hết tồn hoặc không còn trong kho xuất. Vui lòng chọn lại.';
+    else if (lot && (!Number.isFinite(Number(it.quantity)) || Number(it.quantity) <= 0)) error = 'Số lượng phải lớn hơn 0.';
+    else if (lot && Number(Number(it.quantity).toFixed(3)) !== Number(it.quantity)) error = 'Số lượng chỉ được có tối đa 3 chữ số thập phân.';
+    else if (lot && Number(requested.toFixed(6)) > availableStock) error = MSG27;
+    return { ...it, group, lot, availableStock, maxQuantity, error };
+  });
+  const hasItemErrors = itemsLoading || formItems.some(it => !!it.error || !it.lot || Number(it.quantity) <= 0);
 
   const totalQuantity = voucherForm.items.reduce((s, it) => s + (Number(it.quantity) || 0), 0);
   const totalAmount = voucherForm.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
 
   const handleSubmitVoucher = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (!canCreateVoucher) {
       showToast('Bạn không có quyền lập phiếu xuất nhập kho.', 'error');
       return;
@@ -367,7 +369,7 @@ export const InternalStockView = () => {
         date: voucherForm.date,
         note: voucherForm.description || '',
         description: voucherForm.description || '',
-        items: voucherForm.items.map(it => ({
+        items: formItems.map(it => ({
           productId: Number(it.productId || it.inventoryItemId),
           inventoryItemId: Number(it.inventoryItemId),
           unitId: it.unitId ? Number(it.unitId) : null,
@@ -389,19 +391,7 @@ export const InternalStockView = () => {
         farmingCycleId: '',
         date: new Date().toISOString().split('T')[0],
         description: '',
-        items: [
-          {
-            inventoryItemId: '',
-            productName: '',
-            unitName: '',
-            availableStock: 0,
-            quantity: 1,
-            unitPrice: 0,
-            amount: 0,
-            note: '',
-            error: ''
-          }
-        ]
+        items: [emptyVoucherItem()]
       });
       loadVouchers();
       setActiveTab('vouchers');
@@ -463,6 +453,7 @@ export const InternalStockView = () => {
               className="farmshift-btn farmshift-btn-secondary"
               onClick={() => {
                 loadCategories();
+                setItemsRevision(revision => revision + 1);
                 loadVouchers();
               }}
               title="Làm mới dữ liệu"
@@ -573,7 +564,8 @@ export const InternalStockView = () => {
                     id="voucher-source-warehouse"
                     required
                     value={voucherForm.sourceWarehouseId}
-                    onChange={e => setVoucherForm({ ...voucherForm, sourceWarehouseId: e.target.value })}
+                    disabled={submitting}
+                    onChange={e => handleSourceWarehouseChange(e.target.value)}
                   >
                     <option value="">-- Chọn kho xuất --</option>
                     {warehouses.map(w => (
@@ -650,26 +642,43 @@ export const InternalStockView = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {voucherForm.items.map((it, idx) => (
+                      {formItems.map((it, idx) => (
                         <tr key={idx}>
                           <td style={{ textAlign: 'center' }}>{idx + 1}</td>
                           <td>
                             <select
                               required
-                              value={it.inventoryItemId}
+                              value={it.group?.key || ''}
                               onChange={e => handleItemSelect(idx, e.target.value)}
+                              disabled={!voucherForm.sourceWarehouseId || itemsLoading || submitting}
                               aria-label={`Chọn hàng hóa dòng ${idx + 1}`}
                             >
                               <option value="">-- Chọn hàng hóa --</option>
-                              {availableItems.map(item => {
-                                const outOfStock = Number(item.stock || 0) <= 0;
-                                return (
-                                  <option key={item.id} value={item.id} disabled={outOfStock}>
-                                    {formatInventoryOption(item)} · Lô #{item.id}{!isWorker && ` · ${Number(item.price || 0).toLocaleString('vi-VN')} đ`}
-                                  </option>
-                                );
-                              })}
+                              {productGroups.map(item => <option key={item.key} value={item.key}>
+                                {formatInventoryOption(item)}
+                              </option>)}
                             </select>
+                            {it.productGroupKey && <div className={styles.lotSelection}>
+                              <label htmlFor={`voucher-lot-${idx}`}>Chọn lô</label>
+                              <select
+                                id={`voucher-lot-${idx}`}
+                                required
+                                value={it.lot?.id || ''}
+                                onChange={e => handleItemSelect(idx, it.productGroupKey, e.target.value)}
+                                aria-label={`Chọn lô dòng ${idx + 1}`}
+                                disabled={itemsLoading || submitting || !it.group}
+                              >
+                                <option value="">-- Chọn lô --</option>
+                                {it.group?.lots.map(lot => <option key={lot.id} value={lot.id}>
+                                  {formatInventoryOption({ ...lot, name: `Lô ${lot.code || `#${lot.id}`}` })}
+                                  {` · Ngày nhập: ${formatDay(lot.receipt?.importedDate || lot.createdAt?.slice(0, 10))}`}
+                                  {!isWorker && ` · ${Number(lot.price || 0).toLocaleString('vi-VN')} đ`}
+                                </option>)}
+                              </select>
+                            </div>}
+                            {voucherForm.sourceWarehouseId && !itemsLoading && productGroups.length === 0 && <small className={styles.stockIndicator}>
+                              {itemsError ? 'Không tải được tồn kho. Bấm Làm mới để thử lại.' : 'Kho xuất chưa có hàng hóa còn tồn.'}
+                            </small>}
                             {it.inventoryItemId && (voucherForm.movementType === 'EXPORT' || voucherForm.movementType === 'TRANSFER') && (
                               <div className={styles.stockIndicator}>
                                 {formatStockAfterExport(it.availableStock, it.quantity, it.unitName).text}
@@ -683,8 +692,9 @@ export const InternalStockView = () => {
                             <QuantityInput
                               allowDecimal
                               required
-                              max={it.inventoryItemId ? it.availableStock : undefined}
-                              showMaxButton={Boolean(it.inventoryItemId && Number(it.availableStock) > 0)}
+                              max={it.lot ? it.maxQuantity : undefined}
+                              showMaxButton={Boolean(it.lot && it.maxQuantity > 0)}
+                              disabled={!it.lot || itemsLoading || submitting}
                               inputClassName={it.error ? styles.inputError : ''}
                               value={it.quantity}
                               onChange={e => handleQuantityChange(idx, e.target.value)}
@@ -700,6 +710,7 @@ export const InternalStockView = () => {
                             <td>
                               <CurrencyInput
                                 showWords={false}
+                                disabled={!it.lot || itemsLoading || submitting}
                                 suffix=""
                                 value={it.unitPrice}
                                 onChange={e => handleUnitPriceChange(idx, e.target.value)}

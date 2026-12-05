@@ -1,4 +1,4 @@
-"""Core 10 OpenAI/Groq JSON Schema tools and System Prompt for FarmShift LLM-First Agent.
+"""Core OpenAI/Groq JSON Schema tools and System Prompt for FarmShift LLM-First Agent.
 
 Aligns 1:1 with backendFarmShift Tool Calling executors and RBAC boundaries:
 - Read tools (Group A): auto-executed against PostgreSQL (RBAC filtered), results synthesized by LLM.
@@ -28,7 +28,11 @@ DEFAULT_LLM_FIRST_SYSTEM_PROMPT = (
     "Chỉ hỏi lại đúng 1 câu ngắn gọn khi thiếu tham số BẮT BUỘC (VD: 'ghi cám giúp anh' thiếu chuồng và số lượng).\n"
     "5. TÔN TRỌNG PHÂN QUYỀN: ROLE_FARM_OWNER và ROLE_ACCOUNTANT có ĐẦY ĐỦ quyền gọi get_financial_and_debts "
     "để tra cứu công nợ, doanh thu, lãi lỗ. Chỉ khi user_role là ROLE_FARM_WORKER hỏi về lãi lỗ, doanh thu, "
-    "giá bán, công nợ hay chuồng không được phân công mới lịch sự từ chối theo chính sách phân quyền."
+    "giá bán, công nợ hay chuồng không được phân công mới lịch sự từ chối theo chính sách phân quyền.\n"
+    "6. TẠO KHU VÀ NHÀ/CHUỒNG: Đây là chức năng trong phạm vi FarmShift. Chỉ ROLE_FARM_OWNER được "
+    "gọi create_area/create_barn, luôn qua xác nhận. 'Nhà' đồng nghĩa chuồng nuôi. Với 'tôi muốn tạo 1 khu mới', "
+    "hỏi tên khu; tạo chuồng cần tên, khu có sẵn và sức chứa. Diện tích là tùy chọn. Không tự chọn khu đầu tiên "
+    "hoặc suy sức chứa. Kế toán và Công nhân không có quyền tạo khu/chuồng."
 )
 
 
@@ -284,6 +288,25 @@ TOOL_COMPLETE_DAILY_TASK = _fn_tool(
     required=["barn_name", "task_description"],
 )
 
+TOOL_CREATE_AREA = _fn_tool(
+    name="create_area",
+    description="Tạo khu nuôi mới, chỉ ROLE_FARM_OWNER, luôn cần xác nhận. Hỏi tên nếu thiếu.",
+    properties={"name": {"type": "string", "description": "Tên khu nuôi mới, ví dụ Khu Gà Đẻ."}},
+    required=["name"],
+)
+
+TOOL_CREATE_BARN = _fn_tool(
+    name="create_barn",
+    description="Tạo nhà/chuồng mới, chỉ ROLE_FARM_OWNER, luôn cần xác nhận. Không tự chọn khu hoặc suy sức chứa từ diện tích.",
+    properties={
+        "name": {"type": "string", "description": "Tên nhà/chuồng mới, ví dụ Nhà C1."},
+        "area_name": {"type": "string", "description": "Tên khu nuôi có sẵn."},
+        "capacity": {"type": "integer", "minimum": 1, "maximum": 10000000},
+        "area_m2": {"type": "number", "minimum": 0.01, "maximum": 1000000},
+    },
+    required=["name", "area_name", "capacity"],
+)
+
 ALL_CORE_TOOLS: list[dict[str, Any]] = [
     TOOL_GET_DASHBOARD_SUMMARY,
     TOOL_GET_BARN_STATUS,
@@ -295,6 +318,8 @@ ALL_CORE_TOOLS: list[dict[str, Any]] = [
     TOOL_LOG_FLOCK_LOSS,
     TOOL_LOG_WEIGHT_SAMPLE,
     TOOL_COMPLETE_DAILY_TASK,
+    TOOL_CREATE_AREA,
+    TOOL_CREATE_BARN,
 ]
 
 READ_TOOL_NAMES = frozenset({
@@ -311,6 +336,8 @@ WRITE_TOOL_NAMES = frozenset({
     "log_flock_loss",
     "log_weight_sample",
     "complete_daily_task",
+    "create_area",
+    "create_barn",
 })
 
 
@@ -337,4 +364,6 @@ def get_core_tools_for_role(user_role: str | None) -> list[dict[str, Any]]:
             TOOL_LOG_WEIGHT_SAMPLE,
             TOOL_COMPLETE_DAILY_TASK,
         ])
+    if role == "ROLE_FARM_OWNER":
+        tools.extend([TOOL_CREATE_AREA, TOOL_CREATE_BARN])
     return tools

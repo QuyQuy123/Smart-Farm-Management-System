@@ -487,18 +487,18 @@ public class AiAssistantIntegrationTest {
 
     @Test
     void testAllTenUserScenarios_WithConfirmationAndExecution() throws Exception {
-        // 1. Tạo Chuồng nuôi mới: "Tạo chuồng B1 diện tích 600m2"
+        // 1. Creating a barn requires an explicit parent area and capacity.
         String barnRes = mvc.perform(post(ASSISTANT_API)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(Map.of(
-                        "message", "Tạo chuồng B1 diện tích 600m2",
+                        "message", "Tạo chuồng B1 thuộc Khu Mía Thịt sức chứa 4800 con diện tích 600m2",
                         "autoExecute", false
                 ))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.actionType").value("CREATE_BARN"))
                 .andExpect(jsonPath("$.requiresConfirmation").value(true))
                 .andExpect(jsonPath("$.pendingAction.payload.name").value("Nhà B1"))
-                .andExpect(jsonPath("$.pendingAction.payload.floorArea").value(600.0))
+                .andExpect(jsonPath("$.pendingAction.payload.floorArea").value(600))
                 .andExpect(jsonPath("$.pendingAction.payload.capacity").value(4800))
                 .andReturn().getResponse().getContentAsString();
 

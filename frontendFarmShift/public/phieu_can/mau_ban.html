@@ -224,6 +224,12 @@
         padding: 0;
         margin: 0;
       }
+      th, td {
+        padding: 3px;
+      }
+      .summary-box, .signatures {
+        break-inside: avoid;
+      }
       th {
         background-color: #eee !important;
         -webkit-print-color-adjust: exact;
@@ -302,38 +308,38 @@
       <table>
         <thead>
           <tr>
-            <th style="width: 7%;">Mã cân</th>
-            <th style="width: 13%;">Số con<br><span style="font-size: 11px; font-weight: normal;">(con)</span></th>
-            <th style="width: 13%;">Số lồng<br><span style="font-size: 11px; font-weight: normal;">(lồng)</span></th>
-            <th style="width: 20%;">Cân cả lồng<br><span style="font-size: 11px; font-weight: normal;">(Tổng cân - kg)</span></th>
-            <th style="width: 17%;">Trọng lượng bì<br><span style="font-size: 11px; font-weight: normal;">(Bì - kg)</span></th>
-            <th style="width: 20%;">Cân thực tế<br><span style="font-size: 11px; font-weight: normal;">(Trừ bì - kg)</span></th>
-            <th style="width: 10%;">Ghi chú</th>
+            <th style="width: 22%;">Mã cân / Trọng lượng bì<br><span style="font-size: 11px; font-weight: normal;">(Mã / kg)</span></th>
+            <th style="width: 12%;">Số lồng<br><span style="font-size: 11px; font-weight: normal;">(lồng)</span></th>
+            <th style="width: 18%;">Cân cả lồng<br><span style="font-size: 11px; font-weight: normal;">(Tổng cân - kg)</span></th>
+            <th style="width: 18%;">Cân thực tế<br><span style="font-size: 11px; font-weight: normal;">(Trừ bì - kg)</span></th>
+            <th style="width: 10%;">Số con<br><span style="font-size: 11px; font-weight: normal;">(con)</span></th>
+            <th style="width: 10%;">Trống<br><span style="font-size: 11px; font-weight: normal;">(con)</span></th>
+            <th style="width: 10%;">Mái<br><span style="font-size: 11px; font-weight: normal;">(con)</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>2</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>3</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>4</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>5</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>6</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>7</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>8</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>9</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>11</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>12</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>13</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>14</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>15</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>16</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>17</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>18</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>19</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>20</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>21</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>22</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>1 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>2 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>3 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>4 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>5 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>6 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>7 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>8 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>9 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>10 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>11 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>12 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>13 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>14 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>15 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>16 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>17 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>18 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>19 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>20 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>21 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>22 / ................</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
 

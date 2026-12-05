@@ -9,6 +9,7 @@ import {
   ArrowUpRight, PenLine, ThumbsUp, ThumbsDown
 } from 'lucide-react';
 import * as aiAssistantService from '../../services/aiAssistantService';
+import { stripMessageCodes } from '../../utils/userMessages';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { useViewport } from '../../hooks/useViewport';
 import { createAdaptiveVoiceRecorder, NO_SPEECH_HINT, VAD_CONFIG } from '../../utils/audioRecorder';
@@ -195,7 +196,7 @@ const TECHNICAL_ENUM_PATTERN = /\b(?:INTERNAL_STOCK_VOUCHER|COMPOUND_LOG_FEED|CO
 
 const cleanTextForSpeech = (val) => {
   if (!val) return '';
-  return String(val)
+  return stripMessageCodes(val)
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/\s*[→➔]\s*/g, ' sang ')
@@ -257,7 +258,7 @@ const buildSpokenConfirmationSummary = (replyText, pendingAction) => {
   return `${base}. Bấm Đồng ý lưu để thực hiện.`;
 };
 
-const stripEnumTags = (str) => String(str).replace(/\s*\(`?(?:EXPORT|TRANSFER|IMPORT)`?\)/gi, '');
+const stripEnumTags = (str) => stripMessageCodes(str).replace(/\s*\(`?(?:EXPORT|TRANSFER|IMPORT)`?\)/gi, '');
 
 const renderRichInlineTokens = (str, badgeClassName = styles.inlineCodeBadge) => {
   if (str === null || str === undefined) return null;
@@ -538,6 +539,12 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
   ));
 
   const { isMobile, isTablet, isDesktop } = useViewport();
+
+  const navigateToRoute = useCallback((route) => {
+    if (!route) return;
+    navigate(route);
+    if (isMobile) setIsOpen(false);
+  }, [navigate, isMobile, setIsOpen]);
 
   // Sync Side-Drawer layout offset synchronously before paint (Desktop only)
   useLayoutEffect(() => {
@@ -1249,7 +1256,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
 
       // Điều hướng màn hình nếu AI yêu cầu
       if (response.navigateTo) {
-        navigate(response.navigateTo);
+        navigateToRoute(response.navigateTo);
       }
     } catch (error) {
       if (!mountedRef.current || ownerScopeRef.current !== requestOwnerScope || sessionEpochRef.current !== requestEpoch) {
@@ -1339,7 +1346,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
         window.dispatchEvent(new CustomEvent('farmshift:ai-action', { detail: response }));
       }
       if (response.navigateTo) {
-        navigate(response.navigateTo);
+        navigateToRoute(response.navigateTo);
       }
     } catch (err) {
       if (!mountedRef.current || ownerScopeRef.current !== requestOwnerScope || sessionEpochRef.current !== requestEpoch) {
@@ -1986,7 +1993,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
                             <button
                               type="button"
                               className={styles.actionNavBtn}
-                              onClick={() => navigate(dest.route)}
+                              onClick={() => navigateToRoute(dest.route)}
                               title={`Chuyển tới ${dest.route}`}
                             >
                               <span>{dest.label}</span>
@@ -2044,7 +2051,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
                       type="button"
                       className={styles.botDeepLinkBtn}
                       data-testid="bot-deeplink-btn"
-                      onClick={() => navigate(msg.navigateTo)}
+                      onClick={() => navigateToRoute(msg.navigateTo)}
                     >
                       <span>{getDeepLinkLabel(msg.navigateTo)}</span>
                       <ExternalLink size={12} />
@@ -2241,7 +2248,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
                 ref={inputRef}
                 type="text"
                 className={styles.input}
-                placeholder={isListening ? 'Đang nhận diện giọng nói...' : effectivePlaceholder}
+                placeholder={isListening ? 'Đang nhận diện giọng nói...' : (isMobile ? 'Hỏi hoặc ra lệnh cho trợ lý AI...' : effectivePlaceholder)}
                 value={input}
                 onChange={e => {
                   if (!e.target.value.trim()) isVoiceDraftRef.current = false;

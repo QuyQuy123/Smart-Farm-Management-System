@@ -3,6 +3,7 @@ package com.farmshift.backendFarmShift.service;
 import com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceItemRequest;
 import com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceRequest;
 import com.farmshift.backendFarmShift.dto.request.PurchasePaymentRequest;
+import com.farmshift.backendFarmShift.dto.request.PurchaseStockImportRequest;
 import com.farmshift.backendFarmShift.dto.response.PurchaseInvoiceItemResponse;
 import com.farmshift.backendFarmShift.dto.response.PurchaseInvoiceResponse;
 import com.farmshift.backendFarmShift.entity.*;
@@ -49,6 +50,7 @@ public class PurchaseService {
 
     @Transactional
     public PurchaseInvoiceResponse update(Long id, com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceEditRequest request) {
+        warehouseCategoryRepository.findAllForUpdate();
         var invoice = findForUpdate(id);
         requireNotFlockInvoice(invoice);
         if ("Đã hủy".equals(invoice.getStockStatus()) || "Đã nhập kho".equalsIgnoreCase(invoice.getStockStatus())
@@ -98,6 +100,7 @@ public class PurchaseService {
 
     @Transactional
     public PurchaseInvoiceResponse create(PurchaseInvoiceRequest request) {
+        warehouseCategoryRepository.findAllForUpdate();
         Supplier supplier = resolveSupplier(request);
 
         PurchaseInvoice invoice = new PurchaseInvoice();
@@ -123,7 +126,6 @@ public class PurchaseService {
             ProductCategory category = null;
             if (itemReq.productCategoryId() != null) {
                 category = productCategoryRepository.findById(itemReq.productCategoryId()).orElseThrow(() -> new ResourceNotFoundException("Hàng hóa đã chọn không tồn tại."));
-                if (itemReq.warehouseId() == null && category.getWarehouse() == null) throw new BadRequestException("Hàng hóa đã chọn chưa thuộc kho nào.");
             }
             if (!Double.isFinite(itemReq.qty())) throw new BadRequestException("Số lượng không hợp lệ.");
             long lineAmount = BigDecimal.valueOf(itemReq.qty())
@@ -232,8 +234,67 @@ public class PurchaseService {
         return saved;
     }
 
+    /** Called only while correcting pristine flock imports, under the barn lock. */
+    void requireCorrectableFlockInvoices(Long flockId) {
+        for (PurchaseInvoice invoice : invoiceRepository.findAllForFlockForUpdate(flockId)) {
+            if (invoice.getPaidAmount() > 0 || paymentRepository.existsByInvoice_Id(invoice.getId())
+                    || (!STOCK_TO_BARN.equals(invoice.getStockStatus()) && !"Đã hủy".equals(invoice.getStockStatus()))) {
+                throw new BadRequestException("Hóa đơn con giống đã phát sinh thanh toán hoặc nhập kho. Không thể sửa hoặc xóa đàn; vui lòng thực hiện điều chỉnh chứng từ.", "FLOCK_INVOICE_FINALIZED");
+            }
+        }
+    }
+
+    @Transactional
+    public PurchaseInvoice syncCorrectedFlock(Flock flock, Supplier supplier, String paymentStatus) {
+        requireCorrectableFlockInvoices(flock.getId());
+        List<PurchaseInvoice> invoices = invoiceRepository.findAllForFlockForUpdate(flock.getId());
+        if (supplier == null || flock.getUnitPrice().signum() == 0) {
+            invoiceRepository.deleteAll(invoices);
+            invoiceRepository.flush();
+            return null;
+        }
+        PurchaseInvoice invoice = invoices.stream().filter(p -> !"Đã hủy".equals(p.getStockStatus())).findFirst().orElse(null);
+        if (invoice == null) return createForFlock(flock, supplier, paymentStatus);
+        if (invoices.stream().filter(p -> !"Đã hủy".equals(p.getStockStatus())).count() > 1) {
+            throw new BadRequestException("Đàn có nhiều hóa đơn liên kết. Vui lòng kiểm tra chứng từ trước khi sửa.", "FLOCK_INVOICE_FINALIZED");
+        }
+        long price, total;
+        try {
+            price = flock.getUnitPrice().setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
+            total = Math.multiplyExact(price, (long) flock.getImportQuantity());
+        } catch (ArithmeticException e) { throw new BadRequestException("Giá trị hóa đơn vượt giới hạn cho phép."); }
+        invoice.setSupplier(supplier);
+        invoice.setInvoiceDate(flock.getImportDate());
+        invoice.setImportedDate(flock.getImportDate());
+        invoice.setTotalAmount(total);
+        invoice.getItems().clear();
+        String name = "Con giống " + flock.getName() + " (đàn " + CycleService.flockCode(flock) + ")";
+        invoice.addItem(new PurchaseInvoiceItem(invoice, null, name.length() > 200 ? name.substring(0, 200) : name,
+                (double) flock.getImportQuantity(), "Con", price, 0.0, total));
+        invoice.setNote("Nhập đàn " + flock.getName() + " vào " + flock.getCycle().getBarn().getName() + " · lứa " + flock.getCycle().getCycleNumber());
+        boolean paid = "Thanh toán hoàn tất".equals(paymentStatus);
+        invoice.setPaidAmount(paid ? total : 0L);
+        invoice.setPaymentStatus(paid ? "Thanh toán hoàn tất" : "Trả sau");
+        PurchaseInvoice saved = invoiceRepository.saveAndFlush(invoice);
+        if (paid) recordPayment(saved, total, flock.getImportDate(), "Tiền mặt", "Thanh toán nhập đàn " + flock.getName());
+        return saved;
+    }
+
+    @Transactional
+    public void deleteCorrectableFlockInvoices(Long flockId) {
+        requireCorrectableFlockInvoices(flockId);
+        invoiceRepository.deleteAll(invoiceRepository.findAllForFlockForUpdate(flockId));
+        invoiceRepository.flush();
+    }
+
     @Transactional
     public PurchaseInvoiceResponse importStock(Long id) {
+        return importStock(id, null);
+    }
+
+    @Transactional
+    public PurchaseInvoiceResponse importStock(Long id, PurchaseStockImportRequest request) {
+        warehouseCategoryRepository.findAllForUpdate();
         PurchaseInvoice invoice = findForUpdate(id);
         requireNotFlockInvoice(invoice);
         if ("Đã nhập kho".equalsIgnoreCase(invoice.getStockStatus())) {
@@ -243,6 +304,24 @@ public class PurchaseService {
             throw new BadRequestException("Không thể nhập kho cho hóa đơn đã bị hủy.");
         }
 
+        if (request != null) {
+            var itemsById = new HashMap<Long, PurchaseInvoiceItem>();
+            invoice.getItems().forEach(item -> itemsById.put(item.getId(), item));
+            var seen = new HashSet<Long>();
+            var warehouseIds = request.items().stream().map(row -> row.warehouseId()).filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+            var warehouses = new HashMap<Long, WarehouseCategory>();
+            warehouseCategoryRepository.findAllById(warehouseIds).forEach(warehouse -> warehouses.put(warehouse.getId(), warehouse));
+            for (var row : request.items()) {
+                if (!itemsById.containsKey(row.itemId()) || !seen.add(row.itemId()))
+                    throw new BadRequestException("Dòng hàng không thuộc hóa đơn hoặc bị trùng.");
+                var warehouse = warehouses.get(row.warehouseId());
+                if (row.warehouseId() != null && warehouse == null) throw new BadRequestException("Kho nhận hàng không tồn tại.");
+            }
+            for (var row : request.items()) {
+                itemsById.get(row.itemId()).setWarehouse(warehouses.get(row.warehouseId()));
+            }
+        }
+        requireItemWarehouses(invoice);
         invoice.setStockStatus("Đã nhập kho");
         invoice.setImportedDate(LocalDate.now(java.time.ZoneId.of("Asia/Bangkok")));
         increaseStockForInvoice(invoice);
@@ -308,14 +387,21 @@ public class PurchaseService {
     }
 
     private WarehouseCategory resolveItemWarehouse(ProductCategory product, Long warehouseId) {
-        if (warehouseId == null) return null; // Preserve legacy and OCR invoice behavior.
-        if (product == null) throw new BadRequestException("Vui lòng chọn hàng hóa thuộc kho.");
-        return inventoryRepository.findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(warehouseId, product.getId()).stream().findFirst()
-                .orElseThrow(() -> new BadRequestException("Hàng hóa đã chọn không thuộc kho này."))
-                .getWarehouse();
+        if (warehouseId == null) return null;
+        return warehouseCategoryRepository.findByIdAndDeletedFalse(warehouseId)
+                .orElseThrow(() -> new BadRequestException("Kho nhận hàng không tồn tại."));
+    }
+
+    private void requireItemWarehouses(PurchaseInvoice invoice) {
+        if (invoice.getItems().stream().anyMatch(item -> (item.getWarehouse() == null || item.getWarehouse().isDeleted()))) {
+            var general = warehouseCategoryRepository.findByGeneralWarehouseTrue()
+                    .orElseThrow(() -> new BadRequestException("Vui lòng thiết lập Kho tổng hoặc chọn kho nhận hàng trước khi nhập kho.", "MSG04"));
+            invoice.getItems().stream().filter(item -> (item.getWarehouse() == null || item.getWarehouse().isDeleted())).forEach(item -> item.setWarehouse(general));
+        }
     }
 
     private void increaseStockForInvoice(PurchaseInvoice invoice) {
+        requireItemWarehouses(invoice);
         for (PurchaseInvoiceItem item : invoice.getItems()) {
             String name = Normalizer.normalize(item.getProductName().strip(), Normalizer.Form.NFC);
             String nameKey = name.toLowerCase(Locale.ROOT);
@@ -325,32 +411,7 @@ public class PurchaseService {
                 product = productCategoryRepository.findByNameKey(nameKey).orElse(null);
             }
 
-            WarehouseCategory warehouse = null;
-            if (item.getWarehouse() != null) {
-                warehouse = item.getWarehouse();
-            } else if (product != null && product.getWarehouse() != null) {
-                warehouse = product.getWarehouse();
-            } else {
-                var allWarehouses = warehouseCategoryRepository.findAll();
-                String lowerName = nameKey;
-                boolean isMedicine = lowerName.contains("thuốc") || lowerName.contains("vắc") || lowerName.contains("vac")
-                        || lowerName.contains("kháng sinh") || lowerName.contains("paracetamol") || lowerName.contains("men tiêu hóa")
-                        || lowerName.contains("điện giải") || lowerName.contains("vitamin");
-                boolean isFeed = lowerName.contains("cám") || lowerName.contains("thức ăn") || lowerName.contains("đậm đặc")
-                        || lowerName.contains("hỗn hợp");
-
-                warehouse = allWarehouses.stream()
-                        .filter(w -> (isMedicine && "MEDICINE".equalsIgnoreCase(w.getKind())) || (isFeed && "FEED".equalsIgnoreCase(w.getKind())))
-                        .findFirst()
-                        .or(() -> allWarehouses.stream().findFirst())
-                        .orElseGet(() -> {
-                    WarehouseCategory defaultWh = new WarehouseCategory();
-                    defaultWh.setName("Kho tổng");
-                    defaultWh.setNameKey("kho tổng");
-                    defaultWh.setDescription("Kho lưu trữ chung cho hàng hóa trang trại");
-                    return warehouseCategoryRepository.saveAndFlush(defaultWh);
-                });
-            }
+            WarehouseCategory warehouse = item.getWarehouse();
 
             if (product == null) {
                 product = new ProductCategory();
@@ -387,7 +448,7 @@ public class PurchaseService {
             // Only an unused zero-stock catalog row may become the first receipt lot.
             // Later receipts always insert a row, including receipts at the same price.
             InventoryItem inventoryItem = lots.stream()
-                    .filter(lot -> lot.getPurchaseInvoiceItemId() == null && lot.getStock().signum() == 0)
+                    .filter(lot -> !lot.isDeleted() && lot.getPurchaseInvoiceItemId() == null && lot.getStock().signum() == 0)
                     .findFirst().orElseGet(InventoryItem::new);
             if (inventoryItem.getId() == null && template != null) {
                 inventoryItem.setBrand(template.getBrand());

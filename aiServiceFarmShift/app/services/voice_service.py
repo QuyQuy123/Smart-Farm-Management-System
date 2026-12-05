@@ -33,14 +33,16 @@ openai_chat_breaker = ProviderCircuitBreaker(
     "openai_chat", failure_threshold=3, reset_timeout_sec=30.0
 )
 
+CORE_MENU_PROMPT = (
+    "Mở Bảng tin, Khu nuôi, Việc hôm nay, Ghi nhật ký, Kho hàng hóa, "
+    "Xuất nhập nội bộ, Hóa đơn nhập hàng, Quản lý bán hàng, Tài khoản và Nhân sự, "
+    "Thiết bị IoT, Báo cáo và Thống kê, Thiết lập danh mục, Thiết lập chăn nuôi, Thiết lập chung."
+)
+
 DOMAIN_PROMPT = (
-    "FarmShift, trang trại gà thịt thương phẩm. Khu Mía Thịt, Khu J Thịt, Khu đông tảo, "
-    "Nhà A1, Nhà A2, Nhà B1, Nhà B2, chuồng nuôi, lứa nuôi. "
-    "Ghi nhật ký cho ăn, Cám Higro 01, Cám Higro 02, Cám CP 511, bao cám, cân mẫu, trọng lượng trung bình, "
-    "hao hụt, gà chết, thải loại, xuất bán, thu hoạch. Việc hôm nay, Phân công công việc, "
-    "Xuất nhập nội bộ, Quản lý đơn nhập hàng, Hóa đơn bán hàng, Kho hàng, Công nợ, Nhà cung cấp, "
-    "Báo cáo lãi lỗ, Hiệu suất chăn nuôi, FCR. Dabaco, CP Việt Nam, Cargill, Hanvet, Lasota, Gumboro, "
-    "Newcastle, Men tiêu hóa, Điện giải Gluco-K-C, NH000001, NH000002, XNB000001."
+    CORE_MENU_PROMPT + " "
+    "Trang trại gà FarmShift, Khu Mía Thịt, Khu J Thịt, Nhà A1, Nhà A2, Nhà B1, Nhà B2, "
+    "cám CP, bao cám, cân mẫu, hao hụt, xuất bán gà, công nợ, FCR, Lasota, Gumboro."
 )
 
 GROQ_STT_ENDPOINT = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -282,9 +284,10 @@ class VoiceService:
             )
 
         upload_name = _resolve_upload_filename(filename, mime_type)
-        effective_prompt = (
-            context_prompt.strip() if context_prompt and context_prompt.strip() else DOMAIN_PROMPT
-        )[:650]
+        if context_prompt and context_prompt.strip():
+            effective_prompt = f"{CORE_MENU_PROMPT} {context_prompt.strip()}"[:450]
+        else:
+            effective_prompt = DOMAIN_PROMPT[:450]
 
         try:
             headers = {"Authorization": f"Bearer {api_key}"}

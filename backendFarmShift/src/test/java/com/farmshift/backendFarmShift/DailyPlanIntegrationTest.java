@@ -37,8 +37,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @WithMockUser(username = "owner@farm.test", authorities = "ROLE_FARM_OWNER")
 class DailyPlanIntegrationTest {
-    private static final LocalDate TODAY = LocalDate.now();
+    private static final LocalDate TODAY = LocalDate.now(java.time.ZoneId.of("Asia/Bangkok"));
     private static final LocalDate START = TODAY.minusDays(10);
+    @Autowired com.farmshift.backendFarmShift.service.FlockService flockService;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired InventoryItemRepository inventory;
@@ -109,7 +110,7 @@ class DailyPlanIntegrationTest {
     private long importFlock(String name, String gender, int quantity) throws Exception {
         Map<String, Object> body = new HashMap<>(Map.of("name", name, "programId", programId, "gender", gender, "importDate", START.toString(),
                 "ageAtImport", 1, "quantity", quantity, "avgWeight", 0.04, "unitPrice", 11000));
-        return id(send(post("/api/cycles/" + cycleId + "/flocks"), body));
+        return HistoricalFlockImports.onDate(flockService, START, () -> id(send(post("/api/cycles/" + cycleId + "/flocks"), body)));
     }
 
     private long workerAccount(String email) {
@@ -138,6 +139,36 @@ class DailyPlanIntegrationTest {
     private String feedKey(int meal) { return "FEED:I" + feedItem + ":M" + meal; }
 
     // ---------------------------------------------------------------- tests
+
+    @Test
+    void undoFeedReactivatesTheDeletedOriginalLot() throws Exception {
+        stock(feedItem, "2");
+        confirm(feedKey(1), null, null).andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals(0, stockOf(feedItem).signum());
+        mvc.perform(delete("/api/inventory-items/" + feedItem)).andExpect(status().isOk());
+        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1)))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/inventory-items/" + feedItem)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.stock").value(2));
+    }
+
+    @Test
+    void futureSchedulesAreVisibleButCannotBeConfirmedAndDoNotChangeStock() throws Exception {
+        LocalDate future = TODAY.plusDays(3);
+        BigDecimal before = stockOf(feedItem);
+        mvc.perform(get("/api/daily-plan").param("date", future.toString()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data[0].date").value(future.toString()))
+            .andExpect(jsonPath("$.data[0].tasks[?(@.category == 'FEED')].key").value(hasSize(4)));
+        mvc.perform(get(plan()).param("date", future.toString()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.flocks[0].ageDays").value(14));
+        send(post(plan() + "/tasks"), Map.of("date", future.toString(), "taskKey", feedKey(1)))
+            .andExpect(status().isBadRequest());
+        send(post("/api/cycles/" + cycleId + "/routine-tasks"), Map.of("date", future.toString(), "taskCode", "CLEAN"))
+            .andExpect(status().isBadRequest());
+        org.junit.jupiter.api.Assertions.assertEquals(0, before.compareTo(stockOf(feedItem)));
+    }
 
     @Test
     void multipliesThePerBirdProgramByTheBirdsLeftInTheBarn() throws Exception {
@@ -341,13 +372,14 @@ class DailyPlanIntegrationTest {
             .andExpect(jsonPath("$.data.steps[?(@.category == 'FEED')].inventoryItemName").value("Higro 02 test"))
             .andExpect(jsonPath("$.data.steps[?(@.category == 'FEED')].inventoryUnitName").value("Bao 25kg test"));
         stock(feedItem, "0");
-        mvc.perform(delete("/api/inventory-items/" + feedItem)).andExpect(status().isConflict())
-            .andExpect(jsonPath("$.errorCode").value("INVENTORY_IN_USE"));
+        mvc.perform(delete("/api/inventory-items/" + feedItem)).andExpect(status().isOk());
+        mvc.perform(get("/api/farming-programs/" + programId))
+            .andExpect(jsonPath("$.data.steps[?(@.category == 'FEED')].inventoryItemName").value("Higro 02 test"));
         // A pack size cannot change while the unit still has stock (it would change what the stock means).
         send(put("/api/measurement-units/" + vialUnit), Map.of("code", "LO1000T", "name", "Lọ 1000 liều test", "contentQuantity", 500, "contentUnit", "DOSE"))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("UNIT_CONTENT_IN_USE"));
         mvc.perform(get("/api/inventory-items"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.id == " + feedItem + ")].unitContentQuantity").value(25));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.id == " + feedItem + ")]").isEmpty());
     }
     @Test
     void unlinkedFeedUsesAreaWarehouseAndConverts57KgTo228Bags() throws Exception {

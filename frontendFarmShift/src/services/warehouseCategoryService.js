@@ -16,8 +16,14 @@ export const updateWarehouseCategory = async (id, data) => {
   notifyChange();
   return response.data.data;
 };
-export const deleteWarehouseCategory = async id => {
-  const response = await api.delete(`/warehouse-categories/${id}`);
+export const deleteWarehouseCategory = async (id, replacementWarehouseId) => {
+  const response = await api.delete(`/warehouse-categories/${id}`, replacementWarehouseId ? { params: { replacementWarehouseId } } : undefined);
   notifyChange();
   return response;
+};
+
+export const updateWarehouseOrder = async warehouseIds => {
+  const response = await api.put('/warehouse-categories/order', { warehouseIds });
+  notifyChange();
+  return response.data.data;
 };

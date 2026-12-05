@@ -9,19 +9,19 @@ import lombok.Data;
 @Data
 public class ResetPasswordRequest {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be a valid email address")
-    @Size(max = 255, message = "Email must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập email.")
+    @Email(message = "Địa chỉ email không hợp lệ.")
+    @Size(max = 255, message = "Email không được vượt quá 255 ký tự.")
     private String email;
 
     /** 6-digit OTP delivered to the user's inbox. */
-    @NotBlank(message = "OTP code is required")
-    @Pattern(regexp = "^\\d{6}$", message = "OTP must be exactly 6 digits")
+    @NotBlank(message = "Vui lòng nhập mã xác thực.")
+    @Pattern(regexp = "^\\d{6}$", message = "Mã xác thực phải có đúng 6 chữ số.")
     private String otp;
 
     /** New plain-text password — will be BCrypt-hashed before persistence. */
-    @NotBlank(message = "New password is required")
-    @Size(min = 8, max = 50, message = "Password must be between 8 and 50 characters")
-    @Pattern(regexp = "^\\S+$", message = "Password must not contain whitespace")
+    @NotBlank(message = "Vui lòng nhập mật khẩu mới.")
+    @Size(min = 8, max = 50, message = "Mật khẩu phải có từ 8 đến 50 ký tự.")
+    @Pattern(regexp = "^\\S+$", message = "Mật khẩu không được chứa khoảng trắng.")
     private String newPassword;
 }

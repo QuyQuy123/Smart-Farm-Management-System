@@ -354,11 +354,11 @@ export const UserProfileModal = ({ isOpen, onClose }) => {
               if (res.success && res.data?.url) {
                 setAvatarUrl(res.data.url);
               } else {
-                setProfileMessage({ type: 'error', text: 'Failed to upload avatar URL.' });
+                setProfileMessage({ type: 'error', text: 'Không nhận được đường dẫn ảnh đại diện. Vui lòng thử lại.' });
               }
             } catch (err) {
               console.error('Failed to upload avatar:', err);
-              setProfileMessage({ type: 'error', text: 'Failed to upload avatar to server.' });
+              setProfileMessage({ type: 'error', text: 'Không thể tải ảnh đại diện lên máy chủ. Vui lòng thử lại.' });
             } finally {
               setSelectedImageToCrop(null);
             }

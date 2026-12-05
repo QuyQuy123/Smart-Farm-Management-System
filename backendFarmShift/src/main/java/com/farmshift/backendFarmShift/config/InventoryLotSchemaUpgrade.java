@@ -20,5 +20,6 @@ public class InventoryLotSchemaUpgrade implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         jdbc.execute("ALTER TABLE inventory_items DROP CONSTRAINT IF EXISTS uq_inventory_warehouse_product");
+        jdbc.execute("ALTER TABLE inventory_items ADD COLUMN IF NOT EXISTS deleted boolean NOT NULL DEFAULT FALSE");
     }
 }

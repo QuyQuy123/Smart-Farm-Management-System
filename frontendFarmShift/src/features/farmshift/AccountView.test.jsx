@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
@@ -25,6 +25,78 @@ describe('AccountView email validation and bidirectional profile/staff sync', ()
   afterEach(() => {
     sessionStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  const openEmployeeEditor = async (overrides = {}) => {
+    const employee = {
+      id: 7, fullName: 'Lê Minh Tuấn', email: 'tuan@smartfarm.com', phone: '0966333447',
+      roleName: 'ROLE_FARM_WORKER', isActive: true, ...overrides,
+    };
+    vi.spyOn(userService, 'getProfile').mockResolvedValue({
+      fullName: 'Admin', email: 'admin@farmshift.local', role: 'ROLE_FARM_OWNER',
+    });
+    vi.spyOn(employeeService, 'getEmployees').mockResolvedValue([employee]);
+    vi.spyOn(employeeService, 'getEmployeeSummary').mockResolvedValue({ total: 1, active: 1 });
+    render(<MemoryRouter><AuthProvider><NotificationProvider><AccountView /></NotificationProvider></AuthProvider></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: `Chỉnh sửa ${employee.fullName}` }));
+    const form = screen.getByText('Chỉnh sửa & Phân quyền nhân viên').closest('.farmshift-modal').querySelector('form');
+    return { employee, form, editor: within(form) };
+  };
+
+  it('validates employee fields while typing, clears repaired errors and only saves valid values', async () => {
+    let completeSave;
+    const update = vi.spyOn(employeeService, 'updateEmployee').mockImplementation(() => new Promise(resolve => { completeSave = resolve; }));
+    const { employee, editor } = await openEmployeeEditor();
+    expect(editor.queryByRole('alert')).not.toBeInTheDocument();
+
+    for (const [label, invalid, valid, message] of [
+      ['Họ và tên *', 'A', employee.fullName, 'ít nhất 2 ký tự'],
+      ['Họ và tên *', 'A'.repeat(101), employee.fullName, '100 ký tự'],
+      ['Email tài khoản *', 'sai-email', employee.email, 'không đúng định dạng'],
+      ['Email tài khoản *', `${'a'.repeat(250)}@test.com`, employee.email, '255 ký tự'],
+      ['Số điện thoại', '098abc', employee.phone, 'chỉ được chứa các chữ số'],
+      ['Số điện thoại', '098', employee.phone, '10 hoặc 11 chữ số'],
+      ['Số điện thoại', '1234567890', employee.phone, 'bắt đầu bằng số 0'],
+    ]) {
+      const input = editor.getByLabelText(label);
+      fireEvent.change(input, { target: { value: invalid } });
+      expect(editor.getByRole('alert')).toHaveTextContent(message);
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+      expect(input).toHaveClass('is-invalid');
+      fireEvent.click(editor.getByRole('button', { name: 'Lưu thay đổi' }));
+      expect(update).not.toHaveBeenCalled();
+      expect(input).toHaveFocus();
+      fireEvent.change(input, { target: { value: valid } });
+      expect(editor.queryByRole('alert')).not.toBeInTheDocument();
+      expect(input).toHaveClass('is-valid');
+    }
+    expect(editor.getByText('10/11 số')).toBeInTheDocument();
+    fireEvent.change(editor.getByLabelText('Số điện thoại'), { target: { value: '' } });
+    expect(editor.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(editor.getByRole('button', { name: 'Lưu thay đổi' }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith(7, expect.objectContaining({
+      fullName: employee.fullName, email: employee.email, phone: null,
+    })));
+    expect(editor.getByLabelText('Họ và tên *')).toBeDisabled();
+    expect(editor.getByLabelText('Email tài khoản *')).toBeDisabled();
+    expect(editor.getByLabelText('Số điện thoại')).toBeDisabled();
+    await act(async () => completeSave(employee));
+  });
+
+  it('validates untouched employee fields on blur/submit and resets errors when the editor reopens', async () => {
+    const update = vi.spyOn(employeeService, 'updateEmployee').mockResolvedValue({});
+    const { employee, form, editor } = await openEmployeeEditor({ email: '', phone: '123' });
+    expect(editor.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.blur(editor.getByLabelText('Số điện thoại'));
+    expect(editor.getByRole('alert')).toHaveTextContent('10 hoặc 11 chữ số');
+    fireEvent.submit(form);
+    expect(editor.getAllByRole('alert')).toHaveLength(2);
+    expect(editor.getByLabelText('Email tài khoản *')).toHaveFocus();
+    expect(update).not.toHaveBeenCalled();
+    fireEvent.click(editor.getByRole('button', { name: 'Hủy bỏ' }));
+    fireEvent.click(screen.getByRole('button', { name: `Chỉnh sửa ${employee.fullName}` }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Email tài khoản *')).toHaveAttribute('aria-invalid', 'false');
   });
 
   it('validateProfileField("email", ...) rejects malformed emails and accepts valid ones', () => {
@@ -94,5 +166,39 @@ describe('AccountView email validation and bidirectional profile/staff sync', ()
     await waitFor(() => {
       expect(getEmployeesSpy.mock.calls.length).toBeGreaterThan(initialCalls);
     });
+  });
+
+  it('renders mobile employee cards instead of clipped horizontal table on narrow viewports', async () => {
+    const origWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 });
+    try {
+      vi.spyOn(userService, 'getProfile').mockResolvedValue({
+        fullName: 'Admin', email: 'admin@farmshift.local', role: 'ROLE_FARM_OWNER',
+      });
+      vi.spyOn(employeeService, 'getEmployees').mockResolvedValue([
+        { id: 1, fullName: 'Admin', email: 'hiepgacute1989@gmail.com', phone: '0989149421', roleName: 'ROLE_FARM_OWNER', isActive: true },
+        { id: 7, fullName: 'Lê Minh Tuấn', email: 'tuan@smartfarm.com', phone: '0966333447', roleName: 'ROLE_FARM_WORKER', barnAssigned: 'Nhà B1', isActive: true },
+      ]);
+
+      render(
+        <MemoryRouter>
+          <AuthProvider>
+            <NotificationProvider>
+              <AccountView />
+            </NotificationProvider>
+          </AuthProvider>
+        </MemoryRouter>
+      );
+
+      const cards = await screen.findAllByTestId('responsive-mobile-card');
+      expect(cards).toHaveLength(2);
+      expect(screen.queryByTestId('responsive-table')).not.toBeInTheDocument();
+      expect(screen.getByText('Lê Minh Tuấn')).toBeInTheDocument();
+      expect(screen.getByText('tuan@smartfarm.com')).toBeInTheDocument();
+      expect(screen.getByText('0966333447')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: /Chỉnh sửa/i })).toHaveLength(2);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: origWidth });
+    }
   });
 });

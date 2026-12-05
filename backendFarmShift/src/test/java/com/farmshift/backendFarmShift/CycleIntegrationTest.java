@@ -30,8 +30,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @WithMockUser(username = "owner@farm.test", authorities = "ROLE_FARM_OWNER")
 class CycleIntegrationTest {
-    private static final LocalDate TODAY = LocalDate.now();
+    private static final LocalDate TODAY = LocalDate.now(java.time.ZoneId.of("Asia/Bangkok"));
     private static final LocalDate START = TODAY.minusDays(10);
+    @Autowired com.farmshift.backendFarmShift.service.FlockService flockService;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired com.farmshift.backendFarmShift.repository.AccountRepository accounts;
@@ -62,6 +63,11 @@ class CycleIntegrationTest {
     // ---------------------------------------------------------------- helpers
 
     private ResultActions post(String url, Object body) throws Exception {
+        if (url.endsWith("/flocks") && body instanceof Map<?, ?> values && values.get("importDate") instanceof String importDate) {
+            return HistoricalFlockImports.onDate(flockService, LocalDate.parse(importDate), () ->
+                    mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(url)
+                            .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(body))));
+        }
         return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(url)
                 .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(body)));
     }
@@ -117,6 +123,33 @@ class CycleIntegrationTest {
     // ---------------------------------------------------------------- tests
 
     @Test
+    void expiredImportWindowRejectsBackdatingWithoutAddingBirds() throws Exception {
+        long cycle = startCycle(barnId, START);
+        importFlock(cycle, "Đàn đầu", "MALE", START, 100);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/cycles/" + cycle + "/flocks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(flock("Nhập lùi ngày", "FEMALE", START, 100))))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errorCode").value("FLOCK_IMPORT_CLOSED"));
+        org.junit.jupiter.api.Assertions.assertEquals(100, detail(cycle).path("metrics").path("totalIn").asInt());
+        org.junit.jupiter.api.Assertions.assertEquals(1, detail(cycle).path("flocks").size());
+    }
+
+    @Test
+    void thirdDayAfterFirstImportRemainsOpenButFourthDayCloses() throws Exception {
+        long cycle = startCycle(barnId, START);
+        importFlock(cycle, "Đàn đầu", "MALE", TODAY.minusDays(3), 100);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/cycles/" + cycle + "/flocks")
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(flock("Ngày cuối", "FEMALE", TODAY, 100))))
+            .andExpect(status().isCreated());
+        long other = startCycle(barn("Chuồng hết hạn", 1000), START);
+        importFlock(other, "Đàn đầu", "MALE", TODAY.minusDays(4), 100);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/cycles/" + other + "/flocks")
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(flock("Ngày thứ tư", "FEMALE", TODAY.minusDays(4), 100))))
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("FLOCK_IMPORT_CLOSED"));
+    }
+
+    @Test
     void declaresCycleAndImportsMaleFemaleFlocksWithinThreeDays() throws Exception {
         long cycle = startCycle(barnId, START);
         mvc.perform(get("/api/barns/" + barnId)).andExpect(jsonPath("$.data.status").value("ACTIVE"))
@@ -131,7 +164,7 @@ class CycleIntegrationTest {
         post("/api/cycles/" + cycle + "/flocks", flock("MÍA XÔ", "MIXED", START.minusDays(1), 100))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("CYCLE_DATE_OUT_OF_RANGE"));
         post("/api/cycles/" + cycle + "/flocks", flock("MÍA XÔ", "MIXED", START.plusDays(2), 20001))
-            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("FLOCK_OVER_CAPACITY"));
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("FLOCK_GENDER_FULL"));
         Map<String, Object> noGender = flock("MÍA XÔ", "MIXED", START, 10);
         noGender.remove("gender");
         post("/api/cycles/" + cycle + "/flocks", noGender).andExpect(status().isBadRequest());
@@ -415,7 +448,7 @@ class CycleIntegrationTest {
     @Test
     void ownerAssignsOrChangesTheProgramOfARunningFlock() throws Exception {
         long cycle = startCycle(barnId, START);
-        long flockId = importFlock(cycle, "Gà Mía", "MIXED", START, 100);
+        long flockId = importFlock(cycle, "Gà Mía trống", "MALE", START, 100);
         long shortProgram = id(post("/api/farming-programs", Map.of("name", "Úm 7 ngày", "breed", "Gà Mía", "durationDays", 7,
                 "steps", List.of(Map.of("category", "FEED", "name", "Higro 01", "dayFrom", 1, "dayTo", 7, "quantity", 20, "mealsPerDay", 5)))));
         long longProgram = id(post("/api/farming-programs", Map.of("name", "Gà ta thả vườn", "breed", "Gà ta", "durationDays", 105,

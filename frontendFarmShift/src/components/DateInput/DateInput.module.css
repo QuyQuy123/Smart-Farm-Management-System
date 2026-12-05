@@ -1,0 +1,17 @@
+.wrapper { position: relative; width: 100%; }
+.wrapper .textInput { padding-right: 48px; font-variant-numeric: tabular-nums; }
+.calendar {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted, #41454d);
+  border-radius: var(--rounded-sm, 6px);
+}
+.calendar:focus-within { outline: 2px solid var(--color-info-border, #019788); outline-offset: -3px; }
+.nativePicker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.nativePicker::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.nativePicker:disabled { cursor: not-allowed; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

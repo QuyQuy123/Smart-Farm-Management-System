@@ -114,7 +114,7 @@ public class CycleDiseaseService {
 
     @Transactional
     public CycleDiseaseResponse createDisease(Long cycleId, CycleDiseaseRequest request, String user, boolean canSeeFinance) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.startDate(), "Ngày phát hiện bệnh");
 
         Flock flock = null;
@@ -140,7 +140,7 @@ public class CycleDiseaseService {
 
     @Transactional
     public CycleDiseaseResponse updateDisease(Long cycleId, Long diseaseId, CycleDiseaseUpdateRequest request, boolean canSeeFinance) {
-        cycleService.requireActive(cycleId);
+        cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đợt bệnh."));
 
@@ -187,7 +187,7 @@ public class CycleDiseaseService {
 
     @Transactional
     public void deleteDisease(Long cycleId, Long diseaseId) {
-        cycleService.requireActive(cycleId);
+        cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đợt bệnh."));
         if (treatmentRepository.existsByDiseaseId(diseaseId)) {
@@ -200,7 +200,7 @@ public class CycleDiseaseService {
     @Transactional
     public CycleDiseaseResponse addTreatment(Long cycleId, Long diseaseId, DiseaseTreatmentRequest request,
                                              String user, boolean canSeeFinance) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đợt bệnh."));
         if (disease.getStatus() == DiseaseStatus.RECOVERED) {
@@ -333,7 +333,7 @@ public class CycleDiseaseService {
     @Transactional
     public CycleDiseaseResponse updateTreatmentCost(Long cycleId, Long diseaseId, Long treatmentId,
                                                     DiseaseTreatmentCostRequest request, String user) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
+        FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đợt bệnh."));
         DiseaseTreatmentLog log = treatmentRepository.findByIdAndDiseaseIdForUpdate(treatmentId, diseaseId)
@@ -396,7 +396,7 @@ public class CycleDiseaseService {
     @Transactional
     public CycleDiseaseResponse deleteTreatment(Long cycleId, Long diseaseId, Long treatmentId,
                                                 String user, boolean isOwner, boolean canSeeFinance) {
-        cycleService.requireActive(cycleId);
+        cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đợt bệnh."));
         DiseaseTreatmentLog log = treatmentRepository.findByIdAndDiseaseIdForUpdate(treatmentId, diseaseId)

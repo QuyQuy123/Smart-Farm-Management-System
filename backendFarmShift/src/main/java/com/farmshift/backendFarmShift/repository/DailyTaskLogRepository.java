@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DailyTaskLogRepository extends JpaRepository<DailyTaskLog, Long> {
+    boolean existsByCycleId(Long cycleId);
+
     @EntityGraph(attributePaths = {"cycle", "cycle.barn", "cycle.barn.area", "expense"})
     List<DailyTaskLog> findTop500ByOrderByDoneAtDescIdDesc();
 

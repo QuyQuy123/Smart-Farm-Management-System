@@ -1,3 +1,4 @@
+import { toUserMessage } from '../../utils/userMessages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Package, X } from 'lucide-react';
 import { listBrands } from '../../services/brandService';
@@ -84,7 +85,7 @@ export const InventoryItemDialog = ({ mode, item, warehouse, canSeeFinance = tru
         if (mode === 'edit') await updateInventoryItem(item.id, payload); else await createInventoryItem(payload);
       }
       onSaved(deleting ? 'Đã xóa hàng hóa.' : 'Đã lưu hàng hóa thành công.');
-    } catch (error) { setError(error.response?.data?.message || error.message || 'Không lưu được hàng hóa. Vui lòng thử lại.'); setSaving(false); }
+    } catch (error) { setError(toUserMessage(error.response?.data?.message || error.message, 'Không lưu được hàng hóa. Vui lòng thử lại.')); setSaving(false); }
   };
   const selectFile = event => {
     const selected = event.target.files?.[0]; event.target.value = '';

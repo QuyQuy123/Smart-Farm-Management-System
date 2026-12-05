@@ -11,11 +11,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ChangePasswordRequest {
     
-    @NotBlank(message = "Current password is required")
+    @NotBlank(message = "Vui lòng nhập mật khẩu hiện tại.")
     private String currentPassword;
     
-    @NotBlank(message = "New password is required")
-    @Size(min = 8, max = 50, message = "New password must be between 8 and 50 characters")
-    @jakarta.validation.constraints.Pattern(regexp = "^\\S+$", message = "New password must not contain whitespace")
+    @NotBlank(message = "Vui lòng nhập mật khẩu mới.")
+    @Size(min = 8, max = 50, message = "Mật khẩu mới phải có từ 8 đến 50 ký tự.")
+    @jakarta.validation.constraints.Pattern(regexp = "^\\S+$", message = "Mật khẩu mới không được chứa khoảng trắng.")
     private String newPassword;
 }

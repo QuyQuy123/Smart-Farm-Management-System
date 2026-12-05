@@ -107,7 +107,8 @@ class WeightSlipOcrTests(unittest.IsolatedAsyncioTestCase):
         ):
             factory.return_value.__aenter__.return_value = client
             result = await extract_weight_slip(self.image(), "image/png")
-            self.assertEqual(4, len(result["warnings"]))
+            self.assertIn('totalWeight', result['reviewFields'])
+            self.assertIn('netWeight', result['weighings'][0]['reviewFields'])
             self.assertTrue(any("Lượt cân 1" in w for w in result["warnings"]))
             self.assertEqual(250, result["totalWeight"])
 
@@ -129,7 +130,12 @@ class WeightSlipOcrTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(result["quantity"])
             content = client.post.call_args.kwargs["json"]["messages"][0]["content"]
             image_parts = [part for part in content if part["type"] == "image_url"]
-            self.assertEqual(2, len(image_parts))
+            # Each of the two pages has its own full page, header, two table tiles and summary.
+            self.assertEqual(10, len(image_parts))
+            view_labels = [p["text"] for p in content if p["type"] == "text"]
+            for page in (1, 2):
+                self.assertTrue(any(f"Page {page} TABLE_TOP_ZOOM" in label for label in view_labels))
+                self.assertTrue(any(f"Page {page} BOTTOM_SUMMARY_ZOOM" in label for label in view_labels))
             self.assertTrue(
                 all(p["image_url"]["url"].startswith("data:image/jpeg;base64,") for p in image_parts)
             )

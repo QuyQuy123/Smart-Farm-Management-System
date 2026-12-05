@@ -57,6 +57,7 @@ public class ProductCategoryService {
     }
 
     private ProductCategoryResponse save(ProductCategory category, ProductCategoryRequest request) {
+        warehouseRepository.findAllForUpdate();
         if (category.getId() != null && category.getWarehouse() != null && !category.getWarehouse().getId().equals(request.warehouseId()) && inventory.existsByProduct_Id(category.getId())) {
             throw new ConflictException("Không thể chuyển tên hàng hóa đã có hàng trong kho sang kho khác.", "PRODUCT_IN_USE", "warehouseId");
         }
@@ -71,7 +72,7 @@ public class ProductCategoryService {
         category.setSpecification(request.specification() == null ? "" : request.specification().strip());
         category.setBrand(request.brand() == null ? "" : request.brand().strip());
         category.setProductType(request.productType() == null ? "" : request.productType().strip());
-        category.setWarehouse(warehouseRepository.findById(request.warehouseId())
+        category.setWarehouse(warehouseRepository.findByIdAndDeletedFalse(request.warehouseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Kho đã chọn không tồn tại. Vui lòng chọn lại.")));
         try {
             ProductCategoryResponse saved = response(repository.saveAndFlush(category));

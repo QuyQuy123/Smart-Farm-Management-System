@@ -14,6 +14,15 @@
 .cardHeader h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: #182b31; }
 .cardHeader h3 svg { color: #008577; }
 .cardActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cardActions .importButton:disabled {
+  background: var(--color-surface-strong);
+  border-color: var(--color-hairline);
+  color: var(--color-muted);
+  opacity: 1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.importNotice { margin: 12px 18px; color: var(--color-muted); font-size: 13px; line-height: 1.5; }
 .empty { margin: 0; padding: 28px 18px; text-align: center; color: #9aa7ae; font-size: 14.5px; }
 .muted { color: #71818a; }
 

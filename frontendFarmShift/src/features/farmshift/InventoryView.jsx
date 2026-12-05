@@ -8,8 +8,9 @@ import { listWarehouseCategories, WAREHOUSE_CATEGORIES_CHANGED } from '../../ser
 import { sortWarehouseCategories } from '../../utils/warehouseCategoryOrder';
 import { listInventoryItems } from '../../services/inventoryItemService';
 import { INVENTORY_CHANGED } from '../../utils/inventoryEvents';
-import { formatPackagedStock, groupInventoryItems, inventoryStockKg, splitPackagedStock } from '../../utils/inventoryGroups';
+import { formatPackagedStock, groupInventoryItems, inventoryReceiptRows, inventoryStockKg, splitPackagedStock } from '../../utils/inventoryGroups';
 import { InventoryItemDialog } from './InventoryItemDialog';
+import { WarehouseTabOrderEditor } from './WarehouseTabOrderEditor';
 import { filterWarehouses, warehouseAreas } from './farmAreaOptions';
 import { AreaWarehouseFilter } from './AreaWarehouseFilter';
 import { dataCache, getPersistedTab, setPersistedTab } from '../../services/dataCache';
@@ -47,6 +48,7 @@ export const InventoryView = () => {
   const [items, setItems] = useState([]), [loadingItems, setLoadingItems] = useState(false), [itemError, setItemError] = useState('');
   const [itemsRevision, setItemsRevision] = useState(0);
   const [expanded, setExpanded] = useState(new Set());
+  const [ordering, setOrdering] = useState(false);
   const [search, setSearch] = useState(''), [modal, setModal] = useState(null);
   // Lọc kho theo khu / loại kho; nếu phạm vi chỉ có 1 khu thì tự động chọn sẵn khu đó.
   const [areaFilter, setAreaFilter] = useState(() => {
@@ -192,8 +194,8 @@ export const InventoryView = () => {
   const stockQuantity = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(value);
   const receiptDate = lot => {
     const value = lot.receipt?.importedDate;
-    if (!value) return '—';
-    const [year, month, day] = value.split('-');
+    if (!value) return 'Chưa có ngày nhập';
+    const [year, month, day] = value.slice(0, 10).split('-');
     return `${day}/${month}/${year}`;
   };
 
@@ -211,7 +213,11 @@ export const InventoryView = () => {
     {!loadingCategories && !categoryError && !categories.length && <div className="farmshift-card" style={{ padding: '24px', marginBottom: '20px' }}>{canEdit ? <>Chưa có danh mục kho. <Link to="/catalog-settings">Thêm danh mục kho trong Thiết lập danh mục</Link> để bắt đầu.</> : 'Chưa có kho hàng hóa nào thuộc phạm vi chuồng/khu bạn phụ trách.'}</div>}
     {categories.length > 0 && <div className="farmshift-card" style={{ marginBottom: '12px', padding: 0 }}>
       <AreaWarehouseFilter warehouses={categories} value={areaFilter} onChange={changeAreaFilter} /></div>}
-    <div className="farmshift-tabs" style={{ overflowX: 'auto' }}>{shownCategories.map(category => <button type="button" key={category.id} className={`farmshift-tab-btn ${category.id === selectedCategory ? 'active' : ''}`} onClick={() => { setSelectedCategory(category.id); setSearch(''); }}>{category.name}</button>)}</div>
+    <div className={styles.warehouseTabsRow}>
+      <div className={`farmshift-tabs ${styles.warehouseTabs}`}>{shownCategories.map(category => <button type="button" key={category.id} className={`farmshift-tab-btn ${category.id === selectedCategory ? 'active' : ''}`} onClick={() => { setSelectedCategory(category.id); setSearch(''); }}>{category.name}</button>)}</div>
+      {canEdit && categories.length > 1 && <button type="button" className={styles.iconButton} title="Sắp xếp kho" aria-label="Sắp xếp kho" disabled={loadingCategories || !!categoryError} onClick={() => setOrdering(true)}><Pencil size={16} /></button>}
+    </div>
+    {ordering && <WarehouseTabOrderEditor categories={categories} onClose={() => setOrdering(false)} onSaved={rows => { setOrdering(false); setCategories(sortWarehouseCategories(rows)); showToast('Đã lưu thứ tự kho.', 'success'); }} />}
     <div className={`farmshift-card ${styles.card}`}>
       <div className={styles.searchRow}><div className={styles.search}><Search size={17} /><input aria-label="Tìm hàng hóa" placeholder="Tìm theo tên hàng hóa, nhãn hiệu..." value={search} onChange={event => setSearch(event.target.value)} /></div>{!loadingItems && !itemError && <span className={styles.total}>{filtered.length} hàng hóa</span>}</div>
       {itemError ? <div role="alert" className={styles.empty}><p>{itemError}</p><button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setItemsRevision(value => value + 1)}>Tải lại hàng hóa</button></div> : isMobile ? (
@@ -251,9 +257,9 @@ export const InventoryView = () => {
                   </div>
                   {isOpen && (
                     <section id={`inventory-history-${item.id}`} className={styles.invMobileLots} aria-label={`Lịch sử nhập ${item.name}`}>
-                      <div className={styles.invMobileLotsHead}>Các đợt nhập ({item.lots.length})</div>
-                      {item.lots.map((lot, lotIndex) => (
-                        <div key={lot.id} className={styles.invMobileLotRow}>
+                      <div className={styles.invMobileLotsHead}>Các đợt nhập ({inventoryReceiptRows(item).length})</div>
+                      {inventoryReceiptRows(item).map((lot, lotIndex) => (
+                        <div key={lot.historyKey} className={styles.invMobileLotRow}>
                           <div>
                             <strong>{receiptDate(lot)}</strong>
                             <div>{lot.receipt ? `${quantity(lot.receipt.quantity)} ${lot.receipt.unit || lot.unitName || ''}` : '—'}{canSeeFinance ? ` · ${money(lot.receipt?.price ?? lot.price)}` : ''}</div>
@@ -272,7 +278,7 @@ export const InventoryView = () => {
                       onClick={() => toggleHistory(item.key)}
                     >
                       {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                      <span>{isOpen ? 'Thu gọn đợt nhập' : `Xem ${item.lots.length} đợt nhập`}</span>
+                      <span>{isOpen ? 'Thu gọn đợt nhập' : `Xem ${inventoryReceiptRows(item).length} đợt nhập`}</span>
                     </button>
                     {item.lots.length === 1 && actions(item.lots[0])}
                   </div>
@@ -287,7 +293,7 @@ export const InventoryView = () => {
         <tr>
           {!isTablet && <td><div className={styles.inventoryImage}>{item.imageUrl ? <img src={item.imageUrl} alt={item.name} width={56} height={56} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" /> : <Package size={25} color="#008577" />}</div></td>}
           <td><div className={styles.inventoryGroupName}><button type="button" className={styles.iconButton} aria-label={`${expanded.has(item.key) ? 'Thu gọn' : 'Mở'} lịch sử ${item.name}`} aria-expanded={expanded.has(item.key)} aria-controls={`inventory-history-${item.id}`} onClick={() => toggleHistory(item.key)}>{expanded.has(item.key) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}</button><strong>{item.name}</strong></div></td>
-          {canSeeFinance && <td title="Trung bình cộng đơn giá các lần nhập">{money(item.price)}</td>}
+          {canSeeFinance && <td title="Giá bình quân theo số lượng còn tồn">{money(item.price)}</td>}
           <td>{(() => {
             const breakdown = splitPackagedStock(item);
             if (!breakdown?.hasRemainder) return <span className={styles.count}>{stockQuantity(item.stock)}</span>;
@@ -308,9 +314,9 @@ export const InventoryView = () => {
         {expanded.has(item.key) && <tr className={styles.inventoryHistoryRow}><td colSpan={tableColSpan}>
           <section id={`inventory-history-${item.id}`} className={styles.inventoryHistory} aria-label={`Lịch sử nhập ${item.name}`}>
             <h3>Lịch sử nhập — {item.name}</h3>
-            <p>{canSeeFinance ? 'Giá trung bình = tổng đơn giá các lần nhập / số lần nhập. Tồn kho là tổng số lượng còn lại.' : 'Tồn kho là tổng số lượng còn lại của các đợt nhập trong kho.'}</p>
+            <p>{canSeeFinance ? 'Giá trung bình = tổng giá trị hàng còn tồn / tổng số lượng còn tồn. Lô đã hết tồn không tính vào giá trung bình; khi hết hàng, giá trung bình bằng 0.' : 'Tồn kho là tổng số lượng còn lại của các đợt nhập trong kho.'}</p>
             <table className="farmshift-table"><thead><tr><th>Ngày nhập</th><th>Số lượng nhập</th>{canSeeFinance && <th>Đơn giá nhập</th>}<th>Thao tác</th></tr></thead>
-              <tbody>{item.lots.map((lot, lotIndex) => <tr key={lot.id}>
+              <tbody>{inventoryReceiptRows(item).map((lot, lotIndex) => <tr key={lot.historyKey}>
                 <td>{receiptDate(lot)}</td>
                 <td>{lot.receipt ? `${quantity(lot.receipt.quantity)} ${lot.receipt.unit || lot.unitName || ''}` : '—'}</td>
                 {canSeeFinance && <td>{money(lot.receipt?.price ?? lot.price)}</td>}

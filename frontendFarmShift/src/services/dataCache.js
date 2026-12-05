@@ -97,6 +97,16 @@ export const INVALIDATION_MATRIX = {
     '/inventory',
     '/internal-stock',
     '/purchases',
+    '/farm-areas',
+    '/areas',
+    '/work-assignments',
+    '/daily-plan',
+    '/daily-plans',
+    '/cycles',
+    '/journal',
+    '/today-tasks',
+    '/reports',
+    '/dashboard',
     '/ai/suggestions'
   ],
   '/warehouses': [
@@ -212,6 +222,9 @@ export const INVALIDATION_MATRIX = {
   ],
   '/flocks': [
     '/flocks',
+    '/purchases',
+    '/debts',
+    '/suppliers',
     '/cycles',
     '/barns',
     '/journal',

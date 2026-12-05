@@ -37,6 +37,7 @@ public class InternalStockService {
     private final FarmingCycleRepository cycleRepository;
     private final CycleExpenseRepository cycleExpenseRepository;
     private final InternalStockCodeGenerator codeGenerator;
+    private final InventoryItemService inventoryItemService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -155,6 +156,7 @@ public class InternalStockService {
 
     @Transactional
     public InternalStockVoucherResponse create(InternalStockVoucherRequest request, String createdBy, boolean canSeeFinance) {
+        warehouseRepository.findAllForUpdate();
         InternalStockCategory category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Danh mục phiếu không tồn tại."));
 
@@ -187,7 +189,7 @@ public class InternalStockService {
         if (request.sourceWarehouseId() == null) {
             throw new BadRequestException("Kho xuất không được để trống đối với phiếu xuất kho hoặc chuyển kho.");
         }
-        sourceWarehouse = warehouseRepository.findById(request.sourceWarehouseId())
+        sourceWarehouse = warehouseRepository.findByIdAndDeletedFalse(request.sourceWarehouseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Kho xuất không tồn tại."));
         voucher.setSourceWarehouse(sourceWarehouse);
 
@@ -195,7 +197,7 @@ public class InternalStockService {
             if (request.targetWarehouseId() == null) {
                 throw new BadRequestException("Kho nhập không được để trống đối với phiếu chuyển kho.");
             }
-            targetWarehouse = warehouseRepository.findById(request.targetWarehouseId())
+            targetWarehouse = warehouseRepository.findByIdAndDeletedFalse(request.targetWarehouseId())
                     .orElseThrow(() -> new ResourceNotFoundException("Kho nhập không tồn tại."));
             voucher.setTargetWarehouse(targetWarehouse);
             if (sourceWarehouse.getId().equals(targetWarehouse.getId())) {
@@ -269,7 +271,8 @@ public class InternalStockService {
                 item.setSourceInventoryItem(sourceItem);
 
                 // Cộng tồn kho hoặc tạo mới ở kho nhận
-                Optional<InventoryItem> targetOpt = compatibleLot(targetWarehouse.getId(), product.getId(), sourceItem.getPrice(), sourceItem.getUnit(), sourceItem.getBrand());
+                BigDecimal effectivePrice = inventoryItemService.transferUnitPrice(sourceItem).setScale(2, RoundingMode.HALF_UP);
+                Optional<InventoryItem> targetOpt = compatibleLot(targetWarehouse.getId(), product.getId(), effectivePrice, sourceItem.getUnit(), sourceItem.getBrand());
                 InventoryItem targetItem;
                 if (targetOpt.isPresent()) {
                     targetItem = targetOpt.get();
@@ -283,14 +286,13 @@ public class InternalStockService {
                     targetItem.setWarehouse(targetWarehouse);
                     targetItem.setBrand(sourceItem.getBrand());
                     targetItem.setUnit(sourceItem.getUnit());
-                    targetItem.setPrice(sourceItem.getPrice());
+                    targetItem.setPrice(effectivePrice);
                     targetItem.setImageUrl(sourceItem.getImageUrl());
                     targetItem.setStock(qty);
                     targetItem = inventoryItemRepository.save(targetItem);
                 }
                 item.setTargetInventoryItem(targetItem);
 
-                BigDecimal effectivePrice = sourceItem.getPrice() != null ? sourceItem.getPrice() : BigDecimal.ZERO;
                 item.setUnitPrice(effectivePrice);
                 BigDecimal lineAmount = qty.multiply(effectivePrice).setScale(2, RoundingMode.HALF_UP);
                 item.setAmount(lineAmount);
@@ -455,7 +457,7 @@ public class InternalStockService {
     private Optional<InventoryItem> compatibleLot(Long warehouseId, Long productId, BigDecimal price,
                                                  MeasurementUnit unit, Brand brand) {
         return inventoryItemRepository.findByWarehouse_IdAndProduct_IdOrderByCreatedAtAscIdAsc(warehouseId, productId)
-                .stream().filter(lot -> lot.getPrice().compareTo(price) == 0
+                .stream().filter(lot -> !lot.isDeleted() && lot.getPrice().compareTo(price) == 0
                         && java.util.Objects.equals(lot.getUnit() == null ? null : lot.getUnit().getId(), unit == null ? null : unit.getId())
                         && java.util.Objects.equals(lot.getBrand() == null ? null : lot.getBrand().getId(), brand == null ? null : brand.getId()))
                 .findFirst();

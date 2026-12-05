@@ -97,7 +97,7 @@ public class AuthServiceImpl implements AuthService {
 
         // Retrieve the role from the DB to include the human-readable name in the response
         Account account = accountRepository.findByEmail(request.getEmail().trim().toLowerCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
 
         String roleName = account.getRole() != null ? account.getRole().getName() : "ROLE_FARM_WORKER";
 
@@ -123,7 +123,7 @@ public class AuthServiceImpl implements AuthService {
         // Throw error if the account does not exist
         if (!accountRepository.existsByEmail(email)) {
             log.warn("OTP requested for non-existent email: {}", email);
-            throw new ResourceNotFoundException("This email is not registered in our system.");
+            throw new ResourceNotFoundException("Email này chưa được đăng ký trong hệ thống.");
         }
 
         Account account = accountRepository.findByEmail(email).orElse(null);
@@ -169,7 +169,7 @@ public class AuthServiceImpl implements AuthService {
 
         if (!constantTimeEquals(otpToken.getCode(), request.getOtp())) {
             recordFailedOtpAttempt(email, otpToken);
-            throw new BadRequestException("Invalid OTP code. Please try again.");
+            throw new BadRequestException("Mã xác thực không hợp lệ. Vui lòng thử lại.");
         }
 
         Account account = accountRepository.findByEmail(email).orElse(null);
@@ -199,16 +199,16 @@ public class AuthServiceImpl implements AuthService {
         // 2. Constant-time comparison to prevent timing attacks + brute-force lockout
         if (!constantTimeEquals(otpToken.getCode(), request.getOtp())) {
             recordFailedOtpAttempt(email, otpToken);
-            throw new BadRequestException("Invalid OTP code. Please try again.");
+            throw new BadRequestException("Mã xác thực không hợp lệ. Vui lòng thử lại.");
         }
 
         // 3. Load account and verify it is active before consuming OTP
         if (request.getNewPassword() != null && request.getNewPassword().chars().anyMatch(Character::isWhitespace)) {
-            throw new BadRequestException("Password must not contain whitespace.");
+            throw new BadRequestException("Mật khẩu không được chứa khoảng trắng.");
         }
         Account account = accountRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Account not found for email: " + email));
+                        "Không tìm thấy tài khoản với email: " + email));
         if (Boolean.FALSE.equals(account.getIsActive())) {
             throw new BadRequestException("Tài khoản đang bị vô hiệu hóa.");
         }

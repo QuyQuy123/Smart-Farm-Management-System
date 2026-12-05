@@ -19,26 +19,26 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class EmployeeCreateRequest {
 
-    @NotBlank(message = "Full name is required")
-    @Size(max = 255, message = "Full name must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập họ và tên.")
+    @Size(max = 255, message = "Họ và tên không được vượt quá 255 ký tự.")
     private String fullName;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email format is invalid")
-    @Size(max = 255, message = "Email must not exceed 255 characters")
+    @NotBlank(message = "Vui lòng nhập email.")
+    @Email(message = "Địa chỉ email không hợp lệ.")
+    @Size(max = 255, message = "Email không được vượt quá 255 ký tự.")
     private String email;
 
     /** Optional. Empty string is accepted and stored as null. */
-    @Pattern(regexp = "^(\\d{10,11})?$", message = "Phone number must be 10-11 digits")
+    @Pattern(regexp = "^(\\d{10,11})?$", message = "Số điện thoại phải có 10 hoặc 11 chữ số.")
     private String phone;
 
     /** Initial password; if left blank or null, defaults to '123456'. Must be 6-50 characters with no whitespace if provided. */
-    @Size(max = 50, message = "Password must be at most 50 characters")
-    @Pattern(regexp = "^$|^\\S{6,50}$", message = "Password must be 6-50 characters and must not contain whitespace")
+    @Size(max = 50, message = "Mật khẩu không được vượt quá 50 ký tự.")
+    @Pattern(regexp = "^$|^\\S{6,50}$", message = "Mật khẩu phải có từ 6 đến 50 ký tự và không được chứa khoảng trắng.")
     private String password;
 
     private String avatarUrl;
 
-    @NotBlank(message = "Role is required")
+    @NotBlank(message = "Vui lòng chọn vai trò.")
     private String roleName;
 }

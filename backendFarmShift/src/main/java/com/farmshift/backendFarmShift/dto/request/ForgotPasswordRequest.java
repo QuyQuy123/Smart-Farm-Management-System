@@ -7,9 +7,9 @@ import lombok.Data;
 @Data
 public class ForgotPasswordRequest {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be a valid email address")
-    @jakarta.validation.constraints.Size(max = 100, message = "Email must not exceed 100 characters")
-    @jakarta.validation.constraints.Pattern(regexp = "^\\S+$", message = "Email must not contain whitespace")
+    @NotBlank(message = "Vui lòng nhập email.")
+    @Email(message = "Địa chỉ email không hợp lệ.")
+    @jakarta.validation.constraints.Size(max = 100, message = "Email không được vượt quá 100 ký tự.")
+    @jakarta.validation.constraints.Pattern(regexp = "^\\S+$", message = "Email không được chứa khoảng trắng.")
     private String email;
 }

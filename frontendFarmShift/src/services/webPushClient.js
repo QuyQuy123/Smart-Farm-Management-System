@@ -2,6 +2,7 @@
 // W3C Web Push + VAPID Service Worker Client Utility for FarmShift PWA
 import { api } from '../utils/api';
 import { dataCache } from './dataCache';
+import { toUserMessage } from '../utils/userMessages';
 
 const SW_PATH = '/sw.js';
 export const NOTIFICATION_PREFS_EVENT = 'farmshift:notif-prefs-updated';
@@ -298,8 +299,8 @@ export async function showLocalSwNotification({
     const registration = await navigator.serviceWorker.getRegistration?.(SW_PATH)
       || await registerServiceWorker();
     if (!registration?.showNotification) return false;
-    await registration.showNotification(title, {
-      body,
+    await registration.showNotification(toUserMessage(title, 'FarmShift · Thông báo'), {
+      body: toUserMessage(body, 'Bạn có một thông báo mới từ hệ thống FarmShift.'),
       icon: '/favicon.png',
       badge: '/favicon.png',
       tag,

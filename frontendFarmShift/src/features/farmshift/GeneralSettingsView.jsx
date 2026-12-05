@@ -27,6 +27,7 @@ import {
 } from '../../services/webPushClient';
 import { BarnResponsibilities } from './BarnResponsibilities';
 import styles from './GeneralSettingsView.module.css';
+import { toUserMessage } from '../../utils/userMessages';
 
 const VALID_TABS = ['info', 'barn_roles', 'roles', 'notifications'];
 
@@ -36,14 +37,14 @@ const RBAC_DOMAINS = [
     owner: { label: 'Toàn quyền', variant: 'success' },
     accountant: { label: 'Xem quy mô & đầu con', variant: 'neutral' },
     worker: { label: 'Theo khu/chuồng giao', variant: 'info' },
-    guardrail: 'Chặn truy cập chuồng ngoài phạm vi (MSG51)',
+    guardrail: 'Chặn truy cập chuồng ngoài phạm vi',
   },
   {
     domain: '2. Việc hôm nay & Ghi nhật ký',
     owner: { label: 'Toàn quyền + Hoàn tác', variant: 'success' },
     accountant: { label: 'Xem đối chiếu', variant: 'neutral' },
     worker: { label: 'Ghi cám, cân mẫu, hao hụt', variant: 'success' },
-    guardrail: 'Tự động trừ kho nguyên tử (MSG27) & hoàn tác 1:1',
+    guardrail: 'Tự động trừ kho nguyên tử & hoàn tác 1:1',
   },
   {
     domain: '3. Kho hàng hóa & Xuất nhập nội bộ',
@@ -57,28 +58,28 @@ const RBAC_DOMAINS = [
     owner: { label: 'Toàn quyền', variant: 'success' },
     accountant: { label: 'Toàn quyền (Nháp OCR, Thanh toán)', variant: 'success' },
     worker: { label: 'Không có quyền', variant: 'danger' },
-    guardrail: 'Chặn tuyệt đối truy cập tài chính & công nợ (MSG05 / MSG60)',
+    guardrail: 'Chặn tuyệt đối truy cập tài chính & công nợ',
   },
   {
     domain: '5. Thiết bị IoT & Camera chuồng',
     owner: { label: 'Cấu hình ngưỡng & Điều khiển', variant: 'success' },
     accountant: { label: 'Không truy cập /iot', variant: 'danger' },
     worker: { label: 'Nhận cảnh báo đẩy theo chuồng', variant: 'neutral' },
-    guardrail: 'Hysteresis 1°C, chặn sửa ngưỡng (MSG33) & đẩy VAPID',
+    guardrail: 'Giữ khoảng chênh lệch 1°C khi bật/tắt tự động và giới hạn quyền sửa ngưỡng',
   },
   {
     domain: '6. Báo cáo & Phân tích (8 Tab)',
     owner: { label: 'Toàn bộ 8 tab + Xuất CSV', variant: 'success' },
     accountant: { label: 'Toàn bộ 8 tab + Xuất CSV', variant: 'success' },
     worker: { label: 'Chỉ xem FCR & Tăng trọng tại chuồng', variant: 'neutral' },
-    guardrail: 'Chặn /reports (MSG05); ẩn lãi/lỗ (realizedProfit), doanh thu & chi phí (wipCost)',
+    guardrail: 'Giới hạn quyền xem báo cáo; ẩn lãi/lỗ, doanh thu và chi phí',
   },
   {
     domain: '7. Trợ lý AI, Giọng nói & OCR',
     owner: { label: 'Toàn quyền + Xác nhận 2 bước', variant: 'success' },
     accountant: { label: 'Nghiệp vụ kho/hóa đơn + OCR', variant: 'info' },
     worker: { label: 'Ghi nhật ký giọng nói', variant: 'neutral' },
-    guardrail: 'AiRbacPolicy chặn 32 lệnh sửa giá/xóa/tài chính (MSG60)',
+    guardrail: 'Chặn thao tác sửa giá, xóa dữ liệu và tài chính ngoài quyền',
   },
 ];
 
@@ -236,8 +237,10 @@ export const GeneralSettingsView = () => {
     getPushStatus()
       .then((status) => {
         if (cancelled || !status) return;
-        setPushSubscribed(Boolean(status.localSubscribed));
-        setPushDeviceCount(Number(status.deviceCount || 0));
+        const serverCount = Number(status.deviceCount || 0);
+        const syncedOnServer = Boolean(status.hasActiveSubscription) || serverCount > 0;
+        setPushSubscribed(Boolean(status.localSubscribed) && syncedOnServer);
+        setPushDeviceCount(serverCount);
       })
       .catch(() => {});
 
@@ -272,7 +275,7 @@ export const GeneralSettingsView = () => {
         showToast(msg, 'success');
       }
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || 'Không thể cập nhật cài đặt thông báo đẩy.';
+      const msg = toUserMessage(err?.response?.data?.message || err?.message, 'Không thể cập nhật cài đặt thông báo đẩy.');
       setPushFeedback({ text: msg, isError: true });
       showToast(msg, 'warning');
     } finally {
@@ -286,13 +289,17 @@ export const GeneralSettingsView = () => {
     try {
       const res = await sendTestPushNotification();
       const ok = Number(res?.sentCount || 0) > 0;
+      if (!ok) {
+        setPushSubscribed(false);
+        setPushDeviceCount(0);
+      }
       const msg = res?.message || (ok
         ? 'Đã gửi thông báo thử nghiệm tới thiết bị của bạn.'
         : 'Tài khoản chưa đăng ký thiết bị nhận thông báo.');
       setPushFeedback({ text: msg, isError: !ok });
       showToast(msg, ok ? 'success' : 'warning');
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || 'Không thể gửi thông báo thử nghiệm.';
+      const msg = toUserMessage(err?.response?.data?.message || err?.message, 'Không thể gửi thông báo thử nghiệm.');
       setPushFeedback({ text: msg, isError: true });
       showToast(msg, 'error');
     } finally {
@@ -433,7 +440,7 @@ export const GeneralSettingsView = () => {
             )}
             <fieldset disabled={isLoadingFarm || isSavingFarm || !canEditFarm || !!farmError} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
               <div className="farmshift-card-body">
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className={styles.formGrid2}>
                   <div className="farmshift-form-group">
                     <label className="farmshift-form-label">Tên cơ sở / Hộ kinh doanh *</label>
                     <input
@@ -458,7 +465,7 @@ export const GeneralSettingsView = () => {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className={styles.formGrid2}>
                   <div className="farmshift-form-group">
                     <label className="farmshift-form-label">Số điện thoại *</label>
                     <input
@@ -521,8 +528,8 @@ export const GeneralSettingsView = () => {
       {/* ── Tab 3: Phân vai trò chung ─────────────────────── */}
       {activeTab === 'roles' && (
         <div className={`farmshift-card ${styles.roleSection}`}>
-          <div className="farmshift-card-header">
-            <div>
+          <div className={`farmshift-card-header ${styles.roleHeader}`}>
+            <div className={styles.roleHeaderText}>
               <h3 className="farmshift-card-title">Phân quyền chức năng theo vị trí công việc (RBAC)</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
                 Ma trận kiểm soát truy cập 7 phân hệ nghiệp vụ áp dụng đồng bộ trên API, giao diện và Trợ lý AI.
@@ -566,8 +573,8 @@ export const GeneralSettingsView = () => {
             })}
           </div>
 
-          <div className="farmshift-table-container" style={{ border: 'none' }}>
-            <table className={`farmshift-table ${styles.permissionTable}`}>
+          <div className={`farmshift-table-container ${styles.rbacTableWrap}`} style={{ border: 'none' }}>
+            <table className={`farmshift-table ${styles.rbacTable}`}>
               <thead>
                 <tr>
                   <th>Phân hệ nghiệp vụ</th>
@@ -580,23 +587,23 @@ export const GeneralSettingsView = () => {
               <tbody>
                 {RBAC_DOMAINS.map((row) => (
                   <tr key={row.domain}>
-                    <td data-label="Phân hệ nghiệp vụ"><strong>{row.domain}</strong></td>
-                    <td data-label="Chủ trang trại (OWNER)">
+                    <td className={styles.rbacDomainCell}><strong>{row.domain}</strong></td>
+                    <td className={styles.rbacRoleCell} data-label="Chủ trang trại">
                       <span className={`farmshift-badge ${badgeClassFor(row.owner.variant)}`}>
                         {row.owner.label}
                       </span>
                     </td>
-                    <td data-label="Kế toán (ACCOUNTANT)">
+                    <td className={styles.rbacRoleCell} data-label="Kế toán">
                       <span className={`farmshift-badge ${badgeClassFor(row.accountant.variant)}`}>
                         {row.accountant.label}
                       </span>
                     </td>
-                    <td data-label="Công nhân (WORKER)">
+                    <td className={styles.rbacRoleCell} data-label="Công nhân">
                       <span className={`farmshift-badge ${badgeClassFor(row.worker.variant)}`}>
                         {row.worker.label}
                       </span>
                     </td>
-                    <td data-label="Quy tắc bảo mật thực thi" className={styles.guardrailText}>{row.guardrail}</td>
+                    <td className={`${styles.guardrailText} ${styles.rbacGuardrailCell}`} data-label="Quy tắc bảo mật">{row.guardrail}</td>
                   </tr>
                 ))}
               </tbody>
@@ -608,7 +615,7 @@ export const GeneralSettingsView = () => {
       {/* ── Tab 4: Thông báo cá nhân & Cảnh báo ─────────────── */}
       {activeTab === 'notifications' && (
         <div className="farmshift-card" style={{ maxWidth: '800px' }}>
-          <div className="farmshift-card-header">
+          <div className={`farmshift-card-header ${styles.notifHeader}`}>
             <div>
               <h3 className="farmshift-card-title">Cấu hình kênh &amp; Loại thông báo hệ thống</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>

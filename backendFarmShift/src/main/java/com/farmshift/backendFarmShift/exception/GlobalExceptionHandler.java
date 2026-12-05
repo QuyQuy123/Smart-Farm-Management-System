@@ -28,6 +28,36 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+    public ResponseEntity<ApiResponse<Map<String, String>>> handleConstraintViolations(jakarta.validation.ConstraintViolationException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getConstraintViolations().forEach(violation -> errors.put(violation.getPropertyPath().toString(),
+                PublicMessages.vietnamese(violation.getMessage())));
+        return ResponseEntity.badRequest().body(ApiResponse.errorWithCode("Dữ liệu gửi lên không hợp lệ.", "MSG07", errors));
+    }
+
+    @ExceptionHandler({org.springframework.web.bind.MissingServletRequestParameterException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.method.annotation.HandlerMethodValidationException.class})
+    public ResponseEntity<ApiResponse<Void>> handleMissingInput(Exception ex) {
+        return ResponseEntity.badRequest().body(ApiResponse.errorWithCode("Thiếu dữ liệu bắt buộc hoặc dữ liệu không hợp lệ. Vui lòng kiểm tra lại.", "MSG07", null));
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnsupportedMethod(Exception ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(ApiResponse.error("Thao tác này không được hỗ trợ."));
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnsupportedMedia(Exception ex) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(ApiResponse.error("Định dạng dữ liệu gửi lên không được hỗ trợ."));
+    }
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMissingResource(Exception ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error("Không tìm thấy trang hoặc dữ liệu được yêu cầu."));
+    }
+
     /** Bean Validation failures (@Valid on request body). */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>> handleValidation(
@@ -36,11 +66,11 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
             String field = (error instanceof FieldError fe) ? fe.getField() : error.getObjectName();
-            errors.put(field, error.getDefaultMessage());
+            errors.put(field, PublicMessages.vietnamese(error.getDefaultMessage()));
         });
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error("Validation failed", errors));
+                .body(ApiResponse.error("Dữ liệu không hợp lệ. Vui lòng kiểm tra các trường được đánh dấu.", errors));
     }
 
     /** Wrong email/password combination. */
@@ -48,7 +78,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.error("Invalid email or password"));
+                .body(ApiResponse.error("Tên đăng nhập/email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại."));
     }
 
     /** Account is disabled (isActive = false). */
@@ -56,7 +86,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleDisabled(DisabledException ex) {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.error("Account is disabled. Please contact your administrator."));
+                .body(ApiResponse.error("Tài khoản này đang bị vô hiệu hóa. Vui lòng liên hệ Chủ trang trại."));
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -78,7 +108,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Map<String, String>>> handleConflict(ConflictException ex) {
         Map<String, String> fieldErrors = ex.getField() == null
                 ? null
-                : Map.of(ex.getField(), ex.getMessage());
+                : Map.of(ex.getField(), PublicMessages.vietnamese(ex.getMessage()));
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ApiResponse.errorWithCode(ex.getMessage(), ex.getErrorCode(), fieldErrors));
@@ -90,7 +120,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.errorWithCode(
-                        "You do not have permission to perform this action.", "MSG05", null));
+                        "Bạn không có quyền thực hiện hành động này.", "MSG05", null));
     }
 
     /** Malformed path/query parameter, e.g. /api/employees/abc. */
@@ -99,7 +129,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.errorWithCode(
-                        "Invalid value for parameter '" + ex.getName() + "'.", "MSG07", null));
+                        "Giá trị tham số không hợp lệ. Vui lòng kiểm tra và thử lại.", "MSG07", null));
     }
 
     /** Unreadable JSON body, e.g. an unknown enum value or a number sent as text. */
@@ -133,6 +163,6 @@ public class GlobalExceptionHandler {
         log.error("Unhandled Exception: ", ex);
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("An unexpected error occurred. Please try again later."));
+                .body(ApiResponse.error("Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."));
     }
 }

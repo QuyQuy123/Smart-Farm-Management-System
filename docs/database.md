@@ -4,13 +4,13 @@ Tài liệu này mô tả chi tiết và toàn diện cấu trúc cơ sở dữ 
 
 Quy ước:
 - Mỗi thay đổi về bảng, cột hoặc ràng buộc phải được cập nhật đồng bộ trong tài liệu này.
-- File dữ liệu mẫu tương ứng là [docs/insert_data.txt](file:///d:/Smart-Farm-Management-System/docs/insert_data.txt) (sinh tự động bởi [scripts/generate_seed_data.py](file:///d:/Smart-Farm-Management-System/scripts/generate_seed_data.py)), thực hiện dọn bỏ các cột lịch sử không còn sử dụng (`DROP COLUMN IF EXISTS lot_number, expiry_date, min_stock`, `barns.target_weight`), làm sạch toàn bộ bảng dữ liệu (`TRUNCATE TABLE ... RESTART IDENTITY CASCADE`) và nạp lại bộ dữ liệu mô phỏng liên tục **88 ngày** từ `01/09/2026` đến `27/11/2026` theo múi giờ `Asia/Bangkok` (an toàn khi chạy lại nhiều lần; yêu cầu cấu trúc bảng đã tồn tại).
-- Backend cấu hình `spring.jpa.hibernate.ddl-auto=update` trong `application.properties` (tương thích hoàn toàn với chế độ `ddl-auto=none` trên prod/dev) kết hợp **20 `ApplicationRunner`** tự động nâng cấp schema idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `DROP COLUMN IF EXISTS`, gỡ ràng buộc cũ, backfill khóa băm/công nợ) và khởi tạo dữ liệu gốc khi khởi động: `FarmJournalSchemaUpgrade`, `AreaWarehouseSchemaUpgrade`, `BarnResponsibilitySchemaUpgrade`, `DailyStockAllocationSchemaUpgrade`, `InventoryLotSchemaUpgrade`, `PurchasingDebtSchemaUpgrade`, `SalesOrderSchemaUpgrade`, `TransferCategorySchemaUpgrade`, `WarehouseWorkersSchemaUpgrade`, `BrandNameKeyUpgrade`, `SupplierNameKeyUpgrade`, `SalesInvoiceCodeMigration`, `InternalStockSeedRunner`, `PushSubscriptionSchemaUpgrade`, `AiInteractionLogSchemaUpgrade`, `FarmingProgramUpgradeSchemaRunner`, `DiseaseRecordSchemaUpgrade`, `OpenedFeedSchemaUpgrade`, `BarnRoutineTaskSchemaUpgrade`, `IotEventSchemaUpgrade`.
-- **Kiểm kê 54 bảng vật lý trong PostgreSQL:**
+- File [insert_data.txt](insert_data.txt) được xây lại từ đầu bằng [generate_seed_data.py](../scripts/generate_seed_data.py), mô phỏng **90 ngày từ 01/09/2026 đến 29/11/2026** (Asia/Bangkok). SQL chỉ reset **55 bảng FarmShift được liệt kê rõ** trong một transaction rồi INSERT/reset sequence; **không DROP cột, không quét xóa toàn schema**. Yêu cầu schema hiện hành đã tồn tại; xem PHẦN 12 về kịch bản, giả định và cách chạy.
+- Backend cấu hình `spring.jpa.hibernate.ddl-auto=none` trong `application.properties` (test H2 dùng `create-drop`; không coi runner là bootstrap đầy đủ mọi bảng JPA trên DB trắng) kết hợp **21 `ApplicationRunner`** tự động nâng cấp schema idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `DROP COLUMN IF EXISTS`, gỡ ràng buộc cũ, backfill khóa băm/công nợ) và khởi tạo dữ liệu gốc khi khởi động: `FarmJournalSchemaUpgrade`, `AreaWarehouseSchemaUpgrade`, `BarnResponsibilitySchemaUpgrade`, `DailyStockAllocationSchemaUpgrade`, `InventoryLotSchemaUpgrade`, `PurchasingDebtSchemaUpgrade`, `SalesOrderSchemaUpgrade`, `TransferCategorySchemaUpgrade`, `WarehouseWorkersSchemaUpgrade`, `BrandNameKeyUpgrade`, `SupplierNameKeyUpgrade`, `SalesInvoiceCodeMigration`, `InternalStockSeedRunner`, `PushSubscriptionSchemaUpgrade`, `AiInteractionLogSchemaUpgrade`, `FarmingProgramUpgradeSchemaRunner`, `DiseaseRecordSchemaUpgrade`, `OpenedFeedSchemaUpgrade`, `BarnRoutineTaskSchemaUpgrade`, `IotEventSchemaUpgrade`, `WarehousePreferencesSchemaUpgrade`.
+- **Kiểm kê 55 bảng vật lý trong PostgreSQL:**
   - **46 JPA `@Entity`:** `roles`, `accounts`, `customers`, `otp_tokens`, `push_subscriptions`, `farms`, `customer_contacts`, `product_types`, `suppliers`, `warehouse_categories`, `measurement_units`, `brands`, `specifications`, `product_categories`, `inventory_items`, `internal_stock_categories`, `transfer_categories`, `internal_stock_vouchers`, `internal_stock_voucher_items`, `internal_stock_voucher_numbers`, `purchase_tags`, `purchase_invoices`, `purchase_invoice_items`, `purchase_payments`, `farm_areas`, `barns`, `barn_workers`, `farming_cycles`, `flocks`, `flock_movements`, `feed_records`, `weight_samples`, `cycle_expenses`, `cycle_carried_expenses`, `cycle_diseases`, `disease_treatment_logs`, `farming_programs`, `farming_program_steps`, `daily_task_logs`, `cycle_opened_feeds`, `work_tasks`, `work_task_checks`, `barn_routine_task_checks`, `sales_orders`, `sales_invoice_numbers`, `ai_interaction_logs`.
   - **2 `@Embeddable` (`@ElementCollection`):** `daily_stock_allocations` (thuộc `DailyTaskLog`), `disease_treatment_stock_allocations` (thuộc `DiseaseTreatmentLog`).
   - **5 bảng trung gian N-N (`@ManyToMany`):** `farm_area_workers`, `farm_area_warehouses`, `warehouse_workers`, `supplier_tag_mappings`, `purchase_invoice_tag_mappings`.
-  - **1 bảng JDBC (`JdbcTemplate` — `IotEventSchemaUpgrade`):** `iot_activation_events` (lưu lịch sử bật thiết bị IoT quạt gió / phun sương kèm nhiệt độ cảm biến `temperature1`, `temperature3`).
+  - **2 bảng JDBC (`JdbcTemplate` — `IotEventSchemaUpgrade`):** `iot_activation_events` (lịch sử bật thiết bị) và `barn_cameras` (đường dẫn stream theo chuồng). Không có JPA entity cho hai bảng này; vẫn phải đưa vào reset/kiểm kê dữ liệu.
   - *Lưu ý:* Toàn bộ **12 `enum` Java** trong `entity/` (`AdministrationMethod`, `BarnStatus`, `CycleStatus`, `DiseaseStatus`, `ExpenseCategory`, `FlockGender`, `FlockMovementType`, `FlockSource`, `FlockStatus`, `LeftoverFeedAction`, `ProgramStepCategory`, `UsageUnit` + `UsageUnit.Dimension`) được ánh xạ dạng `VARCHAR` trong bảng (hoặc dùng ở tầng DTO/Service với `LeftoverFeedAction`), không tạo Postgres `ENUM` type riêng. Snapshot telemetry ESP32 trực tiếp (`IotTelemetryRegistry`) và khung hình Camera QR hoạt động ở RAM / `localStorage`, trong khi sự kiện kích hoạt thiết bị lưu bền vững tại `iot_activation_events`.
 
 ---
@@ -59,7 +59,8 @@ erDiagram
     work_tasks ||--o{ work_task_checks : "completed_on"
     farming_cycles ||--o{ barn_routine_task_checks : "checks_routine"
     barns ||--o{ barn_routine_task_checks : "routine_in_barn"
-    barns ||--o{ iot_activation_events : "logs_iot_events"
+    barns ||--o{ iot_activation_events : "logs_iot_events (logical barn scope)"
+    barns ||--o| barn_cameras : "stream_configuration (logical barn scope)"
 
     %% Catalog & Master Data
     product_types ||--o{ suppliers : "categorizes"
@@ -304,7 +305,19 @@ Entity: `WarehouseCategory`. Quản lý phân loại kho lưu trữ tại **Thi�
 | `description` | VARCHAR(1000) | Mô tả công năng kho. |
 | `area_id` | BIGINT | FOREIGN KEY → `farm_areas.id` (nullable). Khu nuôi sở hữu mặc định của kho khi được tự động khởi tạo theo khu. |
 | `kind` | VARCHAR(20) | Phân loại chuyên dụng theo khu (nullable): `FEED` (Kho cám), `MEDICINE` (Kho thuốc & Vắc-xin), hoặc `NULL` đối với kho tổng hợp / dùng chung. |
+| `is_general` | BOOLEAN | TRUE cho duy nhất một Kho tổng, NULL cho các kho còn lại; UNIQUE index `uk_warehouse_general`. Không lưu FALSE. |
+| `sort_order` | INTEGER | NOT NULL DEFAULT 0. Vị trí hiển thị toàn trại; sắp theo `sort_order`, `created_at`, `id`. |
+| `deleted` | BOOLEAN | NOT NULL DEFAULT FALSE, thêm idempotent bởi `WarehousePreferencesSchemaUpgrade`. TRUE: kho đã xóa khỏi nghiệp vụ, giữ bản ghi để chứng từ lịch sử không mất FK/tên kho. |
 | `created_at`, `updated_at` | TIMESTAMP | Thời điểm tạo và cập nhật. |
+
+**Kho tổng và thứ tự hiển thị (`WarehousePreferencesSchemaUpgrade`):**
+- Migration idempotent thêm cột/index; giữ Kho tổng đang cấu hình. Với dữ liệu cũ chưa có Kho tổng: ưu tiên kho tên chuẩn `kho tổng`, kế đến kho dùng chung không thuộc khu/loại; nếu không có thì tạo `Kho tổng`. Không di chuyển hàng hoặc thay đổi ID kho.
+- Chủ trại chọn `generalWarehouse: true` khi tạo/sửa `POST/PUT /api/warehouse-categories[/id]`; chuyển vai trò từ kho cũ trong transaction có khóa. Không được bỏ chọn Kho tổng; xóa Kho tổng hiện tại phải gửi kho thay thế khác đang hoạt động. Kho tổng được bảo toàn khi đổi tên/xóa khu liên kết.
+- `GET /api/warehouse-categories` trả `generalWarehouse` và `sortOrder`. `PUT /api/warehouse-categories/order` (chỉ OWNER) nhận `{warehouseIds: [...]}` gồm đủ ID kho hiện có, không trùng; thứ tự được lưu server trong một transaction. Danh sách thay đổi/sai trả 400, không lưu dở dang.
+- `DELETE /api/warehouse-categories/{id}` (chỉ OWNER): chuyển nguyên từng lô `inventory_items` và kho mặc định của `product_categories` về Kho tổng, chuyển liên kết khu sang kho nhận, gỡ phân công kho cũ rồi đặt `deleted = TRUE`. Không xóa vật lý kho đang có chứng từ; giữ tên, ID và FK trên hóa đơn/phiếu cũ, không đổi ID lô, số lượng, giá hay phân bổ FIFO. Hoàn tác phiếu cũ vẫn trả đúng ID lô nay ở kho nhận. `name_key` kho đã xóa được đổi sang khóa nội bộ để có thể tạo lại tên kho.
+- Khi xóa chính Kho tổng: `DELETE ...?replacementWarehouseId={activeOtherId}` đặt kho nhận làm Kho tổng và chuyển hàng trong cùng transaction; thiếu/sai kho thay thế trả 409, không đổi dữ liệu. Không xóa kho cuối cùng khi không có nơi nhận. Response `{targetWarehouseId, targetWarehouseName, movedLots, alreadyDeleted}`; gửi lại sau thành công không chuyển hàng lần hai.
+- Danh sách, chọn kho, phân công và thứ tự chỉ lấy `deleted = FALSE`. API chi tiết danh mục trả 404 với kho đã xóa; quan hệ lịch sử vẫn đọc được bản ghi kho. Các đường tạo lô/phiếu/nhập hóa đơn và quản trị kho dùng chung thứ tự khóa kho để tránh ghi vào kho đang xóa; giảm/hoàn tồn vẫn dùng SQL nguyên tử theo ID lô. Hóa đơn nháp còn gắn kho đã xóa dùng Kho tổng khi nhập. Kho tổng nhận cả cám và thuốc dù trước đó mang loại FEED/MEDICINE; DailyStockSources vẫn bắt buộc đúng khu, tên hàng và đơn vị quy đổi.
+- Tab kho giữ active/data theo ID. Nút bút chì cuối dãy tab mở sắp xếp kéo thả hoặc mũi tên, Lưu/Hủy; đồng bộ qua cache + STOMP `/warehouse-categories`. Kho mới được thêm vào cuối.
 
 **Bảng liên kết N-N `farm_area_warehouses` (nâng cấp bởi `AreaWarehouseSchemaUpgrade`):**
 | Trường | Kiểu dữ liệu | Ràng buộc / Ý nghĩa |
@@ -410,24 +423,28 @@ Entity: `InventoryItem`. Quản lý tồn kho thực tế, đơn giá theo từn
 | `unit_id` | BIGINT | FOREIGN KEY → `measurement_units.id` (`fk_inventory_unit`). Đơn vị tính định lượng. |
 | `price` | NUMERIC(19,2) | NOT NULL. Đơn giá vốn hoặc giá niêm yết của mặt hàng (VNĐ). |
 | `stock` | NUMERIC(19,6) | NOT NULL, DEFAULT 0.000000. Số lượng tồn kho thực tế hiện có của mặt hàng (nâng cấp độ chính xác 6 chữ số thập phân bởi `DailyStockAllocationSchemaUpgrade`). |
+| `deleted` | BOOLEAN | NOT NULL, DEFAULT FALSE. Ẩn lô hết tồn khỏi danh sách; giữ ID, chứng từ và phân bổ để hoàn kho. `returnStock` đặt lại FALSE. |
 | `image_url` | TEXT | Đường dẫn URL hình ảnh mặt hàng. |
 | `created_at`, `updated_at` | TIMESTAMP | Thời điểm tạo và cập nhật. |
 
 **Chỉ mục & Nâng cấp Schema (`InventoryLotSchemaUpgrade` & `PurchasingDebtSchemaUpgrade`):**
 - Khi khởi động, `InventoryLotSchemaUpgrade` tự động gỡ bỏ ràng buộc cũ `uq_inventory_warehouse_product` và sử dụng chỉ mục `idx_inventory_warehouse_product (warehouse_id, product_id)`, cho phép một sản phẩm tồn tại ở nhiều kho khác nhau cũng như lưu nhiều đợt nhập có đơn giá khác nhau trong cùng một kho.
+- `InventoryLotSchemaUpgrade` thêm `deleted BOOLEAN NOT NULL DEFAULT FALSE` bằng `ADD COLUMN IF NOT EXISTS`, giữ dữ liệu và cờ xóa khi chạy lại.
 - `PurchasingDebtSchemaUpgrade` tự động chạy `ALTER TABLE inventory_items DROP COLUMN IF EXISTS lot_number, DROP COLUMN IF EXISTS expiry_date, DROP COLUMN IF EXISTS min_stock` và `ALTER TABLE purchase_invoice_items DROP COLUMN IF EXISTS lot_number, DROP COLUMN IF EXISTS expiry_date`.
 
 **Quy tắc nghiệp vụ & Tương tác:**
-1. Khi xác nhận nhập kho hóa đơn mua hàng (`POST /api/purchases/{id}/import-stock` hoặc tạo đơn với `stock_status = 'Đã nhập kho'`), hệ thống ghi nhận tồn kho vào kho đích của từng dòng hàng (`purchase_invoice_items.warehouse_id` hoặc kho mặc định của `product_categories`) và bảo toàn đơn giá riêng của đợt nhập thông qua `purchase_invoice_item_id`.
+1. Khi xác nhận nhập kho hóa đơn mua hàng (`POST /api/purchases/{id}/import-stock` hoặc tạo đơn với `stock_status = 'Đã nhập kho'`), hệ thống ghi nhận tồn kho vào kho đích của từng dòng hàng (`purchase_invoice_items.warehouse_id` bắt buộc trước khi nhập kho; dòng chưa chọn kho nhận sẽ dùng Kho tổng tại thời điểm nhập) và bảo toàn đơn giá riêng của đợt nhập thông qua `purchase_invoice_item_id`.
 2. Khi hủy đơn nhập hàng (`POST /api/purchases/{id}/cancel`), lượng tồn kho tương ứng sẽ tự động được khấu trừ hoàn lại để bảo đảm số liệu sổ sách.
-3. Trên giao diện Kho, các dòng tồn kho cùng sản phẩm trong kho được gom nhóm tổng tồn và hỗ trợ xem chi tiết lịch sử các đợt nhập hàng.
+3. Trên giao diện Kho, các dòng tồn kho cùng sản phẩm/đơn vị trong kho được gom nhóm tổng tồn. `averagePrice` = SUM(stock × price) / SUM(stock), BigDecimal HALF_UP đến đồng; tổng tồn 0 thì giá bình quân 0. Lô hết tồn không đóng góp vào giá trung bình. Giá hóa đơn lịch sử vẫn giữ nguyên.
+4. Xóa lô chỉ khi `stock = 0` bằng UPDATE có điều kiện nguyên tử, đặt `deleted = TRUE`. Không xóa vật lý FK từ chương trình nuôi, nhật ký cám/thuốc hoặc phiếu nội bộ; danh sách và chi tiết hàng thông thường ẩn lô đã xóa. Hoàn tác vẫn trả đúng ID lô, đồng thời `returnStock` đặt `deleted = FALSE`. Nhập hóa đơn mới không tái dùng lô đã xóa, và tạo lại hàng không bị chặn bởi lô đã xóa.
+5. Lịch sử nhập trả `receipts[]` theo từng sự kiện, `receipt` giữ sự kiện đầu để tương thích. Nhập hóa đơn ưu tiên ngày nhập/số lượng/giá của chứng từ. Lô chuyển kho lấy `movement_date`, `quantity`, `unit_price` từ các dòng `internal_stock_voucher_items` thuộc phiếu `TRANSFER/COMPLETED`, liên kết nguồn qua `source_inventory_item_id` và đích qua `target_inventory_item_id`; không copy `purchase_invoice_item_id` UNIQUE sang lô nhận. Một lô nhận nhiều lần có nhiều sự kiện, tổng tồn chỉ tính lô một lần. Phiếu đã hủy không tính vào lịch sử nhận còn hiệu lực. Nếu không còn chứng từ, `sourceType=SNAPSHOT` dùng ngày tạo/tồn hiện tại, không khẳng định đây là lượng nhập ban đầu. Lô giá 0 được chuyển tiếp với giá dương trên chứng từ còn truy được nếu có; không tự bịa giá khi không có bằng chứng. Worker tiếp tục không nhận receipt/giá vốn; `receipts` là danh sách rỗng.
 
 **API:**
 - `GET /api/inventory-items?warehouseId={id}&includeReceipts=false`: Danh sách mặt hàng thuộc một kho lưu trữ (hoặc tất cả kho). Khi `includeReceipts=true`, response đính kèm lịch sử các đợt nhập hàng; các trường giá vốn (`price`) tự động ẩn (`NULL`) đối với `ROLE_FARM_WORKER`.
 - `GET /api/inventory-items/{id}`: Chi tiết một mặt hàng tồn kho (ẩn giá vốn với `ROLE_FARM_WORKER`).
 - `POST /api/inventory-items`: Thêm mặt hàng mới vào kho (`ROLE_FARM_OWNER`).
 - `PUT /api/inventory-items/{id}`: Điều chỉnh đơn giá, đơn vị tính hoặc nhãn hiệu (`ROLE_FARM_OWNER`).
-- `DELETE /api/inventory-items/{id}`: Xóa mặt hàng chưa phát sinh giao dịch (`ROLE_FARM_OWNER`).
+- `DELETE /api/inventory-items/{id}`: Ẩn lô hết tồn, giữ chứng từ và khả năng hoàn tác (`ROLE_FARM_OWNER`).
 
 ### 4.2 Bảng `internal_stock_categories` & `transfer_categories` — Danh mục phiếu xuất nhập nội bộ
 
@@ -580,7 +597,7 @@ Entity: `PurchaseInvoiceItem`. Danh sách từng mặt hàng cụ thể trong đ
 | `id` | BIGINT | PRIMARY KEY, tự tăng. |
 | `invoice_id` | BIGINT | NOT NULL, FOREIGN KEY → `purchase_invoices.id` (`fk_purchase_item_invoice`) ON DELETE CASCADE. |
 | `product_category_id` | BIGINT | FOREIGN KEY → `product_categories.id` (`fk_purchase_item_product_category`, nullable để hỗ trợ nhập tự do). |
-| `warehouse_id` | BIGINT | FOREIGN KEY → `warehouse_categories.id` (`fk_purchase_item_warehouse`, nullable). Kho đích được chọn khi lập hóa đơn; nếu để trống sẽ lấy kho mặc định của `product_categories`. |
+| `warehouse_id` | BIGINT | FOREIGN KEY → `warehouse_categories.id` (`fk_purchase_item_warehouse`, nullable). Kho đích được chọn khi lập hóa đơn hoặc xác nhận nhập kho. Dòng nháp có thể để trống; khi nhập sẽ ghi lại ID Kho tổng nếu chưa chọn kho cụ thể. Không đoán kho theo tên hàng hoặc lấy kho đầu tiên. |
 | `product_name` | VARCHAR(200) | NOT NULL. Tên mặt hàng hiển thị trên hóa đơn. |
 | `quantity` | DOUBLE PRECISION | NOT NULL, DEFAULT 1.0. Số lượng nhập. |
 | `unit` | VARCHAR(50) | NOT NULL. Đơn vị tính (VD: `Bao (25kg)`, `Kg`, `Con`, `Lọ 1000 liều`). |
@@ -593,7 +610,7 @@ Entity: `PurchaseInvoiceItem`. Danh sách từng mặt hàng cụ thể trong đ
 - `GET /api/purchases/{id}`: Xem chi tiết hóa đơn kèm danh sách mặt hàng, ảnh hóa đơn (`attachmentUrl`) và thẻ tags.
 - `POST /api/purchases`: Tạo mới hóa đơn. Tự động tăng tồn kho nếu chọn `stock_status = 'Đã nhập kho'` và ghi nhận giao dịch vào `purchase_payments` nếu `paid_amount > 0`.
 - `PUT /api/purchases/{id}`: Chỉnh sửa hóa đơn chưa thanh toán, chưa nhập kho và không gắn đàn con giống.
-- `POST /api/purchases/{id}/import-stock`: Xác nhận nhập kho cho các đơn tạo trước ở trạng thái `'Chưa nhập kho'`.
+- `POST /api/purchases/{id}/import-stock`: Xác nhận nhập kho cho các đơn tạo trước ở trạng thái `'Chưa nhập kho'`. Body `{items: [{itemId, warehouseId}]}` chỉ định kho nhận từng dòng; `itemId` phải thuộc hóa đơn, không trùng; `warehouseId` có thể NULL để dùng Kho tổng, ID cụ thể phải tồn tại. Body có thể bỏ qua: dòng đã lưu kho được giữ nguyên, dòng thiếu kho dùng Kho tổng. Nếu chưa cấu hình Kho tổng và còn dòng thiếu kho trả HTTP 400 (`MSG04`), không cộng tồn. Ghi kho đích cùng giao dịch cộng tồn; xác nhận lặp hóa đơn đã nhập không cộng lại. Dòng OCR mới có thể nhập vào kho hiện có mà chưa cần tạo danh mục tồn kho trước.
 - `POST /api/purchases/{id}/pay`: Ghi nhận thanh toán bổ sung cho hóa đơn trả sau (`{amount, note, paymentMethod?, paymentDate?}`), đồng thời lưu `purchase_payments` để cập nhật công nợ nhà cung cấp.
 - `POST /api/purchases/{id}/cancel` và `DELETE /api/purchases/{id}`: Hủy / xóa đơn nhập hàng, tự động hoàn trả tồn kho nếu đã nhập trước đó (không áp dụng cho đơn con giống `PURCHASE_FLOCK_LINKED`).
 - `POST /api/purchases/ocr`: Bóc tách thông minh chứng từ hóa đơn từ file ảnh chụp hoặc PDF.
@@ -716,7 +733,11 @@ Entity: `Flock`. Quản lý từng lô giống nhập hoặc chuyển vào trong
 | `note` | VARCHAR(1000) | Ghi chú đặc tính đàn. |
 | `created_at`, `updated_at` | TIMESTAMP | Thời điểm tạo và cập nhật. |
 
-**Quy tắc cửa sổ nhập đàn:** Các đàn nhập của cùng một lứa cách nhau không quá 3 ngày (`FLOCK_IMPORT_WINDOW`).
+**Cơ cấu đàn khi nhập mua:** Mỗi lứa tối đa một đàn cho mỗi giới tính; chỉ chọn một đàn `MIXED` (Xô), hoặc một `MALE` (Trống) và/hoặc một `FEMALE` (Mái). Không trộn Xô với Trống/Mái. Kiểm tra tính cả đàn đã lưu trữ và đàn nhận chuyển; dữ liệu cũ vi phạm bị chặn nhập mua thêm, không tự gộp/xóa. Thao tác chuyển đàn có hợp đồng riêng. Backend kiểm tra dưới khóa chuồng để hai lượt nhập đồng thời không vượt cơ cấu.
+
+**Sửa/xóa khai báo đàn ban đầu:** `PUT /api/flocks/{id}` dùng `FlockImportRequest`, `DELETE /api/flocks/{id}` chỉ OWNER. Toàn lứa phải chưa có chương trình; đàn PURCHASE đang active còn nguyên số nhập, chưa có biến động ngoài IMPORT, nhật ký cám/cân, phiếu việc, bệnh án, bán hoặc liên kết chuyển đàn. Edit không nhận programId; sửa khai báo sau hạn nhập ba ngày vẫn được nếu đủ điều kiện, nhưng ngày nhập/tuổi vẫn trong kỳ và không lệch các đàn còn lại quá ba ngày. Xóa giảm tồn chuồng và xóa movement IMPORT. Hóa đơn con giống chưa trả được cập nhật cùng ID/code hoặc xóa cùng khai báo nếu không còn cần; hóa đơn có thanh toán bị chặn (`FLOCK_INVOICE_FINALIZED`). Mọi thay đổi số con/movement/hóa đơn trong một transaction. Công nợ nhà cung cấp được tính lại từ hóa đơn. Khóa theo thứ tự chuồng → đàn → hóa đơn; gắn chương trình và ghi nhật ký/bệnh án dùng cùng khóa chuồng.
+
+**Quy tắc cửa sổ nhập đàn:** Các đàn nhập của cùng một lứa cách nhau không quá 3 ngày (`FLOCK_IMPORT_WINDOW`). Ngày hiện tại theo Asia/Bangkok đã quá ngày nhập mua đầu tiên + 3 ngày thì khóa nút Nhập đàn và API (`FLOCK_IMPORT_CLOSED`), kể cả nhập lùi ngày. Ngày đầu + 3 còn mở; chưa có đàn mua thì chưa tính hạn; đàn mua đã lưu trữ vẫn giữ mốc đầu tiên. Chuyển đàn giữ luồng kiểm tra riêng.
 **Nhập đàn mua ngoài:** `POST /api/cycles/{id}/flocks` nhận thêm `supplierId` và `paymentStatus` (`Trả sau` | `Thanh toán hoàn tất`); có nhà cung cấp và giá > 0 thì tự tạo hóa đơn nhập con giống (xem 5.2). API đàn trả thêm `supplierId`, `supplierName` (mọi vai trò) và `purchaseInvoiceId`, `purchaseInvoiceCode` (chỉ chủ trại / kế toán).
 **API biến động đàn (`FlockController`):** `POST /api/flocks/{id}/transfer` (`ROLE_FARM_OWNER`), `PUT /api/flocks/{id}/program` (`ROLE_FARM_OWNER`), `POST /api/flocks/{id}/losses` (`ROLE_FARM_OWNER`, `ROLE_FARM_WORKER` phụ trách chuồng), `POST /api/flocks/{id}/harvests` (`ROLE_FARM_OWNER`, `ROLE_ACCOUNTANT`).
 
@@ -728,6 +749,7 @@ Entity: `FlockMovement`. Nhật ký ghi nhận mọi biến động số lượn
 | :--- | :--- | :--- |
 | `id` | BIGINT | PRIMARY KEY, tự tăng. |
 | `flock_id` | BIGINT | NOT NULL, FOREIGN KEY → `flocks.id`. Đàn chịu biến động. |
+| `sales_order_id` | VARCHAR(80) | Nullable. ID đơn bán trên từng phân bổ HARVEST; index `idx_flock_movements_sales_order`, không có FK (biến động được lưu trước đơn). |
 | `type` | VARCHAR(20) | NOT NULL. `IMPORT`, `TRANSFER_IN`, `TRANSFER_OUT`, `DEATH` (chết hao hụt), `CULL` (loại thải), `HARVEST` (xuất bán). |
 | `movement_date` | DATE | NOT NULL. Ngày ghi nhận sự kiện. |
 | `quantity` | INT | NOT NULL. Số con biến động (luôn ≥ 1). |
@@ -827,7 +849,7 @@ Entity: `CycleDisease`, `DiseaseTreatmentLog` & `@Embeddable DiseaseTreatmentSto
 | `medicine_name` | VARCHAR(200) | NOT NULL. Tên thuốc điều trị. |
 | `method` | VARCHAR(32) | Phương thức cấp (`AdministrationMethod`: `HAND_DRINKER`, `AUTO_DRINKER`, `MIX_WATER`, `MIX_FEED`, `INJECTION`, ...). |
 | `dosage_text` | VARCHAR(200) | Liều lượng / hướng dẫn pha. |
-| `inventory_item_id` | BIGINT | FOREIGN KEY → `inventory_items.id` (nullable nếu mua lẻ ngoài kho). Không cho xóa hàng hóa kho khi đang tham chiếu (`INVENTORY_IN_USE`). |
+| `inventory_item_id` | BIGINT | FOREIGN KEY → `inventory_items.id` (nullable nếu mua lẻ ngoài kho). Xóa lô hết tồn chỉ đặt `deleted = TRUE`, giữ tham chiếu để hoàn kho; hàng còn tồn vẫn bị chặn (`INVENTORY_IN_USE`). |
 | `stock_quantity` | NUMERIC(19,6) | Số đơn vị tồn kho đã xuất theo FIFO. |
 | `unit_price` | NUMERIC(19,2) | Đơn giá bình quân xuất kho (ẩn `null` khi `canSeeFinance = false`). |
 | `cost` | NUMERIC(19,2) | NOT NULL, DEFAULT 0. Thành tiền lần dùng thuốc (VNĐ, ẩn `null` khi `canSeeFinance = false`). |
@@ -1029,9 +1051,9 @@ Entity: `SalesOrder`. Quản lý chứng từ xuất bán gà thương phẩm, t
 | `address` | VARCHAR(255) | Địa chỉ người mua. |
 | `flock` | VARCHAR(255) | Tên chuồng / đàn / lứa xuất bán hiển thị trên đơn (VD: `Khu Mía Thịt - Nhà A1 - L000001`). |
 | `quantity` | INT | NOT NULL. Số lượng con gia cầm xuất bán. |
-| `total_weight` | NUMERIC(19,2) | Tổng khối lượng cân thực tế của đợt xuất bán (kg). |
+| `total_weight` | NUMERIC(19,3) | Tổng khối lượng cân thực tế của đợt xuất bán (kg), giữ chính xác 3 chữ số thập phân khi cộng nhiều dòng; `SalesOrderSchemaUpgrade` nâng scale nếu DB cũ nhỏ hơn 3. |
 | `unit_price` | NUMERIC(19,2) | Đơn giá bán (VNĐ/kg). |
-| `total_amount` | NUMERIC(19,2) | Tổng thành tiền của đơn hàng = `total_weight * unit_price` (VNĐ). |
+| `total_amount` | NUMERIC(19,2) | Tổng thành tiền (VNĐ): đơn cũ = `total_weight * unit_price`; đơn có `items` = tổng `kg * đơn giá` từng dòng, làm tròn HALF_UP đến 2 số thập phân từng dòng. Không tính từ giá bình quân đã làm tròn. |
 | `paid_amount` | NUMERIC(19,2) | Số tiền khách đã thanh toán (VNĐ). |
 | `payment_method` | VARCHAR(100) | Hình thức thanh toán (VD: `Tiền mặt`, `Chuyển khoản`). Bổ sung qua `SalesOrderSchemaUpgrade`. |
 | `status` | VARCHAR(255) | Trạng thái thanh toán (mã enum lưu DB): `PAID` (Đã thanh toán), `DEBT` (Chưa thanh toán / Trả sau), `PARTIAL` (Thanh toán một phần). |
@@ -1040,6 +1062,10 @@ Entity: `SalesOrder`. Quản lý chứng từ xuất bán gà thương phẩm, t
 | `customer_id` | BIGINT | FOREIGN KEY → `customer_contacts.id`. Liên kết khách hàng trong danh bạ để đồng bộ công nợ và xuất hóa đơn. |
 | `cycle_id` | BIGINT | FOREIGN KEY → `farming_cycles.id`. Lứa nuôi được chọn khi xuất bán. |
 | `movement_id` | BIGINT | UNIQUE, FOREIGN KEY → `flock_movements.id`. Biến động xuất bán (`HARVEST`) gắn với đơn hàng. |
+| `flock_id` | BIGINT | Nullable, FOREIGN KEY → `flocks.id`. Đàn được chọn cụ thể; NULL là xuất gộp cả lứa. |
+| `male_quantity` | INTEGER | Nullable. Số con trống đã xác nhận; có số liệu thì phải >= 0, có đủ cặp với `female_quantity` và cộng đúng `quantity`. |
+| `female_quantity` | INTEGER | Nullable. Số con mái đã xác nhận; NULL cho đơn cũ/đơn chọn đàn xô chưa phân loại. |
+| `items` | JSONB | Nullable cho đơn cũ. Các dòng đã xác nhận: `flockId`, `flockName` do server xác định, `quantity`, `totalWeight`, `unitPrice`, `maleQuantity`, `femaleQuantity`, `gender` tùy chọn (`MALE`/`FEMALE`/`MIXED`). Các dòng dùng chung `cycle_id`; thêm cột idempotent qua `SalesOrderSchemaUpgrade`, không thêm bảng. |
 | `created_at` | TIMESTAMP | Thời điểm tạo đơn do server ghi nhận theo múi giờ `Asia/Bangkok`. |
 
 ### 7.2 Bảng `sales_invoice_numbers` — Bộ đếm mã hóa đơn bán hàng
@@ -1052,8 +1078,11 @@ Entity: `SalesInvoiceNumber`. Quản lý chuỗi số tự tăng để cấp ph�
 
 **Quy tắc nghiệp vụ & Tương tác Xuất bán:**
 1. **Tự động trừ đàn & cộng doanh thu lứa nuôi (`applyHarvest` / `revertPreviousHarvest`)**:
-   - Khi tạo đơn bán hàng (`POST /api/sales/orders`) có gắn `cycleId` (hoặc khớp tên chuồng/đàn), hệ thống tự động trừ `quantity` vào `Flock.quantity` và `Barn.currentQuantity`, đồng thời tạo bản ghi `FlockMovement` (`type = HARVEST`, `quantity`, `weightKg = totalWeight`, `unitPrice`). Nhờ đó báo cáo lứa nuôi (`CycleService.metrics()`) tự động cộng dồn sản lượng thịt xuất chuồng và doanh thu thực tế của lứa.
-   - Khi cập nhật đơn bán hàng (`PUT /api/sales/orders/{id}`), hệ thống hoàn trả số lượng của biến động `HARVEST` cũ trước khi áp dụng số lượng mới.
+   - Khi tạo đơn bán hàng (`POST /api/sales/orders`) có `cycleId` (nhận alias `batchId`; vẫn hỗ trợ khớp tên chuồng/lứa), hệ thống khóa chuồng và các đàn. Nếu có `flockId`, chỉ trừ đàn đó và kiểm tra đàn thuộc lứa; nếu không, kiểm tra tổng tồn ACTIVE rồi phân bổ theo `importDate ASC, id ASC`. Vượt tồn phạm vi tương ứng trả `MSG27`; không tạo đàn để bù tồn. Trừ `Barn.currentQuantity` đúng một lần. Mỗi đàn tạo một `HARVEST`, phân bổ tổng kg theo số con bằng `BigDecimal`, phần dư làm tròn đưa vào biến động cuối; tổng kg và doanh thu giữ nguyên. Hết tồn thì lưu đàn ARCHIVED, lứa CLOSED/end_date = ngày bán và chuồng INACTIVE.
+   - `flock_movements.sales_order_id` (VARCHAR(80), nullable, index `idx_flock_movements_sales_order`) lưu ID đơn trên tất cả phân bổ; là khóa tra cứu, không có FK để cho phép lưu biến động trước đơn. `sales_orders.movement_id` tiếp tục trỏ biến động đầu tiên. Các cột/index mới được thêm idempotent qua `SalesOrderSchemaUpgrade` hiện có, không thêm bảng/entity/runner.
+   - Khi cập nhật đơn bán hàng (`PUT /api/sales/orders/{id}`), hoàn trả toàn bộ phân bổ cũ về đúng từng đàn, mở lại lứa/chuồng nếu cần, xóa các biến động cũ rồi áp dụng đơn mới trong cùng transaction. Đơn cũ chưa có `sales_order_id` dùng `movement_id` để hoàn trả. Chặn sửa lứa đã đóng khi chuồng đã mở lứa khác (`MSG39`).
+   - Form mới chọn nhóm Trống/Mái/Xô theo giới tính đã lưu, cộng tồn các đàn cùng loại. Chỉ một loại còn tồn thì hiện Cả lứa kèm loại; nhiều loại bắt buộc chọn nhóm. Nút Tất cả dùng tồn nhóm sau khi trừ các dòng khác. Khi sửa đơn cũ, vẫn giữ được ID đàn cụ thể đã lưu. Số con, kg và giá có thể nhập tay, phiếu cân/OCR không bắt buộc. API JSON và multipart OCR giữ các trường cũ, chỉ bổ sung `flockId` tùy chọn; response trả `flockId` để giữ lựa chọn khi sửa đơn.
+   - API bổ sung cặp tùy chọn `maleQuantity`/`femaleQuantity` (lưu vào hai cột mới qua `SalesOrderSchemaUpgrade`). Khi có cặp, chọn cả lứa chỉ phân bổ vào đàn ACTIVE `MALE`/`FEMALE` tương ứng; không lấy từ `MIXED` khi thiếu tồn. Chọn một đàn cụ thể phải phù hợp giới tính; chọn rõ `MIXED` được phép vì người dùng đã xác nhận nguồn. Đơn nhập tay cũ không có cặp giữ FIFO cả lứa. Đơn OCR phải có ID lứa/đàn rõ ràng, và nếu không chọn đàn cụ thể thì phải đủ cặp giới tính hoặc chọn nhóm `gender` rõ ràng. `gender=MALE/FEMALE` chỉ lấy đúng loại; `MIXED` chỉ lấy Xô và không bịa cặp trống/mái. Thiếu tồn của nhóm không mượn loại khác; mỗi phân bổ vẫn ghi ID đàn gốc và ID đơn bán để hoàn tác đủ khi sửa. Sửa đơn OCR/đơn có phân loại phải giữ đủ cặp hoặc chọn rõ đàn, không âm thầm mất thông tin phân bổ. Chi tiết mẫu và bản nháp tại `docs/weight-slip-ocr.md`.
 2. **Nhận diện phiếu cân bằng AI OCR (`SalesWeightVisionClient` & `aiServiceFarmShift`)**:
    - Cho phép tải ảnh chụp hoặc PDF phiếu cân để bóc tách tự động bảng cân, số lượng con, tổng khối lượng, vẽ khung vị trí nhận diện (bounding boxes) trên ảnh xem trước độ phân giải cao và tự động gợi ý chuồng/đàn tương ứng.
 3. **Thông tin xuất hóa đơn bán hàng (`GET /api/sales/orders/{id}/invoice`)**:
@@ -1171,6 +1200,19 @@ Khởi tạo idempotent bởi `IotEventSchemaUpgrade` (truy vấn trực tiếp 
 
 ---
 
+### 10.4 Bảng `barn_cameras` — Cấu hình stream camera theo chuồng
+
+Nguồn: `IotEventSchemaUpgrade`, `BarnCameraController` (JDBC, không có entity).
+
+| Trường | Kiểu dữ liệu | Ý nghĩa |
+| :--- | :--- | :--- |
+| `barn_id` | BIGINT | PRIMARY KEY. ID chuồng kiểm tra qua BarnService; DDL hiện hành không tạo FK vật lý. |
+| `stream_path` | VARCHAR(100) | NOT NULL; API chỉ chấp nhận `[A-Za-z0-9_-]{1,100}`, không nhận URL tùy ý. |
+
+API `GET /api/barns/{barnId}/camera` xác thực/phạm vi chuồng, `PUT` chỉ OWNER và UPSERT theo barn_id. Khác với phiên PhoneCameraController lưu JPEG/ghép đôi ở RAM. Seed để bảng này trống vì không có stream thật; không chèn URL giả. `iot_activation_events.barn_id` cũng là tham chiếu logic có kiểm tra service, chưa có FK vật lý trong DDL runner.
+
+---
+
 ## PHẦN 11: CÁC API HỆ THỐNG KHÁC, DỊCH VỤ AI & KIẾN TRÚC HIỆN HÀNH
 
 ### 11.1 Các Controller Hệ thống Backend (`backendFarmShift`)
@@ -1189,7 +1231,7 @@ Khởi tạo idempotent bởi `IotEventSchemaUpgrade` (truy vấn trực tiếp 
 
 | Endpoint | Mục đích & Tích hợp |
 | :--- | :--- |
-| `POST /api/extract-invoice`, `POST /api/extract-weight-slip`, `POST /api/preprocess`, `GET /api/sample` | Bóc tách chứng từ hóa đơn mua hàng, phiếu cân xuất bán gà (kèm tiền xử lý nghiêng ảnh & tọa độ bounding box), được Spring Boot gọi qua HTTP. |
+| `POST /api/ocr/extract-invoice`, `POST /api/ocr/extract-weight-slip`, `POST /api/ocr/preprocess`, `GET /api/ocr/sample` | Bóc tách chứng từ hóa đơn mua hàng, phiếu cân xuất bán gà (kèm tiền xử lý nghiêng ảnh & tọa độ bounding box), được Spring Boot gọi qua HTTP. |
 | `POST /api/voice/transcribe`, `POST /api/voice/chat` | Chuyển đổi giọng nói tiếng Việt sang văn bản (STT), chuẩn hóa từ điển ngữ âm (`phonetic_lexicon.json`) và phân tích ý định NLU / LLM-First Native Tool Calling (`tools`, `tool_calls`, `toolMessages`) qua LLM. |
 | `GET /health`, `GET /api/health` | Endpoint `GET` / `HEAD` kiểm tra trạng thái sống của AI microservice và `OCR_ENGINE`. |
 
@@ -1228,3 +1270,63 @@ Entity: `AiInteractionLog` (nâng cấp idempotent qua `AiInteractionLogSchemaUp
 
 > [!NOTE]
 > **Ghi chú loại bỏ phân hệ Sổ quỹ (`Cashbook`):** Toàn bộ phân hệ **Sổ quỹ** đã được gỡ bỏ hoàn toàn khỏi cơ sở dữ liệu, backend (`Cashbook` entities/controllers/services), frontend và dữ liệu mẫu [docs/insert_data.txt](file:///d:/Smart-Farm-Management-System/docs/insert_data.txt). Dòng tiền nhập – xuất – công nợ được quản lý tập trung qua `purchase_invoices`, `purchase_payments`, `sales_orders`, `customer_contacts`, `suppliers` và `cycle_expenses`.
+
+## PHẦN 12: Bộ dữ liệu mẫu xây lại — tháng 9 đến tháng 11/2026
+
+Nguồn sinh: [scripts/generate_seed_data.py](../scripts/generate_seed_data.py), chỉ dùng thư viện chuẩn Python; đầu ra [insert_data.txt](insert_data.txt). Đây là dữ liệu minh họa nhất quán với schema/service, không phải dữ liệu trang trại thật hoặc hướng dẫn kê liều thú y.
+
+### 12.1 Phân bố tại ngày chốt 29/11/2026
+
+| Khu | Chuồng | Tình trạng lứa | Nhập ban đầu | Còn tại ngày chốt |
+| :--- | :--- | :--- | ---: | ---: |
+| Khu Gà Mía | Mía 1 | ACTIVE, 90 ngày tuổi, bắt đầu 01/09 | 1.000 | 790 (hao hụt 10, đã bán 200) |
+| Khu Gà Mía | Mía 2 | ACTIVE, 4 ngày tuổi, bắt đầu 26/11 | 1.000 | 1.000 |
+| Khu Gà Ta | Ta 1 | ACTIVE, 1 ngày tuổi, bắt đầu 29/11 | 1.000 | 1.000 |
+| Khu Gà Ta | Ta 2 | Trống; một lứa CLOSED, nhập gà 31 ngày tuổi 01/09, bán hết/đóng 30/10 | 1.000 | 0 (hao hụt 6, bán 994) |
+| Khu Gà Ta | Ta 3 | Trống, chưa có lứa | 0 | 0 |
+
+Cách phân bố và 1.000 con/lứa là mặc định demo do người dùng chưa chỉ định chi tiết. Hai đàn MALE/FEMALE 500 con/lứa; không dùng đàn MIXED để bù phân loại. Ngày sinh nhân sự và hatch_date của đàn nhập lớn có thể trước 01/09; mọi giao dịch/timestamp ghi nhận từ 01/09 đến ngày chốt.
+
+### 12.2 Danh mục, kho và nghiệp vụ
+
+- 7 tài khoản: chủ trại Nguyễn Văn Hùng `admin@farmshift.com`, kế toán Trần Thị Lan `ketoan@farmshift.com` và 5 công nhân Nguyễn Văn Tuấn `tuan.nguyen@farmshift.com`, Lê Văn Bình `binh.le@farmshift.com`, Phạm Thị Hương `huong.pham@farmshift.com`, Trần Văn Nam `nam.tran@farmshift.com`, Đỗ Thị Hoa `hoa.do@farmshift.com`. Mật khẩu mẫu **FarmShift@123**, BCrypt 12. Tên trại Minh Phúc, tên người/đối tác, điện thoại và địa chỉ được mô phỏng theo cách ghi thực tế; không phải thông tin liên hệ đã xác minh.
+- Khu Gà Mía phân công Tuấn, Hương, Nam; Khu Gà Ta phân công Bình, Hương, Hoa. Hương hỗ trợ cả hai khu. Nhật ký luân phiên đúng phạm vi; Nam và Hoa có công việc được giao và lịch sử thực hiện.
+- Kho tổng duy nhất + 2 kho cám + 2 kho thuốc, thứ tự 0–4. Kho tổng nhận hàng theo từng hóa đơn, chuyển từng lô sang kho khu. Khu chỉ liên kết kho riêng để tránh tạo nhiều nguồn không cần thiết. Mía 2 có workers_override, Hương và Nam phụ trách riêng; các chuồng khác kế thừa từ khu.
+- 17 hàng hóa, quy cách bao cám **25 kg là giả định demo**, gói có content_unit=PACK/content_quantity=1, lọ 1.000 DOSE là quy cách minh họa (không phải liều dùng). Giá/khối lượng mẫu/cân/hao hụt đều là số minh họa.
+- Hóa đơn con giống liên kết đúng 8 đàn, không nhập gà vào inventory. Hóa đơn hàng/phiếu chuyển/FIFO/chi phí cám/thuốc úm/độn chuồng, thanh toán đủ/một phần/còn nợ, một nháp chưa nhập kho và một hủy đều có số dư đối soát được. Hủy không cộng/trừ kho.
+- Ba đơn bán nhiều dòng (hai dòng trống/mái, giá khác nhau), tất cả movement có sales_order_id; movement_id trỏ phần đầu. customer_contacts.total_bought/debt khớp tổng/đã trả; không lấy giá bình quân thay giá dòng.
+- Nhật ký cám 1:1 daily task, mở nguyên bao theo FIFO, giữ kg/giá trị dư tại cycle_opened_feeds. Lứa lịch sử đã xử lý cám dư WRITE_OFF trước khi đóng; không bỏ mất tiền cám chưa ăn.
+- Việc routine, giao việc, cân mẫu tuần, hai sổ theo dõi triệu chứng có trạng thái khác nhau. Không dựng đơn thuốc/chi phí điều trị khi chưa có chỉ định. Bảy sự kiện bật quạt MANUAL ghi rõ mẫu, nhiệt độ NULL, không giả số đo live.
+- Để trống OTP, push subscriptions, camera stream, AI interactions/feedback, treatment chưa có chỉ định và carried expenses khi không có chuyển đàn. Không cần điền mọi bảng bằng dữ liệu giả chỉ để bảng có dòng; cả 55 bảng vẫn có trong reset, tất cả 45 sequence entity được đặt lại.
+
+### 12.3 Chương trình nuôi và dữ liệu chưa xác nhận
+
+| Ngày tuổi | Nội dung | Định lượng/trạng thái |
+| :--- | :--- | :--- |
+| 1–30 | Cám mảnh, sáng/trưa/chiều/tối | 30 bao/1.000 con/giai đoạn, 4 cữ bằng nhau |
+| 31–60 | Cám phát triển, sáng/trưa/tối | 100 bao/1.000 con/giai đoạn, 3 cữ |
+| 61–90 | Cám vỗ béo, sáng/tối | 130 bao/1.000 con/giai đoạn, 2 cữ (giai đoạn thứ ba; yêu cầu gọi là gđ 4) |
+| 1–7 | Thuốc úm, HAND_DRINKER | 0,5 gói/1.000 con; tần suất 1 lần/ngày là quy ước demo cần xác nhận |
+| 7–15 | Men tiêu hóa, HAND_DRINKER | NULL, chờ định lượng; ngày 7 giữ cả thuốc úm và men theo yêu cầu |
+| 16–60 | Duy trì men tiêu hóa | NULL, chờ định lượng |
+| 15–60 | Bổ thận/gan và vitamin | Hai nội dung riêng, quantity NULL, chờ định lượng/cách dùng |
+| 75–90 | Sâm kích lườn | NULL, chờ định lượng |
+| 3/8/12/16/21/28/35/70 | 3 chủng thận-IB-Newcastle / Gumboro / Đậu / IB lần 2 / Gumboro nhắc / ILT / Cúm / Newcastle+Cúm nhắc | Có lịch, quantity NULL; chỉ ngày 35 có INJECTION theo yêu cầu, các cách dùng chưa biết để NULL. Không tự ghi đã tiêm |
+| 16 và 45 | Làm mỏ lần 1/lần 2 | CARE_PROCEDURE, không tự gán liều thuốc |
+
+Lưu bags_per_1000_birds/bag_weight_kg nguyên bản; quantity g/con/ngày và tổng/cữ làm tròn đúng DailyPlanService. Ví dụ giai đoạn 2 là 83,333 g/con/ngày khi bao 25 kg; chấp nhận sai số làm tròn theo service, không dùng float. Lịch sử giờ làm thực tế minh họa 07h/11h/15h/19h (4 cữ), 07h/11h/18h (3 cữ), 07h/18h (2 cữ); giờ gợi ý UI vẫn do FarmService.mealTime hiện hành tính từ first_meal_time, seed không thay thuật toán lịch giờ ứng dụng.
+
+Chỉ cữ sáng và thuốc úm đã được xác nhận ở ngày chốt, các cữ còn lại pending. Thiếu liều phải hiện plannedQuantity=NULL/cảnh báo, không có completed task hoặc allocation thuốc giả.
+
+### 12.4 Sinh, nạp và kiểm chứng
+
+```powershell
+python scripts/generate_seed_data.py --as-of 2026-11-29
+python scripts/generate_seed_data.py --as-of 2026-11-29 --check
+```
+
+`--as-of` cho phép sinh lại snapshot (tối thiểu 90 ngày từ 01/09); mặc định được cố định để tái lập, không âm thầm đổi theo đồng hồ máy. Script mô phỏng theo ngày, Decimal/HALF_UP, đối soát trước khi ghi; không kết nối DB. Mật khẩu hash mẫu cố định giúp SQL sinh lại giống hệt.
+
+Nạp file vào database demo có schema hiện hành bằng `psql -v ON_ERROR_STOP=1 -f docs/insert_data.txt`; file BEGIN/COMMIT, timezone Asia/Bangkok, TRUNCATE danh sách rõ ràng rồi INSERT/reset sequence. Không chạy trên database có dữ liệu cần giữ. File không bootstrap/migrate schema.
+
+SeedDataIntegrityIntegrationTest dùng H2 database riêng, nạp đúng INSERT từ file, kiểm tra cấu trúc/tuổi/quyền, đối soát kho/đàn/công nợ/cám mở, gọi DailyPlanService/ReportService/DebtService/CycleService, undo/confirm cám và sửa giá đơn nhiều dòng qua service thật. Literal timestamp dùng TIMESTAMP WITH TIME ZONE thay cho TIMESTAMPTZ; JSON literal cho items không bọc thành chuỗi JSON hai lần. Kiểm tra PostgreSQL thật cần thêm lần nạp toàn file/reset sequence và chạy lại lần hai trên database test cô lập.

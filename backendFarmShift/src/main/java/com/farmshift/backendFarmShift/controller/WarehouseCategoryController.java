@@ -40,10 +40,15 @@ public class WarehouseCategoryController {
         return ApiResponse.success("Đã cập nhật danh mục kho", service.update(id, request));
     }
 
+    @PutMapping("/order")
+    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    public ApiResponse<List<WarehouseCategoryResponse>> reorder(@Valid @RequestBody com.farmshift.backendFarmShift.dto.request.WarehouseOrderRequest request) {
+        return ApiResponse.success("Đã lưu thứ tự kho", service.reorder(request));
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
-    public ApiResponse<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ApiResponse.success("Đã xóa danh mục kho");
+    public ApiResponse<com.farmshift.backendFarmShift.dto.response.WarehouseDeletionResponse> delete(@PathVariable Long id, @RequestParam(required = false) Long replacementWarehouseId) {
+        return ApiResponse.success("Đã xóa kho và chuyển toàn bộ hàng hóa về Kho tổng", service.delete(id, replacementWarehouseId));
     }
 }

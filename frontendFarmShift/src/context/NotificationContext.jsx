@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { INITIAL_FARMSHIFT_DATA } from '../data/farmshiftMockData';
 import { SYSTEM_MESSAGES, getSystemMessage } from '../constants/systemMessages';
+import { stripMessageCodes, toUserMessage } from '../utils/userMessages';
 import {
   NOTIFICATION_PREFS_EVENT,
   loadLocalNotificationPrefs,
@@ -79,8 +80,8 @@ const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  */
 export const renderNotificationContent = (barn, value, isSuccess = false, isRead = false) => {
   if (!value) return null;
-  let valTrimmed = String(value).trim();
-  const barnTrimmed = String(barn || '').trim();
+  let valTrimmed = toUserMessage(String(value), 'Bạn có một thông báo mới từ hệ thống FarmShift.');
+  const barnTrimmed = stripMessageCodes(barn);
 
   // 1. Nếu bản thân value đã bị lặp prefix ở đầu:
   // Ví dụ: "Hồ sơ cá nhân: Hồ sơ cá nhân đã..." -> "Hồ sơ cá nhân đã..."
@@ -160,7 +161,8 @@ export const NotificationProvider = ({ children }) => {
         return {
           ...al,
           createdAt,
-          value: cleanValue,
+          value: toUserMessage(cleanValue, ''),
+          status: toUserMessage(al.status, ''),
           read
         };
       });
@@ -230,6 +232,10 @@ export const NotificationProvider = ({ children }) => {
    * @param {string} param0.status - Trạng thái / Hành động xử lý
    */
   const sendNotification = ({ barn = 'Toàn trại', type = 'Cảnh báo IoT', value = '', level = 'Cảnh báo', status = 'Hệ thống đã ghi nhận' }) => {
+    value = toUserMessage(value, '');
+    status = toUserMessage(status, 'Hệ thống đã ghi nhận');
+    barn = stripMessageCodes(barn);
+    type = stripMessageCodes(type);
     const createdAt = Date.now();
     const now = new Date(createdAt);
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -318,6 +324,7 @@ export const NotificationProvider = ({ children }) => {
       else toastLevel = 'Thông báo';
       msgType = toastLevel;
     }
+    text = toUserMessage(text, type === 'success' ? getSystemMessage('MSG03') : getSystemMessage('MSG04'));
 
     const createdAt = Date.now();
     const now = new Date(createdAt);
@@ -326,15 +333,17 @@ export const NotificationProvider = ({ children }) => {
     // Phân loại nguồn thao tác tự động dựa vào nội dung thông báo
     let source = 'Hệ thống FarmShift';
     const textLower = (text || '').toLowerCase();
-    if (textLower.includes('hồ sơ') || textLower.includes('cá nhân')) source = 'Hồ sơ cá nhân';
+    const hasWord = (word) => new RegExp(`(?:^|[\\s.,:;!?()[\\]"'/-])${word}(?:$|[\\s.,:;!?()[\\]"'/-])`, 'i').test(textLower);
+    if (textLower.includes('thông báo') || textLower.includes('web push')) source = 'Thông báo & Cảnh báo';
+    else if (textLower.includes('hồ sơ') || textLower.includes('cá nhân')) source = 'Hồ sơ cá nhân';
     else if (textLower.includes('mật khẩu') || textLower.includes('bảo mật')) source = 'Bảo mật tài khoản';
-    else if (textLower.includes('nhân viên') || textLower.includes('nhân sự')) source = 'Tài khoản & Nhân sự';
-    else if (textLower.includes('quạt') || textLower.includes('đèn') || textLower.includes('iot')) source = 'Điều khiển thiết bị IoT';
-    else if (textLower.includes('chuồng') || textLower.includes('nhà') || textLower.includes('khu')) source = 'Khu nuôi & Chuồng trại';
-    else if (textLower.includes('kho') || textLower.includes('nhập hàng') || textLower.includes('xuất')) source = 'Kho hàng hóa';
-    else if (textLower.includes('bán') || textLower.includes('đơn hàng')) source = 'Quản lý bán hàng';
+    else if (textLower.includes('nhân viên') || textLower.includes('nhân sự') || textLower.includes('tài khoản')) source = 'Tài khoản & Nhân sự';
+    else if (textLower.includes('quạt') || textLower.includes('đèn') || hasWord('iot')) source = 'Điều khiển thiết bị IoT';
+    else if (textLower.includes('chuồng') || hasWord('nhà') || hasWord('khu')) source = 'Khu nuôi & Chuồng trại';
+    else if (hasWord('kho') || textLower.includes('tồn kho') || textLower.includes('nhập hàng') || textLower.includes('xuất kho')) source = 'Kho hàng hóa';
+    else if (textLower.includes('đơn bán') || textLower.includes('xuất bán') || textLower.includes('đơn hàng')) source = 'Quản lý bán hàng';
     else if (textLower.includes('công nợ') || textLower.includes('thanh toán') || textLower.includes('hóa đơn')) source = 'Hóa đơn & Công nợ';
-    else if (textLower.includes('tiêu chuẩn') || textLower.includes('định mức')) source = 'Thiết lập chăn nuôi';
+    else if (textLower.includes('tiêu chuẩn') || textLower.includes('định mức') || textLower.includes('chương trình nuôi')) source = 'Thiết lập chăn nuôi';
 
     const toastObj = {
       id: 'toast-' + createdAt + '-' + Math.random().toString(36).slice(2, 6),

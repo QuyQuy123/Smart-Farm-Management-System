@@ -69,6 +69,38 @@ class InternalStockIntegrationTest {
 
     @Test
     @WithMockUser(authorities = "ROLE_FARM_OWNER")
+    void depletedLotCanBeDeletedAndOriginalVoucherStillRestoresIt() throws Exception {
+        var lot = new InventoryItem();
+        lot.setWarehouse(warehouseFeed);
+        lot.setProduct(productHigro);
+        lot.setPrice(new BigDecimal("335000"));
+        lot.setStock(new BigDecimal("10"));
+        long lotId = inventoryItemRepository.saveAndFlush(lot).getId();
+        String code = lot.getCode();
+        var request = java.util.Map.of("movementType", "EXPORT", "categoryId", categoryRepository.findByNameKey("xuất hủy").orElseThrow().getId(),
+                "sourceWarehouseId", warehouseFeed.getId(), "movementDate", LocalDate.now().toString(),
+                "items", List.of(java.util.Map.of("inventoryItemId", lotId, "productId", productHigro.getId(), "quantity", 10)));
+        var result = mvc.perform(post("/api/internal-stock/vouchers").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated()).andReturn();
+        long voucherId = mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(delete("/api/inventory-items/" + lotId)).andExpect(status().isOk());
+        assertTrue(inventoryItemRepository.findById(lotId).orElseThrow().isDeleted());
+        mvc.perform(get("/api/inventory-items").param("warehouseId", warehouseFeed.getId().toString()))
+                .andExpect(jsonPath("$.data", hasSize(0)));
+        mvc.perform(get("/api/internal-stock/vouchers/" + voucherId)).andExpect(status().isOk());
+        mvc.perform(post("/api/internal-stock/vouchers/" + voucherId + "/cancel")).andExpect(status().isOk());
+        em.flush(); em.clear();
+        var restored = inventoryItemRepository.findById(lotId).orElseThrow();
+        assertFalse(restored.isDeleted());
+        assertEquals(code, restored.getCode());
+        assertEquals(0, restored.getStock().compareTo(new BigDecimal("10")));
+        assertEquals(0, restored.getPrice().compareTo(new BigDecimal("335000")));
+        mvc.perform(get("/api/inventory-items/" + lotId)).andExpect(status().isOk());
+        mvc.perform(delete("/api/inventory-items/" + lotId)).andExpect(status().isConflict());
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_FARM_OWNER")
     void transferAndExportUseSelectedLotAndPreserveOtherPrices() throws Exception {
         var cheap = new InventoryItem(); cheap.setWarehouse(warehouseFeed); cheap.setProduct(productHigro);
         cheap.setPrice(new BigDecimal("300000")); cheap.setStock(new BigDecimal("100"));
@@ -188,7 +220,9 @@ class InternalStockIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(reqExcess)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("MSG27")));
+                .andExpect(jsonPath("$.message", org.hamcrest.Matchers.not(containsString("MSG27"))))
+                .andExpect(jsonPath("$.message", containsString("Tồn kho khả dụng không đủ")))
+                .andExpect(jsonPath("$.errorCode").value("MSG27"));
 
         // Xuất 4 -> Thành công, còn 6
         InternalStockVoucherRequest reqValid = new InternalStockVoucherRequest(

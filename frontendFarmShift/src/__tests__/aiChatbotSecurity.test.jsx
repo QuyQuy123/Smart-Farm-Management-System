@@ -62,8 +62,8 @@ describe('AI Chatbot Cryptographic Signing & Security Guard UI', () => {
           actionId: 'act-uuid-1234',
           actionToken: 'hmac-sig-abcdef',
           expiresAt: Date.now() + 300000,
-          title: 'Ghi nhận cám: Nhà A1',
-          description: 'Ghi nhận 50 kg cám Higro 01',
+          title: 'Ghi nhận cám: Nhà A1 (MSG60)',
+          description: 'Ghi nhận 50 kg cám Higro 01 [MSG27]',
           details: {
             'Chuồng nuôi': 'Nhà A1',
             'Kho xuất tự động': 'Kho cám Khu A'
@@ -96,6 +96,8 @@ describe('AI Chatbot Cryptographic Signing & Security Guard UI', () => {
     const badge = await screen.findByTestId('signed-action-badge');
     expect(badge).toBeInTheDocument();
     expect(badge.textContent).toMatch(/Đã ký xác thực/i);
+    expect(screen.getByTestId('confirmation-card')).not.toHaveTextContent(/MSG\s*\d+/);
+    expect(screen.getByTestId('confirmation-card')).toHaveTextContent('Ghi nhận 50 kg cám Higro 01');
 
     const confirmBtn = screen.getByTestId('confirm-accept-btn');
     fireEvent.click(confirmBtn);

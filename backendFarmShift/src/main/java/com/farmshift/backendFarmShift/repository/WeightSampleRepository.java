@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface WeightSampleRepository extends JpaRepository<WeightSample, Long> {
+    boolean existsByCycleId(Long cycleId);
+
     @EntityGraph(attributePaths = {"cycle"})
     List<WeightSample> findAllByOrderBySampleDateDescIdDesc();
 

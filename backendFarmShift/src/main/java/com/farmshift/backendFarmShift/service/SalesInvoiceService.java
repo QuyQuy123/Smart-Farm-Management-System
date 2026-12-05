@@ -28,6 +28,6 @@ public class SalesInvoiceService {
    new SalesInvoiceResponse.Buyer(buyer == null ? order.getCustomer() : buyer.getName(),
     buyer == null ? null : buyer.getTaxCode(), buyer == null ? order.getAddress() : buyer.getAddress(),
     order.getPaymentMethod() != null ? order.getPaymentMethod() : buyer == null ? null : buyer.getPaymentMethod()),
-   new SalesInvoiceResponse.Order(order.getCode(),order.getQuantity(),order.getTotalWeight(),order.getUnitPrice(),order.getTotalAmount(),paid,debt,order.getNote()));
+   new SalesInvoiceResponse.Order(order.getCode(),order.getQuantity(),order.getTotalWeight(),order.getUnitPrice(),order.getTotalAmount(),paid,debt,order.getNote(),order.getItems()));
  }
 }

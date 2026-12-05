@@ -22,6 +22,8 @@ export const getCloseCyclePreview = id => data(api.get(`/cycles/${id}/close-prev
 export const closeCycle = (id, body) => changed(api.post(`/cycles/${id}/close`, body));
 
 export const importFlock = (cycleId, body) => changed(api.post(`/cycles/${cycleId}/flocks`, body));
+export const updateFlock = (flockId, body) => changed(api.put(`/flocks/${flockId}`, body));
+export const deleteFlock = flockId => changed(api.delete(`/flocks/${flockId}`));
 export const transferFlock = (flockId, body) => changed(api.post(`/flocks/${flockId}/transfer`, body));
 export const assignFlockProgram = (flockId, programId) => changed(api.put(`/flocks/${flockId}/program`, { programId }));
 export const assignCycleProgram = (cycleId, programId) => changed(api.put(`/cycles/${cycleId}/program`, { programId }));

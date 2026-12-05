@@ -8,6 +8,12 @@
 
 ## 1. PHÂN LOẠI HÌNH THỨC HIỂN THỊ (MESSAGE TYPES)
 
+**Quy tắc hiển thị bắt buộc:** Tất cả thông báo thành công, cảnh báo, lỗi nghiệp vụ, validation từng trường, lỗi mạng/thư viện và lỗi hệ thống hiển thị cho người dùng phải bằng tiếng Việt. Không hiển thị mã `MSGxx`, kể cả dạng `(MSG27)`, `[MSG27]`, `MSG30:` hoặc `(MSG05 / MSG60)`. Mã chỉ nằm trong `errorCode`/`messageCode`, dữ liệu xử lý nội bộ và log. Giữ nguyên số liệu và giải thích nghiệp vụ trong nội dung tiếng Việt; lỗi kỹ thuật chưa biết dùng thông báo tiếng Việt an toàn thay cho stack trace hoặc nguyên văn lỗi nhà cung cấp.
+
+- Backend dùng `PublicMessages` tại `ApiResponse.getMessage()` và các lỗi validation; cả factory/builder đều đi qua cùng quy tắc khi serialize JSON. Giữ status nghiệp vụ, endpoint và cấu trúc trường mã lỗi; lỗi framework về dữ liệu thiếu, URL, phương thức và định dạng dùng status tương ứng 400/404/405/415. Chuỗi public về đăng nhập, nhân sự và hồ sơ được Việt hóa tại nguồn; Spring Security trả JSON tiếng Việt trước controller.
+- Frontend dùng `userMessages.js` tại API interceptor, kết quả đọc cache, toast, lịch sử thông báo và lỗi thiết bị/trình duyệt. Chỉ chuẩn hóa trường thông báo; giữ tên khách hàng, sản phẩm, ghi chú, ID và payload xác nhận AI có chữ ký. Mã không nhận diện từ `getSystemMessage()` cũng dùng lời nhắn tiếng Việt an toàn.
+- Validation HTML được cài qua `installVietnameseValidation()` để không phụ thuộc ngôn ngữ trình duyệt. Lỗi render có màn hình phục hồi tiếng Việt. Service Worker dùng `notificationMessages.js` để áp dụng quy tắc cả khi ứng dụng đóng; lịch sử thông báo cũ được làm sạch khi đọc lại.
+
 Hệ thống quy định 6 hình thức hiển thị thông điệp nhằm tối ưu trải nghiệm người dùng:
 
 1. **In line / Empty state**: Hiển thị trực tiếp trong dòng dữ liệu bảng (`DataTable`), dưới ô tìm kiếm hoặc trạng thái trống khi không có bản ghi phù hợp.

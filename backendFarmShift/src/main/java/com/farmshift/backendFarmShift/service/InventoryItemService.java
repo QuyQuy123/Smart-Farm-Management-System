@@ -2,6 +2,7 @@ package com.farmshift.backendFarmShift.service;
 
 import com.farmshift.backendFarmShift.dto.request.InventoryItemRequest;
 import com.farmshift.backendFarmShift.dto.response.InventoryItemResponse;
+import com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse;
 import com.farmshift.backendFarmShift.entity.InventoryItem;
 import com.farmshift.backendFarmShift.exception.BadRequestException;
 import com.farmshift.backendFarmShift.exception.ConflictException;
@@ -14,6 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.time.LocalDate;
 
 @Service @RequiredArgsConstructor @Transactional(readOnly = true)
 public class InventoryItemService {
@@ -22,9 +27,8 @@ public class InventoryItemService {
     private final ProductCategoryRepository products;
     private final BrandRepository brands;
     private final MeasurementUnitRepository units;
-    private final FarmingProgramStepRepository programSteps;
-    private final DailyTaskLogRepository taskLogs;
     private final PurchaseInvoiceItemRepository purchaseItems;
+    private final InternalStockVoucherItemRepository transferItems;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.farmshift.backendFarmShift.service.ai.DynamicVietnameseSpeechNormalizer speechNormalizer;
@@ -34,8 +38,6 @@ public class InventoryItemService {
     private BarnRepository barnRepository;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private AccountRepository accountRepository;
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    private DiseaseTreatmentLogRepository diseaseTreatmentLogs;
     /** warehouseId null: mọi hàng hóa của mọi kho (dùng khi gắn hàng hóa vào chương trình nuôi). */
     public List<InventoryItemResponse> list(Long warehouseId) { return list(warehouseId, false, true); }
     public List<InventoryItemResponse> list(Long warehouseId, boolean includeReceipts) { return list(warehouseId, includeReceipts, true); }
@@ -66,22 +68,92 @@ public class InventoryItemService {
         } else {
             items = repository.findAllWithDetailsBy(Sort.by("warehouse.name", "product.name"));
         }
-        var receipts = new java.util.HashMap<Long, com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse>();
-        if (effectiveIncludeReceipts) {
-            var ids = items.stream().map(InventoryItem::getPurchaseInvoiceItemId).filter(java.util.Objects::nonNull).distinct().toList();
-            if (!ids.isEmpty()) for (var row : purchaseItems.findByIdIn(ids)) {
-                var invoice = row.getInvoice();
-                Long unitPrice = canSeeFinance ? row.getUnitPrice() : null;
-                receipts.put(row.getId(), new com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse(
-                        invoice.getId(), invoice.getCode(), invoice.getImportedDate(), row.getQuantity(), row.getUnit(), unitPrice));
-            }
+        items = items.stream().filter(item -> !item.isDeleted() || item.getStock().signum() > 0).toList();
+        var totals = new java.util.HashMap<StockKey, BigDecimal[]>();
+        if (canSeeFinance) for (InventoryItem item : items) {
+            var total = totals.computeIfAbsent(stockKey(item), ignored -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            total[0] = total[0].add(item.getStock());
+            total[1] = total[1].add(item.getStock().multiply(item.getPrice()));
         }
-        return items.stream().map(item -> response(item, receipts.get(item.getPurchaseInvoiceItemId()), canSeeFinance)).toList();
+        var averagePrices = new java.util.HashMap<StockKey, BigDecimal>();
+        totals.forEach((key, total) -> averagePrices.put(key, total[0].signum() > 0
+                ? total[1].divide(total[0], 0, java.math.RoundingMode.HALF_UP) : BigDecimal.ZERO));
+        var receipts = effectiveIncludeReceipts ? receiptHistory(items) : Map.<Long, List<InventoryReceiptResponse>>of();
+        return items.stream().map(item -> response(item, receipts.getOrDefault(item.getId(), List.of()), canSeeFinance, averagePrices.get(stockKey(item)))).toList();
     }
     public InventoryItemResponse get(Long id) { return get(id, true); }
     public InventoryItemResponse get(Long id, boolean canSeeFinance) { return get(id, canSeeFinance, null); }
     public InventoryItemResponse get(Long id, boolean canSeeFinance, String workerEmail) {
-        return response(find(id), null, canSeeFinance);
+        var item = find(id);
+        var receipts = canSeeFinance ? receiptHistory(List.of(item)).get(item.getId()) : List.<InventoryReceiptResponse>of();
+        return response(item, receipts, canSeeFinance, null);
+    }
+
+    /** Bulk-load documented incoming events, including all receipts merged into an older transfer lot. */
+    private Map<Long, List<InventoryReceiptResponse>> receiptHistory(List<InventoryItem> items) {
+        if (items.isEmpty()) return Map.of();
+        var transfers = transferItems.findIncomingReceipts(items.stream().map(InventoryItem::getId).toList());
+        var purchaseIds = new java.util.HashSet<Long>();
+        for (var item : items) if (item.getPurchaseInvoiceItemId() != null) purchaseIds.add(item.getPurchaseInvoiceItemId());
+        for (var line : transfers) if (line.getSourceInventoryItem() != null && line.getSourceInventoryItem().getPurchaseInvoiceItemId() != null)
+            purchaseIds.add(line.getSourceInventoryItem().getPurchaseInvoiceItemId());
+        var purchases = new HashMap<Long, com.farmshift.backendFarmShift.entity.PurchaseInvoiceItem>();
+        if (!purchaseIds.isEmpty()) for (var row : purchaseItems.findByIdIn(purchaseIds)) purchases.put(row.getId(), row);
+        var result = new HashMap<Long, List<InventoryReceiptResponse>>();
+        for (var item : items) {
+            var receipts = new ArrayList<InventoryReceiptResponse>();
+            var purchase = purchases.get(item.getPurchaseInvoiceItemId());
+            if (purchase != null) {
+                var invoice = purchase.getInvoice();
+                LocalDate date = invoice.getImportedDate() != null ? invoice.getImportedDate() : invoice.getInvoiceDate();
+                receipts.add(new InventoryReceiptResponse(invoice.getId(), invoice.getCode(), date != null ? date : receiptDate(item),
+                        purchase.getQuantity() != null ? BigDecimal.valueOf(purchase.getQuantity()) : item.getStock(),
+                        purchase.getUnit() != null ? purchase.getUnit() : unitName(item),
+                        purchase.getUnitPrice() != null ? BigDecimal.valueOf(purchase.getUnitPrice()) : item.getPrice(),
+                        "PURCHASE", null, null, null));
+            }
+            result.put(item.getId(), receipts);
+        }
+        for (var line : transfers) {
+            var source = line.getSourceInventoryItem();
+            var originalPurchase = source == null ? null : purchases.get(source.getPurchaseInvoiceItemId());
+            var invoice = originalPurchase == null ? null : originalPurchase.getInvoice();
+            var voucher = line.getVoucher();
+            BigDecimal price = line.getUnitPrice();
+            if (price == null || price.signum() == 0) {
+                price = source != null && source.getPrice() != null && source.getPrice().signum() > 0 ? source.getPrice()
+                        : originalPurchase != null && originalPurchase.getUnitPrice() != null ? BigDecimal.valueOf(originalPurchase.getUnitPrice()) : BigDecimal.ZERO;
+            }
+            result.get(line.getTargetInventoryItem().getId()).add(new InventoryReceiptResponse(
+                    invoice == null ? null : invoice.getId(), invoice == null ? null : invoice.getCode(),
+                    voucher.getMovementDate(), line.getQuantity(), line.getUnit() == null ? null : line.getUnit().getName(), price,
+                    "TRANSFER", voucher.getId(), voucher.getCode(), source == null ? null : source.getId()));
+        }
+        for (var item : items) {
+            var receipts = result.get(item.getId());
+            if (receipts.isEmpty()) receipts.add(new InventoryReceiptResponse(null, null, receiptDate(item), item.getStock(),
+                    unitName(item), item.getPrice(), "SNAPSHOT", null, null, null));
+            // Legacy transfer lines sometimes lack a unit; use this lot's package specification.
+            result.put(item.getId(), receipts.stream().map(receipt -> receipt.unit() != null && !receipt.unit().isBlank() ? receipt
+                    : new InventoryReceiptResponse(receipt.invoiceId(), receipt.invoiceCode(), receipt.importedDate(), receipt.quantity(),
+                    unitName(item), receipt.price(), receipt.sourceType(), receipt.voucherId(), receipt.voucherCode(), receipt.sourceInventoryItemId())).toList());
+        }
+        return result;
+    }
+
+    private static String unitName(InventoryItem item) {
+        return item.getUnit() == null ? "đơn vị" : item.getUnit().getName();
+    }
+
+    private static LocalDate receiptDate(InventoryItem item) {
+        return item.getCreatedAt() == null ? LocalDate.now(CycleService.VN_ZONE) : item.getCreatedAt().toLocalDate();
+    }
+
+    /** Recover a documented cost for old zero-price lots, without rewriting the source receipt. */
+    public BigDecimal transferUnitPrice(InventoryItem item) {
+        if (item.getPrice() != null && item.getPrice().signum() > 0) return item.getPrice();
+        return receiptHistory(List.of(item)).get(item.getId()).stream().map(InventoryReceiptResponse::price)
+                .filter(price -> price != null && price.signum() > 0).findFirst().orElse(BigDecimal.ZERO);
     }
 
     public java.util.Set<Long> allowedAreaIdsForWorker(String workerEmail) {
@@ -124,18 +196,24 @@ public class InventoryItemService {
     }
     @Transactional public InventoryItemResponse update(Long id, InventoryItemRequest request) { return save(find(id), request); }
     @Transactional public void delete(Long id) {
-        var item = find(id);
-        if (item.getStock().signum() != 0) throw new ConflictException("Không thể xóa hàng hóa đang còn tồn kho.", "INVENTORY_IN_USE", null);
-        if (programSteps.existsByInventoryItemId(id) || taskLogs.existsByInventoryItemId(id) || taskLogs.existsByStockAllocations_Item_Id(id)
-                || (diseaseTreatmentLogs != null && (diseaseTreatmentLogs.existsByInventoryItemId(id)
-                || diseaseTreatmentLogs.existsByStockAllocations_Item_Id(id)))) {
-            throw new ConflictException("Hàng hóa đang được dùng trong chương trình nuôi, phiếu việc hoặc sổ bệnh án nên không thể xóa.", "INVENTORY_IN_USE", null);
+        find(id);
+        // Atomic condition also protects against a concurrent undo returning stock to this lot.
+        if (repository.hideDepleted(id) == 0) {
+            throw new ConflictException("Không thể xóa hàng hóa đang còn tồn kho.", "INVENTORY_IN_USE", null);
         }
-        repository.delete(item);
+        if (speechNormalizer != null) speechNormalizer.evictLexiconCache();
     }
-    private InventoryItem find(Long id) { return repository.findWithDetailsById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa.")); }
+    private InventoryItem find(Long id) {
+        return repository.findWithDetailsById(id).filter(item -> !item.isDeleted())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa."));
+    }
+    private record StockKey(Long warehouseId, Long productId, Long unitId) { }
+    private static StockKey stockKey(InventoryItem item) {
+        return new StockKey(item.getWarehouse().getId(), item.getProduct().getId(), item.getUnit() == null ? null : item.getUnit().getId());
+    }
     private InventoryItemResponse save(InventoryItem item, InventoryItemRequest request) {
-        var warehouse = warehouses.findById(request.warehouseId()).orElseThrow(() -> new ResourceNotFoundException("Kho đã chọn không tồn tại."));
+        warehouses.findAllForUpdate();
+        var warehouse = warehouses.findByIdAndDeletedFalse(request.warehouseId()).orElseThrow(() -> new ResourceNotFoundException("Kho đã chọn không tồn tại."));
         String name = java.text.Normalizer.normalize(request.name().strip(), java.text.Normalizer.Form.NFC);
         String key = name.toLowerCase(java.util.Locale.ROOT);
         // Share the catalog product across warehouses; inventory is unique per warehouse/product.
@@ -151,7 +229,7 @@ public class InventoryItemService {
         boolean identityChanged = item.getId() == null
                 || !item.getWarehouse().getId().equals(warehouse.getId())
                 || !item.getProduct().getId().equals(product.getId());
-        if (identityChanged && repository.existsByWarehouse_IdAndProduct_IdAndIdNot(warehouse.getId(), product.getId(), item.getId() == null ? -1L : item.getId())) throw duplicate();
+        if (identityChanged && repository.existsByWarehouse_IdAndProduct_IdAndIdNotAndDeletedFalse(warehouse.getId(), product.getId(), item.getId() == null ? -1L : item.getId())) throw duplicate();
         if (item.getId() != null && item.getStock().signum() != 0 && (!item.getWarehouse().getId().equals(warehouse.getId()) || !item.getProduct().getId().equals(product.getId()))) {
             throw new ConflictException("Không thể đổi kho hoặc tên hàng hóa đang còn tồn kho.", "INVENTORY_IN_USE", null);
         }
@@ -168,13 +246,14 @@ public class InventoryItemService {
         catch (DataIntegrityViolationException exception) { throw duplicate(); }
     }
     private ConflictException duplicate() { return new ConflictException("Hàng hóa này đã có trong kho.", "INVENTORY_DUPLICATE", "productId"); }
-    private InventoryItemResponse response(InventoryItem item) { return response(item, null, true); }
-    private InventoryItemResponse response(InventoryItem item, com.farmshift.backendFarmShift.dto.response.InventoryReceiptResponse receipt, boolean canSeeFinance) {
+    private InventoryItemResponse response(InventoryItem item) { return response(item, List.of(), true, null); }
+    private InventoryItemResponse response(InventoryItem item, List<InventoryReceiptResponse> receipts,
+                                           boolean canSeeFinance, BigDecimal averagePrice) {
         BigDecimal price = canSeeFinance ? item.getPrice() : null;
         return new InventoryItemResponse(item.getId(), item.getWarehouse().getId(), item.getWarehouse().getName(), item.getProduct().getId(), item.getProduct().getName(),
                 item.getImageUrl(), price, item.getStock(), item.getBrand() == null ? null : item.getBrand().getId(), item.getBrand() == null ? "" : item.getBrand().getName(), item.getCreatedAt(),
                 item.getUnit() == null ? null : item.getUnit().getId(), item.getUnit() == null ? "" : item.getUnit().getName(), item.getUnit() == null ? "" : item.getUnit().getCode(),
                 item.getUnit() == null ? null : item.getUnit().getContentQuantity(), item.getUnit() == null ? null : item.getUnit().getContentUnit(),
-                item.getProduct().getProductType(), receipt);
+                item.getProduct().getProductType(), receipts.isEmpty() ? null : receipts.getFirst(), canSeeFinance ? averagePrice : null, receipts);
     }
 }
