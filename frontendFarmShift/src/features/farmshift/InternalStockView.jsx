@@ -85,7 +85,7 @@ export const InternalStockView = () => {
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const size = 8;
 
   // Filters
   const [search, setSearch] = useState(initialLinkedSearch);
@@ -1010,7 +1010,6 @@ export const InternalStockView = () => {
                 renderMobileCard={v => (
                   <div style={{ background: '#fff', border: '1px solid #e3ebe8', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <strong style={{ fontFamily: 'monospace', color: '#047857', fontSize: 15 }}>{v.code}</strong>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         <span className={`${styles.badge} ${v.movementType === 'IMPORT' ? styles.badgeImport : v.movementType === 'EXPORT' ? styles.badgeExport : styles.badgeTransfer}`}>
                           {INTERNAL_STOCK_TYPES[v.movementType] || v.movementType}
@@ -1046,7 +1045,6 @@ export const InternalStockView = () => {
                       <span style={{ fontSize: 12.5, color: '#64748b' }}>{v.createdBy || '—'}</span>
                       <div className={styles.actions}>
                         <button type="button" className={`${styles.iconBtn} ${styles.iconBtnPrimary}`} style={{ minWidth: 44, minHeight: 44 }} onClick={() => setSelectedVoucher(v)} aria-label={`Xem chi tiết ${v.code}`}><Eye size={16} /></button>
-                        <button type="button" className={styles.iconBtn} style={{ minWidth: 44, minHeight: 44 }} onClick={() => handlePrint(v)} aria-label={`In phiếu ${v.code}`}><Printer size={16} /></button>
                         {canMutate && v.status === 'COMPLETED' && (
                           <button type="button" className={`${styles.iconBtn} ${styles.iconBtnDanger}`} style={{ minWidth: 44, minHeight: 44 }} onClick={() => setVoucherToCancel(v)} aria-label={`Hủy phiếu ${v.code}`}><Ban size={16} /></button>
                         )}
@@ -1057,10 +1055,9 @@ export const InternalStockView = () => {
               />
             ) : (
             <div className="farmshift-table-container">
-              <table className="farmshift-table">
+              <table className={`farmshift-table ${styles.voucherTable}`}>
                 <thead>
                   <tr>
-                    <th>Mã phiếu</th>
                     <th>Loại phiếu</th>
                     <th>Danh mục</th>
                     <th>Kho xuất</th>
@@ -1075,24 +1072,19 @@ export const InternalStockView = () => {
                 <tbody>
                   {vouchersLoading ? (
                     <tr>
-                      <td colSpan={10} className={styles.emptyState}>
+                      <td colSpan={9} className={styles.emptyState}>
                         Đang tải danh sách phiếu...
                       </td>
                     </tr>
                   ) : vouchers.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className={styles.emptyState}>
+                      <td colSpan={9} className={styles.emptyState}>
                         Chưa có phiếu xuất nhập nội bộ.
                       </td>
                     </tr>
                   ) : (
                     vouchers.map(v => (
                       <tr key={v.id}>
-                        <td>
-                          <strong style={{ fontFamily: 'monospace', color: '#047857' }}>
-                            {v.code}
-                          </strong>
-                        </td>
                         <td>
                           <span
                             className={`${styles.badge} ${
@@ -1149,17 +1141,6 @@ export const InternalStockView = () => {
                               aria-label={`Xem chi tiết ${v.code}`}
                             >
                               <Eye size={15} />
-                            </button>
-
-                            {/* In phiếu A4 */}
-                            <button
-                              type="button"
-                              className={styles.iconBtn}
-                              onClick={() => handlePrint(v)}
-                              title="In phiếu A4"
-                              aria-label={`In phiếu ${v.code}`}
-                            >
-                              <Printer size={15} />
                             </button>
 
                             {/* Hủy phiếu */}
@@ -1236,7 +1217,7 @@ export const InternalStockView = () => {
             </div>
 
             <div className="farmshift-table-container">
-              <table className="farmshift-table">
+              <table className={`farmshift-table ${styles.voucherTable}`}>
                 <thead>
                   <tr>
                     <th>Loại phiếu</th>

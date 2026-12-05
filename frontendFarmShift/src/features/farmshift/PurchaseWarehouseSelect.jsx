@@ -9,6 +9,12 @@ export function PurchaseWarehouseSelect({ label, value, onChange, disabled, requ
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const generalWarehouse = warehouses.find(warehouse => warehouse.generalWarehouse);
+  useEffect(() => {
+    if (!loading && !error && !value && generalWarehouse) {
+      onChange(String(generalWarehouse.id));
+    }
+  }, [loading, error, value, generalWarehouse, onChange]);
   useRealtimeRefresh(['/warehouse-categories'], () => { setLoading(true); setRevision(value => value + 1); });
   useEffect(() => { onReady?.(!loading && !error && warehouses.some(warehouse => value ? String(warehouse.id) === String(value) : warehouse.generalWarehouse)); }, [loading, error, warehouses, value, onReady]);
   useEffect(() => {
@@ -20,9 +26,9 @@ export function PurchaseWarehouseSelect({ label, value, onChange, disabled, requ
   }, [revision]);
   return <div className="farmshift-form-group">
     <label>{label}{required ? ' *' : ''}
-      <select className="farmshift-form-control" aria-label={label} value={loading || error ? '' : value || ''}
-        required={required && !warehouses.some(warehouse => warehouse.generalWarehouse)} disabled={disabled || loading || !!error} onChange={event => onChange(event.target.value)}>
-        <option value="">{loading ? 'Đang tải kho...' : (warehouses.find(warehouse => warehouse.generalWarehouse) ? `Mặc định: ${warehouses.find(warehouse => warehouse.generalWarehouse).name} (Kho tổng)` : 'Chọn kho nhận hàng')}</option>
+      <select className="farmshift-form-control" aria-label={label} value={loading || error ? '' : value || (generalWarehouse ? String(generalWarehouse.id) : '')}
+        required={required} disabled={disabled || loading || !!error} onChange={event => onChange(event.target.value)}>
+        {(loading || error || (!value && !generalWarehouse)) && <option value="" disabled>{loading ? 'Đang tải kho...' : 'Chọn kho nhận hàng'}</option>}
         {warehouses.map(warehouse => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}
       </select>
     </label>

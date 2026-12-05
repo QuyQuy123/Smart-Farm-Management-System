@@ -403,11 +403,13 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       await screen.findByText('NH000003');
       fireEvent.click(screen.getAllByRole('button', { name: /Xem hóa đơn/i })[3]);
       fireEvent.click(await screen.findByRole('button', { name: /Xác nhận nhập kho/i }));
-      expect(await screen.findByRole('option', { name: 'Mặc định: Kho B (Kho tổng)' })).toBeInTheDocument();
+      expect(await screen.findByRole('option', { name: 'Kho B', exact: true })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: /Mặc định:/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: 'Kho nhận dòng 1' })).toHaveValue('2');
       const confirm = screen.getByRole('button', { name: 'Đồng ý' });
       await waitFor(() => expect(confirm).toBeEnabled());
       fireEvent.click(confirm);
-      await waitFor(() => expect(purchaseService.importStock).toHaveBeenCalledWith(4, [{ itemId: 41, warehouseId: null }]));
+      await waitFor(() => expect(purchaseService.importStock).toHaveBeenCalledWith(4, [{ itemId: 41, warehouseId: 2 }]));
     });
 
     it('allows recording payment for invoices with remaining debt', async () => {
@@ -531,11 +533,14 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.change(price, { target: { value: '320000' } }); fireEvent.blur(price);
       expect(price).toHaveValue('320.000');
       expect(screen.queryByText(/Đơn giá phải là số nguyên lớn hơn 0\.$/)).not.toBeInTheDocument();
-      const cost = screen.getByLabelText('Chi phí khác / Vận chuyển (VNĐ)');
-      fireEvent.change(cost, { target: { value: '-1' } }); fireEvent.blur(cost);
-      expect(screen.getByText('Chi phí khác phải là số nguyên không âm.')).toBeInTheDocument();
-      fireEvent.change(cost, { target: { value: '0' } }); fireEvent.blur(cost);
-      expect(screen.queryByText('Chi phí khác phải là số nguyên không âm.')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Chi phí khác / Vận chuyển (VNĐ)')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Chiết khấu giảm giá (VNĐ)')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Gắn thẻ Tag phân loại đơn nhập/i)).not.toBeInTheDocument();
+      const attachment = document.getElementById('po-attachment-file');
+      expect(screen.getByText('Chọn tệp')).toHaveAttribute('for', 'po-attachment-file');
+      const file = new File(['invoice'], 'hoa-don.png', { type: 'image/png' });
+      fireEvent.change(attachment, { target: { files: [file] } });
+      expect(screen.getByText('hoa-don.png')).toBeInTheDocument();
       const note = screen.getByLabelText('Ghi chú đơn nhập');
       fireEvent.change(note, { target: { value: '12345' } }); fireEvent.blur(note);
       expect(screen.getByText('Ghi chú phải có nội dung chữ, tối đa 1000 ký tự.')).toBeInTheDocument();
@@ -619,7 +624,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       });
     });
 
-    it('opens RapidOCR modal, triggers extraction and fills data with Vietnamese warning banner without an internal code', async () => {
+    it('opens RapidOCR modal, triggers extraction and fills data without the yellow warning banner', async () => {
       renderComponent();
       await screen.findByText('NH000000');
 
@@ -638,10 +643,12 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
         );
       });
 
-      // Creation modal should now be visible with MSG30 banner and Side-by-side split view
-      expect(await screen.findByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).toBeInTheDocument();
+      // Creation modal displays the document without a persistent warning banner.
+      expect(screen.queryByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/MSG30:/i)).not.toBeInTheDocument();
-      expect(screen.getByText(/Đối chiếu chứng từ & Tạo đơn nhập hàng/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Đối chiếu chứng từ & Tạo đơn nhập hàng/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Chụp \/ Chọn ảnh khác/i)).not.toBeInTheDocument();
+      expect(screen.queryByTitle('Tải ảnh khác hoặc chụp lại chứng từ')).not.toBeInTheDocument();
       expect(screen.getByAltText(/Chứng từ gốc hóa đơn A4/i)).toBeInTheDocument();
       expect(screen.getByTitle(/Phóng to/i)).toBeInTheDocument();
       expect(screen.getByTitle(/Thu nhỏ/i)).toBeInTheDocument();
@@ -668,7 +675,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
           'info'
         );
       });
-      expect(await screen.findByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/MSG30:/i)).not.toBeInTheDocument();
       expect(screen.getByAltText(/Chứng từ gốc hóa đơn A4/i)).toBeInTheDocument();
     });
@@ -736,7 +743,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.click(screen.getByRole('button', { name: /Tạo đơn nhập hàng/i }));
       expect(await screen.findByText('Tạo mới đơn nhập hàng')).toBeInTheDocument();
 
-      const noteInput = screen.getByPlaceholderText(/Nhập ghi chú cho đơn nhập hàng/i);
+      const noteInput = screen.getByLabelText('Ghi chú đơn nhập');
       fireEvent.change(noteInput, { target: { value: 'Dữ liệu chưa lưu' } });
 
       const backdrop = document.querySelector('.farmshift-modal-backdrop');
@@ -787,9 +794,8 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.change(repInput, { target: { value: 'Gabor Fluit' } });
       fireEvent.change(phoneInput, { target: { value: '02838221133' } });
 
-      // Click a tag badge
-      const tagBadge = screen.getByRole('button', { name: /Cám gà thịt/i });
-      fireEvent.click(tagBadge);
+      expect(screen.queryByText('Gắn thẻ Tag phân loại Nhà cung cấp')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Cám gà thịt/i })).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Lưu thông tin' }));
 
@@ -799,7 +805,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
             name: 'Công ty Thức ăn De Heus',
             representative: 'Gabor Fluit',
             phone: '02838221133',
-            tagIds: expect.arrayContaining([1])
+            tagIds: []
           })
         );
         expect(mockToast).toHaveBeenCalledWith('Đã thêm nhà cung cấp thành công.', 'success');
@@ -1027,7 +1033,11 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.change(fileInput, { target: { files: [file] } });
 
       // Verify that the new supplier option is rendered and auto-selected
-      expect(await screen.findByText(/\[Mới từ chứng từ\] Công ty Thuốc Thú Y Navetco Mới/i)).toBeInTheDocument();
+      expect(await screen.findByRole('option', { name: 'Công ty Thuốc Thú Y Navetco Mới', exact: true })).toBeInTheDocument();
+      expect(screen.queryByText(/Mới từ chứng từ|Tự động tạo mới/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Gắn thẻ Tag phân loại đơn nhập/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Chiết khấu giảm giá (VNĐ)')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Chi phí khác / Vận chuyển (VNĐ)')).not.toBeInTheDocument();
       const select = document.getElementById('po-supplier-select');
       expect(select.value).toBe('__NEW__');
 

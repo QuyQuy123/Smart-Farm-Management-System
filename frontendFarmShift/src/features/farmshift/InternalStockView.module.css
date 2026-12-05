@@ -688,3 +688,19 @@
   font-size: 13px;
   color: var(--color-muted);
 }
+
+
+/* Keep all voucher columns, including actions, within the available width. */
+.voucherTable { table-layout: fixed; }
+.voucherTable th, .voucherTable td { padding: 12px 10px; overflow-wrap: anywhere; }
+.voucherTable th { white-space: normal; }
+.voucherTable th:nth-child(1) { width: 11%; }
+.voucherTable th:nth-child(2) { width: 13%; }
+.voucherTable th:nth-child(3), .voucherTable th:nth-child(4) { width: 10%; }
+.voucherTable th:nth-child(5) { width: 12%; }
+.voucherTable th:nth-child(6) { width: 15%; }
+.voucherTable th:nth-child(7) { width: 10%; }
+.voucherTable th:nth-child(8) { width: 11%; }
+.voucherTable th:nth-child(9) { width: 8%; }
+.voucherTable .actions { flex-wrap: wrap; }
+.voucherTable .badge { white-space: normal; }
