@@ -619,7 +619,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       });
     });
 
-    it('opens RapidOCR modal, triggers extraction and fills data with Vietnamese warning banner without an internal code', async () => {
+    it('opens RapidOCR modal, triggers extraction and fills data without the yellow warning banner', async () => {
       renderComponent();
       await screen.findByText('NH000000');
 
@@ -638,10 +638,12 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
         );
       });
 
-      // Creation modal should now be visible with MSG30 banner and Side-by-side split view
-      expect(await screen.findByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).toBeInTheDocument();
+      // Creation modal displays the document without a persistent warning banner.
+      expect(screen.queryByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/MSG30:/i)).not.toBeInTheDocument();
-      expect(screen.getByText(/Đối chiếu chứng từ & Tạo đơn nhập hàng/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Đối chiếu chứng từ & Tạo đơn nhập hàng/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Chụp \/ Chọn ảnh khác/i)).not.toBeInTheDocument();
+      expect(screen.queryByTitle('Tải ảnh khác hoặc chụp lại chứng từ')).not.toBeInTheDocument();
       expect(screen.getByAltText(/Chứng từ gốc hóa đơn A4/i)).toBeInTheDocument();
       expect(screen.getByTitle(/Phóng to/i)).toBeInTheDocument();
       expect(screen.getByTitle(/Thu nhỏ/i)).toBeInTheDocument();
@@ -668,7 +670,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
           'info'
         );
       });
-      expect(await screen.findByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Dữ liệu trích xuất từ OCR chỉ là bản nháp/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/MSG30:/i)).not.toBeInTheDocument();
       expect(screen.getByAltText(/Chứng từ gốc hóa đơn A4/i)).toBeInTheDocument();
     });
@@ -1027,7 +1029,11 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.change(fileInput, { target: { files: [file] } });
 
       // Verify that the new supplier option is rendered and auto-selected
-      expect(await screen.findByText(/\[Mới từ chứng từ\] Công ty Thuốc Thú Y Navetco Mới/i)).toBeInTheDocument();
+      expect(await screen.findByRole('option', { name: 'Công ty Thuốc Thú Y Navetco Mới', exact: true })).toBeInTheDocument();
+      expect(screen.queryByText(/Mới từ chứng từ|Tự động tạo mới/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Gắn thẻ Tag phân loại đơn nhập/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Chiết khấu giảm giá (VNĐ)')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Chi phí khác / Vận chuyển (VNĐ)')).not.toBeInTheDocument();
       const select = document.getElementById('po-supplier-select');
       expect(select.value).toBe('__NEW__');
 

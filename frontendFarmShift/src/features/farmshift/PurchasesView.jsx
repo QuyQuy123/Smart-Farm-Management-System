@@ -32,6 +32,7 @@ import { listAllInventoryItems } from '../../services/inventoryItemService';
 import { listMeasurementUnits } from '../../services/measurementUnitService';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import styles from './PurchasesView.module.css';
+import { InvoiceImagePreview } from './InvoiceImagePreview';
 import { PurchaseRowActions } from './PurchaseRowActions';
 import { CurrencyInput } from '../../components/CurrencyInput/CurrencyInput';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
@@ -114,10 +115,8 @@ export const PurchasesView = () => {
   const pendingPo = useRef(false);
   const [warehouseReady, setWarehouseReady] = useState({});
   const [showOcrModal, setShowOcrModal] = useState(false);
-  const [ocrBanner, setOcrBanner] = useState(false);
   const [isOcrDraft, setIsOcrDraft] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
-  const [ocrWarnings, setOcrWarnings] = useState([]);
   const [ocrPreviewUrl, setOcrPreviewUrl] = useState(null);
   const [ocrPreviewName, setOcrPreviewName] = useState('');
   const [ocrPreviewType, setOcrPreviewType] = useState('image/png');
@@ -434,11 +433,11 @@ export const PurchasesView = () => {
 
   const handleRetakeOcr = () => {
     setShowAddModal(false);
-    setOcrBanner(false);
+
     setIsOcrDraft(false);
     setOcrPreviewUrl(null);
     setOcrRotation(0);
-    setOcrWarnings([]);
+
     setShowOcrModal(true);
     setOcrTab('upload');
   };
@@ -555,8 +554,8 @@ export const PurchasesView = () => {
           if (!isPoDirty && !pendingPo.current) {
             setShowAddModal(false);
             setPoErrors({});
-            setOcrBanner(false); setIsOcrDraft(false);
-            setOcrWarnings([]);
+            setIsOcrDraft(false);
+
           }
         } else if (supplierModal) {
           if (!isSupplierDirty) {
@@ -880,8 +879,8 @@ export const PurchasesView = () => {
       setShowAddModal(false);
       setAttachedInvoiceFile(null);
       setPoErrors({});
-      setOcrBanner(false); setIsOcrDraft(false);
-      setOcrWarnings([]);
+      setIsOcrDraft(false);
+
       setNewPo({
         supplierId: '',
         supplierName: '',
@@ -1027,8 +1026,7 @@ export const PurchasesView = () => {
         })) : [{ productCategoryId: '', name: '', qty: '', unit: '', price: 0 }]
       }));
 
-      setOcrWarnings(data.warnings || []);
-      setOcrBanner(true); setIsOcrDraft(true);
+      setIsOcrDraft(true);
       setShowOcrModal(false);
       setShowAddModal(true);
       showToast('Dữ liệu trích xuất từ OCR chỉ là bản nháp. Vui lòng kiểm tra và xác nhận mọi trường trước khi lưu bản ghi chính thức.', 'info');
@@ -1236,7 +1234,7 @@ export const PurchasesView = () => {
             <button
               className={`farmshift-btn farmshift-btn-mint ${styles.primaryActionBtn}`}
               onClick={() => {
-                setOcrBanner(false); setIsOcrDraft(false);
+                setIsOcrDraft(false);
                 setOcrPreviewUrl(null);
                 setOcrPreviewName('');
                 setAttachedInvoiceFile(null);
@@ -2117,7 +2115,7 @@ export const PurchasesView = () => {
           onClick={(e) => {
             if (e.target === e.currentTarget && !isPoDirty && !savingPo) {
               setShowAddModal(false);
-              setOcrBanner(false); setIsOcrDraft(false);
+              setIsOcrDraft(false);
             }
           }}
         >
@@ -2126,36 +2124,14 @@ export const PurchasesView = () => {
             style={ocrPreviewUrl ? {} : { maxWidth: '820px' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="farmshift-modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                {ocrPreviewUrl && (
-                  <button
-                    type="button"
-                    className="farmshift-btn farmshift-btn-secondary"
-                    disabled={savingPo} onClick={handleRetakeOcr}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '12.5px',
-                      padding: '4px 10px',
-                      fontWeight: 600
-                    }}
-                    title="Quay lại chọn hoặc chụp ảnh khác"
-                  >
-                    <ArrowLeft size={14} /> Chụp / Chọn ảnh khác
-                  </button>
-                )}
-                <h3 className="farmshift-modal-title">
-                  {ocrPreviewUrl ? 'Đối chiếu chứng từ & Tạo đơn nhập hàng' : 'Tạo mới đơn nhập hàng'}
-                </h3>
-              </div>
+            <div className="farmshift-modal-header" style={{ display: 'flex', justifyContent: ocrPreviewUrl ? 'flex-end' : 'space-between', alignItems: 'center', ...(ocrPreviewUrl ? { padding: '8px 20px' } : {}) }}>
+              {!ocrPreviewUrl && <h3 className="farmshift-modal-title">Tạo mới đơn nhập hàng</h3>}
               <div>
                 <button
                   type="button"
                   disabled={savingPo} onClick={() => {
                     setShowAddModal(false);
-                    setOcrBanner(false); setIsOcrDraft(false);
+                    setIsOcrDraft(false);
                     setOcrPreviewUrl(null);
                     setOcrRotation(0);
                   }}
@@ -2213,17 +2189,8 @@ export const PurchasesView = () => {
                         <button
                           type="button"
                           className="farmshift-btn farmshift-btn-secondary"
-                          style={{ padding: '3px 8px', fontSize: '11px', height: '26px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                          disabled={savingPo} onClick={handleRetakeOcr}
-                          title="Tải ảnh khác hoặc chụp lại chứng từ"
-                        >
-                          <RefreshCw size={12} /> Đổi ảnh
-                        </button>
-                        <button
-                          type="button"
-                          className="farmshift-btn farmshift-btn-secondary"
                           style={{ padding: '3px 7px', fontSize: '11px', height: '26px' }}
-                          onClick={() => setOcrZoom(z => Math.max(0.5, +(z - 0.15).toFixed(2)))}
+                          onClick={() => setOcrZoom(z => Math.max(0.3, +(z / 1.3).toFixed(2)))}
                           title="Thu nhỏ"
                         >
                           <ZoomOut size={13} />
@@ -2243,7 +2210,7 @@ export const PurchasesView = () => {
                           type="button"
                           className="farmshift-btn farmshift-btn-secondary"
                           style={{ padding: '3px 7px', fontSize: '11px', height: '26px' }}
-                          onClick={() => setOcrZoom(z => Math.min(2.5, +(z + 0.15).toFixed(2)))}
+                          onClick={() => setOcrZoom(z => Math.min(8, +(z * 1.3).toFixed(2)))}
                           title="Phóng to"
                         >
                           <ZoomIn size={13} />
@@ -2277,60 +2244,19 @@ export const PurchasesView = () => {
                       </div>
                     </div>
 
-                    <div className="farmshift-split-left-canvas">
-                      {ocrPreviewType === 'application/pdf' ? (
-                        <iframe
-                          src={ocrPreviewUrl}
-                          title="Tài liệu PDF gốc"
-                          style={{ width: '100%', height: '100%', border: 'none', backgroundColor: '#fff', borderRadius: '4px' }}
-                        />
-                      ) : (
-                        <img
-                          src={ocrPreviewUrl}
-                          alt="Chứng từ gốc hóa đơn A4"
-                          className="farmshift-split-left-image"
-                          style={{
-                            transform: `scale(${ocrZoom}) rotate(${ocrRotation}deg)`,
-                            transformOrigin: 'center center',
-                            transition: 'transform 0.2s ease',
-                            maxWidth: ocrRotation % 180 !== 0 ? '70%' : '100%'
-                          }}
-                        />
-                      )}
-                    </div>
+                    {ocrPreviewType === 'application/pdf' ? (
+                      <div className="farmshift-split-left-canvas">
+                        <iframe src={ocrPreviewUrl} title="Tài liệu PDF gốc" style={{ width: '100%', height: '100%', border: 'none' }} />
+                      </div>
+                    ) : (
+                      <InvoiceImagePreview key={ocrPreviewUrl} imageUrl={ocrPreviewUrl} zoom={ocrZoom} rotation={ocrRotation} onZoom={setOcrZoom} />
+                    )}
                   </div>
                 )}
 
                 {/* ── CỘT PHẢI (RIGHT PANE): FORM NHẬP LIỆU THÔNG TIN ĐƠN ── */}
                 <div className={ocrPreviewUrl ? 'farmshift-split-right-pane' : ''}>
-                  {/* AI OCR Banner if loaded from OCR */}
-                  {ocrBanner && (
-                    <div
-                      style={{
-                        backgroundColor: '#fffbe6',
-                        border: '1px solid #ffe58f',
-                        padding: '12px 16px',
-                        borderRadius: 'var(--rounded-md)',
-                        marginBottom: '16px',
-                        fontSize: '13px',
-                        color: '#ad6800'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <AlertTriangle size={18} style={{ flexShrink: 0 }} />
-                        <span>Dữ liệu trích xuất từ OCR chỉ là bản nháp. Vui lòng kiểm tra và xác nhận mọi trường trước khi lưu bản ghi chính thức.</span>
-                      </div>
-                      {ocrWarnings && ocrWarnings.length > 0 && (
-                        <ul style={{ margin: '8px 0 0 28px', padding: 0, fontSize: '12.5px', color: '#873800' }}>
-                          {ocrWarnings.map((w, idx) => (
-                            <li key={idx} style={{ marginTop: '2px' }}>{w}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                  <div className={styles.orderMetadata}>
                     <div className="farmshift-form-group">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                         <label htmlFor="po-supplier-select" className="farmshift-form-label" style={{ margin: 0 }}>
@@ -2386,8 +2312,8 @@ export const PurchasesView = () => {
                         <option value="">-- Chọn Nhà cung cấp --</option>
                         {/* Hiển thị option NCC mới trích xuất từ OCR nếu chưa có trong DB */}
                         {newPo.supplierName && !suppliers.some(s => s.name?.toLowerCase() === newPo.supplierName?.toLowerCase()) && (
-                          <option value="__NEW__" style={{ fontWeight: 600, color: 'var(--color-primary)' }}>
-                            ✨ [Mới từ chứng từ] {newPo.supplierName} (Tự động tạo mới)
+                          <option value="__NEW__">
+                            {newPo.supplierName}
                           </option>
                         )}
                         {/* Đảm bảo option cho NCC vừa tạo không bị mất nếu danh sách đang tải lại */}
@@ -2697,11 +2623,7 @@ export const PurchasesView = () => {
                       id="po-note-input"
                         onBlur={() => validatePoField('note')}
                       type="text"
-                      placeholder={
-                        ocrPreviewName
-                          ? `Gợi ý: Nhập kho theo chứng từ ${ocrPreviewName}${newPo.referenceCode ? ` (Số ${newPo.referenceCode})` : ''}...`
-                          : 'Nhập ghi chú cho đơn nhập hàng (tùy chọn)...'
-                      }
+                      placeholder="Note"
                       className={`farmshift-form-control ${poErrors.note ? 'has-error' : ''}`}
                         maxLength={1000}
                       value={newPo.note}
@@ -2709,6 +2631,7 @@ export const PurchasesView = () => {
                     />
                   </div>
 
+                  {!isOcrDraft && !ocrPreviewUrl && <>
                   <div className="farmshift-form-group" style={{ marginTop: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                       <label className="farmshift-form-label" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -2813,6 +2736,8 @@ export const PurchasesView = () => {
                     </div>
                   </div>
 
+                  </>}
+
                   <div style={{ marginTop: '16px', padding: '12px 16px', backgroundColor: 'var(--color-surface-soft)', borderRadius: 'var(--rounded-md)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <span style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--color-ink)' }}>Tổng tiền:</span>
@@ -2856,7 +2781,7 @@ export const PurchasesView = () => {
                     className="farmshift-btn farmshift-btn-secondary"
                     disabled={savingPo} onClick={() => {
                       setShowAddModal(false);
-                      setOcrBanner(false); setIsOcrDraft(false);
+                      setIsOcrDraft(false);
                       setOcrPreviewUrl(null);
                       setOcrRotation(0);
                     }}
