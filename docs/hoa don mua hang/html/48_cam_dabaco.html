@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Dữ liệu giả lập phục vụ kiểm thử OCR hóa đơn mua hàng">
+<title>HD103620 - Hóa đơn bán hàng</title><style>
+@page { size: A4 landscape; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #111; background: #e7e7e7; font-family: "Times New Roman", serif; font-size: 15px; }
+.invoice { width: 277mm; min-height: 190mm; margin: 18px auto; padding: 8mm 4mm; background: white; }
+.meta { display: flex; justify-content: space-between; font-style: italic; margin-bottom: 5px; }
+h1 { text-align: center; font-size: 24px; margin: 0 0 7px; }
+.customer { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-bottom: 7px; }
+.address { grid-column: 1 / -1; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+th, td { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; }
+th { font-weight: bold; text-align: center; }
+.center { text-align: center; }
+.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.summary td { padding-top: 3px; padding-bottom: 3px; }
+.total { font-weight: bold; }
+.in-words { font-style: italic; margin: 7px 0 17px; }
+.signatures { display: flex; justify-content: space-around; text-align: center; min-height: 60px; }
+.signatures strong { font-size: 16px; }
+@media print { body { background: white; } .invoice { width: 100%; min-height: 0; margin: 0; padding: 0; } }
+</style></head>
+<body><!-- Synthetic OCR fixture. Store details, prices, quantities and packages are simulated. -->
+<main class="invoice">
+<div class="meta"><span>Số: <b>HD103620</b></span><span>Ngày 11 tháng 11 năm 2026</span></div>
+<h1>HÓA ĐƠN BÁN HÀNG</h1>
+<div class="customer"><div class="address">Tên cửa hàng: Cửa hàng thức ăn chăn nuôi Thành Đạt</div>
+<div>Khách hàng: Anh Miền Bính</div><div>Số điện thoại: 0989149421</div>
+<div class="address">Địa chỉ: Yên Sơn xã Yên Lãng, Phú Thọ</div></div>
+<table aria-label="Chi tiết hàng hóa">
+<colgroup><col style="width:4%"><col style="width:39%"><col style="width:6%"><col style="width:6%"><col style="width:14%"><col style="width:12%"><col style="width:19%"></colgroup>
+<thead><tr><th>STT</th><th>Tên Hàng</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Chiết khấu</th><th>Thành tiền</th></tr></thead>
+<tbody><tr class="item" data-index="1"><td class="center">1</td><td>Cám gà Dabaco giai đoạn 1 - J1</td><td class="center">Bao</td><td class="number">150</td><td class="number">324,000</td><td class="number">0</td><td class="number">48,600,000</td></tr>
+<tr class="item" data-index="2"><td class="center">2</td><td>Cám gà Dabaco giai đoạn 2 - J2</td><td class="center">Bao</td><td class="number">130</td><td class="number">308,000</td><td class="number">0</td><td class="number">40,040,000</td></tr>
+<tr class="item" data-index="3"><td class="center">3</td><td>Cám gà Dabaco giai đoạn 3 - J3</td><td class="center">Bao</td><td class="number">100</td><td class="number">295,000</td><td class="number">590,000</td><td class="number">28,910,000</td></tr>
+<tr class="item" data-index="4"><td class="center">4</td><td>Cám gà Dabaco giai đoạn 1 - J1</td><td class="center">Bao</td><td class="number">200</td><td class="number">325,000</td><td class="number">0</td><td class="number">65,000,000</td></tr>
+<tr class="item" data-index="5"><td class="center">5</td><td>Cám gà Dabaco giai đoạn 2 - J2</td><td class="center">Bao</td><td class="number">150</td><td class="number">312,000</td><td class="number">2,340,000</td><td class="number">44,460,000</td></tr>
+<tr class="item" data-index="6"><td class="center">6</td><td>Cám gà Dabaco giai đoạn 3 - J3</td><td class="center">Bao</td><td class="number">130</td><td class="number">293,000</td><td class="number">0</td><td class="number">38,090,000</td></tr>
+<tr class="item" data-index="7"><td class="center">7</td><td>Cám gà Dabaco giai đoạn 1 - J1</td><td class="center">Bao</td><td class="number">100</td><td class="number">325,000</td><td class="number">0</td><td class="number">32,500,000</td></tr>
+<tr class="item" data-index="8"><td class="center">8</td><td>Cám gà Dabaco giai đoạn 2 - J2</td><td class="center">Bao</td><td class="number">200</td><td class="number">311,000</td><td class="number">3,110,000</td><td class="number">59,090,000</td></tr>
+<tr class="item" data-index="9"><td class="center">9</td><td>Cám gà Dabaco giai đoạn 3 - J3</td><td class="center">Bao</td><td class="number">150</td><td class="number">294,000</td><td class="number">0</td><td class="number">44,100,000</td></tr>
+<tr class="item" data-index="10"><td class="center">10</td><td>Cám gà Dabaco giai đoạn 1 - J1</td><td class="center">Bao</td><td class="number">130</td><td class="number">323,000</td><td class="number">839,800</td><td class="number">41,150,200</td></tr>
+<tr class="item" data-index="11"><td class="center">11</td><td>Cám gà Dabaco giai đoạn 2 - J2</td><td class="center">Bao</td><td class="number">100</td><td class="number">309,000</td><td class="number">1,545,000</td><td class="number">29,355,000</td></tr>
+<tr class="item" data-index="12"><td class="center">12</td><td>Cám gà Dabaco giai đoạn 3 - J3</td><td class="center">Bao</td><td class="number">200</td><td class="number">295,000</td><td class="number">0</td><td class="number">59,000,000</td></tr>
+<tr class="item" data-index="13"><td class="center">13</td><td>Cám gà Dabaco giai đoạn 1 - J1</td><td class="center">Bao</td><td class="number">150</td><td class="number">327,000</td><td class="number">2,452,500</td><td class="number">46,597,500</td></tr>
+<tr class="item" data-index="14"><td class="center">14</td><td>Cám gà Dabaco giai đoạn 2 - J2</td><td class="center">Bao</td><td class="number">130</td><td class="number">310,000</td><td class="number">806,000</td><td class="number">39,494,000</td></tr>
+<tr class="item" data-index="15"><td class="center">15</td><td>Cám gà Dabaco giai đoạn 3 - J3</td><td class="center">Bao</td><td class="number">100</td><td class="number">294,000</td><td class="number">588,000</td><td class="number">28,812,000</td></tr></tbody><tfoot><tr class="summary total"><td></td><td colspan="2">Tổng cộng</td><td class="number">2120</td><td></td><td></td><td class="number">645,198,700</td></tr></tfoot></table>
+<p class="in-words">Viết bằng chữ: Sáu trăm bốn mươi lăm triệu một trăm chín mươi tám nghìn bảy trăm đồng chẵn</p>
+<div class="signatures"><div><strong>KHÁCH HÀNG</strong></div><div><strong>NGƯỜI BÁN HÀNG</strong></div></div>
+</main></body></html>
