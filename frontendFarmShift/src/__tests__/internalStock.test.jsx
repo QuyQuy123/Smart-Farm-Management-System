@@ -269,6 +269,25 @@ describe('InternalStockView workspace', () => {
     })));
   });
 
+  it('paginates vouchers in groups of eight without showing a code column', async () => {
+    const all = Array.from({ length: 9 }, (_, i) => ({ ...sampleVouchers[0], id: 501 + i, code: `TEST${i}` }));
+    stockService.listInternalStockVouchers.mockImplementation(async ({ page, size }) => ({
+      content: all.slice(page * size, (page + 1) * size), totalElements: 9, totalPages: 2,
+    }));
+    render(<InternalStockView />);
+    await screen.findByRole('button', { name: 'Xem chi tiết TEST0' });
+    expect(screen.queryByRole('columnheader', { name: 'Mã phiếu' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Xem chi tiết TEST/ })).toHaveLength(8);
+    expect(stockService.listInternalStockVouchers).toHaveBeenCalledWith(expect.objectContaining({ page: 0, size: 8 }));
+    fireEvent.click(screen.getByRole('button', { name: /Sau/ }));
+    await screen.findByRole('button', { name: 'Xem chi tiết TEST8' });
+    expect(screen.getAllByRole('button', { name: /^Xem chi tiết TEST/ })).toHaveLength(1);
+    expect(stockService.listInternalStockVouchers).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, size: 8 }));
+    fireEvent.click(screen.getByRole('button', { name: /Trước/ }));
+    await screen.findByRole('button', { name: 'Xem chi tiết TEST0' });
+    expect(screen.getAllByRole('button', { name: /^Xem chi tiết TEST/ })).toHaveLength(8);
+  });
+
   it('renders the 3 main tabs and displays the vouchers list by default', async () => {
     render(<InternalStockView />);
 
@@ -277,7 +296,7 @@ describe('InternalStockView workspace', () => {
     expect(screen.getByRole('button', { name: /Danh mục/i })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('XK000001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Xem chi tiết XK000001' })).toBeInTheDocument();
       expect(screen.getAllByText('Kho Cám & Thức ăn').length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText(/342\.000 đ/)).toBeInTheDocument();
     });
@@ -289,7 +308,7 @@ describe('InternalStockView workspace', () => {
       render(<InternalStockView />);
 
       await waitFor(() => {
-        expect(screen.getByText('XK000001')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Xem chi tiết XK000001' })).toBeInTheDocument();
       });
 
       const assertSingleH1 = () => {
@@ -303,8 +322,9 @@ describe('InternalStockView workspace', () => {
       expect(screen.getByText(/Quản lý điều chuyển thức ăn/i)).toBeInTheDocument();
 
       // Trigger Print Voucher (mounts PrintableInternalVoucher portal in document.body)
-      const printBtn = screen.getByTitle(/In phiếu/i);
-      fireEvent.click(printBtn);
+      expect(screen.queryByRole('button', { name: 'In phiếu XK000001' })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết XK000001' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'In phiếu A4' }));
       await waitFor(() => {
         expect(document.getElementById('farmshift-printable-voucher')).toBeInTheDocument();
       });
@@ -326,12 +346,12 @@ describe('InternalStockView workspace', () => {
     render(<InternalStockView />);
 
     await waitFor(() => {
-      expect(screen.getByText('XK000001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Xem chi tiết XK000001' })).toBeInTheDocument();
     });
 
     // The financial amount should be masked to '—'
     const rows = screen.getAllByRole('row');
-    const voucherRow = rows.find(r => within(r).queryByText('XK000001'));
+    const voucherRow = rows.find(r => within(r).queryByRole('button', { name: 'Xem chi tiết XK000001' }));
     expect(within(voucherRow).getAllByText('—').length).toBeGreaterThanOrEqual(1);
     expect(within(voucherRow).queryByText(/342\.000 đ/)).not.toBeInTheDocument();
   });
