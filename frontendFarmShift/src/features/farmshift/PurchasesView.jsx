@@ -2523,21 +2523,22 @@ export const PurchasesView = () => {
                       <label htmlFor="po-attachment-file" className="farmshift-form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <ImageIcon size={14} color="var(--color-primary)" /> Đính kèm ảnh hóa đơn / phiếu cân (tùy chọn)
                       </label>
-                      <input
-                        id="po-attachment-file"
-                        type="file"
-                        accept="image/*,.pdf"
-                        className="farmshift-form-control"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0] || null;
-                          setAttachedInvoiceFile(file);
-                        }}
-                      />
-                      {attachedInvoiceFile && (
-                        <div style={{ fontSize: '12px', color: 'var(--color-primary)', marginTop: '4px' }}>
-                          Đã chọn chứng từ đính kèm: <strong>{attachedInvoiceFile.name}</strong>
-                        </div>
-                      )}
+                      <div className={styles.attachmentPicker}>
+                        <input
+                          id="po-attachment-file"
+                          type="file"
+                          accept="image/*,.pdf"
+                          className={styles.attachmentInput}
+                          disabled={savingPo}
+                          onChange={event => setAttachedInvoiceFile(event.target.files?.[0] || null)}
+                        />
+                        <label htmlFor="po-attachment-file" className={styles.attachmentButton}>
+                          <Upload size={16} /> Chọn tệp
+                        </label>
+                        <span className={styles.attachmentName} title={attachedInvoiceFile?.name} aria-live="polite">
+                          {attachedInvoiceFile?.name || 'Chưa chọn tệp'}
+                        </span>
+                      </div>
                     </div>
                   )}
 
@@ -2630,113 +2631,6 @@ export const PurchasesView = () => {
                       onChange={(e) => setNewPo({ ...newPo, note: e.target.value })}
                     />
                   </div>
-
-                  {!isOcrDraft && !ocrPreviewUrl && <>
-                  <div className="farmshift-form-group" style={{ marginTop: '14px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <label className="farmshift-form-label" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Tag size={14} color="var(--color-primary)" /> Gắn thẻ Tag phân loại đơn nhập:
-                      </label>
-                      {(() => {
-                        const curSup = suppliers.find(s => String(s.id) === String(newPo.supplierId));
-                        if (curSup?.tagIds?.length > 0) {
-                          return (
-                            <button
-                              type="button"
-                              className="farmshift-btn farmshift-btn-secondary"
-                              style={{ fontSize: '11px', padding: '2px 8px', height: '24px' }}
-                              onClick={() => {
-                                const set = new Set([...(newPo.tagIds || []), ...curSup.tagIds]);
-                                setNewPo({ ...newPo, tagIds: Array.from(set) });
-                              }}
-                              title="Áp dụng các thẻ tag của Nhà cung cấp này vào đơn nhập"
-                            >
-                              + Lấy thẻ tag từ NCC ({curSup.tagIds.length})
-                            </button>
-                          );
-                        }
-                        return null;
-                      })()}
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      {tags.length === 0 ? (
-                        <div style={{ fontSize: '12px', color: 'var(--color-muted)' }}>
-                          Chưa có thẻ tag nào. Tạo thêm thẻ tại tab <strong>Thẻ Tags phân loại</strong>.
-                        </div>
-                      ) : (
-                        tags.map(t => {
-                          const isSelected = (newPo.tagIds || []).includes(t.id);
-                          return (
-                            <button
-                              key={t.id}
-                              type="button"
-                              onClick={() => {
-                                const current = newPo.tagIds || [];
-                                const updated = isSelected ? current.filter(id => id !== t.id) : [...current, t.id];
-                                setNewPo({ ...newPo, tagIds: updated });
-                              }}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                fontSize: '12px',
-                                padding: '4px 10px',
-                                borderRadius: '16px',
-                                border: `1.5px solid ${isSelected ? t.color || 'var(--color-primary)' : 'var(--color-hairline)'}`,
-                                backgroundColor: isSelected ? `${t.color || '#019788'}18` : 'var(--color-surface-soft)',
-                                color: isSelected ? (t.color || 'var(--color-primary)') : 'var(--color-ink)',
-                                fontWeight: isSelected ? 600 : 400,
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease'
-                              }}
-                            >
-                              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: t.color || '#019788' }} />
-                              {t.name}
-                              {isSelected && <span style={{ fontSize: '11px', marginLeft: '2px' }}>✓</span>}
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '14px' }}>
-                    <div className="farmshift-form-group">
-                      <label htmlFor="po-discount-amount" className="farmshift-form-label">Chiết khấu giảm giá (VNĐ)</label>
-                      <CurrencyInput
-                        id="po-discount-amount"
-                        onBlur={() => validatePoField('discountAmount')}
-                        placeholder="0"
-                        inputClassName={`farmshift-form-control ${poErrors.discountAmount ? 'has-error' : ''}`}
-                        value={newPo.discountAmount || ''}
-                        onChange={(e) => {
-                          setNewPo({ ...newPo, discountAmount: e.target.value });
-                          if (poErrors.discountAmount) {
-                            setPoErrors(prev => ({ ...prev, discountAmount: '' }));
-                          }
-                        }}
-                      />
-                    </div>
-                    <div className="farmshift-form-group">
-                      <label htmlFor="po-other-cost" className="farmshift-form-label">Chi phí khác / Vận chuyển (VNĐ)</label>
-                      <CurrencyInput
-                        id="po-other-cost"
-                        onBlur={() => validatePoField('otherCost')}
-                        placeholder="0"
-                        inputClassName={`farmshift-form-control ${poErrors.otherCost ? 'has-error' : ''}`}
-                        value={newPo.otherCost || ''}
-                        onChange={(e) => {
-                          setNewPo({ ...newPo, otherCost: e.target.value });
-                          if (poErrors.otherCost) {
-                            setPoErrors(prev => ({ ...prev, otherCost: '' }));
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  </>}
 
                   <div style={{ marginTop: '16px', padding: '12px 16px', backgroundColor: 'var(--color-surface-soft)', borderRadius: 'var(--rounded-md)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -3424,51 +3318,7 @@ export const PurchasesView = () => {
                       onChange={(e) => setSupplierForm({ ...supplierForm, note: e.target.value })}
                     />
                   </div>
-                  <div className="farmshift-form-group" style={{ marginTop: '12px' }}>
-                    <label className="farmshift-form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Tag size={14} color="var(--color-primary)" /> Gắn thẻ Tag phân loại Nhà cung cấp
-                    </label>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
-                      {tags.length === 0 ? (
-                        <div style={{ fontSize: '12px', color: 'var(--color-muted)' }}>
-                          Chưa có thẻ tag nào. Tạo thêm thẻ tại tab <strong>Thẻ Tags phân loại</strong>.
-                        </div>
-                      ) : (
-                        tags.map(t => {
-                          const isSelected = (supplierForm.tagIds || []).includes(t.id);
-                          return (
-                            <button
-                              key={t.id}
-                              type="button"
-                              onClick={() => {
-                                const current = supplierForm.tagIds || [];
-                                const updated = isSelected ? current.filter(id => id !== t.id) : [...current, t.id];
-                                setSupplierForm({ ...supplierForm, tagIds: updated });
-                              }}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                fontSize: '12px',
-                                padding: '4px 10px',
-                                borderRadius: '16px',
-                                border: `1.5px solid ${isSelected ? t.color || 'var(--color-primary)' : 'var(--color-hairline)'}`,
-                                backgroundColor: isSelected ? `${t.color || '#019788'}18` : 'var(--color-surface-soft)',
-                                color: isSelected ? (t.color || 'var(--color-primary)') : 'var(--color-ink)',
-                                fontWeight: isSelected ? 600 : 400,
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease'
-                              }}
-                            >
-                              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: t.color || '#019788' }} />
-                              {t.name}
-                              {isSelected && <span style={{ fontSize: '11px', marginLeft: '2px' }}>✓</span>}
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
+
                 </div>
                 <div className="farmshift-modal-footer">
                   <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setSupplierModal(null)}>Hủy</button>
