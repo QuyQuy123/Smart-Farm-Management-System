@@ -21,7 +21,7 @@ class CatalogBusinessRulesUnitTest {
     void rejectsDuplicateWarehouse(String sheet, boolean update) {
         var warehouses = mock(WarehouseCategoryRepository.class);
         var service = new WarehouseCategoryService(warehouses, mock(InventoryItemRepository.class),
-                mock(ProductCategoryRepository.class), mock(InternalStockVoucherRepository.class));
+                mock(ProductCategoryRepository.class), mock(FarmAreaRepository.class));
         var current = new WarehouseCategory();
         current.setId(2L);
         var request = new WarehouseCategoryRequest("Kho thuốc & Vắc-xin", null);
@@ -143,8 +143,8 @@ class CatalogBusinessRulesUnitTest {
         var products = mock(ProductCategoryRepository.class);
         var units = mock(MeasurementUnitRepository.class);
         var service = new InventoryItemService(stock, warehouses, products,
-                mock(BrandRepository.class), units, mock(FarmingProgramStepRepository.class),
-                mock(DailyTaskLogRepository.class), mock(PurchaseInvoiceItemRepository.class));
+                mock(BrandRepository.class), units, mock(PurchaseInvoiceItemRepository.class),
+                mock(InternalStockVoucherItemRepository.class));
         var warehouse = new WarehouseCategory();
         warehouse.setId(1L);
         var product = new ProductCategory();
@@ -159,11 +159,11 @@ class CatalogBusinessRulesUnitTest {
         existing.setProduct(oldProduct);
         existing.setUnit(unit);
         existing.setStock(BigDecimal.ZERO);
-        when(warehouses.findById(1L)).thenReturn(Optional.of(warehouse));
+        when(warehouses.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(warehouse));
         when(products.findByNameKey("cám gà thịt")).thenReturn(Optional.of(product));
         when(units.findById(4L)).thenReturn(Optional.of(unit));
         when(stock.findWithDetailsById(5L)).thenReturn(Optional.of(existing));
-        when(stock.existsByWarehouse_IdAndProduct_IdAndIdNot(1L, 2L, update ? 5L : -1L)).thenReturn(true);
+        when(stock.existsByWarehouse_IdAndProduct_IdAndIdNotAndDeletedFalse(1L, 2L, update ? 5L : -1L)).thenReturn(true);
         var request = new InventoryItemRequest(1L, "Cám gà thịt", 4L, BigDecimal.valueOf(450000), null, null);
 
         var error = assertThrows(ConflictException.class,

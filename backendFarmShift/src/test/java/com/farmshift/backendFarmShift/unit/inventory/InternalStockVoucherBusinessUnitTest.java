@@ -7,6 +7,7 @@ import com.farmshift.backendFarmShift.exception.BadRequestException;
 import com.farmshift.backendFarmShift.repository.*;
 import com.farmshift.backendFarmShift.service.InternalStockCodeGenerator;
 import com.farmshift.backendFarmShift.service.InternalStockService;
+import com.farmshift.backendFarmShift.service.InventoryItemService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,9 +29,10 @@ class InternalStockVoucherBusinessUnitTest {
     private final ProductCategoryRepository products = mock(ProductCategoryRepository.class);
     private final InventoryItemRepository stock = mock(InventoryItemRepository.class);
     private final InternalStockCodeGenerator codes = mock(InternalStockCodeGenerator.class);
+    private final InventoryItemService inventoryItems = mock(InventoryItemService.class);
     private final InternalStockService service = new InternalStockService(vouchers, categories, warehouses, products,
             mock(MeasurementUnitRepository.class), stock, mock(FarmingCycleRepository.class),
-            mock(CycleExpenseRepository.class), codes);
+            mock(CycleExpenseRepository.class), codes, inventoryItems);
     private final ProductCategory product = new ProductCategory();
 
     @BeforeEach
@@ -120,6 +122,7 @@ class InternalStockVoucherBusinessUnitTest {
         lot.setProduct(product);
         lot.setStock(BigDecimal.TEN);
         lot.setPrice(BigDecimal.valueOf(15000));
+        when(inventoryItems.transferUnitPrice(lot)).thenReturn(lot.getPrice());
         when(stock.findById(12L)).thenReturn(Optional.of(lot));
     }
 

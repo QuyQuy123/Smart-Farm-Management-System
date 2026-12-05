@@ -43,7 +43,8 @@ class FlockBusinessRulesUnitTest {
             mock(InventoryItemRepository.class));
     private final FlockService service = new FlockService(flocks, movements, cycles, weights,
             cycleService, barnService, new FarmingProgramService(programs, flocks, mock(InventoryItemRepository.class)),
-            suppliers, procurement, mock(WebPushService.class));
+            suppliers, procurement, mock(WebPushService.class), mock(FeedRecordRepository.class),
+            mock(DailyTaskLogRepository.class), mock(CycleDiseaseRepository.class), mock(SalesOrderRepository.class));
 
     @BeforeEach
     void activeSourceFlock() {
