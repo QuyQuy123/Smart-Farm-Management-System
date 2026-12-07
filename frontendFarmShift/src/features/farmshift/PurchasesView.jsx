@@ -98,7 +98,7 @@ export const PurchasesView = () => {
   const [filterStock, setFilterStock] = useState('ALL');
   const [filterTag, setFilterTag] = useState('ALL');
   const [orderPage, setOrderPage] = useState(1);
-  const [orderPageSize, setOrderPageSize] = useState(15);
+  const [orderPageSize, setOrderPageSize] = useState(10);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -1511,7 +1511,7 @@ export const PurchasesView = () => {
                       value={orderPageSize}
                       onChange={(e) => { setOrderPageSize(Number(e.target.value)); setOrderPage(1); }}
                     >
-                      {[15, 30, 50].map(opt => <option key={opt} value={opt}>{opt} / trang</option>)}
+                      {[10, 30, 50].map(opt => <option key={opt} value={opt}>{opt} / trang</option>)}
                     </select>
                     <button type="button" className="farmshift-btn farmshift-btn-secondary" style={{ padding: '5px 10px', fontSize: '13px' }} disabled={safeOrderPage <= 1} onClick={() => setOrderPage(safeOrderPage - 1)}>Trước</button>
                     <span>Trang <strong>{safeOrderPage}</strong> / {orderPages}</span>
