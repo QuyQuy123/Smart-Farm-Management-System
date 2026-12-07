@@ -1020,7 +1020,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
         supplierTaxCode: '0300456789',
         invoiceDate: '2026-10-18',
         referenceCode: 'HD-NVT-2026',
-        totalAmount: 5600000,
+        totalAmount: 2500000,
         items: [{ name: 'Vắc-xin Newcastle', qty: 20, unit: 'Lọ', price: 125000, amount: 2500000 }]
       });
 
@@ -1083,6 +1083,53 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
         supplierId: 1, stockStatus: 'Đã nhập kho', paymentStatus: 'Trả sau',
         items: [expect.objectContaining({ productCategoryId: null, warehouseId: 2, name: 'Thuốc AGR đã đối chiếu', unit: 'Chai mới', qty: 2, price: 30000, discountAmount: 5000 })]
       }));
+    });
+
+    it('keeps the OCR total visible and blocks saving until wrong quantity is corrected', async () => {
+      purchaseService.ocrPurchase.mockResolvedValue({
+        supplierId: 1, totalAmount: 349600, warnings: ['Dòng hàng #1: số liệu chưa khớp.'],
+        items: [{ name: 'Tylo Doxy Nanovet', qty: 1, unit: 'Gói', price: 92000, discountAmount: 18400 }]
+      });
+      renderComponent(); await screen.findByText('NH000000');
+      fireEvent.click(screen.getByRole('button', { name: /^Bóc tách hóa đơn$/i }));
+      fireEvent.change(document.querySelector('input[type="file"][accept*="image"]'), {
+        target: { files: [new File(['image'], 'ocr.jpg', { type: 'image/jpeg' })] }
+      });
+      expect(await screen.findByLabelText('Tổng tiền trên chứng từ')).toHaveValue('349.600');
+      expect(screen.getByText('Dòng hàng #1: số liệu chưa khớp.')).toBeInTheDocument();
+      expect(screen.getByText(/^Tổng tính từ các dòng hàng là/)).toHaveTextContent('73.600 đ');
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu hóa đơn nhập' }));
+      expect(purchaseService.createPurchase).not.toHaveBeenCalled();
+      expect(screen.getByText('Tổng tiền các dòng hàng chưa khớp tổng tiền trên chứng từ. Vui lòng đối chiếu và sửa trước khi lưu.')).toBeInTheDocument();
+      fireEvent.change(screen.getByPlaceholderText('Số lượng'), { target: { value: '4' } });
+      expect(screen.queryByText(/^Tổng tính từ các dòng hàng là/)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu hóa đơn nhập' }));
+      await waitFor(() => expect(purchaseService.createPurchase).toHaveBeenCalled());
+      const payload = purchaseService.createPurchase.mock.calls[0][0];
+      expect(payload.items[0]).toEqual(expect.objectContaining({ qty: 4, price: 92000, discountAmount: 18400 }));
+      expect(payload).not.toHaveProperty('ocrTotalAmount');
+    });
+
+    it('requires a valid reference total and allows correcting a misread OCR total', async () => {
+      purchaseService.ocrPurchase.mockResolvedValue({
+        supplierId: 1, totalAmount: 250000,
+        items: [{ name: 'Medicine', qty: 2, unit: 'Gói', price: 100000 }]
+      });
+      renderComponent(); await screen.findByText('NH000000');
+      fireEvent.click(screen.getByRole('button', { name: /^Bóc tách hóa đơn$/i }));
+      fireEvent.change(document.querySelector('input[type="file"][accept*="image"]'), {
+        target: { files: [new File(['image'], 'ocr.jpg', { type: 'image/jpeg' })] }
+      });
+      const total = await screen.findByLabelText('Tổng tiền trên chứng từ');
+      fireEvent.change(total, { target: { value: '' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu hóa đơn nhập' }));
+      expect(purchaseService.createPurchase).not.toHaveBeenCalled();
+      expect(screen.getByText('Vui lòng nhập tổng tiền trên chứng từ là số nguyên không âm.')).toBeInTheDocument();
+      fireEvent.change(total, { target: { value: '200000' } });
+      expect(screen.getByText(/OCR đọc ban đầu: 250.000 đ/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu hóa đơn nhập' }));
+      await waitFor(() => expect(purchaseService.createPurchase).toHaveBeenCalled());
+      expect(purchaseService.createPurchase.mock.calls[0][0]).toEqual(expect.objectContaining({ discountAmount: 0 }));
     });
 
     it('does not reuse previous item rows when OCR returns no items', async () => {

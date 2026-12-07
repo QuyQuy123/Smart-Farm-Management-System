@@ -97,14 +97,15 @@ public class PurchaseOcrService {
         long vat = money(json, "vatAmount");
         long otherCost = money(json, "otherCost") + vat;
         BigDecimal itemsTotalDec = items.stream()
-                .map(it -> BigDecimal.valueOf(it.qty()).multiply(BigDecimal.valueOf(it.price()))
+                .map(it -> BigDecimal.valueOf(it.qty()).multiply(BigDecimal.valueOf(it.price())).setScale(0, RoundingMode.HALF_UP)
                         .subtract(BigDecimal.valueOf(it.discountAmount() == null ? 0L : it.discountAmount())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         long itemsTotal = itemsTotalDec.setScale(0, RoundingMode.HALF_UP).longValue();
         long computedTotal = Math.max(0L, itemsTotal - discount + otherCost);
 
         long invoiceTotal = money(json, "totalAmount");
-        if (invoiceTotal > 0 && Math.abs(invoiceTotal - computedTotal) > 1000) {
+        long draftTotal = invoiceTotal > 0 ? invoiceTotal : computedTotal;
+        if (invoiceTotal > 0 && invoiceTotal != computedTotal) {
             boolean alreadyFlaggedTotal = warnings.stream()
                     .anyMatch(w -> w.startsWith("Tổng tiền") && w.contains("chưa khớp"));
             if (!alreadyFlaggedTotal) {
@@ -128,11 +129,11 @@ public class PurchaseOcrService {
         String rawPaymentStatus = text(json, "paymentStatus");
         long paidAmount = money(json, "paidAmount");
         String paymentStatus;
-        if ("Thanh toán một phần".equalsIgnoreCase(rawPaymentStatus) || (paidAmount > 0 && paidAmount < computedTotal)) {
+        if ("Thanh toán một phần".equalsIgnoreCase(rawPaymentStatus) || (paidAmount > 0 && paidAmount < draftTotal)) {
             paymentStatus = "Thanh toán một phần";
-        } else if ("Thanh toán hoàn tất".equalsIgnoreCase(rawPaymentStatus) || (paidAmount > 0 && paidAmount >= computedTotal)) {
+        } else if ("Thanh toán hoàn tất".equalsIgnoreCase(rawPaymentStatus) || (paidAmount > 0 && paidAmount >= draftTotal)) {
             paymentStatus = "Thanh toán hoàn tất";
-            paidAmount = computedTotal;
+            paidAmount = draftTotal;
         } else {
             paymentStatus = "Trả sau";
             paidAmount = 0L;
@@ -147,7 +148,7 @@ public class PurchaseOcrService {
                 items,
                 discount,
                 otherCost,
-                computedTotal,
+                draftTotal,
                 paymentStatus,
                 paidAmount,
                 clampConfidence(json.path("confidence").asDouble(0)),
@@ -242,8 +243,9 @@ public class PurchaseOcrService {
         if (unitPriceDec.compareTo(BigDecimal.ZERO) <= 0 && amountDec.compareTo(BigDecimal.ZERO) > 0) {
             unitPriceDec = amountDec.add(BigDecimal.valueOf(lineDiscount)).divide(qtyDec, 0, RoundingMode.HALF_UP);
         } else if (unitPriceDec.compareTo(BigDecimal.ZERO) > 0 && amountDec.compareTo(BigDecimal.ZERO) > 0 && warnings != null) {
-            BigDecimal expectedLine = qtyDec.multiply(unitPriceDec).subtract(BigDecimal.valueOf(lineDiscount));
-            if (expectedLine.subtract(amountDec).abs().compareTo(new BigDecimal("1000")) > 0) {
+            BigDecimal expectedLine = qtyDec.multiply(unitPriceDec.setScale(0, RoundingMode.HALF_UP))
+                    .setScale(0, RoundingMode.HALF_UP).subtract(BigDecimal.valueOf(lineDiscount));
+            if (expectedLine.subtract(amountDec).abs().compareTo(BigDecimal.ZERO) > 0) {
                 boolean alreadyFlaggedLine = warnings.stream()
                         .anyMatch(w -> w.contains(name) && w.contains("chưa khớp"));
                 if (!alreadyFlaggedLine) {

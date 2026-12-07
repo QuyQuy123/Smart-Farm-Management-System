@@ -1,6 +1,6 @@
 import asyncio
 import base64
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import io
 import json
 import logging
@@ -189,7 +189,7 @@ def _verify_and_reconcile_invoice_math(
     total_amount: float,
     warnings: List[str],
 ) -> Tuple[List[InvoiceItemSchema], float]:
-    """Verify per-line and invoice totals with Decimal precision, auto-scaling dropped '.000' or cropped digits."""
+    """Reconcile lines, preserving a positive document total as independent evidence."""
     items_sum = Decimal("0")
     for idx, item in enumerate(items, start=1):
         line_discount = Decimal(str(item.discountAmount or 0))
@@ -237,7 +237,7 @@ def _verify_and_reconcile_invoice_math(
             if _is_cropped_prefix(amount_dec, expected_line):
                 amount_dec = Decimal(str(round(float(expected_line))))
                 item.amount = float(amount_dec)
-            elif abs(expected_line - amount_dec) > Decimal("1000"):
+            elif abs(expected_line.quantize(Decimal("1"), rounding=ROUND_HALF_UP) - amount_dec) > Decimal("0"):
                 warnings.append(
                     f"Dòng hàng #{idx} ({item.name}): thành tiền "
                     f"({int(round(float(amount_dec))):,} đ) chưa khớp số lượng × đơn giá "
@@ -255,7 +255,7 @@ def _verify_and_reconcile_invoice_math(
                 else Decimal("0")
             )
         )
-        items_sum += effective_line
+        items_sum += effective_line.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
 
     expected_total = max(
         Decimal("0"),
@@ -265,25 +265,12 @@ def _verify_and_reconcile_invoice_math(
         + Decimal(str(other_cost)),
     )
     total_dec = Decimal(str(total_amount))
-    if (
-        Decimal("0") < total_dec < Decimal("100000")
-        and expected_total >= Decimal("10000000")
-    ):
-        scaled_total = total_dec * Decimal("1000")
-        if (
-            abs(scaled_total - expected_total) <= Decimal("1000")
-            and abs(total_dec - expected_total) > Decimal("1000")
-        ):
-            total_amount = float(scaled_total)
-            total_dec = scaled_total
-
-    if _is_cropped_prefix(total_dec, expected_total):
-        total_amount = float(expected_total)
-        total_dec = expected_total
-
+    # A valid document total is independent evidence. Never replace it using
+    # potentially incorrect line quantities/prices, even for a 10x discrepancy.
     if total_dec <= Decimal("0") and expected_total > Decimal("0"):
         total_amount = float(expected_total)
-    elif total_dec > Decimal("0") and abs(total_dec - expected_total) > Decimal("1000"):
+        warnings.append("Không đọc được tổng tiền hợp lệ; đang tạm tính từ các dòng hàng. Vui lòng đối chiếu chứng từ.")
+    elif total_dec > Decimal("0") and abs(total_dec - expected_total) > Decimal("0"):
         warnings.append(
             f"Tổng tiền trên hóa đơn ({int(round(float(total_dec))):,} đ) chưa khớp "
             f"với tổng tính lại ({int(round(float(expected_total))):,} đ). Vui lòng đối chiếu lại.".replace(",", ".")
@@ -516,14 +503,9 @@ class OcrService:
             discount_amt = _safe_non_negative_float(parsed.get("discountAmount"), 0.0) or 0.0
             vat_amt = _safe_non_negative_float(parsed.get("vatAmount"), 0.0) or 0.0
             other_cost = _safe_non_negative_float(parsed.get("otherCost"), 0.0) or 0.0
-            prev_debt = _safe_non_negative_float(parsed.get("previousDebt"), 0.0) or 0.0
-            rem_debt = _safe_non_negative_float(parsed.get("remainingDebt"), 0.0) or 0.0
             total_amt = _safe_non_negative_float(parsed.get("totalAmount"), 0.0) or 0.0
-            if items and total_amt > 0 and (
-                (prev_debt > 0 and abs(total_amt - prev_debt) <= 1000)
-                or (rem_debt > 0 and abs(total_amt - rem_debt) <= 1000)
-            ):
-                total_amt = 0.0
+            # Equality with remaining/previous debt alone proves nothing about
+            # the invoice total (an entirely unpaid invoice has equal debt).
             items, total_amt = _verify_and_reconcile_invoice_math(
                 items,
                 discount_amt,
@@ -536,11 +518,8 @@ class OcrService:
             raw_conf = _safe_non_negative_float(parsed.get("confidence"), 0.0) or 0.0
             confidence = min(100.0, max(0.0, raw_conf))
             paid_amt = _safe_non_negative_float(parsed.get("paidAmount"), 0.0) or 0.0
-            if paid_amt > 0 and (
-                (total_amt > 0 and paid_amt > total_amt * 1.5)
-                or (prev_debt > 0 and abs(paid_amt - prev_debt) <= 1000)
-                or (rem_debt > 0 and abs(paid_amt - rem_debt) <= 1000)
-            ):
+            if paid_amt > total_amt:
+                warnings.append("Tiền đã thanh toán vượt tổng tiền hóa đơn; tạm đặt 0 để bạn kiểm tra lại.")
                 paid_amt = 0.0
             payment_status = _resolve_payment_status(
                 parsed.get("paymentStatus"), paid_amt, total_amt

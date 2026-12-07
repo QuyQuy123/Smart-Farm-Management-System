@@ -183,6 +183,13 @@ export const PurchasesView = () => {
     ]
   });
 
+  const draftTotalAmount = Math.max(0,
+    (newPo.items || []).reduce((sum, item) => sum + purchaseLineAmount(item), 0)
+    - Number(newPo.discountAmount || 0) + Number(newPo.otherCost || 0));
+  const hasOcrTotal = isOcrDraft && newPo.ocrTotalAmount != null;
+  const ocrTotalMismatch = hasOcrTotal && newPo.ocrTotalAmount !== ''
+    && Number(newPo.ocrTotalAmount) !== draftTotalAmount;
+
   // Re-fetch trigger
   const fetchData = useCallback(() => {
     setLoading(true);
@@ -662,6 +669,15 @@ export const PurchasesView = () => {
 
     const totalAmt = Math.max(0, subtotal - discount + otherCost);
 
+    if (hasOcrTotal) {
+      const documentTotal = Number(newPo.ocrTotalAmount);
+      if (newPo.ocrTotalAmount === '' || !Number.isSafeInteger(documentTotal) || documentTotal < 0) {
+        errs.ocrTotalAmount = 'Vui lòng nhập tổng tiền trên chứng từ là số nguyên không âm.';
+      } else if (documentTotal !== totalAmt) {
+        errs.ocrTotalAmount = 'Tổng tiền các dòng hàng chưa khớp tổng tiền trên chứng từ. Vui lòng đối chiếu và sửa trước khi lưu.';
+      }
+    }
+
     if (newPo.paymentStatus === 'Thanh toán một phần') {
       const paid = Number(newPo.paidAmount);
       if (newPo.paidAmount === '' || newPo.paidAmount === null || newPo.paidAmount === undefined || !Number.isSafeInteger(paid) || paid <= 0) {
@@ -1021,6 +1037,9 @@ export const PurchasesView = () => {
         date: data.invoiceDate || new Date().toISOString().split('T')[0],
         referenceCode: data.referenceCode || '',
         note: (data.note && !data.note.toLowerCase().includes('trích xuất')) ? data.note : '',
+        ocrTotalAmount: data.totalAmount ?? null,
+        ocrOriginalTotalAmount: data.totalAmount ?? null,
+        ocrWarnings: Array.isArray(data.warnings) ? data.warnings.filter(w => typeof w === 'string' && w.trim()) : [],
         discountAmount: data.discountAmount || 0,
         otherCost: data.otherCost || 0,
         paymentStatus: data.paymentStatus || (data.paidAmount > 0 ? (data.paidAmount >= (data.totalAmount || 0) ? 'Thanh toán hoàn tất' : 'Thanh toán một phần') : 'Trả sau'),
@@ -2267,6 +2286,13 @@ export const PurchasesView = () => {
 
                 {/* ── CỘT PHẢI (RIGHT PANE): FORM NHẬP LIỆU THÔNG TIN ĐƠN ── */}
                 <div className={ocrPreviewUrl ? 'farmshift-split-right-pane' : ''}>
+                  {isOcrDraft && newPo.ocrWarnings?.length > 0 && (
+                    <div role="status" className={styles.ocrWarnings}>
+                      <strong>Cảnh báo khi bóc tách hóa đơn:</strong>
+                      <ul>{newPo.ocrWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+                      <span>Vui lòng đối chiếu các thông tin này với ảnh gốc.</span>
+                    </div>
+                  )}
                   <div className={styles.orderMetadata}>
                     <div className="farmshift-form-group">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
@@ -2646,16 +2672,27 @@ export const PurchasesView = () => {
                     />
                   </div>
 
+                  {hasOcrTotal && (
+                    <div className={styles.ocrReconciliation}>
+                      <label htmlFor="po-ocr-document-total" className="farmshift-form-label">Tổng tiền trên chứng từ</label>
+                      <CurrencyInput
+                        id="po-ocr-document-total"
+                        inputClassName="farmshift-form-control"
+                        showWords={false}
+                        value={newPo.ocrTotalAmount}
+                        onChange={event => setNewPo(prev => ({ ...prev, ocrTotalAmount: event.target.value }))}
+                      />
+                      <small>OCR đọc ban đầu: {Number(newPo.ocrOriginalTotalAmount).toLocaleString('vi-VN')} đ. Hãy sửa số đối chiếu nếu OCR đọc sai tổng trên ảnh.</small>
+                      {ocrTotalMismatch && <p role="alert" className={styles.ocrMismatch}>
+                        Tổng tính từ các dòng hàng là {draftTotalAmount.toLocaleString('vi-VN')} đ, chưa khớp tổng trên chứng từ. Vui lòng kiểm tra số lượng, đơn giá, chiết khấu hoặc dòng bị thiếu trước khi lưu.
+                      </p>}
+                    </div>
+                  )}
                   <div style={{ marginTop: '16px', padding: '12px 16px', backgroundColor: 'var(--color-surface-soft)', borderRadius: 'var(--rounded-md)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <span style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--color-ink)' }}>Tổng tiền:</span>
                       <strong style={{ fontSize: '18px', color: 'var(--color-primary)' }}>
-                        {Math.max(
-                          0,
-                          newPo.items.reduce((sum, item) => sum + purchaseLineAmount(item), 0)
-                          - Number(newPo.discountAmount || 0)
-                          + Number(newPo.otherCost || 0)
-                        ).toLocaleString('vi-VN')} đ
+                        {draftTotalAmount.toLocaleString('vi-VN')} đ
                       </strong>
                     </div>
                   </div>
