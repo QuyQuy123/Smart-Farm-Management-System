@@ -22,6 +22,67 @@ class PurchaseOcrServiceTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
+    void extract_preservesDocumentTotalAndPaymentWhenLineQuantityIsWrong() throws Exception {
+        var client = mock(VisionClient.class);
+        when(client.extractJson(anyString(), any(), anyString(), any())).thenReturn(objectMapper.readTree("""
+                {"items":[{"name":"Medicine", "qty":1, "unit":"Gói", "unitPrice":92000,
+                  "amount":349600, "discountAmount":18400}],
+                 "totalAmount":349600, "paymentStatus":"Thanh toán hoàn tất", "paidAmount":349600}
+                """));
+        var service = new PurchaseOcrService(client, mock(SupplierRepository.class), mock(ProductCategoryRepository.class));
+        var result = service.extract(new MockMultipartFile("file", "invoice.png", "image/png", new byte[]{1}));
+        assertEquals(349600L, result.totalAmount());
+        assertEquals(349600L, result.paidAmount());
+        assertEquals(1.0, result.items().getFirst().qty());
+        assertTrue(result.warnings().stream().anyMatch(w -> w.startsWith("Tổng tiền") && w.contains("73.600")));
+    }
+
+    @Test
+    void extract_flagsSmallTotalMismatchWithoutReplacingDocumentTotal() throws Exception {
+        var client = mock(VisionClient.class);
+        when(client.extractJson(anyString(), any(), anyString(), any())).thenReturn(objectMapper.readTree("""
+                {"items":[{"name":"Medicine", "qty":1, "unit":"Gói", "unitPrice":100000, "amount":100000}],
+                 "totalAmount":100050}
+                """));
+        var result = new PurchaseOcrService(client, mock(SupplierRepository.class), mock(ProductCategoryRepository.class))
+                .extract(new MockMultipartFile("file", "invoice.png", "image/png", new byte[]{1}));
+        assertEquals(100050L, result.totalAmount());
+        assertTrue(result.warnings().stream().anyMatch(w -> w.startsWith("Tổng tiền")));
+    }
+
+    @Test
+    void extract_fallsBackToRoundedLineSumWhenNoDocumentTotalIsAvailable() throws Exception {
+        var client = mock(VisionClient.class);
+        when(client.extractJson(anyString(), any(), anyString(), any())).thenReturn(objectMapper.readTree("""
+                {"items":[{"name":"A", "qty":0.5, "unit":"Gói", "unitPrice":1},
+                          {"name":"B", "qty":0.5, "unit":"Gói", "unitPrice":1}]}
+                """));
+        var result = new PurchaseOcrService(client, mock(SupplierRepository.class), mock(ProductCategoryRepository.class))
+                .extract(new MockMultipartFile("file", "invoice.png", "image/png", new byte[]{1}));
+        assertEquals(2L, result.totalAmount());
+    }
+
+    @Test
+    void extract_subtractsLineDiscountAndInvoiceDiscountOnce() throws Exception {
+        VisionClient client = mock(VisionClient.class);
+        var suppliers = mock(SupplierRepository.class);
+        var categories = mock(ProductCategoryRepository.class);
+        when(client.extractJson(anyString(), any(), anyString(), any())).thenReturn(objectMapper.readTree("""
+                {"items":[
+                  {"name":"Vime Cipam", "qty":12, "unit":"Gói", "unitPrice":54000, "amount":615600, "discountAmount":32400},
+                  {"name":"Vimedox", "qty":10, "unit":"Gói", "unitPrice":95000, "amount":950000}
+                ],"discountAmount":10000,"totalAmount":1555600,"warnings":[]}
+                """));
+        var result = new PurchaseOcrService(client, suppliers, categories).extract(
+                new MockMultipartFile("file", "invoice.png", "image/png", new byte[]{1}));
+        assertEquals(54000L, result.items().get(0).price());
+        assertEquals(32400L, result.items().get(0).discountAmount());
+        assertEquals(0L, result.items().get(1).discountAmount());
+        assertEquals(1555600L, result.totalAmount());
+        assertTrue(result.warnings().stream().noneMatch(w -> w.contains("chưa khớp")));
+    }
+
+    @Test
     void extract_usesSpecificWarningMessageWhenDocumentIsNotPurchaseInvoice() throws Exception {
         VisionClient visionClient = mock(VisionClient.class);
         SupplierRepository supplierRepository = mock(SupplierRepository.class);

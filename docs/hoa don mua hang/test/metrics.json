@@ -1,0 +1,7967 @@
+{
+  "metadata": {
+    "started_at": "2026-12-07T21:49:53+07:00",
+    "model": "gpt-4o-mini",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "5b4aa010db5202ab0ac17cbfc9463e05a4dac9f9040ea91f5b2f5b11e86e3459",
+    "concurrency": 2,
+    "elapsed_seconds": 342.332,
+    "evaluator_sha256": "106216a590a10cc6ea3f3df4c405ba112cf0bfabddc4be8ee888116b2ae5b539"
+  },
+  "sums": {
+    "success": 50,
+    "tp": 609,
+    "fp": 3,
+    "fn": 12,
+    "strict_rows": 410,
+    "perfect": 1,
+    "discount_rows": 95,
+    "discount_tp": 88,
+    "discount_fp": 2,
+    "discount_fn": 7,
+    "discount_exact": 81,
+    "menu_total_ok": 30
+  },
+  "fields": {
+    "code": 50,
+    "date": 50,
+    "store_name": 50,
+    "ocr_amount": 563,
+    "name": 443,
+    "unit": 591,
+    "quantity": 565,
+    "unit_price": 578,
+    "discount": 595,
+    "amount": 554,
+    "total": 30,
+    "total_quantity": 34
+  },
+  "invoices": [
+    {
+      "id": 1,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 7,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 13545000,
+      "actual_total": 13545000.0,
+      "menu_total": 13545000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.589,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Vimecox (SPE3) - 500 g",
+          "actual": "Vimec (SPE3) - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 8,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 8,
+        "unit": 11,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 11,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 18995000,
+      "actual_total": 18995000.0,
+      "menu_total": 18995000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 13.162,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Vimedox - 100 g",
+          "actual": "Vimed - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 8,
+      "discount_rows": 3,
+      "discount_tp": 3,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 3,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 9,
+        "unit": 12,
+        "quantity": 11,
+        "unit_price": 12,
+        "discount": 12,
+        "amount": 11,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 14896120,
+      "actual_total": 14620120.0,
+      "menu_total": 14620120,
+      "menu_total_ok": false,
+      "absolute_error": 276000,
+      "seconds": 13.816,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #8 (Tylo Doxy Nanovet - 100 g): thành tiền (349.600 đ) chưa khớp số lượng × đơn giá (73.600 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 4,
+          "actual": 1.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 349600,
+          "actual": 73600
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Vicox Toltra (gà) - 500 ml",
+          "actual": "Vicox Toltra (g) - 500 ml"
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 14896120,
+          "actual": 14620120.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 66,
+          "actual": "63.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 14896120,
+          "actual": 14620120
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 7,
+        "unit": 13,
+        "quantity": 12,
+        "unit_price": 13,
+        "discount": 13,
+        "amount": 12,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 10054000,
+      "actual_total": 9980000.0,
+      "menu_total": 9980000,
+      "menu_total_ok": false,
+      "absolute_error": 74000,
+      "seconds": 14.985,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #7 (Genta-Tylо - 100 g): thành tiền (148.000 đ) chưa khớp số lượng × đơn giá (74.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tylо - 100 g"
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Vicox Toltra (gà) - 100 ml",
+          "actual": "Vicox Toltra (ga) - 100 ml"
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tylо - 500 g"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Genta-Tylo - 100 g",
+          "actual": "Genta-Tylо - 100 g"
+        },
+        {
+          "row": 7,
+          "field": "quantity",
+          "expected": 2,
+          "actual": 1.0
+        },
+        {
+          "row": 7,
+          "field": "amount",
+          "expected": 148000,
+          "actual": 74000
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tylо - 500 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylо Doxy Nanovet"
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 10054000,
+          "actual": 9980000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 81,
+          "actual": "80.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 10054000,
+          "actual": 9980000
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 11,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 14,
+        "name": 11,
+        "unit": 14,
+        "quantity": 14,
+        "unit_price": 14,
+        "discount": 14,
+        "amount": 14,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 22873000,
+      "actual_total": 22873000.0,
+      "menu_total": 22873000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 15.363,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 8,
+      "discount_rows": 9,
+      "discount_tp": 7,
+      "discount_fp": 0,
+      "discount_fn": 2,
+      "discount_exact": 5,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 11,
+        "unit": 13,
+        "quantity": 13,
+        "unit_price": 14,
+        "discount": 11,
+        "amount": 10,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 25124720,
+      "actual_total": 24040100.0,
+      "menu_total": 24040100,
+      "menu_total_ok": false,
+      "absolute_error": 1084620,
+      "seconds": 16.068,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #9 (Vicox Toltra (gà) - 500 ml): thành tiền (4.302.640 đ) chưa khớp số lượng × đơn giá (3.824.000 đ).",
+        "Dòng hàng #14 (Vimecox (SPE3) - 100 g): thành tiền (196.650 đ) chưa khớp số lượng × đơn giá (207.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 13,
+          "exact": true
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 14,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 8,
+          "field": "discount",
+          "expected": 38700,
+          "actual": 38370.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 735300,
+          "actual": 735630
+        },
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 4302000,
+          "actual": 4302640.0
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 9,
+          "actual": 8.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 4302000,
+          "actual": 3824000
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 10,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 13,
+          "field": "discount",
+          "expected": 35100,
+          "actual": 35000.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 666900,
+          "actual": 667000
+        },
+        {
+          "row": 15,
+          "field": "discount",
+          "expected": 10350,
+          "actual": 0.0
+        },
+        {
+          "row": 15,
+          "field": "amount",
+          "expected": 196650,
+          "actual": 207000
+        },
+        {
+          "row": 12,
+          "field": "missing_row",
+          "expected": "Doxyt - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 25124720,
+          "actual": 24040100.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 110,
+          "actual": "102.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 25124720,
+          "actual": 24040100
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 7,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 10924000,
+      "actual_total": 10924000.0,
+      "menu_total": 10924000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 11.594,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tylо - 100 g"
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylо Doxy Nanovet - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 9,
+        "unit": 11,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 11,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 13804000,
+      "actual_total": 13804000.0,
+      "menu_total": 13804000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.233,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylо Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Vimedox - 100 g",
+          "actual": "Vimed - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 3,
+      "discount_tp": 3,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 3,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 10,
+        "unit": 12,
+        "quantity": 12,
+        "unit_price": 12,
+        "discount": 12,
+        "amount": 12,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 16874950,
+      "actual_total": 16874950.0,
+      "menu_total": 16874950,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 13.013,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 10,
+        "unit": 13,
+        "quantity": 13,
+        "unit_price": 13,
+        "discount": 13,
+        "amount": 13,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 14380000,
+      "actual_total": 14380000.0,
+      "menu_total": 14380000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 14.273,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylо Doxy Nanоvet - 100 g"
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tylо - 500 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylофos - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 9,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 9,
+        "name": 12,
+        "unit": 11,
+        "quantity": 9,
+        "unit_price": 11,
+        "discount": 13,
+        "amount": 9,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 17454000,
+      "actual_total": 16350000.0,
+      "menu_total": 16350000,
+      "menu_total_ok": false,
+      "absolute_error": 1104000,
+      "seconds": 15.895,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #8 (Vimegenco - 500 g): thành tiền (3.133.200 đ) chưa khớp số lượng × đơn giá (3.132.000 đ).",
+        "Dòng hàng #12 (Vime Cipam - 500 g): thành tiền (760.000 đ) chưa khớp số lượng × đơn giá (880.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 14,
+          "field": "ocr_amount",
+          "expected": 616000,
+          "actual": 3133200.0
+        },
+        {
+          "row": 14,
+          "field": "name",
+          "expected": "Vimegenco - 100 g",
+          "actual": "Vimegenco - 500 g"
+        },
+        {
+          "row": 14,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 14,
+          "field": "quantity",
+          "expected": 11,
+          "actual": 12.0
+        },
+        {
+          "row": 14,
+          "field": "unit_price",
+          "expected": 56000,
+          "actual": 261000.0
+        },
+        {
+          "row": 14,
+          "field": "amount",
+          "expected": 616000,
+          "actual": 3132000
+        },
+        {
+          "row": 8,
+          "field": "ocr_amount",
+          "expected": 3132000,
+          "actual": 832000.0
+        },
+        {
+          "row": 8,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 12,
+          "actual": 8.0
+        },
+        {
+          "row": 8,
+          "field": "unit_price",
+          "expected": 261000,
+          "actual": 104000.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 3132000,
+          "actual": 832000
+        },
+        {
+          "row": 12,
+          "field": "ocr_amount",
+          "expected": 1760000,
+          "actual": 760000.0
+        },
+        {
+          "row": 12,
+          "field": "quantity",
+          "expected": 8,
+          "actual": 4.0
+        },
+        {
+          "row": 12,
+          "field": "amount",
+          "expected": 1760000,
+          "actual": 880000
+        },
+        {
+          "row": 13,
+          "field": "ocr_amount",
+          "expected": 224000,
+          "actual": 616000.0
+        },
+        {
+          "row": 13,
+          "field": "quantity",
+          "expected": 4,
+          "actual": 11.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 224000,
+          "actual": 616000
+        },
+        {
+          "row": 9,
+          "field": "missing_row",
+          "expected": "Tylofos - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 17454000,
+          "actual": 16350000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 103,
+          "actual": "95.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 17454000,
+          "actual": 16350000
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 15,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 6,
+      "discount_tp": 3,
+      "discount_fp": 1,
+      "discount_fn": 3,
+      "discount_exact": 3,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 10,
+        "unit": 15,
+        "quantity": 9,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 7,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 20688150,
+      "actual_total": 17033350.0,
+      "menu_total": 17033350,
+      "menu_total_ok": false,
+      "absolute_error": 3654800,
+      "seconds": 16.269,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #9 (Vime Cipam - 100 g): thành tiền (465.000 đ) chưa khớp số lượng × đơn giá (558.000 đ).",
+        "Dòng hàng #12 (Doxy Tyl - 100 g): thành tiền (817.000 đ) chưa khớp số lượng × đơn giá (860.000 đ).",
+        "Dòng hàng #13 (Tylfos - 100 g): thành tiền (782.800 đ) chưa khớp số lượng × đơn giá (824.000 đ).",
+        "Dòng hàng #14 (Doxery - 500 g): thành tiền (2.812.950 đ) chưa khớp số lượng × đơn giá (180.950 đ).",
+        "Dòng hàng #15 (Vicox Toltra (gà) - 100 ml): thành tiền (1.320.000 đ) chưa khớp số lượng × đơn giá (120.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": false
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 15,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylov Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 465000,
+          "actual": 530000.0
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Vimedox - 100 g",
+          "actual": "Doxyt - 100 g"
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 5,
+          "actual": 10.0
+        },
+        {
+          "row": 9,
+          "field": "unit_price",
+          "expected": 93000,
+          "actual": 53000.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 465000,
+          "actual": 530000
+        },
+        {
+          "row": 8,
+          "field": "ocr_amount",
+          "expected": 530000,
+          "actual": 465000.0
+        },
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 10,
+          "actual": 6.0
+        },
+        {
+          "row": 8,
+          "field": "unit_price",
+          "expected": 53000,
+          "actual": 93000.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 530000,
+          "actual": 558000
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 134000,
+          "actual": 421800.0
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Vimecox (SPE3) - 100 g",
+          "actual": "Vimedox - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "quantity",
+          "expected": 2,
+          "actual": 6.0
+        },
+        {
+          "row": 11,
+          "field": "unit_price",
+          "expected": 67000,
+          "actual": 74000.0
+        },
+        {
+          "row": 11,
+          "field": "discount",
+          "expected": 0,
+          "actual": 22200.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 134000,
+          "actual": 421800
+        },
+        {
+          "row": 10,
+          "field": "ocr_amount",
+          "expected": 421800,
+          "actual": 134000.0
+        },
+        {
+          "row": 10,
+          "field": "quantity",
+          "expected": 6,
+          "actual": 2.0
+        },
+        {
+          "row": 10,
+          "field": "unit_price",
+          "expected": 74000,
+          "actual": 67000.0
+        },
+        {
+          "row": 10,
+          "field": "discount",
+          "expected": 22200,
+          "actual": 0.0
+        },
+        {
+          "row": 10,
+          "field": "amount",
+          "expected": 421800,
+          "actual": 134000
+        },
+        {
+          "row": 12,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 12,
+          "field": "discount",
+          "expected": 43000,
+          "actual": 0.0
+        },
+        {
+          "row": 12,
+          "field": "amount",
+          "expected": 817000,
+          "actual": 860000
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 13,
+          "field": "discount",
+          "expected": 41200,
+          "actual": 0.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 782800,
+          "actual": 824000
+        },
+        {
+          "row": 14,
+          "field": "quantity",
+          "expected": 9,
+          "actual": 1.0
+        },
+        {
+          "row": 14,
+          "field": "amount",
+          "expected": 2812950,
+          "actual": 180950
+        },
+        {
+          "row": 15,
+          "field": "quantity",
+          "expected": 11,
+          "actual": 1.0
+        },
+        {
+          "row": 15,
+          "field": "amount",
+          "expected": 1320000,
+          "actual": 120000
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 20688150,
+          "actual": 17033350.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 109,
+          "actual": "92.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 20688150,
+          "actual": 17033350
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 8,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 8,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 11724000,
+      "actual_total": 11724000.0,
+      "menu_total": 11724000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 11.493,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tyl - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 7,
+        "unit": 11,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 11,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 13758000,
+      "actual_total": 13758000.0,
+      "menu_total": 13758000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.316,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #8 (Tylоfos - 500 g): thành tiền (2.945.400 đ) chưa khớp số lượng × đơn giá (2.954.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylо Doxy Nanоvet - 100 g"
+        },
+        {
+          "row": 8,
+          "field": "ocr_amount",
+          "expected": 2954000,
+          "actual": 2945400.0
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylоfos - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tylо - 500 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Genta-Tylo - 100 g",
+          "actual": "Genta-Tylо - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 2,
+      "discount_tp": 2,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 2,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 10,
+        "unit": 12,
+        "quantity": 12,
+        "unit_price": 12,
+        "discount": 12,
+        "amount": 12,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 16276550,
+      "actual_total": 16276550.0,
+      "menu_total": 16276550,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.31,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 11,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 11,
+        "unit": 13,
+        "quantity": 13,
+        "unit_price": 13,
+        "discount": 13,
+        "amount": 13,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 12282000,
+      "actual_total": 12282000.0,
+      "menu_total": 12282000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.983,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Doxy 200 - 500 g",
+          "actual": "Doxy 200 - 100 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 8,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 13,
+        "amount": 10,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 17317000,
+      "actual_total": 17231000.0,
+      "menu_total": 17231000,
+      "menu_total_ok": false,
+      "absolute_error": 86000,
+      "seconds": 12.945,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "ocr_amount",
+          "expected": 60000,
+          "actual": 1436000.0
+        },
+        {
+          "row": 6,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 6,
+          "field": "quantity",
+          "expected": 1,
+          "actual": 4.0
+        },
+        {
+          "row": 6,
+          "field": "unit_price",
+          "expected": 60000,
+          "actual": 359000.0
+        },
+        {
+          "row": 6,
+          "field": "amount",
+          "expected": 60000,
+          "actual": 1436000
+        },
+        {
+          "row": 8,
+          "field": "ocr_amount",
+          "expected": 1105000,
+          "actual": 60000.0
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Vime Cipam - 500 g",
+          "actual": "Vime Cipam - 100 g"
+        },
+        {
+          "row": 8,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 5,
+          "actual": 1.0
+        },
+        {
+          "row": 8,
+          "field": "unit_price",
+          "expected": 221000,
+          "actual": 60000.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 1105000,
+          "actual": 60000
+        },
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 86000,
+          "actual": 1105000.0
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 9,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 1,
+          "actual": 5.0
+        },
+        {
+          "row": 9,
+          "field": "unit_price",
+          "expected": 86000,
+          "actual": 221000.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 86000,
+          "actual": 1105000
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tyl - 500 g"
+        },
+        {
+          "row": 5,
+          "field": "missing_row",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 17317000,
+          "actual": 17231000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 68,
+          "actual": "67.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 17317000,
+          "actual": 17231000
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 15,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 10,
+      "discount_tp": 10,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 10,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 9,
+        "unit": 15,
+        "quantity": 15,
+        "unit_price": 15,
+        "discount": 15,
+        "amount": 15,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 21358660,
+      "actual_total": 21358660.0,
+      "menu_total": 21358660,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 15.297,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": false
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 15,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tylos - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "ocr_amount",
+          "expected": 2741700,
+          "actual": 2741900.0
+        },
+        {
+          "row": 7,
+          "field": "ocr_amount",
+          "expected": 3288000,
+          "actual": 3288800.0
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tylos - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Genta-Tylo - 100 g",
+          "actual": "Genta-Tylos - 100 g"
+        },
+        {
+          "row": 14,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 9,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 11714000,
+      "actual_total": 11714000.0,
+      "menu_total": 11714000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.025,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 9,
+        "name": 8,
+        "unit": 11,
+        "quantity": 9,
+        "unit_price": 9,
+        "discount": 11,
+        "amount": 9,
+        "total": 0,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 11884000,
+      "actual_total": 13810000.0,
+      "menu_total": 13810000,
+      "menu_total_ok": false,
+      "absolute_error": 1926000,
+      "seconds": 12.277,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylо Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 7,
+          "field": "ocr_amount",
+          "expected": 582000,
+          "actual": 1998000.0
+        },
+        {
+          "row": 7,
+          "field": "quantity",
+          "expected": 6,
+          "actual": 9.0
+        },
+        {
+          "row": 7,
+          "field": "unit_price",
+          "expected": 97000,
+          "actual": 222000.0
+        },
+        {
+          "row": 7,
+          "field": "amount",
+          "expected": 582000,
+          "actual": 1998000
+        },
+        {
+          "row": 8,
+          "field": "ocr_amount",
+          "expected": 1998000,
+          "actual": 2508000.0
+        },
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 9,
+          "actual": 6.0
+        },
+        {
+          "row": 8,
+          "field": "unit_price",
+          "expected": 222000,
+          "actual": 418000.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 1998000,
+          "actual": 2508000
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylоfos - 500 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Vimedox - 500 g",
+          "actual": "Vimedx - 500 g"
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 11884000,
+          "actual": 13810000.0
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 11884000,
+          "actual": 13810000
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 8,
+      "discount_tp": 8,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 8,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 10,
+        "unit": 12,
+        "quantity": 11,
+        "unit_price": 12,
+        "discount": 12,
+        "amount": 11,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 14435520,
+      "actual_total": 14215520.0,
+      "menu_total": 14215520,
+      "menu_total_ok": false,
+      "absolute_error": 220000,
+      "seconds": 13.079,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #4 (Vime Cipam - 500 g): thành tiền (440.000 đ) chưa khớp số lượng × đơn giá (220.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "quantity",
+          "expected": 2,
+          "actual": 1.0
+        },
+        {
+          "row": 4,
+          "field": "amount",
+          "expected": 440000,
+          "actual": 220000
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylо Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylо Doxy Nanovet - 100 g"
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 14435520,
+          "actual": 14215520.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 82,
+          "actual": "81.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 14435520,
+          "actual": 14215520
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 10,
+        "unit": 13,
+        "quantity": 13,
+        "unit_price": 13,
+        "discount": 13,
+        "amount": 13,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 22012000,
+      "actual_total": 22012000.0,
+      "menu_total": 22012000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.665,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 6,
+        "unit": 13,
+        "quantity": 12,
+        "unit_price": 12,
+        "discount": 13,
+        "amount": 12,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 25913000,
+      "actual_total": 24665000.0,
+      "menu_total": 24665000,
+      "menu_total_ok": false,
+      "absolute_error": 1248000,
+      "seconds": 12.519,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylо Dоxy Nanоvet - 500 g"
+        },
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Doxery - 500 g",
+          "actual": "Dоxery - 500 g"
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Genta-Tylo - 100 g",
+          "actual": "Genta-Tylо - 100 g"
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tylо - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Doxy 200 - 500 g",
+          "actual": "Dоxy 200 - 500 g"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Doxyt - 500 g",
+          "actual": "Dоxyt - 500 g"
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 1248000,
+          "actual": 87000.0
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylоfos - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "quantity",
+          "expected": 12,
+          "actual": 1.0
+        },
+        {
+          "row": 11,
+          "field": "unit_price",
+          "expected": 104000,
+          "actual": 87000.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 1248000,
+          "actual": 87000
+        },
+        {
+          "row": 12,
+          "field": "missing_row",
+          "expected": "Doxyt - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 25913000,
+          "actual": 24665000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 125,
+          "actual": "113.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 25913000,
+          "actual": 24665000
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 15,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 11,
+      "discount_rows": 6,
+      "discount_tp": 6,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 5,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 15,
+        "name": 13,
+        "unit": 14,
+        "quantity": 14,
+        "unit_price": 15,
+        "discount": 14,
+        "amount": 13,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 22437400,
+      "actual_total": 21981340.0,
+      "menu_total": 21981340,
+      "menu_total_ok": false,
+      "absolute_error": 456060,
+      "seconds": 14.958,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #4 (Colenro - 100 ml): thành tiền (532.000 đ) chưa khớp số lượng × đơn giá (76.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": true
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 15,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "quantity",
+          "expected": 7,
+          "actual": 1.0
+        },
+        {
+          "row": 4,
+          "field": "amount",
+          "expected": 532000,
+          "actual": 76000
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylolfos - 500 g"
+        },
+        {
+          "row": 13,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 13,
+          "field": "discount",
+          "expected": 26800,
+          "actual": 26860.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 509200,
+          "actual": 509140
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 22437400,
+          "actual": 21981340.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 106,
+          "actual": "100.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 22437400,
+          "actual": 21981340
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 10,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": true,
+      "expected_total": 19326000,
+      "actual_total": 19326000.0,
+      "menu_total": 19326000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.126,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 26,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 6,
+        "unit": 11,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 11,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 15355000,
+      "actual_total": 15355000.0,
+      "menu_total": 15355000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 13.26,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tyl - 500 g"
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Doxery - 100 g",
+          "actual": "Dockery - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 8,
+      "discount_tp": 8,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 7,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 10,
+        "unit": 12,
+        "quantity": 12,
+        "unit_price": 12,
+        "discount": 11,
+        "amount": 11,
+        "total": 0,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 17344440,
+      "actual_total": 17344890.0,
+      "menu_total": 17344890,
+      "menu_total_ok": false,
+      "absolute_error": 450,
+      "seconds": 14.164,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyloc Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "discount",
+          "expected": 47500,
+          "actual": 47050.0
+        },
+        {
+          "row": 6,
+          "field": "amount",
+          "expected": 902500,
+          "actual": 902950
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 17344440,
+          "actual": 17344890.0
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 17344440,
+          "actual": 17344890
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 8,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 8,
+        "unit": 13,
+        "quantity": 13,
+        "unit_price": 13,
+        "discount": 13,
+        "amount": 13,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 16405000,
+      "actual_total": 16405000.0,
+      "menu_total": 16405000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 14.823,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyló Doxy Nanovet - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyló - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylófos - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyló Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Vimecox (SPE3) - 500 g",
+          "actual": "Vimexc (SPE3) - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 8,
+        "name": 9,
+        "unit": 9,
+        "quantity": 10,
+        "unit_price": 8,
+        "discount": 14,
+        "amount": 8,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 12829000,
+      "actual_total": 12829000.0,
+      "menu_total": 12829000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 15.115,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 13,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 10,
+          "field": "ocr_amount",
+          "expected": 1050000,
+          "actual": 890000.0
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Doxyt - 500 g",
+          "actual": "Doxyt - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 10,
+          "field": "quantity",
+          "expected": 3,
+          "actual": 10.0
+        },
+        {
+          "row": 10,
+          "field": "unit_price",
+          "expected": 350000,
+          "actual": 89000.0
+        },
+        {
+          "row": 10,
+          "field": "amount",
+          "expected": 1050000,
+          "actual": 890000
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 5,
+          "field": "ocr_amount",
+          "expected": 890000,
+          "actual": 420000.0
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Doxyt - 100 g",
+          "actual": "Doxy - 100 g"
+        },
+        {
+          "row": 5,
+          "field": "quantity",
+          "expected": 10,
+          "actual": 6.0
+        },
+        {
+          "row": 5,
+          "field": "unit_price",
+          "expected": 89000,
+          "actual": 70000.0
+        },
+        {
+          "row": 5,
+          "field": "amount",
+          "expected": 890000,
+          "actual": 420000
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 354000,
+          "actual": 1050000.0
+        },
+        {
+          "row": 11,
+          "field": "unit",
+          "expected": "Chai",
+          "actual": "Hộp"
+        },
+        {
+          "row": 11,
+          "field": "unit_price",
+          "expected": 118000,
+          "actual": 350000.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 354000,
+          "actual": 1050000
+        },
+        {
+          "row": 12,
+          "field": "ocr_amount",
+          "expected": 249000,
+          "actual": 354000.0
+        },
+        {
+          "row": 12,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Chai"
+        },
+        {
+          "row": 12,
+          "field": "unit_price",
+          "expected": 83000,
+          "actual": 118000.0
+        },
+        {
+          "row": 12,
+          "field": "amount",
+          "expected": 249000,
+          "actual": 354000
+        },
+        {
+          "row": 13,
+          "field": "ocr_amount",
+          "expected": 2431000,
+          "actual": 249000.0
+        },
+        {
+          "row": 13,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 13,
+          "field": "quantity",
+          "expected": 11,
+          "actual": 3.0
+        },
+        {
+          "row": 13,
+          "field": "unit_price",
+          "expected": 221000,
+          "actual": 83000.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 2431000,
+          "actual": 249000
+        },
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 420000,
+          "actual": 2431000.0
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Genta-Tylo - 100 g",
+          "actual": "Genta-Tylo - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 6,
+          "actual": 11.0
+        },
+        {
+          "row": 9,
+          "field": "unit_price",
+          "expected": 70000,
+          "actual": 221000.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 420000,
+          "actual": 2431000
+        },
+        {
+          "row": 14,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tyl Doxy Nanovet - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 15,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 13,
+      "discount_rows": 7,
+      "discount_tp": 7,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 7,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 15,
+        "name": 13,
+        "unit": 15,
+        "quantity": 15,
+        "unit_price": 15,
+        "discount": 15,
+        "amount": 15,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 17331170,
+      "actual_total": 17331170.0,
+      "menu_total": 17331170,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 14.778,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": true
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 15,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 15,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 6,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 18961000,
+      "actual_total": 18961000.0,
+      "menu_total": 18961000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 10.611,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Colenro - 100 ml",
+          "actual": "Colerno - 100 ml"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 10,
+      "fp": 1,
+      "fn": 1,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 9,
+        "name": 6,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 15252000,
+      "actual_total": 15252000.0,
+      "menu_total": 15252000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 11.579,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #2 (Vicox Toltra (gà) - 500 ml): thành tiền (5.737.600 đ) chưa khớp số lượng × đơn giá (5.736.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "ocr_amount",
+          "expected": 5736000,
+          "actual": 5737600.0
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tyl Doxy Nanovet - 100 g"
+        },
+        {
+          "row": 3,
+          "field": "missing_row",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "extra_row",
+          "expected": null,
+          "actual": {
+            "name": "Tylos - 500 g",
+            "qty": 5.0,
+            "unit": "Hộp",
+            "unitPrice": 360000.0,
+            "amount": 1800000.0,
+            "discountAmount": 0.0,
+            "vatRate": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 11,
+      "fp": 1,
+      "fn": 1,
+      "strict_rows": 8,
+      "discount_rows": 3,
+      "discount_tp": 3,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 3,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 8,
+        "name": 10,
+        "unit": 10,
+        "quantity": 8,
+        "unit_price": 8,
+        "discount": 11,
+        "amount": 8,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 13932300,
+      "actual_total": 13932300.0,
+      "menu_total": 13932300,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.27,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 1352000,
+          "actual": 736000.0
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 4,
+          "actual": 8.0
+        },
+        {
+          "row": 9,
+          "field": "unit_price",
+          "expected": 338000,
+          "actual": 92000.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 1352000,
+          "actual": 736000
+        },
+        {
+          "row": 10,
+          "field": "ocr_amount",
+          "expected": 2070000,
+          "actual": 1352000.0
+        },
+        {
+          "row": 10,
+          "field": "quantity",
+          "expected": 9,
+          "actual": 4.0
+        },
+        {
+          "row": 10,
+          "field": "unit_price",
+          "expected": 230000,
+          "actual": 338000.0
+        },
+        {
+          "row": 10,
+          "field": "amount",
+          "expected": 2070000,
+          "actual": 1352000
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 1900000,
+          "actual": 2070000.0
+        },
+        {
+          "row": 11,
+          "field": "quantity",
+          "expected": 5,
+          "actual": 9.0
+        },
+        {
+          "row": 11,
+          "field": "unit_price",
+          "expected": 380000,
+          "actual": 230000.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 1900000,
+          "actual": 2070000
+        },
+        {
+          "row": 8,
+          "field": "missing_row",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "extra_row",
+          "expected": null,
+          "actual": {
+            "name": "Vime Cipam - 500 g",
+            "qty": 5.0,
+            "unit": "Hộp",
+            "unitPrice": 380000.0,
+            "amount": 1900000.0,
+            "discountAmount": 0.0,
+            "vatRate": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 12,
+      "fp": 1,
+      "fn": 1,
+      "strict_rows": 9,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 10,
+        "unit": 12,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 12,
+        "amount": 11,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 18857000,
+      "actual_total": 18857000.0,
+      "menu_total": 18857000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 13.437,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Colenro - 500 ml",
+          "actual": "Colerno - 500 ml"
+        },
+        {
+          "row": 13,
+          "field": "ocr_amount",
+          "expected": 455000,
+          "actual": 103000.0
+        },
+        {
+          "row": 13,
+          "field": "quantity",
+          "expected": 5,
+          "actual": 1.0
+        },
+        {
+          "row": 13,
+          "field": "unit_price",
+          "expected": 91000,
+          "actual": 103000.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 455000,
+          "actual": 103000
+        },
+        {
+          "row": 12,
+          "field": "missing_row",
+          "expected": "Tylofos - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "extra_row",
+          "expected": null,
+          "actual": {
+            "name": "Gói - 100 g",
+            "qty": 5.0,
+            "unit": "Gói",
+            "unitPrice": 91000.0,
+            "amount": 455000.0,
+            "discountAmount": 0.0,
+            "vatRate": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 11,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 14,
+        "name": 11,
+        "unit": 14,
+        "quantity": 14,
+        "unit_price": 14,
+        "discount": 14,
+        "amount": 14,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 13388000,
+      "actual_total": 13388000.0,
+      "menu_total": 13388000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 14.1,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylodoxy Nanovet - 100 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylosfos - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylodoxy Nanovet - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 15,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 12,
+      "discount_rows": 8,
+      "discount_tp": 7,
+      "discount_fp": 0,
+      "discount_fn": 1,
+      "discount_exact": 7,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 13,
+        "unit": 14,
+        "quantity": 14,
+        "unit_price": 14,
+        "discount": 14,
+        "amount": 14,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 14167140,
+      "actual_total": 14083940.0,
+      "menu_total": 14083940,
+      "menu_total_ok": false,
+      "absolute_error": 83200,
+      "seconds": 16.286,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #7 (Vime Cipam - 500 g): thành tiền (1.090.500 đ) chưa khớp số lượng × đơn giá (1.095.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": false
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 15,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 7,
+          "field": "ocr_amount",
+          "expected": 1095000,
+          "actual": 1090500.0
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 167200,
+          "actual": 84000.0
+        },
+        {
+          "row": 11,
+          "field": "quantity",
+          "expected": 2,
+          "actual": 1.0
+        },
+        {
+          "row": 11,
+          "field": "unit_price",
+          "expected": 88000,
+          "actual": 84000.0
+        },
+        {
+          "row": 11,
+          "field": "discount",
+          "expected": 8800,
+          "actual": 0.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 167200,
+          "actual": 84000
+        },
+        {
+          "row": 14,
+          "field": "ocr_amount",
+          "expected": 2479500,
+          "actual": 2479100.0
+        },
+        {
+          "row": 14,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tylo - 100 g"
+        },
+        {
+          "row": 14,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 14167140,
+          "actual": 14083940.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 75,
+          "actual": "74.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 14167140,
+          "actual": 14083940
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 9,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 6556000,
+      "actual_total": 6556000.0,
+      "menu_total": 6556000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.048,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 10,
+        "unit": 11,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 11,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 8291000,
+      "actual_total": 8291000.0,
+      "menu_total": 8291000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 12.458,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Doxy 200 - 100 g",
+          "actual": "Doxy 200 - 200 g"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 8,
+      "discount_rows": 5,
+      "discount_tp": 5,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 4,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 9,
+        "unit": 12,
+        "quantity": 12,
+        "unit_price": 12,
+        "discount": 11,
+        "amount": 11,
+        "total": 0,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 16508770,
+      "actual_total": 16507970.0,
+      "menu_total": 16507970,
+      "menu_total_ok": false,
+      "absolute_error": 800,
+      "seconds": 13.201,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Vicox Toltra (gà) - 500 ml",
+          "actual": "Vicox Toltra (ga) - 500 ml"
+        },
+        {
+          "row": 5,
+          "field": "discount",
+          "expected": 10080,
+          "actual": 10880.0
+        },
+        {
+          "row": 5,
+          "field": "amount",
+          "expected": 493920,
+          "actual": 493120
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylodoxy Nanovet - 100 g"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylodoxy Nanovet - 500 g"
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 16508770,
+          "actual": 16507970.0
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 16508770,
+          "actual": 16507970
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 10,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 11,
+        "unit": 11,
+        "quantity": 11,
+        "unit_price": 11,
+        "discount": 12,
+        "amount": 11,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 13199000,
+      "actual_total": 10130000.0,
+      "menu_total": 10130000,
+      "menu_total_ok": false,
+      "absolute_error": 3069000,
+      "seconds": 12.236,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 10,
+          "field": "ocr_amount",
+          "expected": 3069000,
+          "actual": 67000.0
+        },
+        {
+          "row": 10,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 10,
+          "field": "quantity",
+          "expected": 9,
+          "actual": 1.0
+        },
+        {
+          "row": 10,
+          "field": "unit_price",
+          "expected": 341000,
+          "actual": 67000.0
+        },
+        {
+          "row": 10,
+          "field": "amount",
+          "expected": 3069000,
+          "actual": 67000
+        },
+        {
+          "row": 9,
+          "field": "missing_row",
+          "expected": "Vimecox (SPE3) - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 13199000,
+          "actual": 10130000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 79,
+          "actual": "70.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 13199000,
+          "actual": 10130000
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 12,
+        "name": 7,
+        "unit": 12,
+        "quantity": 12,
+        "unit_price": 12,
+        "discount": 13,
+        "amount": 12,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 19883000,
+      "actual_total": 19571000.0,
+      "menu_total": 19571000,
+      "menu_total_ok": false,
+      "absolute_error": 312000,
+      "seconds": 13.73,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": false
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 1,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tylо - 100 g"
+        },
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylо Doxy Nanоvet - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tylо - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Genta-Tylo - 100 g",
+          "actual": "Genta-Tylо - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 312000,
+          "actual": 2046000.0
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylоfos - 100 g"
+        },
+        {
+          "row": 11,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 11,
+          "field": "quantity",
+          "expected": 3,
+          "actual": 6.0
+        },
+        {
+          "row": 11,
+          "field": "unit_price",
+          "expected": 104000,
+          "actual": 341000.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 312000,
+          "actual": 2046000
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylоfos - 500 g"
+        },
+        {
+          "row": 10,
+          "field": "missing_row",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 19883000,
+          "actual": 19571000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 91,
+          "actual": "88.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 19883000,
+          "actual": 19571000
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 8,
+      "discount_rows": 6,
+      "discount_tp": 6,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 6,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 9,
+        "unit": 14,
+        "quantity": 12,
+        "unit_price": 13,
+        "discount": 14,
+        "amount": 12,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 16812300,
+      "actual_total": 13252300.0,
+      "menu_total": 13252300,
+      "menu_total_ok": false,
+      "absolute_error": 3560000,
+      "seconds": 14.431,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #8 (Colenro - 500 ml): thành tiền (3.363.360 đ) chưa khớp số lượng × đơn giá (243.360 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 13,
+          "exact": true
+        },
+        {
+          "gold_row": 15,
+          "ocr_row": 14,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Doxy Tylo - 500 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Genta-Tylo - 500 g",
+          "actual": "Genta-Tyl - 500 g"
+        },
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 11,
+          "actual": 1.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 3363360,
+          "actual": 243360
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Doxy Tylo - 100 g",
+          "actual": "Doxy Tyl - 500 g"
+        },
+        {
+          "row": 13,
+          "field": "ocr_amount",
+          "expected": 440000,
+          "actual": 105000.0
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 100 g",
+          "actual": "Tylodoxy Nanovet - 100 g"
+        },
+        {
+          "row": 13,
+          "field": "quantity",
+          "expected": 5,
+          "actual": 1.0
+        },
+        {
+          "row": 13,
+          "field": "unit_price",
+          "expected": 88000,
+          "actual": 105000.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 440000,
+          "actual": 105000
+        },
+        {
+          "row": 15,
+          "field": "name",
+          "expected": "Tylo Doxy Nanovet - 500 g",
+          "actual": "Tylodoxy Nanovet - 500 g"
+        },
+        {
+          "row": 12,
+          "field": "missing_row",
+          "expected": "Tylofos - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 16812300,
+          "actual": 13252300.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 77,
+          "actual": "62.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 16812300,
+          "actual": 13252300
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 9,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 9,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 14875000,
+      "actual_total": 14875000.0,
+      "menu_total": 14875000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 11.066,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 5,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 7,
+        "name": 8,
+        "unit": 8,
+        "quantity": 8,
+        "unit_price": 8,
+        "discount": 10,
+        "amount": 7,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 18221000,
+      "actual_total": 17534000.0,
+      "menu_total": 17534000,
+      "menu_total_ok": false,
+      "absolute_error": 687000,
+      "seconds": 13.797,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #8 (Vime Cipam - 100 g): thành tiền (64.800 đ) chưa khớp số lượng × đơn giá (54.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 5,
+          "field": "ocr_amount",
+          "expected": 259000,
+          "actual": 315000.0
+        },
+        {
+          "row": 5,
+          "field": "unit",
+          "expected": "Hộp",
+          "actual": "Gói"
+        },
+        {
+          "row": 5,
+          "field": "quantity",
+          "expected": 1,
+          "actual": 5.0
+        },
+        {
+          "row": 5,
+          "field": "unit_price",
+          "expected": 259000,
+          "actual": 63000.0
+        },
+        {
+          "row": 5,
+          "field": "amount",
+          "expected": 259000,
+          "actual": 315000
+        },
+        {
+          "row": 6,
+          "field": "ocr_amount",
+          "expected": 93000,
+          "actual": 259000.0
+        },
+        {
+          "row": 6,
+          "field": "unit",
+          "expected": "Gói",
+          "actual": "Hộp"
+        },
+        {
+          "row": 6,
+          "field": "unit_price",
+          "expected": 93000,
+          "actual": 259000.0
+        },
+        {
+          "row": 6,
+          "field": "amount",
+          "expected": 93000,
+          "actual": 259000
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 648000,
+          "actual": 64800.0
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 12,
+          "actual": 1.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 648000,
+          "actual": 54000
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Tylofos - 100 g",
+          "actual": "Tylfos - 100 g"
+        },
+        {
+          "row": 4,
+          "field": "missing_row",
+          "expected": "Doxy 200 - 100 g",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 18221000,
+          "actual": 17534000.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 75,
+          "actual": "63.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 18221000,
+          "actual": 17534000
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "category": "thuoc_ga",
+      "success": true,
+      "gold_rows": 12,
+      "ocr_rows": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 10,
+      "discount_rows": 3,
+      "discount_tp": 3,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 3,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 11,
+        "name": 11,
+        "unit": 12,
+        "quantity": 10,
+        "unit_price": 12,
+        "discount": 12,
+        "amount": 10,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 20487080,
+      "actual_total": 22242080.0,
+      "menu_total": 22242080,
+      "menu_total_ok": false,
+      "absolute_error": 1755000,
+      "seconds": 15.451,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #8 (Vimecox (SPE3) - 100 g): thành tiền (335.000 đ) chưa khớp số lượng × đơn giá (402.000 đ).",
+        "Dòng hàng #9 (Tylfos - 500 g): thành tiền (2.532.000 đ) chưa khớp số lượng × đơn giá (4.220.000 đ).",
+        "Dòng hàng #11 (Doxy Tylo - 500 g): thành tiền (3.420.000 đ) chưa khớp số lượng × đơn giá (3.249.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 8,
+          "field": "quantity",
+          "expected": 5,
+          "actual": 6.0
+        },
+        {
+          "row": 8,
+          "field": "amount",
+          "expected": 335000,
+          "actual": 402000
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Tylofos - 500 g",
+          "actual": "Tylfos - 500 g"
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 6,
+          "actual": 10.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 2532000,
+          "actual": 4220000
+        },
+        {
+          "row": 11,
+          "field": "ocr_amount",
+          "expected": 3249000,
+          "actual": 3420000.0
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 20487080,
+          "actual": 22242080.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 85,
+          "actual": "90.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 20487080,
+          "actual": 22242080
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "category": "cam_dabaco",
+      "success": true,
+      "gold_rows": 13,
+      "ocr_rows": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 13,
+        "name": 6,
+        "unit": 13,
+        "quantity": 13,
+        "unit_price": 13,
+        "discount": 13,
+        "amount": 13,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 572370000,
+      "actual_total": 572370000.0,
+      "menu_total": 572370000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 14.597,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": false
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": true
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": true
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J3"
+        },
+        {
+          "row": 5,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J1"
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J3"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J3"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J1"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J3"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J1"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "category": "cam_dabaco",
+      "success": true,
+      "gold_rows": 14,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 5,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 14,
+        "name": 5,
+        "unit": 14,
+        "quantity": 14,
+        "unit_price": 14,
+        "discount": 14,
+        "amount": 14,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 650740000,
+      "actual_total": 650740000.0,
+      "menu_total": 650740000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 15.579,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J2"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J1"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J1"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J2"
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J2"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J1"
+        },
+        {
+          "row": 12,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J1"
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J2"
+        },
+        {
+          "row": 14,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J2"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "category": "cam_dabaco",
+      "success": true,
+      "gold_rows": 15,
+      "ocr_rows": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 1,
+      "strict_rows": 3,
+      "discount_rows": 8,
+      "discount_tp": 7,
+      "discount_fp": 1,
+      "discount_fn": 1,
+      "discount_exact": 5,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 9,
+        "name": 4,
+        "unit": 14,
+        "quantity": 10,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 10,
+        "total": 0,
+        "total_quantity": 0
+      },
+      "perfect": false,
+      "expected_total": 645198700,
+      "actual_total": 617098700.0,
+      "menu_total": 617098700,
+      "menu_total_ok": false,
+      "absolute_error": 28100000,
+      "seconds": 14.551,
+      "error": null,
+      "warnings": [
+        "Dòng hàng #6 (Cám gà Dabaco giai đoạn 2 - J3): thành tiền (38.900.000 đ) chưa khớp số lượng × đơn giá (38.090.000 đ).",
+        "Dòng hàng #11 (Cám gà Dabaco giai đoạn 3 - J2): thành tiền (29.355.000 đ) chưa khớp số lượng × đơn giá (60.255.000 đ)."
+      ],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": false
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": false
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": false
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": true
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": false
+        },
+        {
+          "gold_row": 12,
+          "ocr_row": 12,
+          "exact": false
+        },
+        {
+          "gold_row": 13,
+          "ocr_row": 13,
+          "exact": false
+        },
+        {
+          "gold_row": 14,
+          "ocr_row": 14,
+          "exact": false
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J2"
+        },
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J3"
+        },
+        {
+          "row": 4,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J1"
+        },
+        {
+          "row": 6,
+          "field": "ocr_amount",
+          "expected": 38090000,
+          "actual": 38900000.0
+        },
+        {
+          "row": 6,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J3"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J1"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J2"
+        },
+        {
+          "row": 10,
+          "field": "ocr_amount",
+          "expected": 41150200,
+          "actual": 41150000.0
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J1"
+        },
+        {
+          "row": 11,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J2"
+        },
+        {
+          "row": 11,
+          "field": "quantity",
+          "expected": 100,
+          "actual": 200.0
+        },
+        {
+          "row": 11,
+          "field": "amount",
+          "expected": 29355000,
+          "actual": 60255000
+        },
+        {
+          "row": 12,
+          "field": "ocr_amount",
+          "expected": 59000000,
+          "actual": 46597000.0
+        },
+        {
+          "row": 12,
+          "field": "quantity",
+          "expected": 200,
+          "actual": 150.0
+        },
+        {
+          "row": 12,
+          "field": "unit_price",
+          "expected": 295000,
+          "actual": 327000.0
+        },
+        {
+          "row": 12,
+          "field": "discount",
+          "expected": 0,
+          "actual": 2452500.0
+        },
+        {
+          "row": 12,
+          "field": "amount",
+          "expected": 59000000,
+          "actual": 46597500
+        },
+        {
+          "row": 13,
+          "field": "ocr_amount",
+          "expected": 46597500,
+          "actual": 39494000.0
+        },
+        {
+          "row": 13,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J2"
+        },
+        {
+          "row": 13,
+          "field": "quantity",
+          "expected": 150,
+          "actual": 130.0
+        },
+        {
+          "row": 13,
+          "field": "unit_price",
+          "expected": 327000,
+          "actual": 310000.0
+        },
+        {
+          "row": 13,
+          "field": "discount",
+          "expected": 2452500,
+          "actual": 806000.0
+        },
+        {
+          "row": 13,
+          "field": "amount",
+          "expected": 46597500,
+          "actual": 39494000
+        },
+        {
+          "row": 14,
+          "field": "ocr_amount",
+          "expected": 39494000,
+          "actual": 28812000.0
+        },
+        {
+          "row": 14,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J3"
+        },
+        {
+          "row": 14,
+          "field": "quantity",
+          "expected": 130,
+          "actual": 100.0
+        },
+        {
+          "row": 14,
+          "field": "unit_price",
+          "expected": 310000,
+          "actual": 294000.0
+        },
+        {
+          "row": 14,
+          "field": "discount",
+          "expected": 806000,
+          "actual": 588000.0
+        },
+        {
+          "row": 14,
+          "field": "amount",
+          "expected": 39494000,
+          "actual": 28812000
+        },
+        {
+          "row": 15,
+          "field": "missing_row",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": null
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 645198700,
+          "actual": 617098700.0
+        },
+        {
+          "row": "—",
+          "field": "total_quantity",
+          "expected": 2120,
+          "actual": "2020.0"
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 645198700,
+          "actual": 617098700
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "category": "cam_dabaco",
+      "success": true,
+      "gold_rows": 10,
+      "ocr_rows": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 7,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 10,
+        "name": 7,
+        "unit": 10,
+        "quantity": 10,
+        "unit_price": 10,
+        "discount": 10,
+        "amount": 10,
+        "total": 1,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 433230000,
+      "actual_total": 433230000.0,
+      "menu_total": 433230000,
+      "menu_total_ok": true,
+      "absolute_error": 0,
+      "seconds": 10.805,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": true
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J2"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J3"
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J1"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "category": "cam_dabaco",
+      "success": true,
+      "gold_rows": 11,
+      "ocr_rows": 11,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "strict_rows": 6,
+      "discount_rows": 0,
+      "discount_tp": 0,
+      "discount_fp": 0,
+      "discount_fn": 0,
+      "discount_exact": 0,
+      "correct": {
+        "code": 1,
+        "date": 1,
+        "store_name": 1,
+        "ocr_amount": 9,
+        "name": 6,
+        "unit": 11,
+        "quantity": 9,
+        "unit_price": 11,
+        "discount": 11,
+        "amount": 9,
+        "total": 0,
+        "total_quantity": 1
+      },
+      "perfect": false,
+      "expected_total": 500190000,
+      "actual_total": 497290000.0,
+      "menu_total": 497290000,
+      "menu_total_ok": false,
+      "absolute_error": 2900000,
+      "seconds": 12.007,
+      "error": null,
+      "warnings": [],
+      "matches": [
+        {
+          "gold_row": 1,
+          "ocr_row": 1,
+          "exact": true
+        },
+        {
+          "gold_row": 2,
+          "ocr_row": 2,
+          "exact": true
+        },
+        {
+          "gold_row": 3,
+          "ocr_row": 3,
+          "exact": false
+        },
+        {
+          "gold_row": 4,
+          "ocr_row": 4,
+          "exact": true
+        },
+        {
+          "gold_row": 5,
+          "ocr_row": 5,
+          "exact": true
+        },
+        {
+          "gold_row": 6,
+          "ocr_row": 6,
+          "exact": true
+        },
+        {
+          "gold_row": 7,
+          "ocr_row": 7,
+          "exact": false
+        },
+        {
+          "gold_row": 8,
+          "ocr_row": 8,
+          "exact": false
+        },
+        {
+          "gold_row": 9,
+          "ocr_row": 9,
+          "exact": false
+        },
+        {
+          "gold_row": 10,
+          "ocr_row": 10,
+          "exact": false
+        },
+        {
+          "gold_row": 11,
+          "ocr_row": 11,
+          "exact": true
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J3"
+        },
+        {
+          "row": 7,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J2"
+        },
+        {
+          "row": 8,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 2 - J2",
+          "actual": "Cám gà Dabaco giai đoạn 3 - J3"
+        },
+        {
+          "row": 9,
+          "field": "ocr_amount",
+          "expected": 29600000,
+          "actual": 59200000.0
+        },
+        {
+          "row": 9,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 3 - J3",
+          "actual": "Cám gà Dabaco giai đoạn 1 - J1"
+        },
+        {
+          "row": 9,
+          "field": "quantity",
+          "expected": 100,
+          "actual": 200.0
+        },
+        {
+          "row": 9,
+          "field": "amount",
+          "expected": 29600000,
+          "actual": 59200000
+        },
+        {
+          "row": 10,
+          "field": "ocr_amount",
+          "expected": 65000000,
+          "actual": 32500000.0
+        },
+        {
+          "row": 10,
+          "field": "name",
+          "expected": "Cám gà Dabaco giai đoạn 1 - J1",
+          "actual": "Cám gà Dabaco giai đoạn 2 - J2"
+        },
+        {
+          "row": 10,
+          "field": "quantity",
+          "expected": 200,
+          "actual": 100.0
+        },
+        {
+          "row": 10,
+          "field": "amount",
+          "expected": 65000000,
+          "actual": 32500000
+        },
+        {
+          "row": "—",
+          "field": "total",
+          "expected": 500190000,
+          "actual": 497290000.0
+        },
+        {
+          "row": "—",
+          "field": "menu_computed_total",
+          "expected": 500190000,
+          "actual": 497290000
+        }
+      ]
+    }
+  ]
+}

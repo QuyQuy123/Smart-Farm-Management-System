@@ -1,0 +1,190 @@
+{
+  "id": 5,
+  "fingerprint": {
+    "model": "gpt-4o-mini",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "5b4aa010db5202ab0ac17cbfc9463e05a4dac9f9040ea91f5b2f5b11e86e3459",
+    "image_sha256": "1b1f0abadc9d19b0dc884c89765dc2334ed0a36d7801c29cfb55add338337600"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thuốc thú y An Phát",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-09-29",
+    "referenceCode": "HD103577",
+    "items": [
+      {
+        "name": "Vimegenco - 100 g",
+        "qty": 9.0,
+        "unit": "Gói",
+        "unitPrice": 56000.0,
+        "amount": 504000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxyt - 500 g",
+        "qty": 8.0,
+        "unit": "Hộp",
+        "unitPrice": 354000.0,
+        "amount": 2832000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy Tyl - 500 g",
+        "qty": 9.0,
+        "unit": "Hộp",
+        "unitPrice": 341000.0,
+        "amount": 3069000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy 200 - 100 g",
+        "qty": 7.0,
+        "unit": "Gói",
+        "unitPrice": 67000.0,
+        "amount": 469000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimecox (SPE3) - 100 g",
+        "qty": 4.0,
+        "unit": "Gói",
+        "unitPrice": 69000.0,
+        "amount": 276000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy Tyl - 100 g",
+        "qty": 10.0,
+        "unit": "Gói",
+        "unitPrice": 87000.0,
+        "amount": 870000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxery - 500 g",
+        "qty": 7.0,
+        "unit": "Hộp",
+        "unitPrice": 326000.0,
+        "amount": 2282000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylofos - 500 g",
+        "qty": 11.0,
+        "unit": "Hộp",
+        "unitPrice": 420000.0,
+        "amount": 4620000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylofos - 100 g",
+        "qty": 1.0,
+        "unit": "Gói",
+        "unitPrice": 106000.0,
+        "amount": 106000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tyl Doxy Nanovet - 500 g",
+        "qty": 12.0,
+        "unit": "Hộp",
+        "unitPrice": 359000.0,
+        "amount": 4308000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Colenro - 100 ml",
+        "qty": 7.0,
+        "unit": "Chai",
+        "unitPrice": 80000.0,
+        "amount": 560000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxery - 100 g",
+        "qty": 2.0,
+        "unit": "Gói",
+        "unitPrice": 84000.0,
+        "amount": 168000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Genta-Tylo - 500 g",
+        "qty": 8.0,
+        "unit": "Hộp",
+        "unitPrice": 289000.0,
+        "amount": 2312000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Genta-Tylo - 100 g",
+        "qty": 7.0,
+        "unit": "Gói",
+        "unitPrice": 71000.0,
+        "amount": 497000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 22873000.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 98.5,
+    "engine": "OpenAI Vision (gpt-4o-mini)",
+    "warnings": []
+  },
+  "seconds": 15.363,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-4o-mini-2024-07-18",
+      "usage": {
+        "prompt_tokens": 38842,
+        "completion_tokens": 1152,
+        "total_tokens": 39994,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thuốc thú y An Phát\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-09-29\",\n  \"referenceCode\": \"HD103577\",\n  \"items\": [\n    {\n      \"name\": \"Vimegenco - 100 g\",\n      \"qty\": 9.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 56000,\n      \"amount\": 504000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxyt - 500 g\",\n      \"qty\": 8.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 354000,\n      \"amount\": 2832000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy Tyl - 500 g\",\n      \"qty\": 9.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 341000,\n      \"amount\": 3069000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy 200 - 100 g\",\n      \"qty\": 7.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 67000,\n      \"amount\": 469000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vimecox (SPE3) - 100 g\",\n      \"qty\": 4.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 69000,\n      \"amount\": 276000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy Tyl - 100 g\",\n      \"qty\": 10.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 87000,\n      \"amount\": 870000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxery - 500 g\",\n      \"qty\": 7.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 326000,\n      \"amount\": 2282000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tylofos - 500 g\",\n      \"qty\": 11.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 420000,\n      \"amount\": 4620000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tylofos - 100 g\",\n      \"qty\": 1.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 106000,\n      \"amount\": 106000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tyl Doxy Nanovet - 500 g\",\n      \"qty\": 12.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 359000,\n      \"amount\": 4308000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Colenro - 100 ml\",\n      \"qty\": 7.0,\n      \"unit\": \"Chai\",\n      \"unitPrice\": 80000,\n      \"amount\": 560000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxery - 100 g\",\n      \"qty\": 2.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 84000,\n      \"amount\": 168000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Genta-Tylo - 500 g\",\n      \"qty\": 8.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 289000,\n      \"amount\": 2312000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Genta-Tylo - 100 g\",\n      \"qty\": 7.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 71000,\n      \"amount\": 497000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    }\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 22873000,\n  \"previousDebt\": 0,\n  \"paidAmount\": 0,\n  \"remainingDebt\": 22873000,\n  \"paymentStatus\": \"Trả sau\",\n  \"confidence\": 98.5,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

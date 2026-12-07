@@ -41,6 +41,9 @@ public class PurchaseInvoiceItem {
     @Column(name = "vat_rate")
     private Double vatRate = 0.0;
 
+    @Column(name = "discount_amount")
+    private Long discountAmount = 0L;
+
     @Column(nullable = false)
     private Long amount = 0L;
 

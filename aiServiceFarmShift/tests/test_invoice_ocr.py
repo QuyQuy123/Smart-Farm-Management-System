@@ -433,10 +433,12 @@ class InvoiceOcrTests(unittest.TestCase):
             self.assertEqual("KHO CÁM 1", body["supplierName"])
             self.assertEqual("HD102915", body["referenceCode"])
             self.assertEqual(12500.0, body["items"][0]["amount"])
-            self.assertEqual(282500.0, body["totalAmount"])
-            self.assertEqual(0.0, body["paidAmount"])
-            self.assertEqual("Trả sau", body["paymentStatus"])
-            self.assertEqual([], body["warnings"])
+            # A debt coincidence is not sufficient evidence to replace the
+            # document total or erase a payment; surface the mismatch instead.
+            self.assertEqual(37214500.0, body["totalAmount"])
+            self.assertEqual(36737000.0, body["paidAmount"])
+            self.assertEqual("Thanh toán một phần", body["paymentStatus"])
+            self.assertTrue(any(w.startswith("Tổng tiền") and "chưa khớp" in w for w in body["warnings"]))
 
 
 if __name__ == "__main__":

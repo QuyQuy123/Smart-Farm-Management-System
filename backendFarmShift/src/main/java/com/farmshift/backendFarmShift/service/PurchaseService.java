@@ -40,6 +40,16 @@ public class PurchaseService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.farmshift.backendFarmShift.service.ai.DynamicVietnameseSpeechNormalizer speechNormalizer;
 
+    private long netLineAmount(PurchaseInvoiceItemRequest row) {
+        long gross = BigDecimal.valueOf(row.qty()).multiply(BigDecimal.valueOf(row.price()))
+                .setScale(0, RoundingMode.HALF_UP).longValueExact();
+        long discount = row.discountAmount() == null ? 0L : row.discountAmount();
+        if (discount < 0 || discount > gross) {
+            throw new BadRequestException("Chiết khấu dòng hàng phải không âm và không vượt quá thành tiền.");
+        }
+        return gross - discount;
+    }
+
     public List<PurchaseInvoiceResponse> list(String search, String paymentStatus) {
         return invoiceRepository.searchInvoices(search, paymentStatus).stream().map(this::toResponse).toList();
     }
@@ -65,12 +75,13 @@ public class PurchaseService {
                 throw new BadRequestException("Thông tin mặt hàng không hợp lệ.");
             long amount;
             try {
-                amount = BigDecimal.valueOf(row.qty()).multiply(BigDecimal.valueOf(row.price())).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
+                amount = netLineAmount(row);
                 itemsTotal = Math.addExact(itemsTotal, amount);
             } catch (ArithmeticException e) { throw new BadRequestException("Giá trị hóa đơn vượt giới hạn cho phép."); }
             var product = row.productCategoryId() == null ? null : productCategoryRepository.findById(row.productCategoryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Mặt hàng không tồn tại."));
             var updatedItem = new PurchaseInvoiceItem(invoice, product, row.name().strip(), row.qty(), row.unit().strip(), row.price(), row.vatRate(), amount);
+            updatedItem.setDiscountAmount(row.discountAmount());
             updatedItem.setWarehouse(resolveItemWarehouse(product, row.warehouseId()));
             updatedItems.add(updatedItem);
         }
@@ -128,10 +139,7 @@ public class PurchaseService {
                 category = productCategoryRepository.findById(itemReq.productCategoryId()).orElseThrow(() -> new ResourceNotFoundException("Hàng hóa đã chọn không tồn tại."));
             }
             if (!Double.isFinite(itemReq.qty())) throw new BadRequestException("Số lượng không hợp lệ.");
-            long lineAmount = BigDecimal.valueOf(itemReq.qty())
-                    .multiply(BigDecimal.valueOf(itemReq.price()))
-                    .setScale(0, RoundingMode.HALF_UP)
-                    .longValueExact();
+            long lineAmount = netLineAmount(itemReq);
             itemsTotal = Math.addExact(itemsTotal, lineAmount);
 
             PurchaseInvoiceItem item = new PurchaseInvoiceItem(
@@ -144,6 +152,7 @@ public class PurchaseService {
                     itemReq.vatRate(),
                     lineAmount
             );
+            item.setDiscountAmount(itemReq.discountAmount());
             item.setWarehouse(resolveItemWarehouse(category, itemReq.warehouseId()));
             invoice.addItem(item);
         }
@@ -537,7 +546,8 @@ public class PurchaseService {
                         it.getUnitPrice(),
                         it.getVatRate(),
                         it.getAmount(),
-                        it.getWarehouse() == null ? null : it.getWarehouse().getId()
+                        it.getWarehouse() == null ? null : it.getWarehouse().getId(),
+                        it.getDiscountAmount()
                 )
         ).toList();
 

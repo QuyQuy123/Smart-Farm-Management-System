@@ -268,3 +268,16 @@
 .purchaseFormClose:hover:not(:disabled), .purchaseFormClose:focus-visible:not(:disabled) { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
 .purchaseFormClose:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
 .purchaseFormClose:disabled { opacity: .45; cursor: wait; }
+.ocrWarnings {
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid #f5d78e;
+  border-radius: 8px;
+  background: #fff9e9;
+  color: #7c5300;
+  font-size: 13px;
+}
+
+.ocrWarnings ul { margin: 6px 0; padding-left: 20px; }
+.ocrReconciliation { display: grid; gap: 8px; margin-top: 16px; padding: 12px; border: 1px solid var(--color-hairline); border-radius: 8px; }
+.ocrMismatch { margin: 0; color: var(--color-danger); font-size: 13px; }

@@ -1,0 +1,163 @@
+{
+  "id": 2,
+  "fingerprint": {
+    "model": "gpt-4o-mini",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "5b4aa010db5202ab0ac17cbfc9463e05a4dac9f9040ea91f5b2f5b11e86e3459",
+    "image_sha256": "49d6186c671fae0f8a14199b0571dfe3be9416fbf24fd58e47a32bb70a446578"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thuốc thú y An Phát",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-09-26",
+    "referenceCode": "HD103574",
+    "items": [
+      {
+        "name": "Vime Cipam - 500 g",
+        "qty": 9.0,
+        "unit": "Hộp",
+        "unitPrice": 220000.0,
+        "amount": 1980000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vicox Toltra (gà) - 500 ml",
+        "qty": 11.0,
+        "unit": "Chai",
+        "unitPrice": 482000.0,
+        "amount": 5302000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylfos - 100 g",
+        "qty": 9.0,
+        "unit": "Gói",
+        "unitPrice": 107000.0,
+        "amount": 963000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimecox (SPE3) - 500 g",
+        "qty": 11.0,
+        "unit": "Hộp",
+        "unitPrice": 274000.0,
+        "amount": 3014000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxyt - 500 g",
+        "qty": 8.0,
+        "unit": "Hộp",
+        "unitPrice": 351000.0,
+        "amount": 2808000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxyt - 100 g",
+        "qty": 2.0,
+        "unit": "Gói",
+        "unitPrice": 86000.0,
+        "amount": 172000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy 200 - 100 g",
+        "qty": 6.0,
+        "unit": "Gói",
+        "unitPrice": 66000.0,
+        "amount": 396000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy 200 - 500 g",
+        "qty": 7.0,
+        "unit": "Hộp",
+        "unitPrice": 258000.0,
+        "amount": 1806000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimedox - 500 g",
+        "qty": 4.0,
+        "unit": "Hộp",
+        "unitPrice": 379000.0,
+        "amount": 1516000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylfos - 500 g",
+        "qty": 2.0,
+        "unit": "Hộp",
+        "unitPrice": 422000.0,
+        "amount": 844000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimed - 100 g",
+        "qty": 2.0,
+        "unit": "Gói",
+        "unitPrice": 97000.0,
+        "amount": 194000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 18995000.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 98.5,
+    "engine": "OpenAI Vision (gpt-4o-mini)",
+    "warnings": []
+  },
+  "seconds": 13.162,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-4o-mini-2024-07-18",
+      "usage": {
+        "prompt_tokens": 38842,
+        "completion_tokens": 938,
+        "total_tokens": 39780,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thuốc thú y An Phát\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-09-26\",\n  \"referenceCode\": \"HD103574\",\n  \"items\": [\n    {\n      \"name\": \"Vime Cipam - 500 g\",\n      \"qty\": 9.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 220000,\n      \"amount\": 1980000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vicox Toltra (gà) - 500 ml\",\n      \"qty\": 11.0,\n      \"unit\": \"Chai\",\n      \"unitPrice\": 482000,\n      \"amount\": 5302000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tylfos - 100 g\",\n      \"qty\": 9.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 107000,\n      \"amount\": 963000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vimecox (SPE3) - 500 g\",\n      \"qty\": 11.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 274000,\n      \"amount\": 3014000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxyt - 500 g\",\n      \"qty\": 8.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 351000,\n      \"amount\": 2808000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxyt - 100 g\",\n      \"qty\": 2.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 86000,\n      \"amount\": 172000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy 200 - 100 g\",\n      \"qty\": 6.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 66000,\n      \"amount\": 396000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy 200 - 500 g\",\n      \"qty\": 7.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 258000,\n      \"amount\": 1806000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vimedox - 500 g\",\n      \"qty\": 4.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 379000,\n      \"amount\": 1516000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tylfos - 500 g\",\n      \"qty\": 2.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 422000,\n      \"amount\": 844000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vimed - 100 g\",\n      \"qty\": 2.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 97000,\n      \"amount\": 194000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    }\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 18995000,\n  \"previousDebt\": 0,\n  \"paidAmount\": 0,\n  \"remainingDebt\": 18995000,\n  \"paymentStatus\": \"Trả sau\",\n  \"confidence\": 98.5,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

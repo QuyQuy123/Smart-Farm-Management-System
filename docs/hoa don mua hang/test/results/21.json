@@ -1,0 +1,174 @@
+{
+  "id": 21,
+  "fingerprint": {
+    "model": "gpt-4o-mini",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "5b4aa010db5202ab0ac17cbfc9463e05a4dac9f9040ea91f5b2f5b11e86e3459",
+    "image_sha256": "56655b47360e0ca5891b93c59df890484fb0cfbc29c852edeb74b36df88de5a7"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thuốc thú y Minh Tâm",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-10-15",
+    "referenceCode": "HD103593",
+    "items": [
+      {
+        "name": "Genta-Tylo - 100 g",
+        "qty": 4.0,
+        "unit": "Gói",
+        "unitPrice": 70000.0,
+        "amount": 274400.0,
+        "discountAmount": 5600.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxyt - 100 g",
+        "qty": 2.0,
+        "unit": "Gói",
+        "unitPrice": 89000.0,
+        "amount": 178000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vicox Toltra (gà) - 100 ml",
+        "qty": 11.0,
+        "unit": "Chai",
+        "unitPrice": 118000.0,
+        "amount": 1233100.0,
+        "discountAmount": 64900.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vime Cipam - 500 g",
+        "qty": 1.0,
+        "unit": "Hộp",
+        "unitPrice": 220000.0,
+        "amount": 440000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimedox - 100 g",
+        "qty": 8.0,
+        "unit": "Gói",
+        "unitPrice": 97000.0,
+        "amount": 760480.0,
+        "discountAmount": 15520.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimedox - 500 g",
+        "qty": 8.0,
+        "unit": "Hộp",
+        "unitPrice": 382000.0,
+        "amount": 2994880.0,
+        "discountAmount": 61120.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vime Cipam - 100 g",
+        "qty": 12.0,
+        "unit": "Gói",
+        "unitPrice": 53000.0,
+        "amount": 623280.0,
+        "discountAmount": 12720.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy 200 - 100 g",
+        "qty": 10.0,
+        "unit": "Gói",
+        "unitPrice": 63000.0,
+        "amount": 617400.0,
+        "discountAmount": 12600.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylо Doxy Nanovet - 500 g",
+        "qty": 9.0,
+        "unit": "Hộp",
+        "unitPrice": 362000.0,
+        "amount": 3095100.0,
+        "discountAmount": 162900.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylо Doxy Nanovet - 100 g",
+        "qty": 3.0,
+        "unit": "Gói",
+        "unitPrice": 92000.0,
+        "amount": 276000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy 200 - 500 g",
+        "qty": 1.0,
+        "unit": "Hộp",
+        "unitPrice": 262000.0,
+        "amount": 262000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Colenro - 500 ml",
+        "qty": 12.0,
+        "unit": "Chai",
+        "unitPrice": 313000.0,
+        "amount": 3680880.0,
+        "discountAmount": 75120.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 14215520.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 98.5,
+    "engine": "OpenAI Vision (gpt-4o-mini)",
+    "warnings": [
+      "Dòng hàng #4 (Vime Cipam - 500 g): thành tiền (440.000 đ) chưa khớp số lượng × đơn giá (220.000 đ)."
+    ]
+  },
+  "seconds": 13.079,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-4o-mini-2024-07-18",
+      "usage": {
+        "prompt_tokens": 38842,
+        "completion_tokens": 1020,
+        "total_tokens": 39862,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thuốc thú y Minh Tâm\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-10-15\",\n  \"referenceCode\": \"HD103593\",\n  \"items\": [\n    {\n      \"name\": \"Genta-Tylo - 100 g\",\n      \"qty\": 4.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 70000,\n      \"amount\": 274400,\n      \"discountAmount\": 5600,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxyt - 100 g\",\n      \"qty\": 2.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 89000,\n      \"amount\": 178000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vicox Toltra (gà) - 100 ml\",\n      \"qty\": 11.0,\n      \"unit\": \"Chai\",\n      \"unitPrice\": 118000,\n      \"amount\": 1233100,\n      \"discountAmount\": 64900,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vime Cipam - 500 g\",\n      \"qty\": 1.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 220000,\n      \"amount\": 440000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vimedox - 100 g\",\n      \"qty\": 8.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 97000,\n      \"amount\": 760480,\n      \"discountAmount\": 15520,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vimedox - 500 g\",\n      \"qty\": 8.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 382000,\n      \"amount\": 2994880,\n      \"discountAmount\": 61120,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Vime Cipam - 100 g\",\n      \"qty\": 12.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 53000,\n      \"amount\": 623280,\n      \"discountAmount\": 12720,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy 200 - 100 g\",\n      \"qty\": 10.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 63000,\n      \"amount\": 617400,\n      \"discountAmount\": 12600,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tylо Doxy Nanovet - 500 g\",\n      \"qty\": 9.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 362000,\n      \"amount\": 3095100,\n      \"discountAmount\": 162900,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Tylо Doxy Nanovet - 100 g\",\n      \"qty\": 3.0,\n      \"unit\": \"Gói\",\n      \"unitPrice\": 92000,\n      \"amount\": 276000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Doxy 200 - 500 g\",\n      \"qty\": 1.0,\n      \"unit\": \"Hộp\",\n      \"unitPrice\": 262000,\n      \"amount\": 262000,\n      \"discountAmount\": 0,\n      \"vatRate\": 0.0\n    },\n    {\n      \"name\": \"Colenro - 500 ml\",\n      \"qty\": 12.0,\n      \"unit\": \"Chai\",\n      \"unitPrice\": 313000,\n      \"amount\": 3680880,\n      \"discountAmount\": 75120,\n      \"vatRate\": 0.0\n    }\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 14435520,\n  \"previousDebt\": 0,\n  \"paidAmount\": 0,\n  \"remainingDebt\": 14435520,\n  \"paymentStatus\": \"Trả sau\",\n  \"confidence\": 98.5,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}
