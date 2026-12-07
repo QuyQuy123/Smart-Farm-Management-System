@@ -9,7 +9,8 @@ class InvoiceItemSchema(BaseModel):
     qty: float = Field(..., ge=0.0, description="Số lượng")
     unit: Optional[str] = Field(None, description="Đơn vị tính (Bao, Kg, Chai, Lọ, Can,...)")
     unitPrice: Optional[float] = Field(None, description="Đơn giá (VNĐ)")
-    amount: Optional[float] = Field(None, description="Thành tiền (VNĐ)")
+    amount: Optional[float] = Field(None, description="Thành tiền sau chiết khấu dòng hàng (VNĐ)")
+    discountAmount: Optional[float] = Field(0.0, ge=0, description="Tiền chiết khấu riêng của dòng hàng (VNĐ)")
     vatRate: Optional[float] = Field(0.0, description="Thuế suất VAT (%)")
 
 

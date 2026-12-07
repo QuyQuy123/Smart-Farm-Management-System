@@ -252,6 +252,32 @@ class PurchaseIntegrationTest {
     }
 
     @Test
+    void persistsLineDiscountAndRecalculatesNetAmountOnUpdate() throws Exception {
+        var row = new PurchaseInvoiceItemRequest(null, "Discounted medicine", 12.0, "Gói", 54000L, 0.0, destinationId, 32400L);
+        var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(), List.of(row),
+                10000L, 0L, 0L, "Trả sau", "Chưa nhập kho", null, null, null, null);
+        var result = mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.items[0].price").value(54000))
+                .andExpect(jsonPath("$.data.items[0].amount").value(615600))
+                .andExpect(jsonPath("$.data.items[0].discountAmount").value(32400))
+                .andExpect(jsonPath("$.data.totalAmount").value(605600)).andReturn();
+        long id = mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
+        entityManager.flush(); entityManager.clear();
+        mvc.perform(get("/api/purchases/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].discountAmount").value(32400));
+        var edit = new com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceEditRequest(
+                supplierId, LocalDate.now(), null, null, null, List.of(row), 10000L, 0L);
+        mvc.perform(put("/api/purchases/" + id).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(edit)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.totalAmount").value(605600));
+        var invalid = new PurchaseInvoiceItemRequest(null, "Invalid discount", 1.0, "Gói", 1000L, 0.0, destinationId, 1001L);
+        var bad = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(), List.of(invalid),
+                0L, 0L, 0L, "Trả sau", "Chưa nhập kho", null, null, null, null);
+        mvc.perform(post("/api/purchases").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(bad)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void editsMetadataWithoutChangingStockAndDeletesOnlyUnpostedInvoices() throws Exception {
         var request = new PurchaseInvoiceRequest(supplierId, null, LocalDate.now(),
                 List.of(new PurchaseInvoiceItemRequest(null, "Menu action product", 3.0, "Kg", 1000L, 0.0, destinationId)),

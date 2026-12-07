@@ -18,7 +18,7 @@ export const PrintablePurchaseVoucher = ({ order, farmInfo = null, onScreenPrevi
   const year = dateObj.getFullYear();
 
   const items = order.items || [];
-  const subtotal = items.reduce((sum, it) => sum + (Number(it.qty || it.quantity || 0) * Number(it.price || it.unitPrice || 0)), 0);
+  const subtotal = items.reduce((sum, it) => sum + Number(it.amount ?? (Math.round(Number(it.qty || it.quantity || 0) * Number(it.price || it.unitPrice || 0)) - Number(it.discountAmount || 0))), 0);
   const discount = Number(order.discountAmount || 0);
   const otherCost = Number(order.otherCost || 0);
   const totalAmount = Number(order.totalAmount || (subtotal - discount + otherCost));
@@ -125,7 +125,7 @@ export const PrintablePurchaseVoucher = ({ order, farmInfo = null, onScreenPrevi
           {items.map((it, idx) => {
             const qty = Number(it.qty || it.quantity || 0);
             const price = Number(it.price || it.unitPrice || 0);
-            const lineAmt = Number(it.amount || (qty * price));
+            const lineAmt = Number(it.amount ?? (Math.round(qty * price) - Number(it.discountAmount || 0)));
             return (
               <tr key={idx}>
                 <td style={{ border: '1px solid #111', padding: '6px 4px', textAlign: 'center' }}>{idx + 1}</td>

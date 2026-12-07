@@ -12,9 +12,14 @@ public record PurchaseInvoiceItemRequest(
     @NotBlank(message = "Vui lòng nhập đơn vị tính.") @Size(max=50) String unit,
     @NotNull(message = "Vui lòng nhập đơn giá.") @Positive(message="Đơn giá phải lớn hơn 0.") Long price,
     Double vatRate,
-    Long warehouseId
+    Long warehouseId,
+    @jakarta.validation.constraints.PositiveOrZero Long discountAmount
 ) {
+    public PurchaseInvoiceItemRequest(Long productCategoryId, String name, Double qty, String unit, Long price, Double vatRate, Long warehouseId) {
+        this(productCategoryId, name, qty, unit, price, vatRate, warehouseId, null);
+    }
+
     public PurchaseInvoiceItemRequest(Long productCategoryId, String name, Double qty, String unit, Long price, Double vatRate) {
-        this(productCategoryId, name, qty, unit, price, vatRate, null);
+        this(productCategoryId, name, qty, unit, price, vatRate, null, null);
     }
 }

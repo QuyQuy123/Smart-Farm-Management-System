@@ -97,7 +97,8 @@ public class PurchaseOcrService {
         long vat = money(json, "vatAmount");
         long otherCost = money(json, "otherCost") + vat;
         BigDecimal itemsTotalDec = items.stream()
-                .map(it -> BigDecimal.valueOf(it.qty()).multiply(BigDecimal.valueOf(it.price())))
+                .map(it -> BigDecimal.valueOf(it.qty()).multiply(BigDecimal.valueOf(it.price()))
+                        .subtract(BigDecimal.valueOf(it.discountAmount() == null ? 0L : it.discountAmount())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         long itemsTotal = itemsTotalDec.setScale(0, RoundingMode.HALF_UP).longValue();
         long computedTotal = Math.max(0L, itemsTotal - discount + otherCost);
@@ -220,6 +221,7 @@ public class PurchaseOcrService {
                     "Dòng hàng \"%s\": không đọc được số lượng hợp lệ, tạm đặt 1 để bạn kiểm tra lại.", name));
         }
 
+        long lineDiscount = money(node, "discountAmount");
         BigDecimal qtyDec = BigDecimal.valueOf(qty);
         BigDecimal unitPriceDec = rawUnitPrice > 0 ? BigDecimal.valueOf(rawUnitPrice) : BigDecimal.ZERO;
         BigDecimal amountDec = rawAmount > 0 ? BigDecimal.valueOf(rawAmount) : BigDecimal.ZERO;
@@ -228,8 +230,8 @@ public class PurchaseOcrService {
                 && unitPriceDec.compareTo(new BigDecimal("1000")) < 0
                 && amountDec.compareTo(new BigDecimal("10000")) >= 0) {
             BigDecimal scaledUnit = unitPriceDec.multiply(new BigDecimal("1000"));
-            BigDecimal rawExpected = qtyDec.multiply(unitPriceDec);
-            BigDecimal scaledExpected = qtyDec.multiply(scaledUnit);
+            BigDecimal rawExpected = qtyDec.multiply(unitPriceDec).subtract(BigDecimal.valueOf(lineDiscount));
+            BigDecimal scaledExpected = qtyDec.multiply(scaledUnit).subtract(BigDecimal.valueOf(lineDiscount));
             BigDecimal tolerance = new BigDecimal("1000");
             if (amountDec.subtract(scaledExpected).abs().compareTo(tolerance) <= 0
                     && amountDec.subtract(rawExpected).abs().compareTo(tolerance) > 0) {
@@ -238,9 +240,9 @@ public class PurchaseOcrService {
         }
 
         if (unitPriceDec.compareTo(BigDecimal.ZERO) <= 0 && amountDec.compareTo(BigDecimal.ZERO) > 0) {
-            unitPriceDec = amountDec.divide(qtyDec, 0, RoundingMode.HALF_UP);
+            unitPriceDec = amountDec.add(BigDecimal.valueOf(lineDiscount)).divide(qtyDec, 0, RoundingMode.HALF_UP);
         } else if (unitPriceDec.compareTo(BigDecimal.ZERO) > 0 && amountDec.compareTo(BigDecimal.ZERO) > 0 && warnings != null) {
-            BigDecimal expectedLine = qtyDec.multiply(unitPriceDec);
+            BigDecimal expectedLine = qtyDec.multiply(unitPriceDec).subtract(BigDecimal.valueOf(lineDiscount));
             if (expectedLine.subtract(amountDec).abs().compareTo(new BigDecimal("1000")) > 0) {
                 boolean alreadyFlaggedLine = warnings.stream()
                         .anyMatch(w -> w.contains(name) && w.contains("chưa khớp"));
@@ -264,7 +266,9 @@ public class PurchaseOcrService {
                 qty,
                 unit != null ? unit : "Cái",
                 Math.max(0L, unitPriceDec.setScale(0, RoundingMode.HALF_UP).longValue()),
-                vatRate
+                vatRate,
+                null,
+                lineDiscount
         );
     }
 
@@ -359,6 +363,7 @@ public class PurchaseOcrService {
                         "unit", str,
                         "unitPrice", num,
                         "amount", num,
+                        "discountAmount", num,
                         "vatRate", num
                 ),
                 "required", List.of("name", "qty")

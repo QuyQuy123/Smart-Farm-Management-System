@@ -16,7 +16,7 @@ function InvoiceDialog({ mode, invoice, suppliers, tags, onClose, onSaved }) {
   const [items, setItems] = useState((invoice.items || []).map(item => ({ ...item })));
   const [discountAmount, setDiscountAmount] = useState(invoice.discountAmount || 0);
   const [otherCost, setOtherCost] = useState(invoice.otherCost || 0);
-  const total = Math.max(0, items.reduce((sum, item) => sum + Math.round(Number(item.qty || 0) * Number(item.price || 0)), 0) - Number(discountAmount || 0) + Number(otherCost || 0));
+  const total = Math.max(0, items.reduce((sum, item) => sum + Math.round(Number(item.qty || 0) * Number(item.price || 0)) - Number(item.discountAmount || 0), 0) - Number(discountAmount || 0) + Number(otherCost || 0));
   const changeItem = (index, field, value) => setItems(rows => rows.map((row, i) => i === index ? { ...row, [field]: value, ...(field === 'name' ? { productCategoryId: null, warehouseId: null } : {}) } : row));
   const [tagIds, setTagIds] = useState(invoice.tagIds || []);
   const [saving, setSaving] = useState(false), [error, setError] = useState('');
@@ -33,7 +33,7 @@ function InvoiceDialog({ mode, invoice, suppliers, tags, onClose, onSaved }) {
     setSaving(true); setError('');
     try {
       if (deleting) await deletePurchase(invoice.id);
-      else await updatePurchase(invoice.id, { supplierId: Number(supplierId), date, referenceCode: referenceCode.trim(), note: note.trim(), tagIds, items: items.map(item => ({ productCategoryId: item.productCategoryId || null, warehouseId: item.warehouseId || null, name: item.name.trim(), unit: item.unit.trim(), qty: Number(item.qty), price: Number(item.price), vatRate: item.vatRate || 0 })), discountAmount: Number(discountAmount), otherCost: Number(otherCost) });
+      else await updatePurchase(invoice.id, { supplierId: Number(supplierId), date, referenceCode: referenceCode.trim(), note: note.trim(), tagIds, items: items.map(item => ({ productCategoryId: item.productCategoryId || null, warehouseId: item.warehouseId || null, name: item.name.trim(), unit: item.unit.trim(), qty: Number(item.qty), price: Number(item.price), vatRate: item.vatRate || 0, discountAmount: Number(item.discountAmount || 0) })), discountAmount: Number(discountAmount), otherCost: Number(otherCost) });
       onSaved(deleting ? 'Đã xóa hóa đơn.' : 'Đã cập nhật hóa đơn.');
     } catch (error) { setError(error.response?.data?.message || 'Không lưu được thay đổi. Vui lòng thử lại.'); setSaving(false); }
   }
@@ -66,7 +66,7 @@ function InvoiceDialog({ mode, invoice, suppliers, tags, onClose, onSaved }) {
             <label>Số lượng *<QuantityInput aria-label={`Số lượng ${index + 1}`} inputClassName="farmshift-form-control" allowDecimal required value={item.qty} onChange={event => changeItem(index, 'qty', event.target.value)} disabled={saving} /></label>
             <label>Đơn vị *<input aria-label={`Đơn vị ${index + 1}`} className="farmshift-form-control" required maxLength={50} value={item.unit} onChange={event => changeItem(index, 'unit', event.target.value)} disabled={saving} /></label>
             <label>Đơn giá (VNĐ) *<CurrencyInput aria-label={`Đơn giá ${index + 1}`} inputClassName="farmshift-form-control" showWords={false} required value={item.price} onChange={event => changeItem(index, 'price', event.target.value)} disabled={saving} /></label>
-            <label>Thành tiền<output>{Math.round(Number(item.qty || 0) * Number(item.price || 0)).toLocaleString('vi-VN')} đ</output></label>
+            <label>Thành tiền<output>{(Math.round(Number(item.qty || 0) * Number(item.price || 0)) - Number(item.discountAmount || 0)).toLocaleString('vi-VN')} đ</output>{Number(item.discountAmount || 0) > 0 && <small>đã trừ chiết khấu</small>}</label>
             <button type="button" className={styles.iconButton} aria-label={`Xóa dòng hàng ${index + 1}`} disabled={saving || items.length === 1} onClick={() => setItems(rows => rows.filter((_, i) => i !== index))}><Trash2 size={15} /></button>
           </div>)}
         </section>

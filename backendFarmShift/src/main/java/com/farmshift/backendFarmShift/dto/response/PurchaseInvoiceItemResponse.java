@@ -9,6 +9,7 @@ public record PurchaseInvoiceItemResponse(
     Long price,
     Double vatRate,
     Long amount,
-    Long warehouseId
+    Long warehouseId,
+    Long discountAmount
 ) {
 }

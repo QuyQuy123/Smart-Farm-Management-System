@@ -46,6 +46,9 @@ import { useViewport } from '../../hooks/useViewport';
 import { ResponsiveDataTable } from '../../components/common/ResponsiveDataTable';
 import { MobileFilterSheet } from '../../components/common/MobileFilterSheet';
 
+const purchaseLineAmount = (item) => Math.max(0,
+  Math.round(Number(item.qty || 0) * Number(item.price || 0)) - Number(item.discountAmount || 0));
+
 export const PurchasesView = () => {
   const { showToast } = useNotification();
   const { user } = useAuth();
@@ -627,6 +630,11 @@ export const PurchasesView = () => {
           itemErr.price = 'Đơn giá phải là số nguyên lớn hơn 0.';
           hasItemErr = true;
         }
+        const lineDiscount = Number(it.discountAmount || 0);
+        if (!Number.isSafeInteger(lineDiscount) || lineDiscount < 0 || (lineDiscount > 0 && lineDiscount > Math.round(qtyNum * priceNum))) {
+          itemErr.price = 'Chiết khấu dòng hàng không hợp lệ hoặc vượt quá số lượng × đơn giá. Vui lòng kiểm tra lại.';
+          hasItemErr = true;
+        }
         itemsErrs[idx] = itemErr;
       });
       if (hasItemErr) {
@@ -634,7 +642,7 @@ export const PurchasesView = () => {
       }
     }
 
-    const subtotal = (newPo.items || []).reduce((sum, item) => sum + (Number(item.qty || 0) * Number(item.price || 0)), 0);
+    const subtotal = (newPo.items || []).reduce((sum, item) => sum + purchaseLineAmount(item), 0);
     const discount = Number(newPo.discountAmount || 0);
     const otherCost = Number(newPo.otherCost || 0);
 
@@ -830,7 +838,7 @@ export const PurchasesView = () => {
         }
       }
 
-      const subtotal = newPo.items.reduce((sum, item) => sum + (Number(item.qty || 0) * Number(item.price || 0)), 0);
+      const subtotal = newPo.items.reduce((sum, item) => sum + purchaseLineAmount(item), 0);
       const discount = Number(newPo.discountAmount || 0);
       const otherCost = Number(newPo.otherCost || 0);
       const totalAmt = Math.max(0, subtotal - discount + otherCost);
@@ -870,7 +878,8 @@ export const PurchasesView = () => {
           name: it.name,
           qty: Number(it.qty),
           unit: it.unit,
-          price: Number(it.price)
+          price: Number(it.price),
+          discountAmount: Number(it.discountAmount || 0)
         }))
       };
 
@@ -1022,7 +1031,8 @@ export const PurchasesView = () => {
           name: it.name || '',
           qty: it.qty ?? '',
           unit: it.unit || '',
-          price: it.price || 0
+          price: it.price || 0,
+          discountAmount: it.discountAmount || 0
         })) : [{ productCategoryId: '', name: '', qty: '', unit: '', price: 0 }]
       }));
 
@@ -2486,10 +2496,13 @@ export const PurchasesView = () => {
                               color: 'var(--color-ink)',
                               fontSize: '13px'
                             }}
-                            title="Thành tiền = Số lượng × Đơn giá"
+                            title="Thành tiền = Số lượng × Đơn giá − Chiết khấu dòng hàng"
                           >
-                            {((Number(row.qty) || 0) * (Number(row.price) || 0)).toLocaleString('vi-VN')} đ
+                            {purchaseLineAmount(row).toLocaleString('vi-VN')} đ
                           </div>
+                          {Number(row.discountAmount || 0) > 0 && (
+                            <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', textAlign: 'right', marginTop: '4px' }}>đã trừ chiết khấu</div>
+                          )}
                         </div>
                         <div style={{ paddingTop: '8px', textAlign: 'center' }}>
                           {newPo.items.length > 1 && (
@@ -2554,7 +2567,7 @@ export const PurchasesView = () => {
                         value={newPo.paymentStatus}
                         onChange={(e) => {
                           const newStatus = e.target.value;
-                          const subtotal = newPo.items.reduce((sum, item) => sum + (Number(item.qty || 0) * Number(item.price || 0)), 0);
+                          const subtotal = newPo.items.reduce((sum, item) => sum + purchaseLineAmount(item), 0);
                           const discount = Number(newPo.discountAmount || 0);
                           const otherCost = Number(newPo.otherCost || 0);
                           const totalAmt = Math.max(0, subtotal - discount + otherCost);
@@ -2611,7 +2624,7 @@ export const PurchasesView = () => {
                         <strong style={{ fontSize: '16px', color: '#ef4565', marginTop: '4px' }}>
                           {Math.max(
                             0,
-                            (newPo.items.reduce((sum, item) => sum + (Number(item.qty || 0) * Number(item.price || 0)), 0) - Number(newPo.discountAmount || 0) + Number(newPo.otherCost || 0))
+                            (newPo.items.reduce((sum, item) => sum + purchaseLineAmount(item), 0) - Number(newPo.discountAmount || 0) + Number(newPo.otherCost || 0))
                             - Number(newPo.paidAmount || 0)
                           ).toLocaleString('vi-VN')} đ
                         </strong>
@@ -2639,7 +2652,7 @@ export const PurchasesView = () => {
                       <strong style={{ fontSize: '18px', color: 'var(--color-primary)' }}>
                         {Math.max(
                           0,
-                          newPo.items.reduce((sum, item) => sum + (Number(item.qty || 0) * Number(item.price || 0)), 0)
+                          newPo.items.reduce((sum, item) => sum + purchaseLineAmount(item), 0)
                           - Number(newPo.discountAmount || 0)
                           + Number(newPo.otherCost || 0)
                         ).toLocaleString('vi-VN')} đ

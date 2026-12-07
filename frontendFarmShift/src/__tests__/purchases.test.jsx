@@ -1059,7 +1059,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       productCategoryService.listAllInventoryItems.mockRejectedValue(new Error('catalog offline'));
       purchaseService.ocrPurchase.mockResolvedValue({
         supplierId: 1, supplierName: 'Công ty CP Chăn nuôi C.P. Việt Nam', referenceCode: 'HD-OCR-NEW',
-        items: [{ productCategoryId: 2, name: 'Thuốc AGR đọc từ ảnh', qty: 2, unit: 'Chai mới', price: 30000 }]
+        items: [{ productCategoryId: 2, name: 'Thuốc AGR đọc từ ảnh', qty: 2, unit: 'Chai mới', price: 30000, discountAmount: 5000 }]
       });
       renderComponent(); await screen.findByText('NH000000');
       fireEvent.click(screen.getByRole('button', { name: /^Bóc tách hóa đơn$/i }));
@@ -1067,6 +1067,8 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       fireEvent.change(fileInput, { target: { files: [new File(['image'], 'ocr.jpg', { type: 'image/jpeg' })] } });
       const name = await screen.findByRole('textbox', { name: 'Tên hàng hóa 1' });
       expect(name).toHaveValue('Thuốc AGR đọc từ ảnh');
+      expect(screen.getByText('đã trừ chiết khấu')).toBeInTheDocument();
+      expect(screen.getAllByText('55.000 đ').length).toBeGreaterThan(0);
       expect(screen.getByRole('textbox', { name: 'Đơn vị 1' })).toHaveValue('Chai mới');
       expect(screen.queryByRole('combobox', { name: 'Tên hàng hóa 1' })).not.toBeInTheDocument();
       fireEvent.change(name, { target: { value: 'Thuốc AGR đã đối chiếu' } });
@@ -1079,7 +1081,7 @@ describe('PurchasesView Component - Full 3-Tab Suite', () => {
       await waitFor(() => expect(purchaseService.createPurchase).toHaveBeenCalled());
       expect(purchaseService.createPurchase.mock.calls[0][0]).toEqual(expect.objectContaining({
         supplierId: 1, stockStatus: 'Đã nhập kho', paymentStatus: 'Trả sau',
-        items: [expect.objectContaining({ productCategoryId: null, warehouseId: 2, name: 'Thuốc AGR đã đối chiếu', unit: 'Chai mới', qty: 2, price: 30000 })]
+        items: [expect.objectContaining({ productCategoryId: null, warehouseId: 2, name: 'Thuốc AGR đã đối chiếu', unit: 'Chai mới', qty: 2, price: 30000, discountAmount: 5000 })]
       }));
     });
 
