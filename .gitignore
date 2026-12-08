@@ -66,3 +66,4 @@ aiServiceFarmShift/**/*.pyc
 aiServiceFarmShift/.pytest_cache/
 /_study
 /scripts
+/.clinerules
