@@ -355,20 +355,23 @@ export const GlobalSearch = () => {
   return (
     <div className={styles.searchWrapper} ref={searchContainerRef}>
       {/* ── Thanh hiển thị trên Header ── */}
-      <div
+      <button
+        type="button"
+        aria-label="Tìm nhanh chức năng"
+        aria-expanded={isOpen}
         className={`${styles.searchBar} ${isOpen ? styles.searchBarActive : ''}`}
         onClick={() => setIsOpen(true)}
       >
-        <Search size={15} className={styles.searchIcon} />
+        <span className={styles.searchIconBox}><Search size={17} className={styles.searchIcon} /></span>
         <span className={styles.searchPlaceholder}>
           Tìm nhanh chức năng, chuồng trại, kho hàng...
         </span>
-        <div className={styles.shortcutBadge}>
+        <span className={styles.shortcutBadge}>
           <kbd className={styles.kbd}>Ctrl</kbd>
-          <span style={{ fontSize: '11.5px', color: '#94a3b8' }}>+</span>
+          <span className={styles.shortcutPlus}>+</span>
           <kbd className={styles.kbd}>K</kbd>
-        </div>
-      </div>
+        </span>
+      </button>
 
       {/* ── Dropdown / Modal kết quả ── */}
       {isOpen && (
@@ -379,7 +382,8 @@ export const GlobalSearch = () => {
               ref={inputRef}
               type="text"
               className={styles.modalInput}
-              placeholder="Nhập tên chức năng (ví dụ: quạt, cám, chuồng A1, báo cáo)..."
+              aria-label="Tìm chức năng, chuồng trại, hàng hóa"
+              placeholder="Tìm chức năng, chuồng trại, hàng hóa..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleInputKeyDown}
@@ -429,8 +433,8 @@ export const GlobalSearch = () => {
                     </div>
                     <div className={styles.itemAction}>
                       {isSelected ? (
-                        <span className={styles.enterHint}>
-                          <CornerDownLeft size={13} /> Chọn
+                        <span className={styles.enterHint} aria-hidden="true">
+                          <CornerDownLeft size={14} />
                         </span>
                       ) : null}
                     </div>
@@ -453,7 +457,7 @@ export const GlobalSearch = () => {
               <span><kbd className={styles.footerKbd}>ESC</kbd> Đóng</span>
             </div>
             <div className={styles.footerBrand}>
-              FarmShift Navigation
+              FarmShift
             </div>
           </div>
         </div>
