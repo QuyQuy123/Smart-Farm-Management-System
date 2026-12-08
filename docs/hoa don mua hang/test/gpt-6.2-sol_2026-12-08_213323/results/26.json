@@ -1,0 +1,163 @@
+{
+  "id": 26,
+  "fingerprint": {
+    "model": "gpt-6.2-sol",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "c4f2e23981be4336fe923c9d0f45ad269646c4d71341d447ffc36058878080d6",
+    "image_sha256": "2a9c2e747db37f3df3ee04df742db6bddcdd72b36c9986faf38e3970244f5840"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thuốc thú y Minh Tâm",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-10-20",
+    "referenceCode": "HD103598",
+    "items": [
+      {
+        "name": "Colenro - 100 ml",
+        "qty": 6.0,
+        "unit": "Chai",
+        "unitPrice": 80000.0,
+        "amount": 480000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy Tylo - 500 g",
+        "qty": 9.0,
+        "unit": "Hộp",
+        "unitPrice": 342000.0,
+        "amount": 3078000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Genta-Tylo - 500 g",
+        "qty": 4.0,
+        "unit": "Hộp",
+        "unitPrice": 289000.0,
+        "amount": 1156000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimegenco - 100 g",
+        "qty": 6.0,
+        "unit": "Gói",
+        "unitPrice": 58000.0,
+        "amount": 348000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylofos - 500 g",
+        "qty": 12.0,
+        "unit": "Hộp",
+        "unitPrice": 421000.0,
+        "amount": 5052000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimecox (SPE3) - 500 g",
+        "qty": 8.0,
+        "unit": "Hộp",
+        "unitPrice": 274000.0,
+        "amount": 2192000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylo Doxy Nanovet - 500 g",
+        "qty": 1.0,
+        "unit": "Hộp",
+        "unitPrice": 361000.0,
+        "amount": 361000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxery - 100 g",
+        "qty": 11.0,
+        "unit": "Gói",
+        "unitPrice": 81000.0,
+        "amount": 891000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vime Cipam - 100 g",
+        "qty": 7.0,
+        "unit": "Gói",
+        "unitPrice": 53000.0,
+        "amount": 371000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimecox (SPE3) - 100 g",
+        "qty": 12.0,
+        "unit": "Gói",
+        "unitPrice": 68000.0,
+        "amount": 816000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vicox Toltra (gà) - 100 ml",
+        "qty": 5.0,
+        "unit": "Chai",
+        "unitPrice": 122000.0,
+        "amount": 610000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 15355000.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 99.0,
+    "engine": "OpenAI Vision (gpt-6.2-sol)",
+    "warnings": []
+  },
+  "seconds": 13.775,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "prompt_tokens": 3334,
+        "completion_tokens": 670,
+        "total_tokens": 4004,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3331,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thuốc thú y Minh Tâm\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-10-20\",\n  \"referenceCode\": \"HD103598\",\n  \"items\": [\n    {\"name\":\"Colenro - 100 ml\",\"qty\":6,\"unit\":\"Chai\",\"unitPrice\":80000,\"amount\":480000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Doxy Tylo - 500 g\",\"qty\":9,\"unit\":\"Hộp\",\"unitPrice\":342000,\"amount\":3078000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Genta-Tylo - 500 g\",\"qty\":4,\"unit\":\"Hộp\",\"unitPrice\":289000,\"amount\":1156000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vimegenco - 100 g\",\"qty\":6,\"unit\":\"Gói\",\"unitPrice\":58000,\"amount\":348000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Tylofos - 500 g\",\"qty\":12,\"unit\":\"Hộp\",\"unitPrice\":421000,\"amount\":5052000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vimecox (SPE3) - 500 g\",\"qty\":8,\"unit\":\"Hộp\",\"unitPrice\":274000,\"amount\":2192000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Tylo Doxy Nanovet - 500 g\",\"qty\":1,\"unit\":\"Hộp\",\"unitPrice\":361000,\"amount\":361000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Doxery - 100 g\",\"qty\":11,\"unit\":\"Gói\",\"unitPrice\":81000,\"amount\":891000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vime Cipam - 100 g\",\"qty\":7,\"unit\":\"Gói\",\"unitPrice\":53000,\"amount\":371000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vimecox (SPE3) - 100 g\",\"qty\":12,\"unit\":\"Gói\",\"unitPrice\":68000,\"amount\":816000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vicox Toltra (gà) - 100 ml\",\"qty\":5,\"unit\":\"Chai\",\"unitPrice\":122000,\"amount\":610000,\"discountAmount\":0,\"vatRate\":0.0}\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 15355000,\n  \"previousDebt\": null,\n  \"paidAmount\": null,\n  \"remainingDebt\": null,\n  \"paymentStatus\": null,\n  \"confidence\": 99.0,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

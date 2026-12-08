@@ -395,10 +395,17 @@ class OcrService:
         payload = {
             "model": settings.OPENAI_MODEL,
             "messages": [{"role": "user", "content": parts}],
-            "temperature": 0.1,
-            "max_tokens": 2000,
             "response_format": {"type": "json_object"},
         }
+        model_name = settings.OPENAI_MODEL.strip().lower()
+        if model_name.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):
+            # Reasoning and visible JSON share the completion budget. Modern
+            # reasoning models also reject legacy sampling parameters.
+            payload["max_completion_tokens"] = 8192
+            payload["reasoning_effort"] = "low"
+        else:
+            payload["max_tokens"] = 2000
+            payload["temperature"] = 0.1
 
         try:
             resp = await self._post_openai(payload)
@@ -561,6 +568,19 @@ class OcrService:
             if code in (401, 403, 429) or code >= 500:
                 openai_vision_breaker.record_failure()
             logger.warning("Invoice OCR provider returned HTTP %s", code)
+            if code == 400:
+                try:
+                    provider_error = error.response.json().get("error", {})
+                    param = provider_error.get("param") if isinstance(provider_error, dict) else None
+                except (ValueError, AttributeError):
+                    param = None
+                # Do not echo provider messages, which can include request data.
+                known_params = {"max_tokens", "max_completion_tokens", "temperature",
+                                "reasoning_effort", "response_format", "model"}
+                detail = f"OpenAI từ chối cấu hình request OCR cho model {settings.OPENAI_MODEL}."
+                if isinstance(param, str) and param in known_params:
+                    detail += f" Vui lòng kiểm tra tham số {param}."
+                raise HTTPException(status_code=502, detail=detail)
             if code in (401, 403):
                 raise HTTPException(
                     status_code=502,

@@ -1,0 +1,163 @@
+{
+  "id": 20,
+  "fingerprint": {
+    "model": "gpt-6.2-sol",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "c4f2e23981be4336fe923c9d0f45ad269646c4d71341d447ffc36058878080d6",
+    "image_sha256": "34eeb07eace5e39a9952438922b704fca43496fae09adcdfa9919071e4dcf8c1"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thuốc thú y An Phát",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-10-14",
+    "referenceCode": "HD103592",
+    "items": [
+      {
+        "name": "Genta-Tylo - 500 g",
+        "qty": 8.0,
+        "unit": "Hộp",
+        "unitPrice": 288000.0,
+        "amount": 2304000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimecox (SPE3) - 500 g",
+        "qty": 2.0,
+        "unit": "Hộp",
+        "unitPrice": 272000.0,
+        "amount": 544000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Genta-Tylo - 100 g",
+        "qty": 11.0,
+        "unit": "Gói",
+        "unitPrice": 72000.0,
+        "amount": 792000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy Tylo - 100 g",
+        "qty": 5.0,
+        "unit": "Gói",
+        "unitPrice": 86000.0,
+        "amount": 430000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxery - 100 g",
+        "qty": 2.0,
+        "unit": "Gói",
+        "unitPrice": 83000.0,
+        "amount": 166000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylo Doxy Nanovet - 100 g",
+        "qty": 8.0,
+        "unit": "Gói",
+        "unitPrice": 90000.0,
+        "amount": 720000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimedox - 100 g",
+        "qty": 6.0,
+        "unit": "Gói",
+        "unitPrice": 97000.0,
+        "amount": 582000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vime Cipam - 500 g",
+        "qty": 9.0,
+        "unit": "Hộp",
+        "unitPrice": 222000.0,
+        "amount": 1998000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylofos - 500 g",
+        "qty": 2.0,
+        "unit": "Hộp",
+        "unitPrice": 418000.0,
+        "amount": 836000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy Tylo - 500 g",
+        "qty": 7.0,
+        "unit": "Hộp",
+        "unitPrice": 338000.0,
+        "amount": 2366000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimedox - 500 g",
+        "qty": 3.0,
+        "unit": "Hộp",
+        "unitPrice": 382000.0,
+        "amount": 1146000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 11884000.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 99.5,
+    "engine": "OpenAI Vision (gpt-6.2-sol)",
+    "warnings": []
+  },
+  "seconds": 10.636,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "prompt_tokens": 3285,
+        "completion_tokens": 806,
+        "total_tokens": 4091,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3282,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thuốc thú y An Phát\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-10-14\",\n  \"referenceCode\": \"HD103592\",\n  \"items\": [\n    {\"name\": \"Genta-Tylo - 500 g\", \"qty\": 8, \"unit\": \"Hộp\", \"unitPrice\": 288000, \"amount\": 2304000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Vimecox (SPE3) - 500 g\", \"qty\": 2, \"unit\": \"Hộp\", \"unitPrice\": 272000, \"amount\": 544000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Genta-Tylo - 100 g\", \"qty\": 11, \"unit\": \"Gói\", \"unitPrice\": 72000, \"amount\": 792000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Doxy Tylo - 100 g\", \"qty\": 5, \"unit\": \"Gói\", \"unitPrice\": 86000, \"amount\": 430000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Doxery - 100 g\", \"qty\": 2, \"unit\": \"Gói\", \"unitPrice\": 83000, \"amount\": 166000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Tylo Doxy Nanovet - 100 g\", \"qty\": 8, \"unit\": \"Gói\", \"unitPrice\": 90000, \"amount\": 720000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Vimedox - 100 g\", \"qty\": 6, \"unit\": \"Gói\", \"unitPrice\": 97000, \"amount\": 582000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Vime Cipam - 500 g\", \"qty\": 9, \"unit\": \"Hộp\", \"unitPrice\": 222000, \"amount\": 1998000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Tylofos - 500 g\", \"qty\": 2, \"unit\": \"Hộp\", \"unitPrice\": 418000, \"amount\": 836000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Doxy Tylo - 500 g\", \"qty\": 7, \"unit\": \"Hộp\", \"unitPrice\": 338000, \"amount\": 2366000, \"discountAmount\": 0, \"vatRate\": 0.0},\n    {\"name\": \"Vimedox - 500 g\", \"qty\": 3, \"unit\": \"Hộp\", \"unitPrice\": 382000, \"amount\": 1146000, \"discountAmount\": 0, \"vatRate\": 0.0}\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 11884000,\n  \"previousDebt\": null,\n  \"paidAmount\": null,\n  \"remainingDebt\": null,\n  \"paymentStatus\": null,\n  \"confidence\": 99.5,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

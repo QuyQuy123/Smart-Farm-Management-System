@@ -1,0 +1,172 @@
+{
+  "id": 15,
+  "fingerprint": {
+    "model": "gpt-6.2-sol",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "c4f2e23981be4336fe923c9d0f45ad269646c4d71341d447ffc36058878080d6",
+    "image_sha256": "e9dbfca7a3c2dcac6cb5e872ae4cbc92bce2801616d166683e3684b9f7239676"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thuốc thú y An Phát",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-10-09",
+    "referenceCode": "HD103587",
+    "items": [
+      {
+        "name": "Vimedox - 100 g",
+        "qty": 10.0,
+        "unit": "Gói",
+        "unitPrice": 95000.0,
+        "amount": 950000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy Tylo - 100 g",
+        "qty": 7.0,
+        "unit": "Gói",
+        "unitPrice": 87000.0,
+        "amount": 609000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vime Cipam - 100 g",
+        "qty": 12.0,
+        "unit": "Gói",
+        "unitPrice": 54000.0,
+        "amount": 615600.0,
+        "discountAmount": 32400.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimedox - 500 g",
+        "qty": 10.0,
+        "unit": "Hộp",
+        "unitPrice": 378000.0,
+        "amount": 3780000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxery - 100 g",
+        "qty": 9.0,
+        "unit": "Gói",
+        "unitPrice": 83000.0,
+        "amount": 747000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vicox Toltra (gà) - 500 ml",
+        "qty": 7.0,
+        "unit": "Chai",
+        "unitPrice": 479000.0,
+        "amount": 3353000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Genta-Tylo - 100 g",
+        "qty": 6.0,
+        "unit": "Gói",
+        "unitPrice": 70000.0,
+        "amount": 420000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Tylofos - 100 g",
+        "qty": 11.0,
+        "unit": "Gói",
+        "unitPrice": 106000.0,
+        "amount": 1166000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxery - 500 g",
+        "qty": 7.0,
+        "unit": "Hộp",
+        "unitPrice": 330000.0,
+        "amount": 2310000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vime Cipam - 500 g",
+        "qty": 7.0,
+        "unit": "Hộp",
+        "unitPrice": 221000.0,
+        "amount": 1547000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Doxy 200 - 500 g",
+        "qty": 1.0,
+        "unit": "Hộp",
+        "unitPrice": 261000.0,
+        "amount": 247950.0,
+        "discountAmount": 13050.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Vimegenco - 100 g",
+        "qty": 9.0,
+        "unit": "Gói",
+        "unitPrice": 59000.0,
+        "amount": 531000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 16276550.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 99.5,
+    "engine": "OpenAI Vision (gpt-6.2-sol)",
+    "warnings": []
+  },
+  "seconds": 14.881,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "prompt_tokens": 3285,
+        "completion_tokens": 704,
+        "total_tokens": 3989,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3282,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thuốc thú y An Phát\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-10-09\",\n  \"referenceCode\": \"HD103587\",\n  \"items\": [\n    {\"name\":\"Vimedox - 100 g\",\"qty\":10,\"unit\":\"Gói\",\"unitPrice\":95000,\"amount\":950000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Doxy Tylo - 100 g\",\"qty\":7,\"unit\":\"Gói\",\"unitPrice\":87000,\"amount\":609000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vime Cipam - 100 g\",\"qty\":12,\"unit\":\"Gói\",\"unitPrice\":54000,\"amount\":615600,\"discountAmount\":32400,\"vatRate\":0.0},\n    {\"name\":\"Vimedox - 500 g\",\"qty\":10,\"unit\":\"Hộp\",\"unitPrice\":378000,\"amount\":3780000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Doxery - 100 g\",\"qty\":9,\"unit\":\"Gói\",\"unitPrice\":83000,\"amount\":747000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vicox Toltra (gà) - 500 ml\",\"qty\":7,\"unit\":\"Chai\",\"unitPrice\":479000,\"amount\":3353000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Genta-Tylo - 100 g\",\"qty\":6,\"unit\":\"Gói\",\"unitPrice\":70000,\"amount\":420000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Tylofos - 100 g\",\"qty\":11,\"unit\":\"Gói\",\"unitPrice\":106000,\"amount\":1166000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Doxery - 500 g\",\"qty\":7,\"unit\":\"Hộp\",\"unitPrice\":330000,\"amount\":2310000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Vime Cipam - 500 g\",\"qty\":7,\"unit\":\"Hộp\",\"unitPrice\":221000,\"amount\":1547000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Doxy 200 - 500 g\",\"qty\":1,\"unit\":\"Hộp\",\"unitPrice\":261000,\"amount\":247950,\"discountAmount\":13050,\"vatRate\":0.0},\n    {\"name\":\"Vimegenco - 100 g\",\"qty\":9,\"unit\":\"Gói\",\"unitPrice\":59000,\"amount\":531000,\"discountAmount\":0,\"vatRate\":0.0}\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 16276550,\n  \"previousDebt\": null,\n  \"paidAmount\": null,\n  \"remainingDebt\": null,\n  \"paymentStatus\": null,\n  \"confidence\": 99.5,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}
