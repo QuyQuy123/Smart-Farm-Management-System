@@ -112,6 +112,7 @@ export const ResponsiveDataTable = ({
   onRowClick,
   className = '',
   tableClassName = '',
+  rowClassName = '',
 }) => {
   const { isMobile, isTablet } = useViewport();
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
@@ -343,7 +344,7 @@ export const ResponsiveDataTable = ({
               return (
                 <tr
                   key={key}
-                  className={`${styles.tr} ${onRowClick ? styles.trClickable : ''}`}
+                  className={`${styles.tr} ${onRowClick ? styles.trClickable : ''} ${typeof rowClassName === 'function' ? rowClassName(row, rIdx) : rowClassName}`}
                   onClick={() => onRowClick?.(row)}
                 >
                   {visibleColumns.map((col, colIdx) => {

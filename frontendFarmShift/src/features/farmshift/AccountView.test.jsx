@@ -7,6 +7,7 @@ import { NotificationProvider } from '../../context/NotificationContext';
 import { AccountView, validateProfileField } from './AccountView';
 import * as userService from '../../services/userService';
 import * as employeeService from '../../services/employeeService';
+import styles from './AccountView.module.css';
 
 vi.mock('../../utils/api', () => ({
   api: {
@@ -166,6 +167,60 @@ describe('AccountView email validation and bidirectional profile/staff sync', ()
     await waitFor(() => {
       expect(getEmployeesSpy.mock.calls.length).toBeGreaterThan(initialCalls);
     });
+  });
+
+  it('dims a disabled employee row and keeps the switch usable to reactivate it', async () => {
+    let worker = { id: 7, fullName: 'Lê Minh Tuấn', email: 'tuan@smartfarm.com', phone: '0966333447', roleName: 'ROLE_FARM_WORKER', isActive: true };
+    const owner = { id: 1, fullName: 'Admin', email: 'admin@farmshift.local', roleName: 'ROLE_FARM_OWNER', isActive: true };
+    vi.spyOn(userService, 'getProfile').mockResolvedValue({ ...owner, role: 'ROLE_FARM_OWNER' });
+    const getEmployees = vi.spyOn(employeeService, 'getEmployees').mockImplementation(async () => [owner, worker]);
+    const update = vi.spyOn(employeeService, 'updateEmployee').mockImplementation(async (_, values) => {
+      worker = { ...worker, ...values };
+      return worker;
+    });
+    render(<MemoryRouter><AuthProvider><NotificationProvider><AccountView /></NotificationProvider></AuthProvider></MemoryRouter>);
+    const toggle = await screen.findByRole('switch', { name: 'Trạng thái Lê Minh Tuấn' });
+    expect(toggle).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Trạng thái Admin' })).toBeDisabled();
+    const listCalls = getEmployees.mock.calls.length;
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      const current = screen.getByRole('switch', { name: 'Trạng thái Lê Minh Tuấn' });
+      expect(current).not.toBeChecked();
+      expect(current).toBeEnabled();
+      expect(current.closest('tr')).toHaveClass(styles.staffInactiveRow);
+    });
+    expect(update).toHaveBeenLastCalledWith(7, expect.objectContaining({ isActive: false }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Trạng thái Lê Minh Tuấn' }));
+    await waitFor(() => {
+      const current = screen.getByRole('switch', { name: 'Trạng thái Lê Minh Tuấn' });
+      expect(current).toBeChecked();
+      expect(current.closest('tr')).not.toHaveClass(styles.staffInactiveRow);
+    });
+    expect(update).toHaveBeenLastCalledWith(7, expect.objectContaining({ isActive: true }));
+    expect(getEmployees).toHaveBeenCalledTimes(listCalls);
+  });
+
+  it('prevents repeated status requests and preserves state when the update fails', async () => {
+    const worker = { id: 7, fullName: 'Lê Minh Tuấn', email: 'tuan@smartfarm.com', roleName: 'ROLE_FARM_WORKER', isActive: true };
+    vi.spyOn(userService, 'getProfile').mockResolvedValue({ fullName: 'Admin', email: 'admin@farmshift.local', role: 'ROLE_FARM_OWNER' });
+    vi.spyOn(employeeService, 'getEmployees').mockResolvedValue([worker]);
+    let fail;
+    const update = vi.spyOn(employeeService, 'updateEmployee').mockImplementation(() => new Promise((_, reject) => { fail = reject; }));
+    render(<MemoryRouter><AuthProvider><NotificationProvider><AccountView /></NotificationProvider></AuthProvider></MemoryRouter>);
+    const toggle = await screen.findByRole('switch', { name: 'Trạng thái Lê Minh Tuấn' });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+    expect(toggle.closest('tr')).toHaveClass(styles.staffInactiveRow);
+    expect(screen.getByTestId('responsive-table')).toBeInTheDocument();
+    expect(screen.queryByText('Đang tải dữ liệu...')).not.toBeInTheDocument();
+    expect(toggle).toBeDisabled();
+    expect(update).toHaveBeenCalledTimes(1);
+    await act(async () => { fail(new Error('network unavailable')); });
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).toBeChecked();
+    expect(toggle.closest('tr')).not.toHaveClass(styles.staffInactiveRow);
   });
 
   it('renders mobile employee cards instead of clipped horizontal table on narrow viewports', async () => {
