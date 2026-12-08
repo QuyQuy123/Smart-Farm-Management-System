@@ -215,3 +215,28 @@
     padding: 12px;
   }
 }
+.staffStatusSwitch {
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color .15s ease;
+}
+
+.staffStatusSwitch[aria-checked="true"] { background: #019788; }
+.staffStatusSwitch:focus-visible { outline: 2px solid #019788; outline-offset: 3px; }
+.staffStatusSwitch:disabled { cursor: not-allowed; }
+.staffStatusSwitch[aria-busy="true"] { cursor: wait; }
+.staffStatusThumb { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0002; transition: transform .15s ease; }
+.staffStatusSwitch[aria-checked="true"] .staffStatusThumb { transform: translateX(18px); }
+.staffInactiveRow { opacity: .45; background-color: #f7f8fa; }
+
+@media (prefers-reduced-motion: reduce) {
+  .staffStatusSwitch, .staffStatusThumb { transition: none; }
+}

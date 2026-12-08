@@ -17,7 +17,6 @@ import { getNotificationPreferences, registerServiceWorker } from '../services/w
 import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh';
 import { useViewport } from '../hooks/useViewport';
 import { AIChatbot } from '../components/AIChatbot/AIChatbot';
-import { GlobalSearch } from '../components/GlobalSearch/GlobalSearch';
 import { getFarmInfo, saveFarmInfo } from '../data/farmshiftMockData';
 import { getFarm } from '../services/farmService';
 import farmLogo from '../assets/logo_Farm.png';
@@ -487,10 +486,7 @@ export const FarmShiftLayout = ({
                     )}
                 </div>
 
-                {/* ── Center: Quick Feature Search (Omnibar) ────────── */}
-                <div className="farmshift-header-center">
-                    <GlobalSearch />
-                </div>
+                <div className="farmshift-header-center" aria-hidden="true" />
 
                 <div className="farmshift-header-right">
                     <button

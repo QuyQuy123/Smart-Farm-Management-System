@@ -1,0 +1,154 @@
+{
+  "id": 49,
+  "fingerprint": {
+    "model": "gpt-6.2-sol",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "c4f2e23981be4336fe923c9d0f45ad269646c4d71341d447ffc36058878080d6",
+    "image_sha256": "3113e5079b1d10d377d4cd1f3bb00698bafe44f7b5f9f43431c2bb61d0517273"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-11-12",
+    "referenceCode": "HD103621",
+    "items": [
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 130.0,
+        "unit": "Bao",
+        "unitPrice": 325000.0,
+        "amount": 42250000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 100.0,
+        "unit": "Bao",
+        "unitPrice": 308000.0,
+        "amount": 30800000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 200.0,
+        "unit": "Bao",
+        "unitPrice": 294000.0,
+        "amount": 58800000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 150.0,
+        "unit": "Bao",
+        "unitPrice": 324000.0,
+        "amount": 48600000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 130.0,
+        "unit": "Bao",
+        "unitPrice": 309000.0,
+        "amount": 40170000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 100.0,
+        "unit": "Bao",
+        "unitPrice": 297000.0,
+        "amount": 29700000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 200.0,
+        "unit": "Bao",
+        "unitPrice": 325000.0,
+        "amount": 65000000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 150.0,
+        "unit": "Bao",
+        "unitPrice": 312000.0,
+        "amount": 46800000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 130.0,
+        "unit": "Bao",
+        "unitPrice": 297000.0,
+        "amount": 38610000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 100.0,
+        "unit": "Bao",
+        "unitPrice": 325000.0,
+        "amount": 32500000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 433230000.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 99.0,
+    "engine": "OpenAI Vision (gpt-6.2-sol)",
+    "warnings": []
+  },
+  "seconds": 15.7,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "prompt_tokens": 3236,
+        "completion_tokens": 762,
+        "total_tokens": 3998,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3233,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thức ăn chăn nuôi Thành Đạt\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-11-12\",\n  \"referenceCode\": \"HD103621\",\n  \"items\": [\n    {\"name\": \"Cám gà Dabaco giai đoạn 1 - J1\", \"qty\": 130, \"unit\": \"Bao\", \"unitPrice\": 325000, \"amount\": 42250000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 2 - J2\", \"qty\": 100, \"unit\": \"Bao\", \"unitPrice\": 308000, \"amount\": 30800000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 3 - J3\", \"qty\": 200, \"unit\": \"Bao\", \"unitPrice\": 294000, \"amount\": 58800000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 1 - J1\", \"qty\": 150, \"unit\": \"Bao\", \"unitPrice\": 324000, \"amount\": 48600000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 2 - J2\", \"qty\": 130, \"unit\": \"Bao\", \"unitPrice\": 309000, \"amount\": 40170000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 3 - J3\", \"qty\": 100, \"unit\": \"Bao\", \"unitPrice\": 297000, \"amount\": 29700000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 1 - J1\", \"qty\": 200, \"unit\": \"Bao\", \"unitPrice\": 325000, \"amount\": 65000000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 2 - J2\", \"qty\": 150, \"unit\": \"Bao\", \"unitPrice\": 312000, \"amount\": 46800000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 3 - J3\", \"qty\": 130, \"unit\": \"Bao\", \"unitPrice\": 297000, \"amount\": 38610000, \"discountAmount\": 0, \"vatRate\": null},\n    {\"name\": \"Cám gà Dabaco giai đoạn 1 - J1\", \"qty\": 100, \"unit\": \"Bao\", \"unitPrice\": 325000, \"amount\": 32500000, \"discountAmount\": 0, \"vatRate\": null}\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": null,\n  \"otherCost\": null,\n  \"totalAmount\": 433230000,\n  \"previousDebt\": null,\n  \"paidAmount\": null,\n  \"remainingDebt\": null,\n  \"paymentStatus\": null,\n  \"confidence\": 99,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

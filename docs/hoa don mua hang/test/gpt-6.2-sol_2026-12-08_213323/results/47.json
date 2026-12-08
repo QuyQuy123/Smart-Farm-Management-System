@@ -1,0 +1,190 @@
+{
+  "id": 47,
+  "fingerprint": {
+    "model": "gpt-6.2-sol",
+    "golden_sha256": "09846fdfd1911df6845b5ceb4d5a7284f192b5578acb29fd06b1c52dae94ae8f",
+    "prompt_sha256": "4845ea1cc07bb5e4116039b8a6bb0789fe1202a6bc961a48db7cdd14eeba7785",
+    "service_sha256": "c4f2e23981be4336fe923c9d0f45ad269646c4d71341d447ffc36058878080d6",
+    "image_sha256": "b6b57dd0a7a3f1b10e202b7b3ec3b8f4b105bc33ea0624787706112301843f96"
+  },
+  "success": true,
+  "output": {
+    "isInvoice": true,
+    "supplierName": "Cửa hàng thức ăn chăn nuôi Thành Đạt",
+    "supplierTaxCode": null,
+    "invoiceDate": "2026-11-10",
+    "referenceCode": "HD103619",
+    "items": [
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 200.0,
+        "unit": "Bao",
+        "unitPrice": 324000.0,
+        "amount": 64800000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 150.0,
+        "unit": "Bao",
+        "unitPrice": 311000.0,
+        "amount": 46650000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 130.0,
+        "unit": "Bao",
+        "unitPrice": 294000.0,
+        "amount": 38220000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 100.0,
+        "unit": "Bao",
+        "unitPrice": 323000.0,
+        "amount": 32300000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 200.0,
+        "unit": "Bao",
+        "unitPrice": 312000.0,
+        "amount": 62400000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 150.0,
+        "unit": "Bao",
+        "unitPrice": 296000.0,
+        "amount": 44400000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 130.0,
+        "unit": "Bao",
+        "unitPrice": 324000.0,
+        "amount": 42120000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 100.0,
+        "unit": "Bao",
+        "unitPrice": 309000.0,
+        "amount": 30900000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 200.0,
+        "unit": "Bao",
+        "unitPrice": 296000.0,
+        "amount": 59200000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 150.0,
+        "unit": "Bao",
+        "unitPrice": 325000.0,
+        "amount": 48750000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 130.0,
+        "unit": "Bao",
+        "unitPrice": 310000.0,
+        "amount": 40300000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 3 - J3",
+        "qty": 100.0,
+        "unit": "Bao",
+        "unitPrice": 294000.0,
+        "amount": 29400000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 1 - J1",
+        "qty": 200.0,
+        "unit": "Bao",
+        "unitPrice": 324000.0,
+        "amount": 64800000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      },
+      {
+        "name": "Cám gà Dabaco giai đoạn 2 - J2",
+        "qty": 150.0,
+        "unit": "Bao",
+        "unitPrice": 310000.0,
+        "amount": 46500000.0,
+        "discountAmount": 0.0,
+        "vatRate": 0.0
+      }
+    ],
+    "discountAmount": 0.0,
+    "vatAmount": 0.0,
+    "otherCost": 0.0,
+    "totalAmount": 650740000.0,
+    "paidAmount": 0.0,
+    "paymentStatus": "Trả sau",
+    "confidence": 99.0,
+    "engine": "OpenAI Vision (gpt-6.2-sol)",
+    "warnings": []
+  },
+  "seconds": 17.081,
+  "calls": [
+    {
+      "status": 200,
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "prompt_tokens": 3334,
+        "completion_tokens": 870,
+        "total_tokens": 4204,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3331,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isInvoice\": true,\n  \"rotationDegrees\": 0,\n  \"supplierName\": \"Cửa hàng thức ăn chăn nuôi Thành Đạt\",\n  \"supplierTaxCode\": null,\n  \"invoiceDate\": \"2026-11-10\",\n  \"referenceCode\": \"HD103619\",\n  \"items\": [\n    {\"name\":\"Cám gà Dabaco giai đoạn 1 - J1\",\"qty\":200,\"unit\":\"Bao\",\"unitPrice\":324000,\"amount\":64800000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 2 - J2\",\"qty\":150,\"unit\":\"Bao\",\"unitPrice\":311000,\"amount\":46650000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 3 - J3\",\"qty\":130,\"unit\":\"Bao\",\"unitPrice\":294000,\"amount\":38220000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 1 - J1\",\"qty\":100,\"unit\":\"Bao\",\"unitPrice\":323000,\"amount\":32300000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 2 - J2\",\"qty\":200,\"unit\":\"Bao\",\"unitPrice\":312000,\"amount\":62400000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 3 - J3\",\"qty\":150,\"unit\":\"Bao\",\"unitPrice\":296000,\"amount\":44400000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 1 - J1\",\"qty\":130,\"unit\":\"Bao\",\"unitPrice\":324000,\"amount\":42120000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 2 - J2\",\"qty\":100,\"unit\":\"Bao\",\"unitPrice\":309000,\"amount\":30900000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 3 - J3\",\"qty\":200,\"unit\":\"Bao\",\"unitPrice\":296000,\"amount\":59200000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 1 - J1\",\"qty\":150,\"unit\":\"Bao\",\"unitPrice\":325000,\"amount\":48750000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 2 - J2\",\"qty\":130,\"unit\":\"Bao\",\"unitPrice\":310000,\"amount\":40300000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 3 - J3\",\"qty\":100,\"unit\":\"Bao\",\"unitPrice\":294000,\"amount\":29400000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 1 - J1\",\"qty\":200,\"unit\":\"Bao\",\"unitPrice\":324000,\"amount\":64800000,\"discountAmount\":0,\"vatRate\":0.0},\n    {\"name\":\"Cám gà Dabaco giai đoạn 2 - J2\",\"qty\":150,\"unit\":\"Bao\",\"unitPrice\":310000,\"amount\":46500000,\"discountAmount\":0,\"vatRate\":0.0}\n  ],\n  \"discountAmount\": 0,\n  \"vatAmount\": 0,\n  \"otherCost\": 0,\n  \"totalAmount\": 650740000,\n  \"previousDebt\": null,\n  \"paidAmount\": null,\n  \"remainingDebt\": null,\n  \"paymentStatus\": null,\n  \"confidence\": 99.0,\n  \"warnings\": []\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

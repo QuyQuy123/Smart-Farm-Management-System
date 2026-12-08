@@ -274,6 +274,7 @@ export const AccountView = () => {
   const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
   const [filterRole, setFilterRole] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
+  const staffQueryRef = useRef(null);
 
   // Debounce search input dynamically (250ms)
   useEffect(() => {
@@ -292,6 +293,8 @@ export const AccountView = () => {
 
   // Form Submissions
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const pendingStatusRef = useRef(new Set());
+  const [pendingStatusIds, setPendingStatusIds] = useState(() => new Set());
   const [formError, setFormError] = useState('');
 
   // Create Staff Form
@@ -433,7 +436,10 @@ export const AccountView = () => {
     if (!canManageStaff) return undefined;
     let isMounted = true;
     const controller = new AbortController();
-    if (!dataCache.peek('/employees') || debouncedSearch || filterRole !== 'ALL' || filterStatus !== 'ALL') {
+    const queryKey = JSON.stringify([debouncedSearch, filterRole, filterStatus]);
+    const queryChanged = staffQueryRef.current !== queryKey;
+    staffQueryRef.current = queryKey;
+    if (queryChanged && (!dataCache.peek('/employees') || debouncedSearch || filterRole !== 'ALL' || filterStatus !== 'ALL')) {
       setIsLoadingStaff(true);
     }
 
@@ -443,7 +449,10 @@ export const AccountView = () => {
       isActive: filterStatus
     }, { signal: controller.signal })
       .then(data => {
-        if (isMounted) setStaffList(data);
+        if (isMounted) setStaffList(previous => data.map(row => {
+          const pending = pendingStatusRef.current.has(row.id) && previous.find(item => item.id === row.id);
+          return pending ? { ...row, isActive: pending.isActive } : row;
+        }));
       })
       .catch(err => {
         if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || err?.name === 'AbortError') {
@@ -711,20 +720,30 @@ export const AccountView = () => {
       showToast('MSG05', 'error');
       return;
     }
+    if (pendingStatusRef.current.has(employee.id)) return;
+    pendingStatusRef.current.add(employee.id);
+    setPendingStatusIds(new Set(pendingStatusRef.current));
 
     const nextStatus = !employee.isActive;
+    setStaffList(rows => rows.map(row => row.id === employee.id ? { ...row, isActive: nextStatus } : row));
     try {
-      await updateEmployee(employee.id, {
+      const saved = await updateEmployee(employee.id, {
         fullName: employee.fullName,
         email: employee.email,
         phone: employee.phone,
         roleName: employee.roleName,
         isActive: nextStatus
       });
+      setStaffList(rows => rows.map(row => row.id === employee.id
+        ? { ...row, isActive: typeof saved?.isActive === 'boolean' ? saved.isActive : nextStatus }
+        : row));
       showToast('MSG03', 'success');
-      fetchStaffList();
     } catch (err) {
+      setStaffList(rows => rows.map(row => row.id === employee.id ? { ...row, isActive: employee.isActive } : row));
       showToast(err.response?.data?.errorCode || 'MSG04', 'error');
+    } finally {
+      pendingStatusRef.current.delete(employee.id);
+      setPendingStatusIds(new Set(pendingStatusRef.current));
     }
   };
 
@@ -1014,15 +1033,21 @@ export const AccountView = () => {
 
   const renderStatusBadge = (st) => {
     const isOwner = st.roleName === 'ROLE_FARM_OWNER';
+    const pending = pendingStatusIds.has(st.id);
     return (
-      <span
-        className={`farmshift-badge ${st.isActive ? 'farmshift-badge-success' : 'farmshift-badge-danger'} ${styles.nowrapCell}`}
-        style={{ cursor: isOwner ? 'default' : 'pointer' }}
-        onClick={() => !isOwner && handleQuickToggleActive(st)}
-        title={isOwner ? 'Tài khoản Chủ trại không thể vô hiệu hóa' : 'Bấm để đổi trạng thái'}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={Boolean(st.isActive)}
+        aria-label={`Trạng thái ${st.fullName || st.email}`}
+        aria-busy={pending}
+        disabled={isOwner || pending}
+        className={styles.staffStatusSwitch}
+        onClick={event => { event.stopPropagation(); handleQuickToggleActive(st); }}
+        title={isOwner ? 'Tài khoản Chủ trại không thể vô hiệu hóa' : st.isActive ? 'Tạm khóa tài khoản' : 'Kích hoạt lại tài khoản'}
       >
-        {st.isActive ? 'Đang hoạt động' : 'Đã tạm khóa'}
-      </span>
+        <span className={styles.staffStatusThumb} />
+      </button>
     );
   };
 
@@ -1061,15 +1086,6 @@ export const AccountView = () => {
       },
     },
     {
-      key: 'scope',
-      label: 'Phạm vi phụ trách',
-      hideOnTablet: true,
-      render: (_, st) => {
-        const roleInfo = getRoleInfo(st);
-        return <span className={styles.staffScopeCell}>{st.barnAssigned || roleInfo.barn}</span>;
-      },
-    },
-    {
       key: 'status',
       label: 'Trạng thái',
       isBadge: true,
@@ -1080,19 +1096,9 @@ export const AccountView = () => {
       label: 'Thao tác',
       isAction: true,
       align: 'center',
-      width: '120px',
+      width: '80px',
       render: (_, st) => (
         <div className={styles.actionsCell}>
-          <button
-            type="button"
-            className="farmshift-btn farmshift-btn-secondary"
-            onClick={() => handleViewDetails(st)}
-            title="Xem chi tiết"
-            aria-label={`Xem chi tiết ${st.fullName || st.email}`}
-            style={{ padding: '6px 8px' }}
-          >
-            <Eye size={14} />
-          </button>
           <button
             type="button"
             className="farmshift-btn farmshift-btn-secondary"
@@ -1111,7 +1117,7 @@ export const AccountView = () => {
   const renderStaffMobileCard = (st) => {
     const roleInfo = getRoleInfo(st);
     return (
-      <div className={styles.staffMobileCard}>
+      <div className={`${styles.staffMobileCard} ${!st.isActive ? styles.staffInactiveRow : ''}`}>
         <div className={styles.staffMobileHead}>
           <div className={styles.staffMobileIdentity}>
             {renderAvatar(st, true)}
@@ -1266,13 +1272,14 @@ export const AccountView = () => {
           <div className={styles.staffTableWrap}>
             <ResponsiveDataTable
               columns={staffColumns}
-              data={staffList}
+              data={staffList.filter(st => filterStatus === 'ALL' || pendingStatusIds.has(st.id) || String(st.isActive) === filterStatus)}
               rowKey={st => st.id || st.email}
               mode="card-on-mobile"
               loading={isLoadingStaff}
               summaryItems={isMobile && !isLoadingStaff ? staffSummaryItems : []}
               renderMobileCard={renderStaffMobileCard}
               tableClassName={styles.staffTable}
+              rowClassName={st => !st.isActive ? styles.staffInactiveRow : ''}
               emptyState={
                 <div style={{ textAlign: 'center', color: 'var(--color-muted)' }}>
                   <AlertCircle size={24} style={{ display: 'block', margin: '0 auto 8px', color: 'var(--color-muted)' }} />
