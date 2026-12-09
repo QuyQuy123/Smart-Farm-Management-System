@@ -1,3 +1,5 @@
+import { useLocalPagination } from '../../hooks/useLocalPagination';
+import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Eye, Pencil, Trash2, X, Tag, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -239,6 +241,7 @@ export const BrandsView = () => {
     [b.name, b.productType, b.note].some(val => val?.toLocaleLowerCase('vi').includes(needle))
   );
 
+  const pagination = useLocalPagination(filtered, { resetKey: needle, loading: loading || !!error });
   const open = (mode, brand) => { setModal({ mode, brand }); };
 
   return (
@@ -299,7 +302,7 @@ export const BrandsView = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map(item => (
+                pagination.items.map(item => (
                   <tr key={item.id}>
                     <td><strong>{item.name}</strong></td>
                     <td>{item.productType || '—'}</td>
@@ -347,6 +350,7 @@ export const BrandsView = () => {
         </div>
       )}
 
+    {!loading && !error && <CatalogPagination pagination={pagination} label="nhãn hiệu" />}
       {modal && (
         <BrandDialog
           key={`${modal.mode}-${modal.brand?.id || 'new'}`}

@@ -1,3 +1,5 @@
+import { useLocalPagination } from '../../hooks/useLocalPagination';
+import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Eye, Pencil, Trash2, X, Truck, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -198,16 +200,18 @@ export const SuppliersView = () => {
     return () => window.removeEventListener('farmshift:ai-action', handleAiAction);
   }, []);
   const filtered = suppliers.filter(supplier => [supplier.name, supplier.representative, supplier.phone, supplier.productTypeName].some(value => value?.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))));
+  const pagination = useLocalPagination(filtered, { resetKey: query.trim().toLocaleLowerCase('vi'), loading: loading || !!error });
   return <div className={`farmshift-card ${styles.card}`}>
     <div className={styles.toolbar}><div className={styles.heading}><span className={styles.headingIcon}><Truck size={21} /></span><div><h2>Nhà cung cấp</h2><p>Quản lý đối tác và nhóm cung cấp hàng hóa</p></div></div>{canEdit && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => setModal({ mode: 'create' })}><Plus size={16} />Thêm nhà cung cấp</button>}</div>
     <div className={styles.searchRow}><div className={styles.search}><Search size={17} /><input aria-label="Tìm nhà cung cấp" placeholder="Tìm đơn vị, đại diện, số điện thoại, nhóm..." value={query} onChange={event => setQuery(event.target.value)} /></div>{!loading && !error && <span className={styles.total}>{filtered.length} nhà cung cấp</span>}</div>
     {error ? <div role="alert" className={styles.empty}><p>{error}</p><button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setRevision(value => value + 1)}>Thử lại</button></div> : <div className="farmshift-table-container" style={{ border: 0 }}><table className={`farmshift-table ${styles.table}`}>
       <thead><tr><th>Đơn vị cung cấp</th><th>Người đại diện</th><th>Số điện thoại</th><th>Nhóm nhà cung cấp</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
-      <tbody>{loading ? <tr><td colSpan={6} className={styles.empty} role="status">Đang tải nhà cung cấp...</td></tr> : !filtered.length ? <tr><td colSpan={6} className={styles.empty}>{query ? 'Không tìm thấy nhà cung cấp phù hợp.' : 'Chưa có nhà cung cấp. Thêm đối tác đầu tiên để bắt đầu.'}</td></tr> : filtered.map(supplier => <tr key={supplier.id}>
+      <tbody>{loading ? <tr><td colSpan={6} className={styles.empty} role="status">Đang tải nhà cung cấp...</td></tr> : !filtered.length ? <tr><td colSpan={6} className={styles.empty}>{query ? 'Không tìm thấy nhà cung cấp phù hợp.' : 'Chưa có nhà cung cấp. Thêm đối tác đầu tiên để bắt đầu.'}</td></tr> : pagination.items.map(supplier => <tr key={supplier.id}>
         <td><strong>{supplier.name}</strong></td><td>{supplier.representative}</td><td>{supplier.phone}</td><td>{supplier.productTypeName}</td><td className={styles.date}>{date(supplier.createdAt)}</td>
         <td><div className={styles.actions}><button type="button" className={styles.iconButton} aria-label={`Xem ${supplier.name}`} title="Xem chi tiết" onClick={() => setModal({ mode: 'view', supplier })}><Eye size={16} /></button>{canEdit && <button type="button" className={styles.iconButton} aria-label={`Sửa ${supplier.name}`} title="Chỉnh sửa" onClick={() => setModal({ mode: 'edit', supplier })}><Pencil size={16} /></button>}{canDelete && <button type="button" className={`${styles.iconButton} ${styles.danger}`} aria-label={`Xóa ${supplier.name}`} title="Xóa" onClick={() => setModal({ mode: 'delete', supplier })}><Trash2 size={16} /></button>}</div></td>
       </tr>)}</tbody>
     </table></div>}
+    {!loading && !error && <CatalogPagination pagination={pagination} label="nhà cung cấp" />}
     {modal && <SupplierDialog key={`${modal.mode}-${modal.supplier?.id || 'new'}`} {...modal} onClose={() => setModal(null)} onSaved={text => { setModal(null); showToast(text, 'success'); setRevision(value => value + 1); }} />}
   </div>;
 };

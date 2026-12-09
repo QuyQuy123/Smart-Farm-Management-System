@@ -124,9 +124,9 @@ class CustomerContactIntegrationTest {
         var ids = new HashSet<Long>();
         for (int page = 0; page < 3; page++) {
             var result = mvc.perform(get(API).param("page", String.valueOf(page)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content.length()").value(page == 2 ? 1 : 10))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content.length()").value(7))
                 .andExpect(jsonPath("$.data.totalElements").value(21)).andExpect(jsonPath("$.data.totalPages").value(3))
-                .andExpect(jsonPath("$.data.size").value(10)).andReturn();
+                .andExpect(jsonPath("$.data.size").value(7)).andReturn();
             for (var item : mapper.readTree(result.getResponse().getContentAsString()).path("data").path("content")) {
                 assertFalse(item.has("code")); assertTrue(ids.add(item.path("id").asLong()));
             }

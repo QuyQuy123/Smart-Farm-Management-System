@@ -25,7 +25,7 @@ describe('Customer contacts CRUD and pagination', () => {
     items = [{ id: 1, name: 'Khách hàng 1', phone: '0912345678', code: 'KH_HIDDEN' }];
     service.listCustomerContacts.mockImplementation(async (page, q) => {
       const filtered = items.filter(item => item.name.includes(q) || item.phone.includes(q));
-      return { content: filtered.slice(page * 10, page * 10 + 10), totalElements: filtered.length, totalPages: Math.ceil(filtered.length / 10), page, size: 10 };
+      return { content: filtered.slice(page * 7, page * 7 + 7), totalElements: filtered.length, totalPages: Math.ceil(filtered.length / 7), page, size: 7 };
     });
     service.createCustomerContact.mockImplementation(async data => { items.push({ id: 2, ...data }); });
     service.updateCustomerContact.mockImplementation(async (id, data) => { items = items.map(item => item.id === id ? { ...item, ...data } : item); });
@@ -59,16 +59,16 @@ describe('Customer contacts CRUD and pagination', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xóa khách hàng' }));
     await waitFor(() => expect(screen.queryByText('Nguyễn Văn B')).not.toBeInTheDocument());
   });
-  it('shows ten per page and returns to the previous page after deleting the only remaining row', async () => {
-    items = Array.from({ length: 11 }, (_, i) => ({ id: i + 1, name: `Khách hàng ${i + 1}`, phone: '0912345678' }));
+  it('shows seven per page and returns to the previous page after deleting the only remaining row', async () => {
+    items = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: `Khách hàng ${i + 1}`, phone: '0912345678' }));
     render(<CustomerContactsView />);
-    await screen.findByText('Khách hàng 10');
-    expect(screen.queryByText('Khách hàng 11')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('row')).toHaveLength(11);
+    await screen.findByText('Khách hàng 7');
+    expect(screen.queryByText('Khách hàng 8')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(8);
     fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
-    await screen.findByText('Khách hàng 11');
+    await screen.findByText('Khách hàng 8');
     expect(service.listCustomerContacts).toHaveBeenCalledWith(1, '');
-    fireEvent.click(screen.getByRole('button', { name: 'Xóa Khách hàng 11' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa Khách hàng 8' }));
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xóa khách hàng' }));
     await screen.findByText('Khách hàng 1');
     expect(screen.getByText('Trang 1 / 1')).toBeInTheDocument();

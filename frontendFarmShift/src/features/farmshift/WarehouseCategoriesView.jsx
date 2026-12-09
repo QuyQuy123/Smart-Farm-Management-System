@@ -1,3 +1,5 @@
+import { useLocalPagination } from '../../hooks/useLocalPagination';
+import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Eye, Pencil, Trash2, X, Warehouse, AlertCircle, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -130,6 +132,7 @@ export const WarehouseCategoriesView = () => {
   const safeCategories = Array.isArray(categories) ? sortWarehouseCategories(categories) : [];
   const filtered = filterWarehouses(safeCategories, areaFilter)
     .filter(category => [category.code, category.name, category.description, category.areaName].some(value => value?.toLocaleLowerCase('vi').includes(needle)));
+  const pagination = useLocalPagination(filtered, { resetKey: JSON.stringify([needle, areaFilter.area, areaFilter.kind]), loading: loading || !!error });
   const open = (mode, category) => { setModal({ mode, category }); };
 
   return <div className={`farmshift-card ${styles.card}`}>
@@ -148,7 +151,7 @@ export const WarehouseCategoriesView = () => {
           <thead><tr><th>Mã danh mục</th><th>Tên danh mục</th><th>Khu</th><th>Loại</th><th>Mô tả</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
           <tbody>
             {loading ? <tr><td colSpan={7} className={styles.empty} role="status">Đang tải danh mục kho...</td></tr> : filtered.length === 0 ? <tr><td colSpan={7} className={styles.empty}>{query || areaFilter.area || areaFilter.kind ? 'Không tìm thấy danh mục phù hợp.' : 'Chưa có danh mục kho. Thêm danh mục đầu tiên để bắt đầu.'}</td></tr> :
-              filtered.map(category => <tr key={category.id}>
+              pagination.items.map(category => <tr key={category.id}>
                 <td><span className={styles.code}>{category.code}</span></td><td><strong>{category.name}</strong>{category.generalWarehouse && <span className={styles.generalBadge}>Kho tổng</span>}</td><td>{category.areaName || '—'}</td><td><KindTag kind={category.kind} /></td><td className={styles.description}>{category.description || '—'}</td>
                 <td className={styles.date}>{formatDate(category.createdAt)}</td>
                 <td><div className={styles.actions}>
@@ -160,6 +163,7 @@ export const WarehouseCategoriesView = () => {
           </tbody>
         </table>
       </div>}
+    {!loading && !error && <CatalogPagination pagination={pagination} label="danh mục kho" />}
     {modal && <CategoryDialog key={`${modal.mode}-${modal.category?.id || 'new'}`} {...modal} categories={safeCategories} canEdit={canEdit} onClose={() => setModal(null)} onSaved={message => { setModal(null); showToast(message, 'success'); setRevision(value => value + 1); }} />}
   </div>;
 };

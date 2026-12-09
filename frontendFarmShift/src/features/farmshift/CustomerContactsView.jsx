@@ -86,7 +86,7 @@ export const CustomerContactsView = () => {
   }, [page, search, revision]);
   const totalPages = Math.max(1, data.totalPages);
   return <div className={`farmshift-card ${styles.card}`}>
-    <div className={styles.toolbar}><div className={styles.heading}><span className={styles.headingIcon}><Users size={21} /></span><div><h2>Khách hàng</h2><p>Danh bạ khách hàng · 10 khách hàng mỗi trang</p></div></div>{canEdit && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => setModal({ mode: 'create' })}><Plus size={16} />Thêm khách hàng</button>}</div>
+    <div className={styles.toolbar}><div className={styles.heading}><span className={styles.headingIcon}><Users size={21} /></span><div><h2>Khách hàng</h2><p>Danh bạ khách hàng · 7 khách hàng mỗi trang</p></div></div>{canEdit && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => setModal({ mode: 'create' })}><Plus size={16} />Thêm khách hàng</button>}</div>
     <div className={styles.searchRow}><div className={styles.search}><Search size={17} /><input aria-label="Tìm khách hàng" placeholder="Tìm theo tên hoặc số điện thoại..." maxLength={200} value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} /></div>{!loading && !error && <span className={styles.total}>{data.totalElements} khách hàng</span>}</div>
     {error ? <div className={styles.empty} role="alert"><p>{error}</p><button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setRevision(value => value + 1)}>Thử lại</button></div> : <>
       <div className="farmshift-table-container" style={{ border: 0 }}><table className={`farmshift-table ${styles.table}`} style={{ minWidth: '440px' }}>
@@ -99,7 +99,7 @@ export const CustomerContactsView = () => {
         </tr>)}</tbody>
       </table></div>
       <nav aria-label="Phân trang khách hàng" className={styles.searchRow} style={{ borderTop: '1px solid #edf1f0' }}>
-        <span className={styles.total}>{data.totalElements ? `${page * 10 + 1}–${Math.min((page + 1) * 10, data.totalElements)} / ${data.totalElements} khách hàng` : '0 khách hàng'}</span>
+        <span className={styles.total}>{data.totalElements ? `${page * 7 + 1}–${Math.min((page + 1) * 7, data.totalElements)} / ${data.totalElements} khách hàng` : '0 khách hàng'}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <button type="button" className="farmshift-btn farmshift-btn-secondary" aria-label="Trang trước" disabled={loading || page === 0} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} />Trước</button>
           <span className={styles.total}>Trang {page + 1} / {totalPages}</span>

@@ -2750,7 +2750,8 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
 }
 
 /* ── Inline Field Validation States ────────────────────────── */
-.farmshift-field-error {
+.farmshift-field-error,
+.farmshift-field-error-msg {
   color: #b91c1c;
   font-size: 13px;
   font-weight: 500;
@@ -2760,6 +2761,10 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
   gap: 4px;
   line-height: 1.35;
   animation: farmshiftFadeIn 0.15s ease-in-out;
+}
+
+.farmshift-field-error-msg > svg {
+  flex-shrink: 0;
 }
 
 .farmshift-form-control.has-error {

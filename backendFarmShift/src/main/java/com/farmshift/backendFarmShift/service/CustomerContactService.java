@@ -21,10 +21,10 @@ public class CustomerContactService {
         if (page < 0) throw new BadRequestException("Trang không hợp lệ.");
         String search = query == null ? "" : query.strip();
         if (search.length() > 200) throw new BadRequestException("Từ khóa tìm kiếm không quá 200 ký tự.");
-        var pageable = PageRequest.of(page, 10, Sort.by("createdAt", "id"));
+        var pageable = PageRequest.of(page, 7, Sort.by("createdAt", "id"));
         var result = search.isEmpty() ? repository.findAll(pageable)
                 : repository.findByNameContainingIgnoreCaseOrPhoneContaining(search, search, pageable);
-        return new CustomerContactPage(result.getContent().stream().map(this::response).toList(), result.getTotalElements(), result.getTotalPages(), page, 10);
+        return new CustomerContactPage(result.getContent().stream().map(this::response).toList(), result.getTotalElements(), result.getTotalPages(), page, 7);
     }
     public CustomerContactResponse get(Long id) { return response(find(id)); }
     @Transactional public CustomerContactResponse create(CustomerContactRequest request) { return save(new CustomerContact(), request); }

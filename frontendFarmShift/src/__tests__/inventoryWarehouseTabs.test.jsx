@@ -70,6 +70,66 @@ describe('Inventory warehouse category tabs', () => {
     expect(screen.queryByRole('button', { name: 'Kho vừa tạo' })).not.toBeInTheDocument();
   });
 
+  it('paginates each warehouse by seven products and resets on search or tab changes', async () => {
+    const makeItems = (prefix, warehouseId, count) => Array.from({ length: count }, (_, index) => ({
+      id: warehouseId * 100 + index, productId: warehouseId * 100 + index, warehouseId,
+      name: `${prefix}-${String(index + 1).padStart(2, '0')}`, stock: 1, price: 1000, unitName: 'Bao',
+    }));
+    listWarehouseCategories.mockResolvedValue([category, { id: 6, name: 'Kho B' }]);
+    listInventoryItems.mockImplementation(async id => id === 5 ? makeItems('A', 5, 15) : makeItems('B', 6, 8));
+    renderView();
+    await screen.findByRole('button', { name: 'Xem A-01' });
+    expect(screen.getAllByRole('button', { name: /^Xem A-/ })).toHaveLength(7);
+    expect(screen.queryByRole('button', { name: 'Xem A-08' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Trước' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    expect(screen.getByRole('button', { name: 'Xem A-08' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Xem A-/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    expect(screen.getAllByRole('button', { name: /^Xem A-/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Sau' })).toBeDisabled();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm hàng hóa' }), { target: { value: 'A-01' } });
+    expect(screen.getByRole('button', { name: 'Xem A-01' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm hàng hóa' }), { target: { value: '' } });
+    expect(screen.getAllByRole('button', { name: /^Xem A-/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kho B' }));
+    await screen.findByRole('button', { name: 'Xem B-01' });
+    expect(screen.getAllByRole('button', { name: /^Xem B-/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    expect(screen.getByRole('button', { name: 'Xem B-08' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Xem B-/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: category.name }));
+    await screen.findByRole('button', { name: 'Xem A-01' });
+    expect(screen.getByRole('button', { name: 'Trước' })).toBeDisabled();
+  });
+
+  it('paginates grouped mobile products and clamps the page when stock data shrinks', async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 });
+    try {
+      const products = Array.from({ length: 14 }, (_, index) => ({
+        id: index + 1, productId: index + 1, warehouseId: 5, name: `Mobile-${index + 1}`,
+        stock: 1, price: 1000, unitName: 'Bao',
+      }));
+      listInventoryItems.mockResolvedValue([...products, { ...products[0], id: 99 }]);
+      renderView();
+      await screen.findByText('Mobile-1');
+      expect(screen.getAllByTestId('responsive-mobile-card')).toHaveLength(7);
+      expect(screen.queryByText('Mobile-8')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+      expect(screen.getByText('Mobile-8')).toBeInTheDocument();
+      expect(screen.getAllByTestId('responsive-mobile-card')).toHaveLength(7);
+      listInventoryItems.mockResolvedValue(products.slice(0, 7));
+      await act(async () => { window.dispatchEvent(new Event(INVENTORY_CHANGED)); });
+      await screen.findByText('Mobile-1');
+      expect(screen.getAllByTestId('responsive-mobile-card')).toHaveLength(7);
+      expect(screen.queryByRole('navigation', { name: 'Phân trang hàng hóa' })).not.toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: originalWidth });
+    }
+  });
+
   it('keeps items and search intact when returning to the browser tab, but refreshes on real category changes', async () => {
     listInventoryItems.mockResolvedValue([{ id: 1, name: 'Cám gà', stock: 0, price: 1000 }]);
     renderView();
