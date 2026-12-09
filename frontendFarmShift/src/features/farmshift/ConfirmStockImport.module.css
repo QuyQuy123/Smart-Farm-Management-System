@@ -1,0 +1,52 @@
+.stockDialog[open] {
+  padding: 24px;
+  overflow: hidden;
+}
+
+.stockDialog .stockModal {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  height: auto;
+  max-height: calc(100dvh - 48px);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.stockDialog .stockHeader {
+  flex-shrink: 0;
+  padding: 20px 28px;
+}
+
+.stockDialog .stockModal > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stockDialog .stockBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 28px;
+}
+
+.stockBody .description { margin-bottom: 20px; }
+.itemRow + .itemRow { margin-top: 18px; }
+.itemRow > p { overflow-wrap: anywhere; }
+
+.stockDialog .stockFooter {
+  flex-shrink: 0;
+  padding: 16px 28px;
+}
+
+@media (max-width: 767px) {
+  .stockDialog[open] { padding: 12px; }
+  .stockDialog .stockModal { max-height: calc(100dvh - 24px); border-radius: 18px; }
+  .stockDialog .stockHeader,
+  .stockDialog .stockBody,
+  .stockDialog .stockFooter { padding: 16px; }
+}
