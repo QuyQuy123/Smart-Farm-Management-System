@@ -1,3 +1,5 @@
+import { useLocalPagination } from '../../hooks/useLocalPagination';
+import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Eye, Pencil, Trash2, X, Package, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -244,6 +246,7 @@ export const ProductCategoriesView = () => {
   const needle = query.trim().toLocaleLowerCase('vi');
   const safeCategories = Array.isArray(categories) ? categories : [];
   const filtered = safeCategories.filter(category => [category.name, category.description, category.warehouseName, category.specification, category.brand, category.productType].some(value => value?.toLocaleLowerCase('vi').includes(needle)));
+  const pagination = useLocalPagination(filtered, { resetKey: needle, loading: loading || !!error });
   const open = (mode, category) => { setModal({ mode, category }); };
 
   return <div className={`farmshift-card ${styles.card}`}>
@@ -261,7 +264,7 @@ export const ProductCategoriesView = () => {
           <thead><tr><th>Tên hàng hóa</th><th>Đơn vị</th><th>Nhãn hiệu</th><th>Loại hàng hóa</th><th>Kho lưu trữ</th><th>Mô tả</th><th>Thao tác</th></tr></thead>
           <tbody>
             {loading ? <tr><td colSpan={7} className={styles.empty} role="status">Đang tải tên hàng hóa...</td></tr> : filtered.length === 0 ? <tr><td colSpan={7} className={styles.empty}>{query ? 'Không tìm thấy tên hàng hóa phù hợp.' : 'Chưa có tên hàng hóa nào. Thêm tên hàng hóa đầu tiên để bắt đầu.'}</td></tr> :
-              filtered.map(category => <tr key={category.id}>
+              pagination.items.map(category => <tr key={category.id}>
                 <td><strong>{category.name}</strong></td>
                 <td>{category.specification || '—'}</td>
                 <td>{category.brand || '—'}</td>
@@ -277,6 +280,7 @@ export const ProductCategoriesView = () => {
           </tbody>
         </table>
       </div>}
+    {!loading && !error && <CatalogPagination pagination={pagination} label="tên hàng hóa" />}
     {modal && <CategoryDialog key={`${modal.mode}-${modal.category?.id || 'new'}`} {...modal} canEdit={canEdit} onClose={() => setModal(null)} onSaved={message => { setModal(null); showToast(message, 'success'); setRevision(value => value + 1); }} />}
   </div>;
 };

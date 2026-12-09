@@ -224,7 +224,7 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: var(--color-primary);
+  accent-color: var(--fs-teal);
   flex-shrink: 0;
 }
 

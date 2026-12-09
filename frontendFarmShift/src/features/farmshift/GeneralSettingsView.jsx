@@ -374,7 +374,7 @@ export const GeneralSettingsView = () => {
     },
     {
       roleCode: 'ROLE_FARM_WORKER',
-      title: 'Kỹ thuật viên / Công nhân',
+      title: 'Công nhân',
       icon: Wrench,
       count: roleSummary?.workerCount,
       description: 'Thực hiện việc hằng ngày, ghi cám, cân mẫu và hao hụt trong các khu nuôi & chuồng được giao.',
@@ -530,7 +530,7 @@ export const GeneralSettingsView = () => {
         <div className={`farmshift-card ${styles.roleSection}`}>
           <div className={`farmshift-card-header ${styles.roleHeader}`}>
             <div className={styles.roleHeaderText}>
-              <h3 className="farmshift-card-title">Phân quyền chức năng theo vị trí công việc (RBAC)</h3>
+              <h3 className="farmshift-card-title">Phân quyền chức năng theo vị trí công việc</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
                 Ma trận kiểm soát truy cập 7 phân hệ nghiệp vụ áp dụng đồng bộ trên API, giao diện và Trợ lý AI.
               </p>
@@ -539,7 +539,7 @@ export const GeneralSettingsView = () => {
               <div className={styles.roleHeaderActions}>
                 <button
                   type="button"
-                  className="farmshift-btn farmshift-btn-primary"
+                  className="farmshift-btn farmshift-btn-mint"
                   onClick={() => navigate('/account')}
                 >
                   <Users size={15} aria-hidden="true" />
@@ -578,10 +578,10 @@ export const GeneralSettingsView = () => {
               <thead>
                 <tr>
                   <th>Phân hệ nghiệp vụ</th>
-                  <th>Chủ trang trại (OWNER)</th>
-                  <th>Kế toán (ACCOUNTANT)</th>
-                  <th>Công nhân (WORKER)</th>
-                  <th>Quy tắc bảo mật thực thi (Guardrail)</th>
+                  <th>Chủ trang trại</th>
+                  <th>Kế toán</th>
+                  <th>Công nhân</th>
+                  <th>Quy tắc bảo mật thực thi</th>
                 </tr>
               </thead>
               <tbody>
@@ -655,7 +655,7 @@ export const GeneralSettingsView = () => {
                     <div className={styles.webPushActions}>
                       <button
                         type="button"
-                        className={`farmshift-btn ${pushSubscribed ? 'farmshift-btn-secondary' : 'farmshift-btn-primary'}`}
+                        className={`farmshift-btn ${pushSubscribed ? 'farmshift-btn-secondary' : 'farmshift-btn-mint'}`}
                         onClick={handleToggleWebPush}
                         disabled={pushBusy || (!pushSubscribed && !pushSupported)}
                         title={pushSubscribed ? 'Bấm để tắt thông báo đẩy trên thiết bị này' : 'Bật nhận thông báo đẩy khi đóng trình duyệt'}
@@ -740,7 +740,7 @@ export const GeneralSettingsView = () => {
               </div>
             </div>
             <div className="farmshift-card-header" style={{ justifyContent: 'flex-end', backgroundColor: 'var(--color-surface-soft)' }}>
-              <button type="submit" className="farmshift-btn farmshift-btn-primary" disabled={savingNotif} aria-busy={savingNotif}>
+              <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={savingNotif} aria-busy={savingNotif}>
                 <Save size={15} /> {savingNotif ? 'Đang lưu...' : 'Lưu thiết lập thông báo'}
               </button>
             </div>

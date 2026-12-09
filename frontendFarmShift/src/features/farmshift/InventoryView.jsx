@@ -17,8 +17,10 @@ import { dataCache, getPersistedTab, setPersistedTab } from '../../services/data
 import { useViewport } from '../../hooks/useViewport';
 import { ResponsiveDataTable } from '../../components/common/ResponsiveDataTable';
 import styles from './WarehouseCategoriesView.module.css';
+import paginationStyles from './InventoryView.module.css';
 
 const BREADCRUMBS = [{ label: 'Kho hàng hóa' }];
+const PAGE_SIZE = 7;
 const money = (value) => `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.round(Number(value || 0)))} đ`;
 
 export const InventoryView = () => {
@@ -50,6 +52,7 @@ export const InventoryView = () => {
   const [expanded, setExpanded] = useState(new Set());
   const [ordering, setOrdering] = useState(false);
   const [search, setSearch] = useState(''), [modal, setModal] = useState(null);
+  const [page, setPage] = useState(1);
   // Lọc kho theo khu / loại kho; nếu phạm vi chỉ có 1 khu thì tự động chọn sẵn khu đó.
   const [areaFilter, setAreaFilter] = useState(() => {
     const initialList = cachedWarehouses ? sortWarehouseCategories(cachedWarehouses) : [];
@@ -176,6 +179,13 @@ export const InventoryView = () => {
   const warehouse = categories.find(category => category.id === selectedCategory);
   const needle = search.trim().toLocaleLowerCase('vi');
   const filtered = groupInventoryItems(items).filter(item => [item.name, item.brandName].some(value => value?.toLocaleLowerCase('vi').includes(needle)));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  useEffect(() => { setPage(1); }, [selectedCategory, needle]);
+  useEffect(() => {
+    if (!loadingItems && !loadingCategories) setPage(previous => Math.min(previous, totalPages));
+  }, [totalPages, loadingItems, loadingCategories]);
   const open = (mode, item) => setModal({ mode, item, warehouse: { id: selectedCategory, name: warehouse.name } });
 
   const toggleHistory = key => setExpanded(current => {
@@ -223,7 +233,7 @@ export const InventoryView = () => {
       {itemError ? <div role="alert" className={styles.empty}><p>{itemError}</p><button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setItemsRevision(value => value + 1)}>Tải lại hàng hóa</button></div> : isMobile ? (
         <div className={styles.mobileInvWrap}>
           <ResponsiveDataTable
-            data={filtered}
+            data={pageItems}
             rowKey={item => item.key}
             mode="card-on-mobile"
             loading={loadingItems || loadingCategories}
@@ -289,7 +299,7 @@ export const InventoryView = () => {
         </div>
       ) : <div className="farmshift-table-container" style={{ border: 0 }}><table className={`farmshift-table ${styles.table}`}>
         <thead><tr>{!isTablet && <th>Ảnh</th>}<th>Tên hàng hóa</th>{canSeeFinance && <th>Giá trung bình</th>}<th>Tồn kho</th><th>Tồn kho (kg)</th><th>Đơn vị</th>{!isTablet && <th>Nhãn hiệu</th>}<th>Thao tác</th></tr></thead>
-        <tbody>{loadingItems || loadingCategories ? <tr><td colSpan={tableColSpan} className={styles.empty} role="status">Đang tải hàng hóa...</td></tr> : !filtered.length ? <tr><td colSpan={tableColSpan} className={styles.empty}>{search ? 'Không tìm thấy hàng hóa phù hợp.' : 'Chưa có hàng hóa thuộc danh mục kho này.'}</td></tr> : filtered.map((item, index) => <Fragment key={item.key}>
+        <tbody>{loadingItems || loadingCategories ? <tr><td colSpan={tableColSpan} className={styles.empty} role="status">Đang tải hàng hóa...</td></tr> : !filtered.length ? <tr><td colSpan={tableColSpan} className={styles.empty}>{search ? 'Không tìm thấy hàng hóa phù hợp.' : 'Chưa có hàng hóa thuộc danh mục kho này.'}</td></tr> : pageItems.map((item, index) => <Fragment key={item.key}>
         <tr>
           {!isTablet && <td><div className={styles.inventoryImage}>{item.imageUrl ? <img src={item.imageUrl} alt={item.name} width={56} height={56} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" /> : <Package size={25} color="#008577" />}</div></td>}
           <td><div className={styles.inventoryGroupName}><button type="button" className={styles.iconButton} aria-label={`${expanded.has(item.key) ? 'Thu gọn' : 'Mở'} lịch sử ${item.name}`} aria-expanded={expanded.has(item.key)} aria-controls={`inventory-history-${item.id}`} onClick={() => toggleHistory(item.key)}>{expanded.has(item.key) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}</button><strong>{item.name}</strong></div></td>
@@ -327,6 +337,16 @@ export const InventoryView = () => {
         </td></tr>}
         </Fragment>)}</tbody>
       </table></div>}
+      {!loadingItems && !loadingCategories && !itemError && filtered.length > PAGE_SIZE && (
+        <nav className={paginationStyles.pagination} aria-label="Phân trang hàng hóa">
+          <span>Hiển thị {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} / {filtered.length} hàng hóa</span>
+          <div className={paginationStyles.controls}>
+            <button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Trước</button>
+            <span aria-live="polite">Trang <strong>{currentPage}</strong> / {totalPages}</span>
+            <button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}>Sau</button>
+          </div>
+        </nav>
+      )}
     </div>
     {modal && <InventoryItemDialog key={`${modal.mode}-${modal.item?.id || 'new'}`} {...modal} canSeeFinance={canSeeFinance} onClose={() => setModal(null)} onSaved={text => { setModal(null); showToast(text, 'success'); setItemsRevision(value => value + 1); }} />}
   </FarmShiftLayout>;

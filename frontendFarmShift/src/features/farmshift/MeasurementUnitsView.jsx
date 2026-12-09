@@ -1,3 +1,5 @@
+import { useLocalPagination } from '../../hooks/useLocalPagination';
+import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Eye, Pencil, Trash2, X, Scale, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -123,6 +125,7 @@ export const MeasurementUnitsView = () => {
   const needle = query.trim().toLocaleLowerCase('vi');
   const safeCategories = Array.isArray(categories) ? categories : [];
   const filtered = safeCategories.filter(category => [category.code, category.name, category.description].some(value => value?.toLocaleLowerCase('vi').includes(needle)));
+  const pagination = useLocalPagination(filtered, { resetKey: needle, loading: loading || !!error });
   const open = (mode, category) => { setModal({ mode, category }); };
 
   return <div className={`farmshift-card ${styles.card}`}>
@@ -140,7 +143,7 @@ export const MeasurementUnitsView = () => {
           <thead><tr><th>Mã đơn vị</th><th>Tên đơn vị</th><th>Quy cách</th><th>Mô tả</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
           <tbody>
             {loading ? <tr><td colSpan={6} className={styles.empty} role="status">Đang tải đơn vị tính...</td></tr> : filtered.length === 0 ? <tr><td colSpan={6} className={styles.empty}>{query ? 'Không tìm thấy đơn vị phù hợp.' : 'Chưa có đơn vị tính. Thêm đơn vị đầu tiên để bắt đầu.'}</td></tr> :
-              filtered.map(category => <tr key={category.id}>
+              pagination.items.map(category => <tr key={category.id}>
                 <td><span className={styles.code}>{category.code}</span></td><td><strong>{category.name}</strong></td>
                 <td>{contentText(category.contentQuantity, category.contentUnit) || '—'}</td><td className={styles.description}>{category.description || '—'}</td>
                 <td className={styles.date}>{formatDate(category.createdAt)}</td>
@@ -153,6 +156,7 @@ export const MeasurementUnitsView = () => {
           </tbody>
         </table>
       </div>}
+    {!loading && !error && <CatalogPagination pagination={pagination} label="đơn vị tính" />}
     {modal && <CategoryDialog key={`${modal.mode}-${modal.category?.id || 'new'}`} {...modal} canEdit={canEdit} onClose={() => setModal(null)} onSaved={message => { setModal(null); showToast(message, 'success'); setRevision(value => value + 1); }} />}
   </div>;
 };

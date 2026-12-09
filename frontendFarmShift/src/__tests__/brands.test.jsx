@@ -148,4 +148,25 @@ describe('Brands CRUD', () => {
     expect(screen.queryByRole('button', { name: 'Xóa Dabaco' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xem Dabaco' })).toBeInTheDocument();
   });
+  it('shows seven rows per page and searches across the whole catalog', async () => {
+    const template = items[0];
+    items = Array.from({ length: 15 }, (_, index) => ({ ...template, id: 1000 + index,
+      code: `PG${index + 1}`, name: `Pagination item ${String(index + 1).padStart(2, '0')}` }));
+    render(<BrandsView />);
+    await screen.findByRole('button', { name: 'Xem Pagination item 01' });
+    expect(screen.getAllByRole('button', { name: /^Xem Pagination item/ })).toHaveLength(7);
+    expect(screen.queryByRole('button', { name: 'Xem Pagination item 08' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    expect(screen.getByRole('button', { name: 'Xem Pagination item 08' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Xem Pagination item/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    expect(screen.getAllByRole('button', { name: /^Xem Pagination item/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Sau' })).toBeDisabled();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm nhãn hiệu' }), { target: { value: 'Pagination item 01' } });
+    expect(screen.getByRole('button', { name: 'Xem Pagination item 01' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm nhãn hiệu' }), { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Trước' })).toBeDisabled();
+    expect(screen.getAllByRole('button', { name: /^Xem Pagination item/ })).toHaveLength(7);
+  });
+
 });
