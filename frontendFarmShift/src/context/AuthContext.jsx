@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { getMyPermissions } from '../services/rolePermissionService';
 import { jwtDecode } from 'jwt-decode';
 import { getProfile } from '../services/userService';
 import { getAuthToken, setAuthToken, clearAuthToken } from '../utils/authStorage';
@@ -57,6 +58,44 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(getInitialUser);
   const [loading, setLoading] = useState(() => Boolean(getAuthToken()));
   const [activeToken, setActiveToken] = useState(getAuthToken);
+
+  const [permissionPolicy, setPermissionPolicy] = useState(null);
+  const permissionSnapshot = useRef(null);
+  const permissionRequest = useRef(0);
+  const refreshPermissions = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) return;
+    const request = ++permissionRequest.current;
+    try {
+      const policy = await getMyPermissions();
+      if (!policy?.permissions || !policy.role) throw new Error('Invalid permission response');
+      if (getAuthToken() !== token || request !== permissionRequest.current) return;
+      const previous = permissionSnapshot.current;
+      if (previous && (previous.role !== policy.role || previous.version !== policy.version)) {
+        dataCache.clearAll();
+        clearAiChatStorage();
+      }
+      permissionSnapshot.current = policy;
+      setPermissionPolicy({ ...policy, token });
+      setUser(previousUser => previousUser ? { ...previousUser, role: policy.role } : previousUser);
+    } catch {
+      if (getAuthToken() === token && request === permissionRequest.current) {
+        dataCache.clearAll();
+        clearAiChatStorage();
+        permissionSnapshot.current = null;
+        setPermissionPolicy({ token, permissions: {}, role: '', version: null });
+      }
+    }
+  }, []);
+  useEffect(() => {
+    setPermissionPolicy(null);
+    if (!activeToken) return undefined;
+    refreshPermissions();
+    const interval = window.setInterval(refreshPermissions, 30000);
+    window.addEventListener('focus', refreshPermissions);
+    window.addEventListener('farmshift:permissions-refresh', refreshPermissions);
+    return () => { window.clearInterval(interval); window.removeEventListener('focus', refreshPermissions); window.removeEventListener('farmshift:permissions-refresh', refreshPermissions); };
+  }, [activeToken, refreshPermissions]);
 
   const logout = useCallback(() => {
     realtimeSocket.disconnect(true);
@@ -172,8 +211,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginDemo, logout, updateUser }}>
-      {children}
+    <AuthContext.Provider value={{ user, loading: loading || Boolean(activeToken && permissionPolicy?.token !== activeToken), permissions: activeToken ? (permissionPolicy?.token === activeToken ? permissionPolicy.permissions : {}) : null, refreshPermissions, login, loginDemo, logout, updateUser }}>
+      <React.Fragment key={permissionPolicy ? `${permissionPolicy.role}:${permissionPolicy.version}` : 'pending'}>{children}</React.Fragment>
     </AuthContext.Provider>
   );
 };

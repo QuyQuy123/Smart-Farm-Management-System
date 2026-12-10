@@ -16,11 +16,11 @@ import java.time.LocalDate;
 @RestController
 @RequestMapping("/api/reports")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
 public class ReportController {
     private final ReportService reportService;
 
     @GetMapping("/summary")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'reports.view')")
     public ApiResponse<ReportSummaryResponse> summary(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to

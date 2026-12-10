@@ -15,22 +15,21 @@ import java.util.List;
 
 @RestController @RequestMapping("/api/inventory-items") @RequiredArgsConstructor
 public class InventoryItemController {
+    private final com.farmshift.backendFarmShift.security.RolePermissionService permissions;
     private final InventoryItemService service;
 
-    private static boolean canSeeFinance(Authentication authentication) {
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> RoleNames.FARM_OWNER.equals(a.getAuthority()) || RoleNames.ACCOUNTANT.equals(a.getAuthority()));
+    private boolean canSeeFinance(Authentication authentication) {
+        return permissions.allowed(authentication, "inventory.finance");
     }
 
-    private static boolean isWorker(Authentication authentication) {
+    private boolean isWorker(Authentication authentication) {
         return authentication != null
-                && !canSeeFinance(authentication)
                 && authentication.getAuthorities().stream()
                         .anyMatch(a -> RoleNames.FARM_WORKER.equals(a.getAuthority()));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'inventory.view')")
     public ApiResponse<List<InventoryItemResponse>> list(
             @RequestParam(required = false) Long warehouseId,
             @RequestParam(required = false) Long areaId,
@@ -43,17 +42,17 @@ public class InventoryItemController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'inventory.view')")
     public ApiResponse<InventoryItemResponse> get(@PathVariable Long id, Authentication authentication) {
         boolean finance = canSeeFinance(authentication);
         String workerEmail = isWorker(authentication) ? authentication.getName() : null;
         return ApiResponse.success("Chi tiết hàng hóa", service.get(id, finance, workerEmail));
     }
 
-    @PostMapping @ResponseStatus(HttpStatus.CREATED) @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PostMapping @ResponseStatus(HttpStatus.CREATED)     @PreAuthorize("@rolePermissions.allowed(authentication, 'inventory.manage')")
     public ApiResponse<InventoryItemResponse> create(@Valid @RequestBody InventoryItemRequest request) { return ApiResponse.success("Đã thêm hàng hóa", service.create(request)); }
-    @PutMapping("/{id}") @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PutMapping("/{id}")     @PreAuthorize("@rolePermissions.allowed(authentication, 'inventory.manage')")
     public ApiResponse<InventoryItemResponse> update(@PathVariable Long id, @Valid @RequestBody InventoryItemRequest request) { return ApiResponse.success("Đã cập nhật hàng hóa", service.update(id, request)); }
-    @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @DeleteMapping("/{id}")     @PreAuthorize("@rolePermissions.allowed(authentication, 'inventory.manage')")
     public ApiResponse<Void> delete(@PathVariable Long id) { service.delete(id); return ApiResponse.success("Đã xóa hàng hóa"); }
 }

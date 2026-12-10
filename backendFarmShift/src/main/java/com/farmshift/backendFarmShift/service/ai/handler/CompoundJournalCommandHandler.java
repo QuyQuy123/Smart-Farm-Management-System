@@ -93,7 +93,7 @@ public class CompoundJournalCommandHandler implements AssistantCommandHandler {
     @Override
     @Transactional
     public AiAssistantResponse handle(AssistantExecutionContext context) {
-        if (context.isAccountant() && !context.isOwner()) {
+        if (!AiRbacPolicy.hasPermission("journal.write", !context.isAccountant() || context.isOwner())) {
             return AiRbacPolicy.createAccountantForbiddenResponse();
         }
         if (Boolean.TRUE.equals(context.getConfirmAction())) {

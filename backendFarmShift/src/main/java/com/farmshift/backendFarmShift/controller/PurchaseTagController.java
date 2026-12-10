@@ -30,19 +30,19 @@ public class PurchaseTagController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'tags.manage')")
     public ApiResponse<PurchaseTagResponse> create(@Valid @RequestBody PurchaseTagRequest request) {
         return ApiResponse.success("Đã thêm thẻ phân loại", service.create(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'tags.manage')")
     public ApiResponse<PurchaseTagResponse> update(@PathVariable Long id, @Valid @RequestBody PurchaseTagRequest request) {
         return ApiResponse.success("Đã cập nhật thẻ phân loại", service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'tags.manage')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ApiResponse.success("Đã xóa thẻ phân loại");

@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getIotSnapshot, getLatestIotReadings, publishIotRelay, startIotSession, subscribeIotSession } from '../../services/iotSession';
 import { useSearchParams } from 'react-router-dom';
@@ -79,6 +80,7 @@ function DeviceDialog({ device, devices, onClose, onSave }) {
 }
 
 export function IotView() {
+  const { can } = usePermissions();
   const [params, setParams] = useSearchParams();
   const barnId = params.get('barn');
   const notification = useOptionalNotification();
@@ -122,7 +124,10 @@ export function IotView() {
     setLogError(remaining.length ? 'Vẫn chưa lưu được một số nhật ký. Vui lòng thử lại.' : '');
     setEventRevision(value => value + 1);
   }
+  const controlRequests = useRef(new Map());
+  useEffect(() => () => controlRequests.current.clear(), [barnId]);
   const publishDevice = useCallback(async (device, enabled, mode = 'MANUAL') => {
+    if (!can('iot.manage')) throw new Error('Tài khoản chưa được cấp quyền điều khiển thiết bị.');
     const occurredAt = new Date().toISOString();
     const temperature = sensor => {
       const point = getLatestIotReadings()[sensor];
@@ -134,6 +139,11 @@ export function IotView() {
       temperature1: temperature('temp1'), temperature3: temperature('temp3'),
     } : null;
     const targetBarn = barnId;
+    const commandKey = `${targetBarn}:${device.relay}`;
+    const sequence = (controlRequests.current.get(commandKey) || 0) + 1;
+    controlRequests.current.set(commandKey, sequence);
+    await api.get(`/barns/${targetBarn}/iot-events/control-permission`, { skipCache: true });
+    if (controlRequests.current.get(commandKey) !== sequence) return;
     await publishIotRelay(device.relay, enabled ? 'ON' : 'OFF');
     if (event) {
       try {
@@ -228,6 +238,7 @@ export function IotView() {
   }, [automaticEnabled, automationTime, barn, barnId, connection, devices, liveTemperatures, relayStates, sensorReadings, notification, publishDevice]);
 
   function manuallyControl(targets, enabled) {
+    targets.forEach(device => { const key = `${barnId}:${device.relay}`; controlRequests.current.set(key, (controlRequests.current.get(key) || 0) + 1); });
     const ids = new Set(targets.map(device => device.id));
     changeDevices(items => items.map(device => ids.has(device.id) ? { ...device, automatic: false } : device));
     send(targets, enabled);
@@ -272,10 +283,10 @@ export function IotView() {
                       <div className={styles.deviceInfo}><h4>{device.name}</h4><p>{!device.relay ? 'Chọn kênh trong Chỉnh sửa' : enabled === undefined ? 'Chưa nhận trạng thái' : enabled ? 'Đang bật' : 'Đang tắt'}</p>
                         <p>{device.automatic && device.relay ? 'Tự động' : 'Điều khiển tay'}</p></div>
                       <button type="button" role="switch" aria-checked={enabled === true} aria-label={`Bật tắt ${device.name}`} className={styles.toggle}
-                        disabled={!device.relay || connection !== 'connected'} onClick={() => manuallyControl([device], !enabled)}><span /></button>
+                        disabled={!can('iot.manage') || !device.relay || connection !== 'connected'} onClick={() => manuallyControl([device], !enabled)}><span /></button>
                       </div>
-                    <div className={styles.deviceActions}><button type="button" onClick={() => setModal({ kind: 'edit', device })}><Pencil size={14} />Chỉnh sửa</button>
-                      <button type="button" onClick={() => setModal({ kind: 'delete', device })}><Trash2 size={14} />Xóa</button></div>
+                    <div className={styles.deviceActions}><button type="button" disabled={!can('iot.manage')} onClick={() => setModal({ kind: 'edit', device })}><Pencil size={14} />Chỉnh sửa</button>
+                      <button type="button" disabled={!can('iot.manage')} onClick={() => setModal({ kind: 'delete', device })}><Trash2 size={14} />Xóa</button></div>
                   </article>;
                   });
                   if (type === 'WATER') return <div key={type}>{cards}</div>;
@@ -285,7 +296,7 @@ export function IotView() {
                       <span className={styles.deviceIcon}><Icon size={23} /></span>
                       <div className={styles.deviceInfo}><h4>{title}</h4><p>{count}/{assigned.length} thiết bị đang bật</p></div>
                       <button type="button" role="switch" aria-checked={allOn} aria-label={`Bật tắt toàn bộ ${title}`} className={styles.toggle}
-                        disabled={!assigned.length || connection !== 'connected'} onClick={() => manuallyControl(assigned, !allOn)}><span /></button>
+                        disabled={!can('iot.manage') || !assigned.length || connection !== 'connected'} onClick={() => manuallyControl(assigned, !allOn)}><span /></button>
                     </div>
                     <details className={styles.deviceGroup}>
                       <summary>{members.length} thiết bị</summary>

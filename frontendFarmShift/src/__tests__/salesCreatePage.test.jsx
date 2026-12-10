@@ -9,7 +9,7 @@ import { listBarns } from '../services/farmAreaService';
 import { listCycles, getCycle } from '../services/cycleService';
 
 vi.mock('../layouts/FarmShiftLayout', () => ({ FarmShiftLayout: ({ children, actions }) => <main>{actions}{children}</main> }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { email: 'owner@test.local' } }) }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { email: 'owner@test.local', role: 'ROLE_FARM_OWNER' } }) }));
 vi.mock('../services/localSalesStorage', () => ({ readLocalSales: () => [] }));
 vi.mock('../services/salesCustomerService', () => ({ listSalesCustomers: vi.fn(async () => []), listSalesOrders: vi.fn(async () => []), createSalesOrder: vi.fn(), updateSalesOrder: vi.fn(), paySalesOrders: vi.fn() }));
 vi.mock('../services/farmAreaService', () => ({ listBarns: vi.fn(async () => [{ id: 1, name: 'Chuồng A', areaName: 'Khu A' }]) }));

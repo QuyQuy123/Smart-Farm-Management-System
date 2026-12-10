@@ -88,15 +88,18 @@ public class DailyPlanService {
     ) { }
 
     /** Phiếu việc của mọi chuồng đang có lứa nuôi trong một ngày (mặc định hôm nay). */
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.view')")
     public List<BarnDayPlan> farm(LocalDate date, boolean canSeeFinance) {
         return farm(date, canSeeFinance, null);
     }
 
     /** workerEmail khác null: chỉ những chuồng công nhân đó phụ trách, và chỉ việc được giao cho họ. */
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.view')")
     public List<BarnDayPlan> farm(LocalDate date, boolean canSeeFinance, String workerEmail) {
         return farm(date, canSeeFinance, workerEmail, true);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.view')")
     public List<BarnDayPlan> farm(LocalDate date, boolean canSeeFinance, String workerEmail, boolean resolveStock) {
         LocalDate day = date == null ? today() : date;
         PlanBatchContext ctx = loadPlanBatchContext(day, day, day, workerEmail, resolveStock, true);
@@ -259,10 +262,12 @@ public class DailyPlanService {
         return map;
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.view')")
     public BarnDayPlan barn(Long cycleId, LocalDate date, boolean canSeeFinance) {
         return barn(cycleId, date, canSeeFinance, null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.view')")
     public BarnDayPlan barn(Long cycleId, LocalDate date, boolean canSeeFinance, String workerEmail) {
         FarmingCycle cycle = cycleService.find(cycleId);
         LocalDate day = date == null ? (cycle.getEndDate() != null ? cycle.getEndDate() : today()) : date;
@@ -283,11 +288,13 @@ public class DailyPlanService {
      * (vắc-xin làm tròn lên cả lọ) và ghi chi phí: cám vào nhật ký cám, thuốc / vắc-xin vào khoản chi "Thuốc & vắc-xin".
      */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan confirm(Long cycleId, DailyTaskConfirmRequest request, String user, boolean canSeeFinance) {
         return confirm(cycleId, request, user, canSeeFinance, null);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan confirm(Long cycleId, DailyTaskConfirmRequest request, String user, boolean canSeeFinance, String workerEmail) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         LocalDate day = request.date();
@@ -479,11 +486,13 @@ public class DailyPlanService {
 
     /** Hoàn tác xác nhận nhầm: hoàn lại tồn kho, xóa nhật ký cám / khoản chi đã sinh ra. Công nhân chỉ hoàn tác việc của mình trong hôm nay. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan undo(Long cycleId, LocalDate date, String taskKey, String user, boolean owner, boolean canSeeFinance) {
         return undo(cycleId, date, taskKey, user, owner, canSeeFinance, null);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan undo(Long cycleId, LocalDate date, String taskKey, String user, boolean owner, boolean canSeeFinance, String workerEmail) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         DailyTaskLog log = logRepository.findByCycleIdAndTaskDateAndTaskKey(cycleId, date, taskKey)
@@ -545,6 +554,7 @@ public class DailyPlanService {
 
     /** Xác nhận một công việc hằng ngày mặc định của chuồng (Thay trấu, Vệ sinh máng, Xịt rửa chuồng). */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan checkRoutineTask(Long cycleId, RoutineTaskCheckRequest request, String user, boolean canSeeFinance, String workerEmail) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         LocalDate day = request.date();
@@ -574,6 +584,7 @@ public class DailyPlanService {
 
     /** Hoàn tác xác nhận việc hằng ngày mặc định của chuồng. Công nhân chỉ hoàn tác việc của mình trong hôm nay. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan uncheckRoutineTask(Long cycleId, LocalDate date, String taskCode, String user, boolean owner, boolean canSeeFinance, String workerEmail) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         String code = taskCode == null ? "" : taskCode.strip();

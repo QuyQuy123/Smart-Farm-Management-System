@@ -60,6 +60,7 @@ public class CycleService {
      * Tổng hợp toàn bộ lứa nuôi đã kết thúc (CLOSED) toàn trại với batch loading chống N+1 (OPS-03).
      * Khi workerEmail != null chỉ trả các lứa thuộc chuồng công nhân được phân công và ẩn toàn bộ dữ liệu tài chính.
      */
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public List<CycleHistoryItemResponse> closedHistory(
             Long areaId, Long barnId, Long programId,
             LocalDate from, LocalDate to, String search,
@@ -313,6 +314,7 @@ public class CycleService {
         return result;
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public List<CycleSummaryResponse> list(Long barnId) {
         barnService.find(barnId);
         List<FarmingCycle> cycles = repository.findAllByBarnIdOrderByCycleNumberDesc(barnId);
@@ -328,6 +330,7 @@ public class CycleService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.barn(@rolePermissions.currentAuthentication(), #barnId)")
     public CycleSummaryResponse start(Long barnId, StartCycleRequest request) {
         Barn barn = lockBarn(barnId);
         if (repository.findFirstByBarnIdAndStatus(barnId, CycleStatus.ACTIVE).isPresent()) {
@@ -428,6 +431,7 @@ public class CycleService {
     }
 
     @Transactional(readOnly = true)
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleClosePreviewResponse closePreview(Long cycleId) {
         FarmingCycle cycle = requireActive(cycleId);
         Barn barn = cycle.getBarn();
@@ -520,11 +524,13 @@ public class CycleService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleSummaryResponse close(Long cycleId, CloseCycleRequest request) {
         return close(cycleId, request, "system");
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleSummaryResponse close(Long cycleId, CloseCycleRequest request, String actor) {
         FarmingCycle cycle = requireActive(cycleId);
         Barn barn = lockBarn(cycle.getBarn().getId());
@@ -781,6 +787,7 @@ public class CycleService {
         return snapshots;
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public CycleDetailResponse detail(Long cycleId, boolean canSeeFinance) {
         FarmingCycle cycle = find(cycleId);
         Barn barn = cycle.getBarn();

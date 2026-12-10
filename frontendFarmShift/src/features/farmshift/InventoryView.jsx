@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Eye, Pencil, Trash2, Package, ChevronDown, ChevronRight } from 'lucide-react';
@@ -24,11 +25,12 @@ const PAGE_SIZE = 7;
 const money = (value) => `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.round(Number(value || 0)))} đ`;
 
 export const InventoryView = () => {
+  const { can } = usePermissions();
   const { user } = useAuth();
   const { showToast } = useNotification();
   const { isMobile, isTablet } = useViewport();
-  const canEdit = user?.role === 'ROLE_FARM_OWNER';
-  const canSeeFinance = user?.role !== 'ROLE_FARM_WORKER';
+  const canEdit = can('inventory.manage');
+  const canSeeFinance = can('inventory.finance');
   const cachedWarehouses = dataCache.peek('/warehouse-categories');
   const [selectedCategory, setSelectedCategoryState] = useState(() => {
     const saved = getPersistedTab('farmshift_inv_selected_cat', null);
@@ -225,7 +227,7 @@ export const InventoryView = () => {
       <AreaWarehouseFilter warehouses={categories} value={areaFilter} onChange={changeAreaFilter} /></div>}
     <div className={styles.warehouseTabsRow}>
       <div className={`farmshift-tabs ${styles.warehouseTabs}`}>{shownCategories.map(category => <button type="button" key={category.id} className={`farmshift-tab-btn ${category.id === selectedCategory ? 'active' : ''}`} onClick={() => { setSelectedCategory(category.id); setSearch(''); }}>{category.name}</button>)}</div>
-      {canEdit && categories.length > 1 && <button type="button" className={styles.iconButton} title="Sắp xếp kho" aria-label="Sắp xếp kho" disabled={loadingCategories || !!categoryError} onClick={() => setOrdering(true)}><Pencil size={16} /></button>}
+      {user?.role === 'ROLE_FARM_OWNER' && categories.length > 1 && <button type="button" className={styles.iconButton} title="Sắp xếp kho" aria-label="Sắp xếp kho" disabled={loadingCategories || !!categoryError} onClick={() => setOrdering(true)}><Pencil size={16} /></button>}
     </div>
     {ordering && <WarehouseTabOrderEditor categories={categories} onClose={() => setOrdering(false)} onSaved={rows => { setOrdering(false); setCategories(sortWarehouseCategories(rows)); showToast('Đã lưu thứ tự kho.', 'success'); }} />}
     <div className={`farmshift-card ${styles.card}`}>

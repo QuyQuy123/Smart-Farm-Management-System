@@ -117,6 +117,23 @@ public class NavigationCommandHandler implements AssistantCommandHandler {
         if (path == null) {
             return null;
         }
+        String cleanPath = path.split("\\?", 2)[0];
+        String permission = switch (cleanPath) {
+            case "/inventory" -> "inventory.view";
+            case "/purchases" -> "purchase.view";
+            case "/sales" -> "sales.view";
+            case "/reports" -> "reports.view";
+            case "/iot" -> "iot.access";
+            case "/areas", "/barns", "/cycles" -> "farm.access";
+            case "/today-tasks", "/journal" -> "journal.access";
+            case "/transfers", "/internal-stock" -> "stock.view";
+            case "/dashboard" -> "dashboard.view";
+            default -> cleanPath.startsWith("/barns/") || cleanPath.equals("/cycles/history") ? "farm.view" : null;
+        };
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (permission != null && auth != null && auth.getAuthorities().stream().anyMatch(a -> "PERMISSIONS_LOADED".equals(a.getAuthority()))) {
+            return AiRbacPolicy.hasPermission(permission, false) ? null : AiRbacPolicy.createForbiddenResponse();
+        }
         if (OWNER_ONLY_ROUTES.contains(path)) {
             if (!isOwner) {
                 return isWorker

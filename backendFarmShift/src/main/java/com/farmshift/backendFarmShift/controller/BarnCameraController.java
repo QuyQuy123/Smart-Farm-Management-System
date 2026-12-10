@@ -23,6 +23,7 @@ public class BarnCameraController {
         barns.get(barnId, worker ? auth.getName() : null);
     }
     @GetMapping
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'camera.view')")
     public ApiResponse<Camera> get(@PathVariable("barnId") Long barnId, Authentication auth) {
         authorize(barnId, auth);
         var cameras = jdbc.query("SELECT stream_path FROM barn_cameras WHERE barn_id=?",
@@ -30,7 +31,7 @@ public class BarnCameraController {
         return ApiResponse.success("Camera chuồng", cameras.isEmpty() ? null : cameras.getFirst());
     }
     @PutMapping
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'camera.manage')")
     public ApiResponse<Camera> save(@PathVariable("barnId") Long barnId, @Valid @RequestBody Camera camera, Authentication auth) {
         authorize(barnId, auth);
         jdbc.update("INSERT INTO barn_cameras(barn_id,stream_path) VALUES (?,?) ON CONFLICT (barn_id) DO UPDATE SET stream_path=EXCLUDED.stream_path", barnId, camera.streamPath());

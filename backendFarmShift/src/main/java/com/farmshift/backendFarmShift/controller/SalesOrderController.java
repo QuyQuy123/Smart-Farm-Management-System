@@ -17,17 +17,17 @@ public class SalesOrderController {
  private final com.farmshift.backendFarmShift.service.ocr.SalesWeightVisionClient weightVision;
  private final com.farmshift.backendFarmShift.service.ocr.WeightSlipStorage weightStorage;
  @PostMapping(value="/weight-slip/preview", consumes="multipart/form-data")
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.ocr')")
  public ApiResponse<java.util.List<String>> previewWeightSlip(@RequestPart("file") org.springframework.web.multipart.MultipartFile file) {
   return ApiResponse.success("Bản xem trước phiếu cân", weightStorage.preview(file));
  }
  @PostMapping(value="/ocr", consumes="multipart/form-data")
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.ocr')")
  public ApiResponse<com.fasterxml.jackson.databind.JsonNode> extractWeightSlip(@RequestPart("file") org.springframework.web.multipart.MultipartFile file) {
   return ApiResponse.success("Đã bóc tách phiếu cân. Vui lòng đối chiếu trước khi lưu.", weightVision.extract(weightStorage.validate(file)));
  }
  @PostMapping(value="/weight-slip", consumes="multipart/form-data")
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.create')")
  public ApiResponse<SalesOrder> confirmWeightSlip(@Valid @RequestPart("data") SalesOrderRequest request,
       @RequestPart("file") org.springframework.web.multipart.MultipartFile file) {
   return ApiResponse.success("Đã lưu đơn bán và bản gốc phiếu cân", service.createWithWeightSlip(request, file));
@@ -35,26 +35,26 @@ public class SalesOrderController {
 
  private final com.farmshift.backendFarmShift.service.SalesInvoiceService invoiceService;
  @GetMapping("/{id}/invoice")
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.view')")
  public ApiResponse<com.farmshift.backendFarmShift.dto.response.SalesInvoiceResponse> invoice(@PathVariable String id) {
   return ApiResponse.success("Thông tin hóa đơn bán hàng", invoiceService.get(id));
  }
  @GetMapping
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.view')")
  public ApiResponse<List<SalesOrder>> list() {
   return ApiResponse.success("Danh sách đơn bán", orders.findAll(Sort.by("date").descending().and(Sort.by("id").descending())));
  }
- @PostMapping @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+ @PostMapping     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.create')")
  public ApiResponse<SalesOrder> create(@Valid @RequestBody SalesOrderRequest request) {
   return ApiResponse.success("Đã lưu đơn bán", service.create(request));
  }
  @PutMapping("/{id}")
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.edit')")
  public ApiResponse<SalesOrder> update(@PathVariable String id, @Valid @RequestBody SalesOrderRequest request) {
   return ApiResponse.success("Đã cập nhật hóa đơn", service.update(id, request));
  }
  @PostMapping("/payments")
- @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+     @PreAuthorize("@rolePermissions.allowed(authentication, 'sales.pay')")
  public ApiResponse<List<SalesOrder>> pay(@Valid @RequestBody com.farmshift.backendFarmShift.dto.request.SalesPaymentRequest request) {
   return ApiResponse.success("Đã ghi nhận thanh toán", service.pay(request));
  }

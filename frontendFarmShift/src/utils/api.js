@@ -45,6 +45,7 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    if (error.response?.status === 403 && !String(error.config?.url || '').includes('/role-permissions/me')) window.dispatchEvent(new Event('farmshift:permissions-refresh'));
     if (error.response && error.response.status === 401) {
       // Clear token and cache, force re-login if unauthorized
       clearAuthToken();

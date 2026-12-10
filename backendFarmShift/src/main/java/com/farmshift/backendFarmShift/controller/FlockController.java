@@ -25,13 +25,13 @@ public class FlockController {
     private final WorkAssignmentService workAssignment;
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'cycle.manage')")
     public ApiResponse<FlockResponse> update(@PathVariable Long id, @Valid @RequestBody com.farmshift.backendFarmShift.dto.request.FlockImportRequest request, Authentication authentication) {
         return ApiResponse.success("Đã cập nhật thông tin nhập đàn", service.updateImport(id, request, authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'cycle.manage')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         service.deleteImport(id);
         return ApiResponse.success("Đã xóa khai báo nhập đàn");
@@ -39,20 +39,20 @@ public class FlockController {
 
     @PostMapping("/{id}/transfer")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'cycle.manage')")
     public ApiResponse<FlockResponse> transfer(@PathVariable Long id, @Valid @RequestBody FlockTransferRequest request, Authentication authentication) {
         return ApiResponse.success("Đã chuyển đàn", service.transfer(id, request, authentication.getName()));
     }
 
     @PutMapping("/{id}/program")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'cycle.manage')")
     public ApiResponse<FlockResponse> assignProgram(@PathVariable Long id, @Valid @RequestBody FlockProgramRequest request) {
         return ApiResponse.success("Đã gắn chương trình nuôi", service.assignProgram(id, request));
     }
 
     @PostMapping("/{id}/losses")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.write')")
     public ApiResponse<FlockMovementResponse> recordLoss(@PathVariable Long id, @Valid @RequestBody FlockLossRequest request, Authentication authentication) {
         workAssignment.requireAssigned(authentication, service.barnIdOf(id));
         return ApiResponse.success("Đã ghi hao hụt", service.recordLoss(id, request, authentication.getName()));
@@ -60,7 +60,7 @@ public class FlockController {
 
     @PostMapping("/{id}/harvests")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'cycle.harvest')")
     public ApiResponse<FlockMovementResponse> harvest(@PathVariable Long id, @Valid @RequestBody FlockHarvestRequest request, Authentication authentication) {
         return ApiResponse.success("Đã ghi xuất bán", service.harvest(id, request, authentication.getName()));
     }

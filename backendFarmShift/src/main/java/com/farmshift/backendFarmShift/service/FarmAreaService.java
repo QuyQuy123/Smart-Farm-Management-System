@@ -37,10 +37,12 @@ public class FarmAreaService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.farmshift.backendFarmShift.service.ai.DynamicVietnameseSpeechNormalizer speechNormalizer;
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public List<FarmAreaResponse> list() {
         return list(null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public List<FarmAreaResponse> list(String workerEmail) {
         if (workerEmail == null || workerEmail.isBlank()) {
             List<FarmArea> areas = repository.findAll(Sort.by(Sort.Direction.ASC, "createdAt", "id"));
@@ -73,10 +75,12 @@ public class FarmAreaService {
                 .toList();
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public FarmAreaResponse get(Long id) {
         return get(id, null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public FarmAreaResponse get(Long id, String workerEmail) {
         FarmArea area = find(id);
         if (workerEmail != null && !workerEmail.isBlank()) {
@@ -98,18 +102,21 @@ public class FarmAreaService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage')")
     public FarmAreaResponse create(FarmAreaRequest request) {
         warehouseCategoryRepository.findAllForUpdate();
         return save(new FarmArea(), request);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.area(@rolePermissions.currentAuthentication(), #id)")
     public FarmAreaResponse update(Long id, FarmAreaRequest request) {
         warehouseCategoryRepository.findAllForUpdate();
         return save(find(id), request);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.area(@rolePermissions.currentAuthentication(), #id)")
     public void delete(Long id) {
         warehouseCategoryRepository.findAllForUpdate();
         FarmArea area = find(id);

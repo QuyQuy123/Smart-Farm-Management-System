@@ -23,16 +23,19 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 public class DailyPlanController {
+    private final com.farmshift.backendFarmShift.security.RolePermissionService permissions;
     private final DailyPlanService service;
     private final WorkAssignmentService workAssignment;
 
     @GetMapping("/api/daily-plan")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.view')")
     public ApiResponse<List<BarnDayPlan>> farm(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                                Authentication authentication) {
         return ApiResponse.success("Phiếu việc trong ngày", service.farm(date, canSeeFinance(authentication), workerEmail(authentication)));
     }
 
     @GetMapping("/api/cycles/{id}/daily-plan")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.view')")
     public ApiResponse<BarnDayPlan> barn(@PathVariable Long id, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                          Authentication authentication) {
         requireAssigned(id, authentication);
@@ -40,7 +43,7 @@ public class DailyPlanController {
     }
 
     @PostMapping("/api/cycles/{id}/daily-plan/tasks")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.check')")
     public ApiResponse<BarnDayPlan> confirm(@PathVariable Long id, @Valid @RequestBody DailyTaskConfirmRequest request, Authentication authentication) {
         requireAssigned(id, authentication);
         return ApiResponse.success("Đã xác nhận hoàn thành",
@@ -48,7 +51,7 @@ public class DailyPlanController {
     }
 
     @DeleteMapping("/api/cycles/{id}/daily-plan/tasks")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.check')")
     public ApiResponse<BarnDayPlan> undo(@PathVariable Long id, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                          @RequestParam String taskKey, Authentication authentication) {
         requireAssigned(id, authentication);
@@ -58,7 +61,7 @@ public class DailyPlanController {
     }
 
     @PostMapping("/api/cycles/{id}/routine-tasks")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.check')")
     public ApiResponse<BarnDayPlan> checkRoutine(@PathVariable Long id, @Valid @RequestBody RoutineTaskCheckRequest request, Authentication authentication) {
         requireAssigned(id, authentication);
         return ApiResponse.success("Đã xác nhận việc hằng ngày",
@@ -66,7 +69,7 @@ public class DailyPlanController {
     }
 
     @DeleteMapping("/api/cycles/{id}/routine-tasks")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.check')")
     public ApiResponse<BarnDayPlan> uncheckRoutine(@PathVariable Long id, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                                    @RequestParam String taskCode, Authentication authentication) {
         requireAssigned(id, authentication);
@@ -85,8 +88,8 @@ public class DailyPlanController {
         return hasRole(authentication, RoleNames.FARM_WORKER) ? authentication.getName() : null;
     }
 
-    private static boolean canSeeFinance(Authentication authentication) {
-        return CycleController.canSeeFinance(authentication);
+    private boolean canSeeFinance(Authentication authentication) {
+        return permissions.allowed(authentication, "expense.view");
     }
 
     private static boolean hasRole(Authentication authentication, String role) {

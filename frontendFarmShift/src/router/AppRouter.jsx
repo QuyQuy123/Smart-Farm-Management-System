@@ -1,7 +1,9 @@
 // src/router/AppRouter.jsx
 // FarmShift Main App Router with Code-Splitting
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { usePermissions } from '../hooks/usePermissions';
+import { permissionForPath } from '../utils/permissionRoutes';
 import { useAuth } from '../context/AuthContext';
 
 import { PageLoading } from '../components/Loading/PageLoading';
@@ -43,6 +45,8 @@ const IS_DEMO_ALLOWED = !import.meta.env.PROD;
 /* ── ProtectedRoute ─────────────────────────────────────────── */
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
+  const { can } = usePermissions();
+  const location = useLocation();
 
   if (loading) {
     return <PageLoading />;
@@ -54,11 +58,12 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   }
 
   const role = user?.role;
-  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
+  const permission = permissionForPath(location.pathname);
+  if (permission ? !can(permission) : (allowedRoles && (!role || !allowedRoles.includes(role)))) {
     if (!role && IS_DEMO_ALLOWED && sessionStorage.getItem('demo_mode')) {
       return children;
     }
-    const fallback = role === 'ROLE_FARM_WORKER' ? '/today-tasks' : '/dashboard';
+    const fallback = '/profile';
     return <Navigate to={fallback} replace />;
   }
 
@@ -67,10 +72,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 const HomeRoute = () => {
   const { user } = useAuth();
-  if (user?.role === 'ROLE_FARM_WORKER') {
-    return <Navigate to="/today-tasks" replace />;
-  }
-  return <DashboardView />;
+  const { can } = usePermissions();
+  if (user?.role === 'ROLE_FARM_WORKER' && can('journal.access')) return <Navigate to="/today-tasks" replace />;
+  if (can('dashboard.view')) return <DashboardView />;
+  return <Navigate to="/profile" replace />;
 };
 
 const ServiceWorkerNavigateListener = () => {

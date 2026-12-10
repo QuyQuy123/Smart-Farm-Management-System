@@ -8,6 +8,7 @@ import { api } from '../utils/api';
 import { dataCache } from '../services/dataCache';
 
 const mocks = vi.hoisted(() => ({ showToast: vi.fn(), role: 'ROLE_FARM_OWNER', email: 'owner@farm.test' }));
+vi.mock('../features/farmshift/RolePermissionsEditor', () => ({ RolePermissionsEditor: () => <div aria-label="Chỉnh sửa phân quyền">Quyền theo vai trò</div> }));
 vi.mock('../services/farmService', () => ({ getFarm: vi.fn(), updateFarm: vi.fn() }));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: { role: mocks.role, email: mocks.email, name: 'Chủ trại Test' } }),
@@ -143,7 +144,7 @@ describe('Farm settings persistence', () => {
     expect(document.body.textContent).not.toContain('▯');
   });
 
-  it('upgrades Tab 3 Phân vai trò chung with 3 role summary cards and 7 operational domains', async () => {
+  it('upgrades Tab 3 Phân vai trò chung with 3 role summary cards and a dynamic permission editor', async () => {
     renderView();
     await screen.findByDisplayValue(farm.name);
 
@@ -154,14 +155,7 @@ describe('Farm settings persistence', () => {
     expect(screen.getByText('3 tài khoản')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Quản lý Tài khoản & Nhân sự/i })).toBeInTheDocument();
 
-    expect(screen.getByText('1. Khu nuôi, Chuồng & Lứa nuôi')).toBeInTheDocument();
-    expect(screen.getByText('2. Việc hôm nay & Ghi nhật ký')).toBeInTheDocument();
-    expect(screen.getByText('3. Kho hàng hóa & Xuất nhập nội bộ')).toBeInTheDocument();
-    expect(screen.getByText('4. Hóa đơn nhập, Xuất bán & Công nợ')).toBeInTheDocument();
-    expect(screen.getByText('5. Thiết bị IoT & Camera chuồng')).toBeInTheDocument();
-    expect(screen.getByText('6. Báo cáo & Phân tích (8 Tab)')).toBeInTheDocument();
-    expect(screen.getByText('7. Trợ lý AI, Giọng nói & OCR')).toBeInTheDocument();
-    expect(screen.queryByText(/Chặn thao tác sửa giá, xóa dữ liệu và tài chính ngoài quyền/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Chỉnh sửa phân quyền')).toBeInTheDocument();
     expect(screen.queryByText(/\(MSG\s*\d+/i)).not.toBeInTheDocument();
   });
 

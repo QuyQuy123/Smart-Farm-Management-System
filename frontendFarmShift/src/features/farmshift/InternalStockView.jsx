@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 // src/features/farmshift/InternalStockView.jsx
 // Xuất nhập nội bộ & Luân chuyển kho - Chuẩn Editorial SaaS & DESIGN.md
 import React, { useEffect, useState, useId } from 'react';
@@ -43,12 +44,13 @@ const emptyVoucherItem = () => ({
 });
 
 export const InternalStockView = () => {
+  const { can } = usePermissions();
   const { user } = useAuth();
   const { showToast } = useNotification();
   const { isMobile } = useViewport();
-  const isWorker = user?.role === 'ROLE_FARM_WORKER';
-  const canMutate = user?.role === 'ROLE_FARM_OWNER' || user?.role === 'ROLE_ACCOUNTANT';
-  const canCreateVoucher = canMutate || isWorker;
+  const isWorker = !can('inventory.finance');
+  const canMutate = can('stock.categories');
+  const canCreateVoucher = can('stock.create');
 
   const initialSearchParams = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search)
@@ -59,7 +61,7 @@ export const InternalStockView = () => {
 
   // Tabs: 'create' | 'vouchers' | 'categories'
   const [activeTab, setActiveTabState] = useState(() => {
-    if (initialLinkedSearch) return 'vouchers';
+    if (!canCreateVoucher || initialLinkedSearch) return 'vouchers';
     if (initialAction === 'transfer' && canCreateVoucher) return 'create';
     return getPersistedTab('farmshift_tab_internal_stock', 'vouchers');
   });
@@ -477,6 +479,7 @@ export const InternalStockView = () => {
           <button
             type="button"
             className={`${styles.tabButton} ${activeTab === 'create' ? styles.active : ''}`}
+            disabled={!canCreateVoucher}
             onClick={() => setActiveTab('create')}
           >
             <Plus size={16} /> Tạo phiếu
@@ -498,7 +501,7 @@ export const InternalStockView = () => {
         </div>
 
         {/* ── Tab 1: Tạo phiếu Form ── */}
-        {activeTab === 'create' && (
+        {activeTab === 'create' && canCreateVoucher && (
           <div className={styles.card}>
             <form onSubmit={handleSubmitVoucher} className={styles.formBody}>
               {/* Loại phiếu */}
@@ -1045,7 +1048,7 @@ export const InternalStockView = () => {
                       <span style={{ fontSize: 12.5, color: '#64748b' }}>{v.createdBy || '—'}</span>
                       <div className={styles.actions}>
                         <button type="button" className={`${styles.iconBtn} ${styles.iconBtnPrimary}`} style={{ minWidth: 44, minHeight: 44 }} onClick={() => setSelectedVoucher(v)} aria-label={`Xem chi tiết ${v.code}`}><Eye size={16} /></button>
-                        {canMutate && v.status === 'COMPLETED' && (
+                        {can('stock.cancel') && v.status === 'COMPLETED' && (
                           <button type="button" className={`${styles.iconBtn} ${styles.iconBtnDanger}`} style={{ minWidth: 44, minHeight: 44 }} onClick={() => setVoucherToCancel(v)} aria-label={`Hủy phiếu ${v.code}`}><Ban size={16} /></button>
                         )}
                       </div>
@@ -1144,7 +1147,7 @@ export const InternalStockView = () => {
                             </button>
 
                             {/* Hủy phiếu */}
-                            {canMutate && v.status === 'COMPLETED' && (
+                            {can('stock.cancel') && v.status === 'COMPLETED' && (
                               <button
                                 type="button"
                                 className={`${styles.iconBtn} ${styles.iconBtnDanger}`}

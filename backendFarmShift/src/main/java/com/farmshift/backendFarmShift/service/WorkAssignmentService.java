@@ -129,6 +129,7 @@ public class WorkAssignmentService {
 
     /** Công nhân được giao (hoặc chủ trại) xác nhận việc đã làm trong ngày. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check')")
     public WorkBoard.AssignedTask check(Long id, WorkTaskCheckRequest request, String user, boolean owner) {
         WorkTask task = findTask(id);
         LocalDate day = request.date();
@@ -152,6 +153,7 @@ public class WorkAssignmentService {
 
     /** Hoàn tác: chủ trại hoàn tác mọi việc; công nhân chỉ hoàn tác việc của mình trong hôm nay. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check')")
     public WorkBoard.AssignedTask uncheck(Long id, LocalDate date, String user, boolean owner) {
         WorkTask task = findTask(id);
         WorkTaskCheck check = checkRepository.findByTaskIdAndCheckDate(id, date)

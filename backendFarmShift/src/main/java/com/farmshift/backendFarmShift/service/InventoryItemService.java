@@ -39,14 +39,19 @@ public class InventoryItemService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private AccountRepository accountRepository;
     /** warehouseId null: mọi hàng hóa của mọi kho (dùng khi gắn hàng hóa vào chương trình nuôi). */
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public List<InventoryItemResponse> list(Long warehouseId) { return list(warehouseId, false, true); }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public List<InventoryItemResponse> list(Long warehouseId, boolean includeReceipts) { return list(warehouseId, includeReceipts, true); }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public List<InventoryItemResponse> list(Long warehouseId, boolean includeReceipts, boolean canSeeFinance) {
         return list(warehouseId, null, includeReceipts, canSeeFinance, null);
     }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public List<InventoryItemResponse> list(Long warehouseId, boolean includeReceipts, boolean canSeeFinance, String workerEmail) {
         return list(warehouseId, null, includeReceipts, canSeeFinance, workerEmail);
     }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public List<InventoryItemResponse> list(Long warehouseId, Long areaId, boolean includeReceipts, boolean canSeeFinance, String workerEmail) {
         boolean effectiveIncludeReceipts = canSeeFinance && includeReceipts;
         List<InventoryItem> items;
@@ -81,8 +86,11 @@ public class InventoryItemService {
         var receipts = effectiveIncludeReceipts ? receiptHistory(items) : Map.<Long, List<InventoryReceiptResponse>>of();
         return items.stream().map(item -> response(item, receipts.getOrDefault(item.getId(), List.of()), canSeeFinance, averagePrices.get(stockKey(item)))).toList();
     }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public InventoryItemResponse get(Long id) { return get(id, true); }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public InventoryItemResponse get(Long id, boolean canSeeFinance) { return get(id, canSeeFinance, null); }
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.view')")
     public InventoryItemResponse get(Long id, boolean canSeeFinance, String workerEmail) {
         var item = find(id);
         var receipts = canSeeFinance ? receiptHistory(List.of(item)).get(item.getId()) : List.<InventoryReceiptResponse>of();
@@ -191,11 +199,14 @@ public class InventoryItemService {
         }
         return allowed;
     }
-    @Transactional public InventoryItemResponse create(InventoryItemRequest request) {
+    @Transactional @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.manage') and @permissionScope.warehouse(@rolePermissions.currentAuthentication(), #request.warehouseId())")
+    public InventoryItemResponse create(InventoryItemRequest request) {
         var item = new InventoryItem(); item.setStock(BigDecimal.ZERO); return save(item, request);
     }
-    @Transactional public InventoryItemResponse update(Long id, InventoryItemRequest request) { return save(find(id), request); }
-    @Transactional public void delete(Long id) {
+    @Transactional @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.manage') and @permissionScope.inventoryItem(@rolePermissions.currentAuthentication(), #id) and @permissionScope.warehouse(@rolePermissions.currentAuthentication(), #request.warehouseId())")
+    public InventoryItemResponse update(Long id, InventoryItemRequest request) { return save(find(id), request); }
+    @Transactional @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'inventory.manage') and @permissionScope.inventoryItem(@rolePermissions.currentAuthentication(), #id)")
+    public void delete(Long id) {
         find(id);
         // Atomic condition also protects against a concurrent undo returning stock to this lot.
         if (repository.hideDepleted(id) == 0) {

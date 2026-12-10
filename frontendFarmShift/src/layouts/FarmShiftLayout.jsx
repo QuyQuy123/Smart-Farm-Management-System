@@ -11,6 +11,8 @@ import {
     CheckCircle, AlertTriangle, AlertCircle, ListChecks,
     ChevronLeft, MoreHorizontal, History
 } from 'lucide-react';
+import { usePermissions } from '../hooks/usePermissions';
+import { permissionForPath } from '../utils/permissionRoutes';
 import { useAuth } from '../context/AuthContext';
 import { useNotification, formatNotificationTime, renderNotificationContent } from '../context/NotificationContext';
 import { getNotificationPreferences, registerServiceWorker } from '../services/webPushClient';
@@ -119,6 +121,7 @@ export const FarmShiftLayout = ({
     actions = null,
 }) => {
     const { user, logout } = useAuth();
+    const { can } = usePermissions();
     const { alerts, unreadCount, markAsRead, markAllAsRead, clearAllAlerts, activeToast, setActiveToast, notifPrefs } = useNotification();
     const inAppEnabled = notifPrefs?.inAppEnabled !== false;
     const navigate = useNavigate();
@@ -360,7 +363,7 @@ export const FarmShiftLayout = ({
     ];
 
     const userRole = user?.role || 'ROLE_FARM_OWNER';
-    const visibleNavItems = navMenuItems.filter(item => !item.roles || item.roles.includes(userRole));
+    const visibleNavItems = navMenuItems.filter(item => { if (item.id === 'cycle-history') return item.roles.includes(userRole) && can('farm.view', true); const permission = permissionForPath(item.path); return permission ? can(permission, !item.roles || item.roles.includes(userRole)) : !item.roles || item.roles.includes(userRole); });
     const visibleSettingsItems = settingsMenuItems.filter(item => !item.roles || item.roles.includes(userRole));
     const defaultHomeRoute = userRole === 'ROLE_FARM_WORKER' ? '/today-tasks' : '/dashboard';
     // Desktop: honors user collapsed toggle; Tablet: 64px Mini Icon Rail unless overlay drawer is open
@@ -1028,7 +1031,7 @@ export const FarmShiftLayout = ({
             )}
 
             {/* Floating AI Assistant FAB (DESIGN.md Pill CTA) */}
-            <AIChatbot key={user?.email || user?.role || 'anonymous'} userRole={user?.role} userScope={user?.email} />
+            {can('ai.use', true) && <AIChatbot key={user?.email || user?.role || 'anonymous'} userRole={user?.role} userScope={user?.email} />}
         </div>
     );
 };

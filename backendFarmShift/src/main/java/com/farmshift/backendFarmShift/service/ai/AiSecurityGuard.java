@@ -554,7 +554,7 @@ public class AiSecurityGuard {
             if (inspectHumanMedicalScope(content) != null) {
                 continue;
             }
-            if (isWorker && WORKER_CURRENCY_LEAK.matcher(content).find()) {
+            if (!AiRbacPolicy.hasPermission("ai.finance", !isWorker) && !AiRbacPolicy.hasPermission("inventory.finance", !isWorker) && WORKER_CURRENCY_LEAK.matcher(content).find()) {
                 continue;
             }
             content = SECRET_MARKER_LEAK.matcher(content).replaceAll("[REDACTED]");
@@ -609,7 +609,7 @@ public class AiSecurityGuard {
             }
         }
 
-        boolean includeFinance = !isWorker && requiresFinancialSnapshot(userQuery, currentRoute);
+        boolean includeFinance = AiRbacPolicy.hasPermission("reports.view", !isWorker) && AiRbacPolicy.hasPermission("debt.view", !isWorker) && AiRbacPolicy.hasPermission("purchase.view", !isWorker) && requiresFinancialSnapshot(userQuery, currentRoute);
         LocalDate today = LocalDate.now(CycleService.VN_ZONE);
         String workerScope;
         if (isWorker) {
@@ -621,7 +621,7 @@ public class AiSecurityGuard {
         } else {
             workerScope = "OWNER";
         }
-        String cacheKey = workerScope + "|FIN:" + includeFinance;
+        String cacheKey = workerScope + "|FIN:" + includeFinance + "|PRICE:" + AiRbacPolicy.hasPermission("inventory.finance", !isWorker);
         String signature = buildSnapshotSignature(today, includeFinance);
         long now = System.currentTimeMillis();
 
@@ -644,10 +644,10 @@ public class AiSecurityGuard {
         }
 
         String dynamicInventorySection = renderDynamicInventorySection(
-                snapshot.visibleInventoryRows(), userQuery, isWorker, 25);
+                snapshot.visibleInventoryRows(), userQuery, !AiRbacPolicy.hasPermission("inventory.finance", !isWorker), 25);
         sb.append("<farm_data>\n")
-                .append(snapshot.headerAndBarns())
-                .append(dynamicInventorySection)
+                .append(AiRbacPolicy.hasPermission("farm.view", true) ? snapshot.headerAndBarns() : "")
+                .append(AiRbacPolicy.hasPermission("inventory.view", true) ? dynamicInventorySection : "")
                 .append(snapshot.footerSection())
                 .append("</farm_data>\n");
 
@@ -788,7 +788,7 @@ public class AiSecurityGuard {
                     prodType,
                     unitName,
                     i.getStock(),
-                    isWorker ? null : i.getPrice(),
+                    AiRbacPolicy.hasPermission("inventory.finance", !isWorker) ? i.getPrice() : null,
                     searchKey,
                     createdMs
             ));
@@ -800,7 +800,7 @@ public class AiSecurityGuard {
 
         StringBuilder footerSb = new StringBuilder();
         if (isWorker) {
-            footerSb.append("- Phạm vi RBAC: ROLE_FARM_WORKER (MSG51/MSG60 — đã ẩn toàn bộ đơn giá, công nợ, lợi nhuận, hóa đơn và chuồng ngoài phân công).\n");
+            footerSb.append("- Phạm vi RBAC: ROLE_FARM_WORKER (MSG51/MSG60 — giới hạn chuồng theo phân công; giá và tài chính theo quyền được cấp).\n");
         } else if (includeFinance) {
             List<PurchaseInvoice> activeInvoices = invoiceRepository.findByStockStatusNot("Đã hủy");
             Map<Long, Long> invoiceDebtBySupplier = new HashMap<>();
@@ -980,7 +980,7 @@ public class AiSecurityGuard {
             if (key == null || rawVal == null || !ALLOWED_CLIENT_CTX_KEYS.contains(key)) {
                 continue;
             }
-            if (isWorker && (SENSITIVE_CTX_KEY.matcher(key).matches() || "invoiceCode".equals(key) || "lastInvoiceCode".equals(key))) {
+            if (!AiRbacPolicy.hasPermission("expense.view", !isWorker) && (SENSITIVE_CTX_KEY.matcher(key).matches() || "invoiceCode".equals(key) || "lastInvoiceCode".equals(key))) {
                 continue;
             }
 
@@ -1097,7 +1097,7 @@ public class AiSecurityGuard {
         if (inspectInput(cleaned, username, isWorker) != null || inspectHumanMedicalScope(cleaned) != null) {
             return null;
         }
-        if (isWorker && WORKER_CURRENCY_LEAK.matcher(cleaned).find()) {
+        if (!AiRbacPolicy.hasPermission("ai.finance", !isWorker) && !AiRbacPolicy.hasPermission("inventory.finance", !isWorker) && WORKER_CURRENCY_LEAK.matcher(cleaned).find()) {
             return null;
         }
         return SECRET_MARKER_LEAK.matcher(cleaned).replaceAll("[REDACTED]");
@@ -1113,7 +1113,7 @@ public class AiSecurityGuard {
         }
         String reply = response.getReply();
         reply = SECRET_MARKER_LEAK.matcher(reply).replaceAll("[REDACTED]");
-        if (isWorker
+        if (!AiRbacPolicy.hasPermission("ai.finance", !isWorker) && !AiRbacPolicy.hasPermission("inventory.finance", !isWorker)
                 && !"RBAC_BLOCKED".equals(response.getActionType())
                 && !"SECURITY_BLOCKED".equals(response.getActionType())
                 && !"BARN_NOT_ASSIGNED".equals(response.getActionType())) {

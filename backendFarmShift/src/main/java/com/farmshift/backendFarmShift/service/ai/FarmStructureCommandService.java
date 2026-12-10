@@ -48,7 +48,7 @@ public class FarmStructureCommandService {
                     || !isFollowup(normalized)) return null;
             previous.forEach((key, value) -> { if (key instanceof String text && value != null) draft.put(text, value); });
         }
-        if (!RoleNames.FARM_OWNER.equals(role)) return forbidden(role);
+        if (!AiRbacPolicy.hasPermission("farm.manage", RoleNames.FARM_OWNER.equals(role))) return forbidden(role);
         String type = String.valueOf(draft.get("actionType"));
         Matcher raw = RAW_CREATE.matcher(Normalizer.normalize(message, Normalizer.Form.NFC));
         if (explicit && raw.find()) {
@@ -76,7 +76,7 @@ public class FarmStructureCommandService {
     }
 
     public AiAssistantResponse fromTool(String type, JsonNode tool, String role) {
-        if (!RoleNames.FARM_OWNER.equals(role)) return forbidden(role);
+        if (!AiRbacPolicy.hasPermission("farm.manage", RoleNames.FARM_OWNER.equals(role))) return forbidden(role);
         Map<String, Object> draft = new LinkedHashMap<>();
         draft.put("actionType", type);
         String name = tool.path("name").asText("").trim();
@@ -88,7 +88,7 @@ public class FarmStructureCommandService {
     }
 
     private AiAssistantResponse prepare(String type, Map<String, Object> draft, String role) {
-        if (!RoleNames.FARM_OWNER.equals(role)) return forbidden(role);
+        if (!AiRbacPolicy.hasPermission("farm.manage", RoleNames.FARM_OWNER.equals(role))) return forbidden(role);
         if (!Set.of("CREATE_AREA", "CREATE_BARN").contains(type)) return null;
         if (!draft.containsKey("name")) return clarify(draft, "name", "CREATE_AREA".equals(type)
                 ? "Bạn muốn đặt tên khu nuôi mới là gì? Ví dụ: Tạo khu mới tên Khu Gà Đẻ."

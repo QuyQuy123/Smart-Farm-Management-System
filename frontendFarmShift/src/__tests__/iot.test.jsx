@@ -7,6 +7,7 @@ import { IotView } from '../features/farmshift/IotView';
 import { listBarns, listFarmAreas } from '../services/farmAreaService';
 import { connectEsp32, ESP32_TOPIC_PREFIX, relayStatusTopics } from '../services/esp32MqttService';
 
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { role: 'ROLE_FARM_OWNER' } }) }));
 vi.mock('../utils/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 
 vi.mock('../layouts/FarmShiftLayout', () => ({ FarmShiftLayout: ({ children }) => <main>{children}</main> }));
@@ -83,7 +84,7 @@ it('automates a configured fan and yields to its manual switch', async () => {
   await waitFor(() => expect(api.post).toHaveBeenCalledWith('/barns/11/iot-events', expect.objectContaining({ deviceType: 'FAN', mode: 'AUTO' })));
   act(() => receive({ topic: relayStatusTopics[3], payload: 'ON' }));
   fireEvent.click(within(group).getByRole('switch', { name: 'Bật tắt Quạt gió' }));
-  expect(publishRelay).toHaveBeenLastCalledWith(4, 'OFF');
+  await waitFor(() => expect(publishRelay).toHaveBeenLastCalledWith(4, 'OFF'));
   expect(within(group).getByText('Điều khiển tay')).toBeInTheDocument();
 });
 

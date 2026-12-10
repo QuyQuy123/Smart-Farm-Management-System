@@ -194,8 +194,9 @@ public class InternalStockAndBatchHandler implements AssistantCommandHandler {
     // 1. BATCH-LEVEL INVENTORY & PRICE INQUIRY (RBAC MASKED)
     // ─────────────────────────────────────────────────────────────
     private AiAssistantResponse handleBatchPriceInquiry(AssistantExecutionContext context) {
+        if (!AiRbacPolicy.hasPermission("inventory.view", true)) return AiRbacPolicy.createForbiddenResponse();
         String msg = context.getMessage();
-        boolean canSeeFinance = !context.isWorker();
+        boolean canSeeFinance = AiRbacPolicy.hasPermission("inventory.finance", !context.isWorker());
 
         List<InventoryItem> allItems = inventoryRepository.findAll();
         if (context.isWorker() && workAssignmentService != null && barnRepository != null) {
@@ -461,7 +462,7 @@ public class InternalStockAndBatchHandler implements AssistantCommandHandler {
         }
 
         // RBAC Check via AiRbacPolicy
-        if (context.isWorker()) {
+        if (!AiRbacPolicy.hasPermission("ai.stock", !context.isWorker())) {
             return AiRbacPolicy.createForbiddenResponse();
         }
 

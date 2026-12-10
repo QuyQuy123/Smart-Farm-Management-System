@@ -24,7 +24,7 @@ public class PurchaseController {
     private final PurchaseOcrService ocrService;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.view')")
     public ApiResponse<List<PurchaseInvoiceResponse>> list(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String paymentStatus
@@ -33,27 +33,27 @@ public class PurchaseController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.view')")
     public ApiResponse<PurchaseInvoiceResponse> get(@PathVariable Long id) {
         return ApiResponse.success("Chi tiết hóa đơn nhập hàng", service.get(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.create')")
     public ApiResponse<PurchaseInvoiceResponse> create(@Valid @RequestBody PurchaseInvoiceRequest request) {
         return ApiResponse.success("Đã tạo hóa đơn nhập hàng thành công", service.create(request));
     }
 
     @PostMapping("/{id}/import-stock")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.import')")
     public ApiResponse<PurchaseInvoiceResponse> importStock(@PathVariable Long id,
             @Valid @RequestBody(required = false) com.farmshift.backendFarmShift.dto.request.PurchaseStockImportRequest request) {
         return ApiResponse.success("Đã xác nhận nhập kho và cập nhật tồn kho", service.importStock(id, request));
     }
 
     @PostMapping("/{id}/pay")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.pay')")
     public ApiResponse<PurchaseInvoiceResponse> pay(
             @PathVariable Long id,
             @Valid @RequestBody PurchasePaymentRequest request
@@ -62,28 +62,28 @@ public class PurchaseController {
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.cancel')")
     public ApiResponse<Void> cancel(@PathVariable Long id) {
         service.cancel(id);
         return ApiResponse.success("Đã hủy đơn nhập hàng");
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.edit')")
     public ApiResponse<PurchaseInvoiceResponse> update(@PathVariable Long id,
             @Valid @RequestBody com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceEditRequest request) {
         return ApiResponse.success("Đã cập nhật hóa đơn nhập hàng", service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.cancel')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ApiResponse.success("Đã xóa hóa đơn nhập hàng");
     }
 
     @PostMapping("/ocr")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'purchase.ocr')")
     public ApiResponse<PurchaseOcrResponse> ocr(@RequestParam(value = "file", required = false) MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return ApiResponse.success("Đã tải dữ liệu hóa đơn mẫu", ocrService.sample());

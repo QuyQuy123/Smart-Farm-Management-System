@@ -34,6 +34,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Autowired(required = false)
     private AccountAuthStateService accountAuthStateService;
 
+    @Autowired(required = false)
+    private RolePermissionService rolePermissions;
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -60,10 +63,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
 
             if (authorized) {
-                List<SimpleGrantedAuthority> authorities = (effectiveRoles != null ? effectiveRoles : List.<String>of()).stream()
+                List<SimpleGrantedAuthority> authorities = new java.util.ArrayList<>((effectiveRoles != null ? effectiveRoles : List.<String>of()).stream()
                         .map(SimpleGrantedAuthority::new)
-                        .toList();
+                        .toList());
 
+                if (rolePermissions != null) {
+                    authorities.add(new SimpleGrantedAuthority("PERMISSIONS_LOADED"));
+                    rolePermissions.permissionAuthorities(effectiveRoles != null ? effectiveRoles : List.of()).forEach(key -> authorities.add(new SimpleGrantedAuthority(key)));
+                }
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(email, null, authorities);
                 authentication.setDetails(

@@ -35,10 +35,12 @@ public class BarnService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.farmshift.backendFarmShift.service.ai.DynamicVietnameseSpeechNormalizer speechNormalizer;
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public List<BarnResponse> list(Long areaId) {
         return list(areaId, null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public List<BarnResponse> list(Long areaId, String workerEmail) {
         List<Barn> barns = areaId == null ? repository.findAllByOrderByCreatedAtAscIdAsc()
                 : repository.findAllByAreaIdOrderByCreatedAtAscIdAsc(areaService.find(areaId).getId());
@@ -51,10 +53,12 @@ public class BarnService {
         return barns.stream().map(barn -> response(barn, activeCycles.get(barn.getId()))).toList();
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public BarnResponse get(Long id) {
         return get(id, null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.view')")
     public BarnResponse get(Long id, String workerEmail) {
         if (workerEmail != null && !workerEmail.isBlank()) {
             java.util.Set<Long> assigned = responsibilities.assignedBarnIdsOf(workerEmail);
@@ -67,16 +71,19 @@ public class BarnService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.area(@rolePermissions.currentAuthentication(), #request.areaId())")
     public BarnResponse create(BarnRequest request) {
         return save(new Barn(), request);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.barn(@rolePermissions.currentAuthentication(), #id)")
     public BarnResponse update(Long id, BarnRequest request) {
         return save(find(id), request);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.barn(@rolePermissions.currentAuthentication(), #id)")
     public void delete(Long id) {
         Barn barn = find(id);
         if (barn.getCurrentQuantity() > 0) {

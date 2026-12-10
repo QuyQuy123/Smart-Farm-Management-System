@@ -45,6 +45,7 @@ public class ReportService {
     private final CycleDiseaseRepository cycleDiseaseRepository;
     private final DiseaseTreatmentLogRepository diseaseTreatmentLogRepository;
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'reports.view')")
     public ReportSummaryResponse getSummary(LocalDate from, LocalDate to) {
         LocalDate today = LocalDate.now(VN_ZONE);
         boolean hasDateFilter = from != null || to != null;

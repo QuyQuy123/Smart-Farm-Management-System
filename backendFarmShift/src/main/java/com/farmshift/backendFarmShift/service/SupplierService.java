@@ -62,16 +62,19 @@ public class SupplierService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'supplier.edit')")
     public SupplierResponse create(SupplierRequest request) {
         return save(new Supplier(), request);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'supplier.edit')")
     public SupplierResponse update(Long id, SupplierRequest request) {
         return save(find(id), request);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'supplier.delete')")
     public void delete(Long id) {
         Supplier supplier = find(id);
         if (flockRepository.existsBySupplierId(id)) {

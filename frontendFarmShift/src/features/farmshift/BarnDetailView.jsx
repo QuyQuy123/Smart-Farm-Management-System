@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -165,6 +166,7 @@ const paginateRows = (rows, page, pageSize) => {
 };
 
 export const BarnDetailView = () => {
+  const { can } = usePermissions();
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -174,8 +176,8 @@ export const BarnDetailView = () => {
   const role = user?.role;
   const isOwner = role === 'ROLE_FARM_OWNER';
   const isAccountant = role === 'ROLE_ACCOUNTANT';
-  const canDaily = isOwner || role === 'ROLE_FARM_WORKER';
-  const canFinance = isOwner || isAccountant;
+  const canDaily = can('journal.write');
+  const canFinance = can('expense.view');
   const requestedCycle = searchParams.get('cycle');
 
   const [revision, setRevision] = useState(0);
@@ -254,7 +256,7 @@ export const BarnDetailView = () => {
   const importLocked = Boolean(importDeadline && today > importDeadline) || importPolicy.allowed.length === 0;
   const importLockMessage = importPolicy.reason || 'Đã hết thời gian nhập thêm đàn.';
   const cycleHasProgram = Boolean(detail?.programs?.length || detail?.flocks?.some(flock => flock.programId != null || flock.programName));
-  const canCorrectFlock = flock => isOwner && active && !cycleHasProgram && flock.status === 'ACTIVE'
+  const canCorrectFlock = flock => can('cycle.manage') && active && !cycleHasProgram && flock.status === 'ACTIVE'
     && flock.sourceType === 'PURCHASE' && Number(flock.quantity) === Number(flock.importQuantity);
   const done = message => { setModal(null); showToast(message, 'success'); setRevision(value => value + 1); };
   // Xác nhận việc làm đổi nhật ký cám, chi phí và tồn kho: cập nhật phiếu việc ngay rồi tải lại chi tiết lứa (không hiện màn tải).
@@ -600,7 +602,7 @@ export const BarnDetailView = () => {
   </div>;
 
   const barnInfo = barn && <Card title="Thông tin chuồng" icon={Warehouse}
-    actions={isOwner && <button type="button" className={styles.iconButton} aria-label="Sửa thông tin chuồng" onClick={() => setModal({ type: 'barn' })}><Pencil size={15} /></button>}>
+    actions={can('farm.manage') && <button type="button" className={styles.iconButton} aria-label="Sửa thông tin chuồng" onClick={() => setModal({ type: 'barn' })}><Pencil size={15} /></button>}>
     <dl className={styles.facts}>
       <dt>Khu vực</dt><dd>{barn.areaName}</dd>
       <dt>Tên chuồng</dt><dd>{barn.name}</dd>
@@ -647,7 +649,7 @@ export const BarnDetailView = () => {
           <Sprout size={34} />
           <h3>Chuồng chưa có lứa nuôi</h3>
           <p>Khai báo lứa nuôi để nhập đàn, ghi nhật ký và theo dõi chỉ số kỹ thuật. Chuồng sẽ tự chuyển sang Đang hoạt động.</p>
-          {isOwner && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={openStartCycle}><PlusCircle size={16} />Khai báo lứa nuôi</button>}
+          {can('cycle.manage') && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={openStartCycle}><PlusCircle size={16} />Khai báo lứa nuôi</button>}
         </section>
         {history}
       </div>
@@ -761,7 +763,7 @@ export const BarnDetailView = () => {
         <Card
           title={leftInfoTab === 'CYCLE' ? 'Thông tin lứa nuôi' : 'Thông tin chuồng'}
           icon={leftInfoTab === 'CYCLE' ? Flag : Warehouse}
-          actions={isOwner && <button type="button" className={styles.iconButton} aria-label="Sửa thông tin chuồng" onClick={() => setModal({ type: 'barn' })}><Pencil size={15} /></button>}
+          actions={can('farm.manage') && <button type="button" className={styles.iconButton} aria-label="Sửa thông tin chuồng" onClick={() => setModal({ type: 'barn' })}><Pencil size={15} /></button>}
         >
           <Tabs value={leftInfoTab} onChange={setLeftInfoTab} tabs={[{ value: 'CYCLE', label: 'Lứa nuôi' }, { value: 'BARN', label: 'Chuồng' }]} />
           {leftInfoTab === 'CYCLE' ? (
@@ -805,7 +807,7 @@ export const BarnDetailView = () => {
               <tr className={styles.totalRow}><td>Tổng chi phí</td><td>{money(finance.totalCost)}</td><td>100%</td></tr></tbody>
           </table></div>}
         </section>}
-        {isOwner && active && <Card title="Kết thúc" icon={Flag}>
+        {can('cycle.manage') && active && <Card title="Kết thúc" icon={Flag}>
           <p className={styles.closeText}>Ấn kết thúc khi lứa nuôi đã hoàn thành để có được thống kê hoạt động và bắt đầu một lứa nuôi mới.
             {metrics.currentQuantity > 0 && <strong> Còn {num(metrics.currentQuantity)} con trong chuồng: hãy xuất bán, chuyển đàn hoặc ghi hao hụt hết trước khi kết thúc.</strong>}</p>
           <button type="button" className={styles.closeButton} onClick={openCloseCycle} disabled={metrics.currentQuantity > 0}>Kết thúc lứa nuôi</button>
@@ -829,12 +831,12 @@ export const BarnDetailView = () => {
         </Card>
 
         <Card title={`Danh sách đàn (${detail.flocks.length})`} icon={Users}
-          actions={isOwner && active && <button type="button" className={`farmshift-btn farmshift-btn-mint ${styles.importButton}`} onClick={() => openImport()} disabled={importLocked} title={importLocked ? importLockMessage : undefined}><PlusCircle size={15} />Nhập đàn</button>}>
+          actions={can('cycle.manage') && active && <button type="button" className={`farmshift-btn farmshift-btn-mint ${styles.importButton}`} onClick={() => openImport()} disabled={importLocked} title={importLocked ? importLockMessage : undefined}><PlusCircle size={15} />Nhập đàn</button>}>
           <Tabs value={flockTab} onChange={setFlockTab} tabs={[
             { value: 'ACTIVE', label: `Đang nuôi (${detail.flocks.filter(flock => flock.status === 'ACTIVE').length})` },
             { value: 'ARCHIVED', label: `Lưu trữ (${detail.flocks.filter(flock => flock.status === 'ARCHIVED').length})` },
           ]} />
-          {isOwner && active && importLocked && <p className={styles.importNotice}>{importLockMessage}</p>}
+          {can('cycle.manage') && active && importLocked && <p className={styles.importNotice}>{importLockMessage}</p>}
           {flocks.length === 0 ? <Empty>{flockTab === 'ACTIVE' ? (active && detail.flocks.length === 0 ? 'Lứa chưa có đàn. Bấm "Nhập đàn" để nhập con giống.' : 'Không còn đàn đang nuôi.') : 'Chưa có đàn lưu trữ.'}</Empty> :
             <div className={styles.tableWrap}><table className={styles.table}>
               {/* Chỉ hiện thông tin cần xem hằng ngày; số lượng nhập, nguồn nhập, giá, hóa đơn... xem ở nút Chi tiết. */}
@@ -850,7 +852,7 @@ export const BarnDetailView = () => {
                     <button type="button" className={styles.iconButton} title="Sửa đàn" aria-label={`Sửa đàn ${flock.code}`} onClick={() => openImport(flock)}><Pencil size={15} /></button>
                     <button type="button" className={styles.iconButton} title="Xóa đàn" aria-label={`Xóa đàn ${flock.code}`} onClick={() => openDeleteFlock(flock)}><Trash2 size={15} /></button>
                   </>}
-                  {active && flock.status === 'ACTIVE' && isOwner && (
+                  {active && flock.status === 'ACTIVE' && can('cycle.manage') && (
                     <button type="button" className={styles.iconButton} title="Tách / chuyển đàn" aria-label={`Chuyển đàn ${flock.code}`} onClick={() => openTransfer(flock)}><ArrowLeftRight size={15} /></button>
                   )}</td>
               </tr>)}</tbody>
@@ -870,7 +872,7 @@ export const BarnDetailView = () => {
         </Card>}
 
         <Card title="Chương trình nuôi" icon={ClipboardList}
-          actions={isOwner && active && detail.flocks.some(flock => flock.status === 'ACTIVE')
+          actions={can('cycle.manage') && active && detail.flocks.some(flock => flock.status === 'ACTIVE')
             && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={openAssignProgram}><PlusCircle size={15} />Gắn chương trình</button>}>
           {detail.programs.length === 0 ? <Empty>Các đàn của lứa chưa gắn chương trình nuôi.</Empty> : detail.programs.map(program => {
             const pendingSteps = program.steps.filter(step => step.state !== 'DONE');
@@ -928,7 +930,7 @@ export const BarnDetailView = () => {
               <PlusCircle size={15} />Ghi cân mẫu
             </button>
           )}
-          {effectiveDetailTab === 'EXPENSE' && active && canFinance && (
+          {effectiveDetailTab === 'EXPENSE' && active && can('expense.manage') && (
             <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={openExpense}>
               <PlusCircle size={15} />Thêm khoản chi
             </button>
@@ -997,7 +999,7 @@ export const BarnDetailView = () => {
                   <thead><tr><th>Ngày</th><th>Tên cám</th><th>Lượng (kg)</th>{canFinance && <th>Thành tiền</th>}<th>Người ghi</th><th /></tr></thead>
                   <tbody>{pagedJournal.items.map(item => <tr key={item.id}><td>{formatDay(item.date)}</td><td>{item.label}</td><td>{num(item.quantity, 2)}</td>
                     {canFinance && <td>{money(item.amount)}</td>}<td>{item.createdBy || '—'}</td>
-                    <td>{isOwner && active && <button type="button" className={styles.iconButton} aria-label={`Xóa nhật ký cám ${formatDay(item.date)}`} onClick={() => openDelete('nhật ký cám', () => deleteFeedRecord(cycle.id, item.id))}><Trash2 size={14} /></button>}</td></tr>)}</tbody>
+                    <td>{can('journal.undo') && active && <button type="button" className={styles.iconButton} aria-label={`Xóa nhật ký cám ${formatDay(item.date)}`} onClick={() => openDelete('nhật ký cám', () => deleteFeedRecord(cycle.id, item.id))}><Trash2 size={14} /></button>}</td></tr>)}</tbody>
                 </table></div>
                 <TablePager total={filteredFeeds.length} page={pagedJournal.safePage} pageSize={journalPageSize}
                   onPageChange={setJournalPage} onPageSizeChange={setJournalPageSize} label="Phân trang nhật ký cám" />
@@ -1011,7 +1013,7 @@ export const BarnDetailView = () => {
                 <div className={styles.tableWrap}><table className={styles.table}>
                   <thead><tr><th>Ngày cân</th><th>Trọng lượng TB (kg/con)</th><th>Số con cân</th><th>Ghi chú</th><th /></tr></thead>
                   <tbody>{pagedJournal.items.map(item => <tr key={item.id}><td>{formatDay(item.date)}</td><td>{num(item.quantity, 3)}</td><td>{num(item.sampleSize)}</td><td>{item.note || '—'}</td>
-                    <td>{isOwner && active && <button type="button" className={styles.iconButton} aria-label={`Xóa lần cân ${formatDay(item.date)}`} onClick={() => openDelete('lần cân mẫu', () => deleteWeightSample(cycle.id, item.id))}><Trash2 size={14} /></button>}</td></tr>)}</tbody>
+                    <td>{can('journal.undo') && active && <button type="button" className={styles.iconButton} aria-label={`Xóa lần cân ${formatDay(item.date)}`} onClick={() => openDelete('lần cân mẫu', () => deleteWeightSample(cycle.id, item.id))}><Trash2 size={14} /></button>}</td></tr>)}</tbody>
                 </table></div>
                 <TablePager total={filteredWeights.length} page={pagedJournal.safePage} pageSize={journalPageSize}
                   onPageChange={setJournalPage} onPageSizeChange={setJournalPageSize} label="Phân trang cân mẫu" />
@@ -1088,7 +1090,7 @@ export const BarnDetailView = () => {
                 <div className={styles.tableWrap}><table className={styles.table}>
                   <thead><tr><th>Ngày</th><th>Số tiền</th><th>Ghi chú</th><th>Người ghi</th><th /></tr></thead>
                   <tbody>{pagedExpenses.items.map(item => <tr key={item.id}><td>{formatDay(item.date)}</td><td>{money(item.amount)}</td><td>{item.note || '—'}</td><td>{item.createdBy || '—'}</td>
-                    <td>{active && <button type="button" className={styles.iconButton} aria-label={`Xóa khoản chi ${formatDay(item.date)}`} onClick={() => openDelete('khoản chi', () => deleteExpense(cycle.id, item.id))}><Trash2 size={14} /></button>}</td></tr>)}</tbody>
+                    <td>{active && can('expense.manage') && <button type="button" className={styles.iconButton} aria-label={`Xóa khoản chi ${formatDay(item.date)}`} onClick={() => openDelete('khoản chi', () => deleteExpense(cycle.id, item.id))}><Trash2 size={14} /></button>}</td></tr>)}</tbody>
                 </table></div>
                 <TablePager total={filteredExpenses.length} page={pagedExpenses.safePage} pageSize={expensePageSize}
                   onPageChange={setExpensePage} onPageSizeChange={setExpensePageSize} label="Phân trang khoản chi" />

@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { SalesDetailLines } from './SalesDetailLines';
 import { emptySalesLine, salesGroups, salesLineGender, editableSalesFlocks, remainingForSalesLine } from '../../utils/salesLines';
 import { buildOcrSalesLines, matchOcrCycle, resolveSaleGender } from '../../utils/salesOcr';
@@ -37,8 +38,10 @@ const broadcastFarmAreasChanged = () => {
 };
 
 export const SalesView = () => {
+  const { can } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = ['orders', 'customers', 'create'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'create';
+  const requestedTab = ['orders', 'customers', 'create'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'create';
+  const activeTab = requestedTab === 'create' && !can('sales.create') ? 'orders' : requestedTab;
   const { user } = useAuth();
   const { isMobile } = useViewport();
   const storageKey = `farmshift-sales-v1:${user?.email || 'demo'}`;
@@ -252,6 +255,7 @@ export const SalesView = () => {
   const editableFlocks = editableSalesFlocks(availableFlocks, previousLines);
 
   const openSaleModal = async (sale = null) => {
+    if (!can(sale ? 'sales.edit' : 'sales.create')) return;
     clearOcr();
     setFlockLookup(null);
     setEditingSale(sale);
@@ -316,7 +320,7 @@ export const SalesView = () => {
   };
 
   useEffect(() => {
-    if (activeTab === 'create') openSaleModal();
+    if (activeTab === 'create' && can('sales.create')) openSaleModal();
     else clearOcr();
   }, [activeTab]);
 
@@ -474,7 +478,7 @@ export const SalesView = () => {
     >
       {/* ── Tabs Navigation ──────────────────────────────── */}
       <div className="farmshift-tabs">
-        <button type="button" className={`farmshift-tab-btn ${activeTab === 'create' ? 'active' : ''}`} disabled={saving} onClick={() => setActiveTab('create')}>
+        <button type="button" className={`farmshift-tab-btn ${activeTab === 'create' ? 'active' : ''}`} disabled={saving || !can('sales.create')} onClick={() => setActiveTab('create')}>
           <Plus size={16} /> Tạo đơn bán hàng
         </button>
         <button
@@ -518,7 +522,7 @@ export const SalesView = () => {
               <span>Tổng tiền <strong>{formatMoney(customerTotals.total / 100)}</strong></span>
               <span>Đã thanh toán <strong>{formatMoney(customerTotals.paid / 100)}</strong></span>
               <span>Còn nợ <strong>{formatMoney(customerTotals.debt / 100)}</strong></span>
-              <button type="button" className="farmshift-btn farmshift-btn-mint" disabled={customerTotals.debt <= 0}
+              <button type="button" className="farmshift-btn farmshift-btn-mint" disabled={!can('sales.pay') || customerTotals.debt <= 0}
                 onClick={() => {
                   setPaymentError('');
                   setPayment({ phone: customerPhoneFilter, debt: customerTotals.debt / 100, method: 'Tiền mặt', amount: '' });
@@ -574,7 +578,7 @@ export const SalesView = () => {
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 10, borderTop: '1px solid #eef2f4', paddingTop: 8 }}>
                         {s.weightSlipUrl && <a href={s.weightSlipUrl} target="_blank" rel="noreferrer" className={styles.invoiceLink} aria-label={`Xem phiếu cân ${s.code}`}>Phiếu cân</a>}
-                        <button type="button" className={styles.editButton} onClick={() => openSaleModal(s)} title="Chỉnh sửa hóa đơn" aria-label={`Sửa hóa đơn ${s.code}`} style={{ minWidth: 44, minHeight: 44 }}><Pencil size={16} /></button>
+                        <button type="button" className={styles.editButton} disabled={!can('sales.edit')} onClick={() => openSaleModal(s)} title="Chỉnh sửa hóa đơn" aria-label={`Sửa hóa đơn ${s.code}`} style={{ minWidth: 44, minHeight: 44 }}><Pencil size={16} /></button>
                       </div>
                     </div>
                   )}
@@ -631,7 +635,7 @@ export const SalesView = () => {
                           {s.totalAmount - s.paidAmount > 0 ? `Còn nợ ${formatMoney(s.totalAmount - s.paidAmount)}` : 'Đã thanh toán'}
                         </span>
                       </td>
-                      <td>{s.weightSlipUrl && <a href={s.weightSlipUrl} target="_blank" rel="noreferrer" className={styles.invoiceLink} aria-label={`Xem phiếu cân ${s.code}`}>Phiếu cân</a>}<button type="button" className={styles.editButton} onClick={() => openSaleModal(s)} title="Chỉnh sửa hóa đơn" aria-label={`Sửa hóa đơn ${s.code}`}><Pencil size={16} /></button></td>
+                      <td>{s.weightSlipUrl && <a href={s.weightSlipUrl} target="_blank" rel="noreferrer" className={styles.invoiceLink} aria-label={`Xem phiếu cân ${s.code}`}>Phiếu cân</a>}<button type="button" className={styles.editButton} disabled={!can('sales.edit')} onClick={() => openSaleModal(s)} title="Chỉnh sửa hóa đơn" aria-label={`Sửa hóa đơn ${s.code}`}><Pencil size={16} /></button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -727,8 +731,7 @@ export const SalesView = () => {
                 <button
                   type="button"
                   className="farmshift-btn farmshift-btn-mint"
-                  disabled={saving || ocrBusy || cyclesLoading}
-                  onClick={() => setShowCapture(true)}
+                  disabled={saving || ocrBusy || cyclesLoading || !can('sales.ocr')} onClick={() => setShowCapture(true)}
                 >
                   {ocrBusy ? (
                     <>
@@ -757,7 +760,7 @@ export const SalesView = () => {
             {ocrFile && <aside className={styles.weightPreview} aria-label="Phiếu cân gốc">
               <h4 title={ocrFile.name}>Phiếu cân gốc · {ocrFile.name}</h4>
               <WeightSlipPreview file={ocrFile} imageUrl={ocrPreview} />
-              <div className={styles.captureActions}><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving || ocrBusy} onClick={() => setShowCapture(true)}>Chọn phiếu khác</button><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving} onClick={clearOcr}>Bỏ phiếu cân</button></div>
+              <div className={styles.captureActions}><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving || ocrBusy || !can('sales.ocr')} onClick={() => setShowCapture(true)}>Chọn phiếu khác</button><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving} onClick={clearOcr}>Bỏ phiếu cân</button></div>
             </aside>}
             <form className={styles.saleForm} onSubmit={handleCreateSale}>
               <div className={`farmshift-modal-body ${styles.saleBody}`}>
@@ -947,7 +950,7 @@ export const SalesView = () => {
                 >
                   Hủy
                 </button>
-                <button type="submit" disabled={saving || ocrBusy || flocksLoading || !!flocksError || !!ocrError || (ocrFile && !ocrDraft)} className="farmshift-btn farmshift-btn-mint">
+                <button type="submit" disabled={!can(editingSale ? 'sales.edit' : 'sales.create') || saving || ocrBusy || flocksLoading || !!flocksError || !!ocrError || (ocrFile && !ocrDraft)} className="farmshift-btn farmshift-btn-mint">
                   {saving ? 'Đang lưu...' : editingSale ? 'Lưu thay đổi' : ocrFile ? 'Xác nhận và lưu đơn bán' : 'Lưu đơn bán'}
                 </button>
               </div>
@@ -990,7 +993,7 @@ export const SalesView = () => {
             </div>
             <div className="farmshift-modal-footer">
               <button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={paying} onClick={() => setPayment(null)}>Đóng</button>
-              <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={paying || !customerTotals || customerTotals.debt / 100 !== payment.debt}>
+              <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={!can('sales.pay') || paying || !customerTotals || customerTotals.debt / 100 !== payment.debt}>
                 {paying ? 'Đang thanh toán...' : 'Xác nhận thanh toán'}
               </button>
             </div>

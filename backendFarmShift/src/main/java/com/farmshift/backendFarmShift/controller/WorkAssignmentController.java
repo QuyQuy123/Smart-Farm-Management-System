@@ -67,14 +67,14 @@ public class WorkAssignmentController {
     }
 
     @PostMapping("/api/work-tasks/{id}/checks")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.check')")
     public ApiResponse<WorkBoard.AssignedTask> check(@PathVariable Long id, @Valid @RequestBody WorkTaskCheckRequest request,
                                                      Authentication authentication) {
         return ApiResponse.success("Đã xác nhận hoàn thành", service.check(id, request, authentication.getName(), isOwner(authentication)));
     }
 
     @DeleteMapping("/api/work-tasks/{id}/checks")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'journal.check')")
     public ApiResponse<WorkBoard.AssignedTask> uncheck(@PathVariable Long id, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                                        Authentication authentication) {
         return ApiResponse.success("Đã hoàn tác", service.uncheck(id, date, authentication.getName(), isOwner(authentication)));

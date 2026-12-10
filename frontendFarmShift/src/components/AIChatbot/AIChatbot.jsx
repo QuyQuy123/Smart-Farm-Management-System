@@ -8,6 +8,7 @@ import {
   Zap, ExternalLink, Volume2, VolumeX, Check, AlertCircle,
   ArrowUpRight, PenLine, ThumbsUp, ThumbsDown
 } from 'lucide-react';
+import { usePermissions } from '../../hooks/usePermissions';
 import * as aiAssistantService from '../../services/aiAssistantService';
 import { stripMessageCodes } from '../../utils/userMessages';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
@@ -480,6 +481,7 @@ export const FormattedBotText = ({ text }) => {
 };
 
 export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: propUserScope, userEmail }) => {
+  const { can } = usePermissions();
   const userRole = propRole || legacyRole || (typeof localStorage !== 'undefined' ? localStorage.getItem('farmshift_user_role') : null);
   const ownerScope = useMemo(
     () => resolveAiChatOwnerScope(propUserScope || userEmail),
@@ -1412,6 +1414,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
 
   // ── Trình Thu âm Thông minh (Web Audio VAD + MediaRecorder + Hybrid Confidence Routing) ──
   const startListening = async () => {
+    if (!can('ai.voice', true)) return;
     const voiceOwnerScope = ownerScopeRef.current;
     const voiceEpoch = sessionEpochRef.current;
     if ('speechSynthesis' in window) {
@@ -1614,6 +1617,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
   };
 
   const toggleListening = () => {
+    if (!can('ai.voice', true)) return;
     if (isListening) {
       stopListening();
     } else {
@@ -2262,7 +2266,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
               <button
                 type="button"
                 className={`${styles.micBtn} ${isMobile ? styles.micBtnMobile : ''} ${isListening ? styles.micBtnActive : ''}`}
-                onClick={toggleListening}
+                disabled={!can('ai.voice', true)} onClick={toggleListening}
                 title={isListening ? 'Đang lắng nghe... Bấm để dừng và gửi' : 'Nói để ra lệnh bằng giọng nói (Voice Command)'}
                 data-testid="voice-mic-button"
               >

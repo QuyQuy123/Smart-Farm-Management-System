@@ -70,6 +70,18 @@ public class AiSuggestionService {
         String normalizedRoute = normalizeRoute(rawRoute);
         String routeLabel = resolveRouteLabel(normalizedRoute);
 
+        // Legacy role-specific cards may contain live counts. When their underlying read rights
+        // are revoked, use generic client suggestions rather than computing or disclosing those counts.
+        List<String> requiredReads = RoleNames.FARM_WORKER.equals(role)
+                ? List.of("farm.view", "journal.view")
+                : List.of("farm.view", "debt.view", "inventory.view", "purchase.view", "reports.view");
+        if (AiRbacPolicy.hasDynamicPermissions() && requiredReads.stream().anyMatch(key -> !AiRbacPolicy.hasPermission(key, false))) {
+            return AiSuggestionResponse.builder().role(role).roleLabel(roleLabel).routeLabel(routeLabel)
+                    .inputPlaceholder("Nhập câu hỏi hoặc thao tác được cấp quyền...")
+                    .generatedAt(OffsetDateTime.now(CycleService.VN_ZONE).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+                    .suggestions(List.of()).build();
+        }
+
         LocalDate today = LocalDate.now(CycleService.VN_ZONE);
         LocalTime now = LocalTime.now(CycleService.VN_ZONE);
 

@@ -42,6 +42,7 @@ public class InternalStockService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.view')")
     public InternalStockVoucherPageResponse list(
             String movementType,
             Long categoryId,
@@ -56,6 +57,7 @@ public class InternalStockService {
         return list(movementType, categoryId, warehouseId, status, startDate, endDate, q, pageable, canSeeFinance, null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.view')")
     public InternalStockVoucherPageResponse list(
             String movementType,
             Long categoryId,
@@ -130,10 +132,12 @@ public class InternalStockService {
         );
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.view')")
     public InternalStockVoucherResponse get(Long id, boolean canSeeFinance) {
         return get(id, canSeeFinance, null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.view')")
     public InternalStockVoucherResponse get(Long id, boolean canSeeFinance, Set<Long> allowedWarehouseIds) {
         InternalStockVoucher voucher = voucherRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu xuất nhập nội bộ."));
@@ -150,11 +154,13 @@ public class InternalStockService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.create')")
     public InternalStockVoucherResponse create(InternalStockVoucherRequest request, String createdBy) {
         return create(request, createdBy, true);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.create')")
     public InternalStockVoucherResponse create(InternalStockVoucherRequest request, String createdBy, boolean canSeeFinance) {
         warehouseRepository.findAllForUpdate();
         InternalStockCategory category = categoryRepository.findById(request.categoryId())
@@ -329,6 +335,7 @@ public class InternalStockService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.cancel')")
     public InternalStockVoucherResponse cancel(Long id, String cancelledBy) {
         InternalStockVoucher locked = voucherRepository.findForUpdateById(id)
                 .or(() -> voucherRepository.findWithDetailsById(id))

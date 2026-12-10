@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 // src/features/farmshift/PurchasesView.jsx
 // Quản lý Hóa đơn nhập hàng, Nhà cung cấp & Tags chuẩn FarmShift & DESIGN.md
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -50,10 +51,10 @@ const purchaseLineAmount = (item) => Math.max(0,
   Math.round(Number(item.qty || 0) * Number(item.price || 0)) - Number(item.discountAmount || 0));
 
 export const PurchasesView = () => {
+  const { can } = usePermissions();
   const { showToast } = useNotification();
   const { user } = useAuth();
   const { isMobile } = useViewport();
-  const isOwnerOrAccountant = user?.role === 'ROLE_FARM_OWNER' || user?.role === 'ROLE_ACCOUNTANT';
 
   const [activeTab, setActiveTabState] = useState(() => getPersistedTab('farmshift_tab_purchases', 'orders'));
   const setActiveTab = (tab) => {
@@ -236,7 +237,7 @@ export const PurchasesView = () => {
   }, [searchTerm, filterPayment, revision]);
 
   useEffect(() => {
-    if (activeTab !== 'debts' && activeTab !== 'suppliers') return;
+    if (!can('debt.view') || (activeTab !== 'debts' && activeTab !== 'suppliers')) return;
     let cancelled = false;
     setDebtLoading(true);
     getDebtSummary()
@@ -1169,6 +1170,7 @@ export const PurchasesView = () => {
 
   // Open quick supplier modal directly from PO modal
   const handleOpenQuickSupplier = (initialName = '', initialTaxCode = '') => {
+    if (!can('supplier.edit')) return;
     const targetName = initialName || newPo.supplierName || '';
     const targetTax = initialTaxCode || newPo.supplierTaxCode || '';
     setSupplierForm({
@@ -1249,7 +1251,7 @@ export const PurchasesView = () => {
           <button
             className="farmshift-btn farmshift-btn-secondary"
             style={{ color: 'var(--color-primary)' }}
-            onClick={() => setShowOcrModal(true)}
+            disabled={!can('purchase.ocr')} onClick={() => setShowOcrModal(true)}
           >
             <ScanText size={16} /> Bóc tách hóa đơn
           </button>
@@ -1259,7 +1261,7 @@ export const PurchasesView = () => {
           >
             <FileSpreadsheet size={15} /> Xuất Excel
           </button>
-          {isOwnerOrAccountant && (
+          {can('purchase.create') && (
             <button
               className={`farmshift-btn farmshift-btn-mint ${styles.primaryActionBtn}`}
               onClick={() => {
@@ -1292,7 +1294,7 @@ export const PurchasesView = () => {
         </button>
         <button
           className={`farmshift-tab-btn ${activeTab === 'debts' ? 'active' : ''}`}
-          onClick={() => setActiveTab('debts')}
+          disabled={!can('debt.view')} onClick={() => setActiveTab('debts')}
         >
           Công nợ
         </button>
@@ -1446,7 +1448,7 @@ export const PurchasesView = () => {
                         </div>
                         {p.note && <div style={{ fontSize: 13, color: '#64748b' }}>{p.note}</div>}
                         <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #eef2f4', paddingTop: 8 }}>
-                          <PurchaseRowActions invoice={p} canEdit={isOwnerOrAccountant} suppliers={suppliers} tags={tags} onView={setSelectedOrder} onReload={fetchData} />
+                          <PurchaseRowActions invoice={p} canEdit={can('purchase.edit') || can('purchase.cancel')} suppliers={suppliers} tags={tags} onView={setSelectedOrder} onReload={fetchData} />
                         </div>
                       </div>
                     )}
@@ -1514,7 +1516,7 @@ export const PurchasesView = () => {
                             {p.note || '—'}
                           </td>
                           <td>{p.stockStatus === 'Đã nhập kho' && p.importedDate ? p.importedDate.split('-').reverse().join('/') : '—'}</td>
-                          <td><PurchaseRowActions invoice={p} canEdit={isOwnerOrAccountant} suppliers={suppliers} tags={tags} onView={setSelectedOrder} onReload={fetchData} /></td>
+                          <td><PurchaseRowActions invoice={p} canEdit={can('purchase.edit') || can('purchase.cancel')} suppliers={suppliers} tags={tags} onView={setSelectedOrder} onReload={fetchData} /></td>
                         </tr>
                       ));
                   })()}
@@ -1558,7 +1560,7 @@ export const PurchasesView = () => {
         <div className="farmshift-card">
           <div className="farmshift-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 className="farmshift-card-title">Danh sách Nhà cung cấp vật tư & con giống</h3>
-            {isOwnerOrAccountant && (
+            {can('supplier.edit') && (
               <button
                 className="farmshift-btn farmshift-btn-mint"
                 onClick={() => {
@@ -1635,12 +1637,13 @@ export const PurchasesView = () => {
                           >
                             <Eye size={13} />
                           </button>
-                          {isOwnerOrAccountant && (
+                          {(can('supplier.edit') || can('supplier.delete')) && (
                             <>
                               <button
                                 className="farmshift-btn farmshift-btn-secondary"
                                 style={{ padding: '4px 8px' }}
                                 title="Sửa"
+                                hidden={!can('supplier.edit')}
                                 onClick={() => {
                                   setSupplierForm({
                                     name: sup.name,
@@ -1666,6 +1669,7 @@ export const PurchasesView = () => {
                                 className="farmshift-btn farmshift-btn-secondary"
                                 style={{ padding: '4px 8px', color: 'var(--color-danger)' }}
                                 title="Xóa"
+                                hidden={!can('supplier.delete')}
                                 onClick={() => setSupplierModal({ mode: 'delete', item: sup })}
                               >
                                 <Trash2 size={13} />
@@ -1842,7 +1846,7 @@ export const PurchasesView = () => {
         <div className="farmshift-card">
           <div className="farmshift-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 className="farmshift-card-title">Thẻ Tags phân loại hóa đơn chứng từ & nhà cung cấp</h3>
-            {isOwnerOrAccountant && (
+            {can('tags.manage') && (
               <button
                 className="farmshift-btn farmshift-btn-mint"
                 onClick={() => {
@@ -1862,7 +1866,7 @@ export const PurchasesView = () => {
                   <th>Màu sắc nhận diện</th>
                   <th>Mô tả</th>
                   <th>Số chứng từ gắn thẻ</th>
-                  {isOwnerOrAccountant && <th style={{ textAlign: 'center' }}>Thao tác</th>}
+                  {can('tags.manage') && <th style={{ textAlign: 'center' }}>Thao tác</th>}
                 </tr>
               </thead>
               <tbody>
@@ -1900,7 +1904,7 @@ export const PurchasesView = () => {
                       </td>
                       <td style={{ color: 'var(--color-muted)' }}>{t.description || '—'}</td>
                       <td><strong>{t.usageCount || 0}</strong> chứng từ / NCC</td>
-                      {isOwnerOrAccountant && (
+                      {can('tags.manage') && (
                         <td style={{ textAlign: 'center' }}>
                           <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
                             <button
@@ -1949,7 +1953,7 @@ export const PurchasesView = () => {
                   Chi tiết hóa đơn {selectedOrder.code}
                 </h3>
                 <div className={styles.detailTopActions}>
-                {!selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && selectedOrder.stockStatus !== 'Đã hủy' && (
+                {can('purchase.import') && !selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && selectedOrder.stockStatus !== 'Đã hủy' && (
                   <button
                     className="farmshift-btn farmshift-btn-mint"
                     onClick={() => setStockConfirmation(selectedOrder)}
@@ -1957,7 +1961,7 @@ export const PurchasesView = () => {
                     <PackageCheck size={15} /> Xác nhận nhập kho
                   </button>
                 )}
-                {Number(selectedOrder.debtAmount || 0) > 0 && selectedOrder.stockStatus !== 'Đã hủy' && (
+                {can('purchase.pay') && Number(selectedOrder.debtAmount || 0) > 0 && selectedOrder.stockStatus !== 'Đã hủy' && (
                   <button
                     className="farmshift-btn farmshift-btn-mint"
 
@@ -2032,7 +2036,7 @@ export const PurchasesView = () => {
                 >
                   <Printer size={15} /> In phiếu
                 </button>
-                {!selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && selectedOrder.stockStatus !== 'Đã hủy' && Number(selectedOrder.paidAmount || 0) === 0 && (
+                {can('purchase.cancel') && !selectedOrder.flockId && selectedOrder.stockStatus !== 'Đã nhập kho' && selectedOrder.stockStatus !== 'Đã hủy' && Number(selectedOrder.paidAmount || 0) === 0 && (
                   <button
                     className="farmshift-btn farmshift-btn-secondary"
                     style={{ color: 'var(--color-danger)' }}
@@ -2315,6 +2319,7 @@ export const PurchasesView = () => {
                             padding: '0 2px'
                           }}
                           title="Thêm nhanh nhà cung cấp mới vào danh mục"
+                          disabled={!can('supplier.edit')}
                         >
                           <Plus size={13} /> Thêm mới
                         </button>

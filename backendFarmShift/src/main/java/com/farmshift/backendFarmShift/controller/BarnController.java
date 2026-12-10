@@ -20,12 +20,14 @@ public class BarnController {
     private final BarnService service;
 
     @GetMapping
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<List<BarnResponse>> list(@RequestParam(required = false) Long areaId, Authentication authentication) {
         String workerEmail = hasRole(authentication, RoleNames.FARM_WORKER) ? authentication.getName() : null;
         return ApiResponse.success("Danh sách chuồng", service.list(areaId, workerEmail));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<BarnResponse> get(@PathVariable Long id, Authentication authentication) {
         String workerEmail = hasRole(authentication, RoleNames.FARM_WORKER) ? authentication.getName() : null;
         return ApiResponse.success("Chi tiết chuồng", service.get(id, workerEmail));
@@ -38,19 +40,19 @@ public class BarnController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.manage')")
     public ApiResponse<BarnResponse> create(@Valid @RequestBody BarnRequest request) {
         return ApiResponse.success("Đã thêm chuồng", service.create(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.manage')")
     public ApiResponse<BarnResponse> update(@PathVariable Long id, @Valid @RequestBody BarnRequest request) {
         return ApiResponse.success("Đã cập nhật chuồng", service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.manage')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ApiResponse.success("Đã xóa chuồng");

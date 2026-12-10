@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { FarmShiftLayout } from '../layouts/FarmShiftLayout';
@@ -6,11 +6,13 @@ import { FarmShiftLayout } from '../layouts/FarmShiftLayout';
 const mocks = vi.hoisted(() => ({
   user: { email: 'test@farm.local', role: 'ROLE_FARM_OWNER' },
   unreadCount: 0,
+  permissions: null,
 }));
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({
     user: mocks.user,
+    permissions: mocks.permissions,
     logout: vi.fn(),
   }),
 }));
@@ -32,6 +34,8 @@ vi.mock('../context/NotificationContext', () => ({
 vi.mock('../services/farmService', () => ({
   getFarm: vi.fn().mockResolvedValue({ id: 1, name: 'Trang trại Miền Bình' }),
 }));
+
+beforeEach(() => { mocks.permissions = null; });
 
 describe('Role-Based Navigation Filtering in FarmShiftLayout', () => {
   it('renders all tabs and settings for ROLE_FARM_OWNER', () => {
@@ -126,5 +130,16 @@ describe('Role-Based Navigation Filtering in FarmShiftLayout', () => {
     expect(screen.queryByRole('link', { name: /Thiết lập chăn nuôi/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Thiết lập chung/i })).not.toBeInTheDocument();
   });
+  it('uses saved permissions to grant and revoke menus without changing the role', () => {
+    mocks.user = { email: 'accountant@farm.local', role: 'ROLE_ACCOUNTANT' };
+    mocks.permissions = { 'inventory.view': true, 'iot.access': true, 'purchase.view': false, 'reports.view': false };
+    render(<MemoryRouter><FarmShiftLayout pageTitle="Quyền mới"><div>Content</div></FarmShiftLayout></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Thiết bị IoT/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Kho hàng hóa/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Hóa đơn nhập hàng/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Báo cáo & Thống kê/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Thiết lập chung/i })).not.toBeInTheDocument();
+  });
+
 });
 

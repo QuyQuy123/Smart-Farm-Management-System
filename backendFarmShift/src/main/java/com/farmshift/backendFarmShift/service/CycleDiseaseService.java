@@ -113,6 +113,7 @@ public class CycleDiseaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'disease.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleDiseaseResponse createDisease(Long cycleId, CycleDiseaseRequest request, String user, boolean canSeeFinance) {
         FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.startDate(), "Ngày phát hiện bệnh");
@@ -139,6 +140,7 @@ public class CycleDiseaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'disease.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleDiseaseResponse updateDisease(Long cycleId, Long diseaseId, CycleDiseaseUpdateRequest request, boolean canSeeFinance) {
         cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
@@ -186,6 +188,7 @@ public class CycleDiseaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'disease.delete') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public void deleteDisease(Long cycleId, Long diseaseId) {
         cycleService.requireActiveForBarnWrite(cycleId);
         CycleDisease disease = diseaseRepository.findByIdAndCycleId(diseaseId, cycleId)
@@ -198,6 +201,7 @@ public class CycleDiseaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'disease.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleDiseaseResponse addTreatment(Long cycleId, Long diseaseId, DiseaseTreatmentRequest request,
                                              String user, boolean canSeeFinance) {
         FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
@@ -331,6 +335,7 @@ public class CycleDiseaseService {
      * Đồng bộ tạo mới, cập nhật hoặc gỡ bỏ CycleExpense(MEDICINE) liên kết 1-1.
      */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'expense.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleDiseaseResponse updateTreatmentCost(Long cycleId, Long diseaseId, Long treatmentId,
                                                     DiseaseTreatmentCostRequest request, String user) {
         FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
@@ -394,6 +399,7 @@ public class CycleDiseaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'disease.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public CycleDiseaseResponse deleteTreatment(Long cycleId, Long diseaseId, Long treatmentId,
                                                 String user, boolean isOwner, boolean canSeeFinance) {
         cycleService.requireActiveForBarnWrite(cycleId);

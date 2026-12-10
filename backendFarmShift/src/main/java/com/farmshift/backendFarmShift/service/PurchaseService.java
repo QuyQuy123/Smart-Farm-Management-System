@@ -50,15 +50,18 @@ public class PurchaseService {
         return gross - discount;
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.view')")
     public List<PurchaseInvoiceResponse> list(String search, String paymentStatus) {
         return invoiceRepository.searchInvoices(search, paymentStatus).stream().map(this::toResponse).toList();
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.view')")
     public PurchaseInvoiceResponse get(Long id) {
         return toResponse(find(id));
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.edit')")
     public PurchaseInvoiceResponse update(Long id, com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceEditRequest request) {
         warehouseCategoryRepository.findAllForUpdate();
         var invoice = findForUpdate(id);
@@ -101,6 +104,7 @@ public class PurchaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.cancel')")
     public void delete(Long id) {
         var invoice = findForUpdate(id);
         requireNotFlockInvoice(invoice);
@@ -110,6 +114,7 @@ public class PurchaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.create')")
     public PurchaseInvoiceResponse create(PurchaseInvoiceRequest request) {
         warehouseCategoryRepository.findAllForUpdate();
         Supplier supplier = resolveSupplier(request);
@@ -297,11 +302,13 @@ public class PurchaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.import')")
     public PurchaseInvoiceResponse importStock(Long id) {
         return importStock(id, null);
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.import')")
     public PurchaseInvoiceResponse importStock(Long id, PurchaseStockImportRequest request) {
         warehouseCategoryRepository.findAllForUpdate();
         PurchaseInvoice invoice = findForUpdate(id);
@@ -339,6 +346,7 @@ public class PurchaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.pay')")
     public PurchaseInvoiceResponse pay(Long id, PurchasePaymentRequest request) {
         PurchaseInvoice invoice = findForUpdate(id);
         if ("Đã hủy".equalsIgnoreCase(invoice.getStockStatus())) {
@@ -379,6 +387,7 @@ public class PurchaseService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'purchase.cancel')")
     public void cancel(Long id) {
         PurchaseInvoice invoice = findForUpdate(id);
         requireNotFlockInvoice(invoice);
