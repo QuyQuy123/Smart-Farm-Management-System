@@ -531,9 +531,6 @@ export const GeneralSettingsView = () => {
           <div className={`farmshift-card-header ${styles.roleHeader}`}>
             <div className={styles.roleHeaderText}>
               <h3 className="farmshift-card-title">Phân quyền chức năng theo vị trí công việc</h3>
-              <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
-                Ma trận kiểm soát truy cập 7 phân hệ nghiệp vụ áp dụng đồng bộ trên API, giao diện và Trợ lý AI.
-              </p>
             </div>
             {canEditFarm && (
               <div className={styles.roleHeaderActions}>
@@ -581,7 +578,6 @@ export const GeneralSettingsView = () => {
                   <th>Chủ trang trại</th>
                   <th>Kế toán</th>
                   <th>Công nhân</th>
-                  <th>Quy tắc bảo mật thực thi</th>
                 </tr>
               </thead>
               <tbody>
@@ -603,7 +599,6 @@ export const GeneralSettingsView = () => {
                         {row.worker.label}
                       </span>
                     </td>
-                    <td className={`${styles.guardrailText} ${styles.rbacGuardrailCell}`} data-label="Quy tắc bảo mật">{row.guardrail}</td>
                   </tr>
                 ))}
               </tbody>

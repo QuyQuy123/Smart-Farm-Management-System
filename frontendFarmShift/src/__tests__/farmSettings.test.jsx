@@ -161,7 +161,7 @@ describe('Farm settings persistence', () => {
     expect(screen.getByText('5. Thiết bị IoT & Camera chuồng')).toBeInTheDocument();
     expect(screen.getByText('6. Báo cáo & Phân tích (8 Tab)')).toBeInTheDocument();
     expect(screen.getByText('7. Trợ lý AI, Giọng nói & OCR')).toBeInTheDocument();
-    expect(screen.getByText(/Chặn thao tác sửa giá, xóa dữ liệu và tài chính ngoài quyền/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Chặn thao tác sửa giá, xóa dữ liệu và tài chính ngoài quyền/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\(MSG\s*\d+/i)).not.toBeInTheDocument();
   });
 

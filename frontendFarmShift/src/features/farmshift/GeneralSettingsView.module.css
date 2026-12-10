@@ -140,11 +140,7 @@
 }
 
 .rbacTable th:first-child {
-  width: 16%;
-}
-
-.rbacTable th:last-child {
-  width: 24%;
+  width: 28%;
 }
 
 .rbacTable :global(.farmshift-badge) {
