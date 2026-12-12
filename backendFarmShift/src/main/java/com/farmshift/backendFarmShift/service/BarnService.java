@@ -71,19 +71,19 @@ public class BarnService {
     }
 
     @Transactional
-    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.area(@rolePermissions.currentAuthentication(), #request.areaId())")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage')")
     public BarnResponse create(BarnRequest request) {
         return save(new Barn(), request);
     }
 
     @Transactional
-    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.barn(@rolePermissions.currentAuthentication(), #id)")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage')")
     public BarnResponse update(Long id, BarnRequest request) {
         return save(find(id), request);
     }
 
     @Transactional
-    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.barn(@rolePermissions.currentAuthentication(), #id)")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage')")
     public void delete(Long id) {
         Barn barn = find(id);
         if (barn.getCurrentQuantity() > 0) {

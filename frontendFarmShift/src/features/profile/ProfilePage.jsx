@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, Camera } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../context/AuthContext';
 import { updateProfile, changePassword } from '../../services/userService';
 import { AvatarCropperModal } from './AvatarCropperModal';
@@ -11,6 +12,7 @@ import { fileService } from '../../services/fileService';
 
 export const ProfilePage = ({ initialTab = 'info' }) => {
   const { user, updateUser } = useAuth();
+  const { can } = usePermissions();
   const navigate = useNavigate();
 
   // Active tab: 'info' | 'password' | 'notifications'
@@ -176,7 +178,7 @@ export const ProfilePage = ({ initialTab = 'info' }) => {
     <DashboardLayout
       pageTitle={currentTitle}
       pageSub="Trang trại Miền Bính · Quản lý chăn nuôi gà"
-      pageActions={
+      pageActions={can('dashboard.view') &&
         <Link to="/" className="btn">
           ← Tổng quan
         </Link>

@@ -1,6 +1,7 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { permissionForPath } from '../utils/permissionRoutes';
 import { FarmShiftLayout } from '../layouts/FarmShiftLayout';
 
 const mocks = vi.hoisted(() => ({
@@ -130,9 +131,33 @@ describe('Role-Based Navigation Filtering in FarmShiftLayout', () => {
     expect(screen.queryByRole('link', { name: /Thiết lập chăn nuôi/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Thiết lập chung/i })).not.toBeInTheDocument();
   });
+  it.each(['ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER'])('uses the two read checkboxes for menus and direct paths for %s', role => {
+    mocks.user = { email: 'staff@farm.local', role };
+    mocks.permissions = { 'dashboard.view': true, 'farm.view': true, 'farm.access': false };
+    const view = render(<MemoryRouter><FarmShiftLayout pageTitle="Quyền"><div>Content</div></FarmShiftLayout></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Bảng tin/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Khu nuôi/i })).toBeInTheDocument();
+    for (const path of ['/areas', '/areas/1', '/barns', '/barns/1', '/cycles/history', '/cycles', '/batches']) expect(permissionForPath(path)).toBe('farm.view');
+    expect(permissionForPath('/dashboard')).toBe('dashboard.view');
+    mocks.permissions = { 'dashboard.view': false, 'farm.view': false, 'farm.access': true };
+    view.rerender(<MemoryRouter><FarmShiftLayout pageTitle="Quyền"><div>Content</div></FarmShiftLayout></MemoryRouter>);
+    expect(screen.queryByRole('link', { name: /Bảng tin/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Khu nuôi/i })).not.toBeInTheDocument();
+  });
+  it.each(['ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER'])('uses the IoT view checkbox for navigation for %s', role => {
+    mocks.user = { email: 'staff@farm.local', role };
+    mocks.permissions = { 'iot.view': true, 'iot.access': false };
+    const view = render(<MemoryRouter><FarmShiftLayout pageTitle="Thiết bị"><div>Content</div></FarmShiftLayout></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Thiết bị IoT/i })).toBeInTheDocument();
+    expect(permissionForPath('/iot')).toBe('iot.view');
+    expect(permissionForPath('/view/iot')).toBe('iot.view');
+    mocks.permissions = { 'iot.view': false, 'iot.access': true };
+    view.rerender(<MemoryRouter><FarmShiftLayout pageTitle="Thiết bị"><div>Content</div></FarmShiftLayout></MemoryRouter>);
+    expect(screen.queryByRole('link', { name: /Thiết bị IoT/i })).not.toBeInTheDocument();
+  });
   it('uses saved permissions to grant and revoke menus without changing the role', () => {
     mocks.user = { email: 'accountant@farm.local', role: 'ROLE_ACCOUNTANT' };
-    mocks.permissions = { 'inventory.view': true, 'iot.access': true, 'purchase.view': false, 'reports.view': false };
+    mocks.permissions = { 'inventory.view': true, 'iot.view': true, 'iot.access': false, 'purchase.view': false, 'reports.view': false };
     render(<MemoryRouter><FarmShiftLayout pageTitle="Quyền mới"><div>Content</div></FarmShiftLayout></MemoryRouter>);
     expect(screen.getByRole('link', { name: /Thiết bị IoT/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Kho hàng hóa/i })).toBeInTheDocument();

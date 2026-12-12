@@ -48,6 +48,80 @@ class RolePermissionIntegrationTest {
             .andExpect(status().isBadRequest());
         assertEquals(0,audits.count());
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"ROLE_ACCOUNTANT", "ROLE_FARM_WORKER"})
+    @WithMockUser(authorities="ROLE_FARM_OWNER")
+    void iotReadGrantDoesNotRequireHiddenAccessOrGrantControl(String role) throws Exception {
+        var values = new LinkedHashMap<>(PermissionCatalog.defaults(role));
+        values.put("iot.view", true); values.put("farm.view", true);
+        values.put("iot.access", false); values.put("iot.manage", false); values.put("iot.publish", false);
+        save(role, values);
+        assertTrue(permissions.allowedForRole(role, "iot.view"));
+        assertFalse(permissions.allowedForRole(role, "iot.manage"));
+        assertEquals(List.of("iot.view"), PermissionCatalog.get("iot.access").requires());
+        var staff = user("staff").authorities(new SimpleGrantedAuthority(role));
+        mvc.perform(get("/api/barns/999/iot-events/control-permission").with(staff)).andExpect(status().isForbidden());
+        values.put("iot.view", false); save(role, values);
+        assertFalse(permissions.policy(role).permissions().get("iot.view"));
+        mvc.perform(get("/api/barns/999/iot-events").with(staff)).andExpect(status().isForbidden());
+    }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"ROLE_ACCOUNTANT", "ROLE_FARM_WORKER"})
+    @WithMockUser(authorities="ROLE_FARM_OWNER")
+    void dashboardAndFarmReadPermissionsControlApiIndependently(String role) throws Exception {
+        var values = new LinkedHashMap<>(PermissionCatalog.defaults(role));
+        // A role can be granted only these reads without the hidden legacy access permission.
+        values.replaceAll((key, value) -> false);
+        values.put("dashboard.view", true);
+        values.put("farm.view", true);
+        save(role, values);
+        var staff = user("staff").authorities(new SimpleGrantedAuthority(role));
+        mvc.perform(get("/api/dashboard").with(staff)).andExpect(status().isOk());
+        mvc.perform(get("/api/farm-areas").with(staff)).andExpect(status().isOk());
+        mvc.perform(get("/api/barns").with(staff)).andExpect(status().isOk());
+        mvc.perform(get("/api/cycles/history").with(staff)).andExpect(status().isOk());
+        mvc.perform(post("/api/farm-areas").with(staff).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Denied\"}"))
+            .andExpect(status().isForbidden());
+        values.put("dashboard.view", false);
+        save(role, values);
+        mvc.perform(get("/api/dashboard").with(staff)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/farm-areas").with(staff)).andExpect(status().isOk());
+        values.put("farm.view", false);
+        save(role, values);
+        mvc.perform(get("/api/farm-areas").with(staff)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/barns").with(staff)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/cycles/history").with(staff)).andExpect(status().isForbidden());
+    }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"ROLE_ACCOUNTANT", "ROLE_FARM_WORKER"})
+    @WithMockUser(authorities="ROLE_FARM_OWNER")
+    void farmManageGrantsAreaAndBarnCrudWithoutLegacyAccess(String role) throws Exception {
+        var values = new LinkedHashMap<>(PermissionCatalog.defaults(role));
+        values.put("farm.view", true); values.put("farm.manage", true); values.put("farm.access", false);
+        save(role, values);
+        var staff = user("staff").authorities(new SimpleGrantedAuthority(role));
+        var areaResult = mvc.perform(post("/api/farm-areas").with(staff).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Dynamic area\"}"))
+            .andExpect(status().isCreated()).andReturn();
+        long areaId = mapper.readTree(areaResult.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(put("/api/farm-areas/" + areaId).with(staff).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Renamed area\"}"))
+            .andExpect(status().isOk());
+        String barnJson = "{\"areaId\":" + areaId + ",\"name\":\"Dynamic barn\",\"capacity\":100}";
+        var barnResult = mvc.perform(post("/api/barns").with(staff).contentType(MediaType.APPLICATION_JSON).content(barnJson))
+            .andExpect(status().isCreated()).andReturn();
+        long barnId = mapper.readTree(barnResult.getResponse().getContentAsString()).path("data").path("id").asLong();
+        mvc.perform(put("/api/barns/" + barnId).with(staff).contentType(MediaType.APPLICATION_JSON).content(barnJson.replace("Dynamic barn", "Renamed barn")))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/farm-areas/" + areaId).with(staff)).andExpect(status().isOk());
+        mvc.perform(get("/api/barns/" + barnId).with(staff)).andExpect(status().isOk());
+        mvc.perform(get("/api/barns/" + barnId + "/cycles").with(staff)).andExpect(status().isOk());
+        values.put("farm.manage", false); save(role, values);
+        mvc.perform(put("/api/barns/" + barnId).with(staff).contentType(MediaType.APPLICATION_JSON).content(barnJson)).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/barns/" + barnId).with(staff)).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/farm-areas/" + areaId).with(staff)).andExpect(status().isForbidden());
+        values.put("farm.manage", true); save(role, values);
+        mvc.perform(delete("/api/barns/" + barnId).with(staff)).andExpect(status().isOk());
+        mvc.perform(delete("/api/farm-areas/" + areaId).with(staff)).andExpect(status().isOk());
+    }
     @Test @WithMockUser(authorities="ROLE_ACCOUNTANT")
     void onlyOwnerMayReadConfigurationOrModifyIt() throws Exception {
         mvc.perform(get("/api/role-permissions/me")).andExpect(status().isOk()).andExpect(jsonPath("$.data.role").value(RoleNames.ACCOUNTANT));

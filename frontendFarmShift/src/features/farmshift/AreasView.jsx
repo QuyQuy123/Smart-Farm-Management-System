@@ -368,9 +368,9 @@ export const AreasView = () => {
           : mode === 'areas' ? <AreaList areas={areas} canEdit={canEdit} onOpen={setModal} />
             : <BarnList key={mode} barns={barns} areas={areas} area={area} canEdit={canEdit} onOpen={setModal} />}
     </div>
-    {modal?.type === 'area' && <AreaDialog area={modal.item} onClose={() => setModal(null)} onSaved={done} />}
-    {modal?.type === 'barn' && <BarnDialog barn={modal.item} areas={areas} defaultAreaId={modal.defaultAreaId} onClose={() => setModal(null)} onSaved={done} />}
-    {modal?.type === 'delete' && <DeleteDialog kind={modal.kind} item={modal.item} onClose={() => setModal(null)}
+    {canEdit && modal?.type === 'area' && <AreaDialog area={modal.item} onClose={() => setModal(null)} onSaved={done} />}
+    {canEdit && modal?.type === 'barn' && <BarnDialog barn={modal.item} areas={areas} defaultAreaId={modal.defaultAreaId} onClose={() => setModal(null)} onSaved={done} />}
+    {canEdit && modal?.type === 'delete' && <DeleteDialog kind={modal.kind} item={modal.item} onClose={() => setModal(null)}
       onDeleted={message => { if (modal.kind === 'area' && mode === 'area') { setModal(null); showToast(message, 'success'); navigate('/areas'); } else done(message); }} />}
   </FarmShiftLayout>;
 };

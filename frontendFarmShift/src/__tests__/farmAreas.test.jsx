@@ -6,9 +6,9 @@ import { AreasView } from '../features/farmshift/AreasView';
 import * as service from '../services/farmAreaService';
 import { listWarehouseCategories } from '../services/warehouseCategoryService';
 
-const mocks = vi.hoisted(() => ({ role: 'ROLE_FARM_OWNER', showToast: vi.fn() }));
+const mocks = vi.hoisted(() => ({ role: 'ROLE_FARM_OWNER', permissions: null, showToast: vi.fn() }));
 vi.mock('../context/NotificationContext', () => ({ useNotification: () => ({ showToast: mocks.showToast }) }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { role: mocks.role } }) }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { role: mocks.role }, permissions: mocks.permissions }) }));
 vi.mock('../layouts/FarmShiftLayout', () => ({ FarmShiftLayout: ({ pageTitle, children }) => <main><h1>{pageTitle}</h1>{children}</main> }));
 vi.mock('../services/farmAreaService', () => ({
   listFarmAreas: vi.fn(), getFarmArea: vi.fn(), createFarmArea: vi.fn(), updateFarmArea: vi.fn(), deleteFarmArea: vi.fn(),
@@ -49,7 +49,7 @@ const openMenu = name => fireEvent.click(screen.getByRole('button', { name: `Tha
 describe('Farm area management', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.role = 'ROLE_FARM_OWNER';
+    mocks.role = 'ROLE_FARM_OWNER'; mocks.permissions = null;
     listWarehouseCategories.mockResolvedValue([
       { id: 31, name: 'Kho Cám A', areaName: 'Khu A' },
       { id: 32, name: 'Kho Thuốc A', areaName: 'Khu A' },
@@ -65,6 +65,20 @@ describe('Farm area management', () => {
     service.createFarmArea.mockImplementation(async data => { const created = area(3, data.name, data); areas.push(created); return created; });
     service.deleteFarmArea.mockImplementation(async id => { areas = areas.filter(item => item.id !== id); });
     service.createBarn.mockImplementation(async data => { const created = barn(3, data.areaId, data.name, data); barns.push(created); return created; });
+  });
+
+  it.each(['ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER'])('grants area and barn actions by permission rather than role for %s', async role => {
+    mocks.role = role;
+    mocks.permissions = { 'farm.view': true, 'farm.manage': true, 'farm.access': false };
+    const view = renderAt('/areas');
+    expect(await screen.findByRole('button', { name: 'Tạo khu nuôi' })).toBeInTheDocument();
+    openMenu('Khu Mía Thịt');
+    expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(1);
+    view.unmount();
+    renderAt('/barns');
+    expect(await screen.findByRole('button', { name: 'Tạo Chuồng' })).toBeInTheDocument();
+    openMenu('Nhà A1');
+    expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(1);
   });
 
   it('explains a name too long for automatic warehouses before saving', async () => {

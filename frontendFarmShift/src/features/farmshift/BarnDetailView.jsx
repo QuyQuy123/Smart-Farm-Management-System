@@ -175,7 +175,7 @@ export const BarnDetailView = () => {
   const { isMobile } = useViewport();
   const role = user?.role;
   const isOwner = role === 'ROLE_FARM_OWNER';
-  const isAccountant = role === 'ROLE_ACCOUNTANT';
+  const historyOnly = !can('farm.view');
   const canDaily = can('journal.write');
   const canFinance = can('expense.view');
   const requestedCycle = searchParams.get('cycle');
@@ -1123,24 +1123,24 @@ export const BarnDetailView = () => {
     </>;
   };
 
-  const breadcrumbs = isAccountant
+  const breadcrumbs = historyOnly
     ? [{ label: 'Bảng tin', path: '/dashboard' }, { label: 'Lịch sử lứa nuôi', path: '/cycles/history' }, ...(barn ? [{ label: barn.areaName }] : [])]
     : [{ label: 'Quản lý khu nuôi', path: '/areas' }, ...(barn ? [{ label: barn.areaName, path: `/areas/${barn.areaId}` }] : [])];
 
-  return <FarmShiftLayout pageTitle={barn ? barn.name : 'Chi tiết chuồng'} showShortcuts={!isAccountant} environmentHref={`/iot?barn=${encodeURIComponent(id)}`}
+  return <FarmShiftLayout pageTitle={barn ? barn.name : 'Chi tiết chuồng'} showShortcuts={can('journal.access') || can('iot.access')} environmentHref={`/iot?barn=${encodeURIComponent(id)}`}
     feedHref={barn?.activeCycleId ? `/today-tasks?cycle=${encodeURIComponent(barn.activeCycleId)}` : undefined}
     weightHref={cycle ? `/journal?tab=weight&cycle=${encodeURIComponent(cycle.id)}` : undefined}
     lossHref={cycle ? `/journal?tab=loss&cycle=${encodeURIComponent(cycle.id)}` : undefined}
     breadcrumbs={breadcrumbs}>
     {loading ? <p className={styles.loading} role="status">Đang tải chi tiết chuồng...</p>
       : error ? <div role="alert" className={`${styles.card} ${styles.emptyCycle}`}><p>{error}</p>
-        <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => navigate(isAccountant ? '/cycles/history' : '/barns')}>
-          {isAccountant ? 'Về lịch sử lứa nuôi' : 'Về danh sách chuồng'}
+        <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => navigate(historyOnly ? '/cycles/history' : '/barns')}>
+          {historyOnly ? 'Về lịch sử lứa nuôi' : 'Về danh sách chuồng'}
         </button></div>
-        : <>{!isAccountant && <AreaTabs areas={areas} active={barn.areaId} />}{header}{detail ? renderCycle() : renderNoCycle()}</>}
+        : <>{!historyOnly && <AreaTabs areas={areas} active={barn.areaId} />}{header}{detail ? renderCycle() : renderNoCycle()}</>}
     {modal?.type === 'flock' && <FlockDetailDialog flock={modal.flock} canFinance={canFinance} onClose={() => setModal(null)} />}
     {modal?.type === 'movement' && <MovementDetailDialog movement={modal.movement} onClose={() => setModal(null)} />}
-    {modal?.type === 'barn' && <BarnDialog barn={barn} areas={areas} onClose={() => setModal(null)} onSaved={done} />}
+    {can('farm.manage') && modal?.type === 'barn' && <BarnDialog barn={barn} areas={areas} onClose={() => setModal(null)} onSaved={done} />}
     {modal?.type === 'close' && <CloseCycleDialog barn={barn} cycle={cycle} onClose={() => setModal(null)} onDone={done} />}
     {modal?.type === 'routineSettings' && barn && (
       <RoutineTasksSettingsDialog

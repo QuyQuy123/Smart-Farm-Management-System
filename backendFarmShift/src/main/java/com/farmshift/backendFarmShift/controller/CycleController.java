@@ -41,17 +41,9 @@ public class CycleController {
         return permissions.allowed(authentication, "expense.view");
     }
 
-    private static boolean isWorker(Authentication authentication) {
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> RoleNames.FARM_WORKER.equals(a.getAuthority()));
-    }
-
     @GetMapping("/api/barns/{barnId}/cycles")
     @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<List<CycleSummaryResponse>> list(@PathVariable Long barnId, Authentication authentication) {
-        if (isWorker(authentication)) {
-            workAssignment.requireAssigned(authentication, barnId);
-        }
         return ApiResponse.success("Danh sách lứa nuôi", service.list(barnId));
     }
 
@@ -73,7 +65,7 @@ public class CycleController {
             @RequestParam(required = false) String search,
             Authentication authentication
     ) {
-        String workerEmail = isWorker(authentication) ? authentication.getName() : null;
+        String workerEmail = null; // Read permission covers all areas, barns and cycles.
         return ApiResponse.success("Lịch sử lứa nuôi đã kết thúc toàn trại",
                 service.closedHistory(areaId, barnId, programId, from, to, search, canSeeFinance(authentication), workerEmail));
     }
@@ -81,9 +73,6 @@ public class CycleController {
     @GetMapping("/api/cycles/{id}")
     @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<CycleDetailResponse> detail(@PathVariable Long id, Authentication authentication) {
-        if (isWorker(authentication)) {
-            workAssignment.requireAssigned(authentication, service.barnIdOf(id));
-        }
         return ApiResponse.success("Chi tiết lứa nuôi", service.detail(id, canSeeFinance(authentication)));
     }
 

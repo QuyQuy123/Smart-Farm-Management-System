@@ -314,7 +314,7 @@ class WorkAssignmentIntegrationTest {
 
     @Autowired com.farmshift.backendFarmShift.security.RolePermissionService permissionService;
     @Test
-    void dynamicallyGrantedWorkerManagementStillCannotModifyUnassignedBarns() throws Exception {
+    void explicitFarmManagementGrantAllowsEditingBarnsBeyondDailyTaskAssignments() throws Exception {
         assign(barn1, workerA).andExpect(status().isOk());
         var policy = permissionService.policy(RoleNames.FARM_WORKER);
         var values = new java.util.LinkedHashMap<>(policy.permissions()); values.put("farm.manage",true);
@@ -323,9 +323,9 @@ class WorkAssignmentIntegrationTest {
             .content(mapper.writeValueAsString(Map.of("areaId",area,"name","Chuồng được phép","capacity",10000,"areaM2",500))))
             .andExpect(status().isOk());
         mvc.perform(put("/api/barns/" + barn2).with(asA).contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(Map.of("areaId",area,"name","Không được sửa","capacity",10000,"areaM2",500))))
-            .andExpect(status().isForbidden());
-        mvc.perform(get("/api/barns/" + barn2)).andExpect(jsonPath("$.data.name").value("Chuồng 2"));
+            .content(mapper.writeValueAsString(Map.of("areaId",area,"name","Chuồng được cấp quyền sửa","capacity",10000,"areaM2",500))))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/barns/" + barn2)).andExpect(jsonPath("$.data.name").value("Chuồng được cấp quyền sửa"));
     }
 
 }

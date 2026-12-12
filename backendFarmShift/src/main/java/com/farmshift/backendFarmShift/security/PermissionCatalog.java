@@ -15,7 +15,7 @@ public final class PermissionCatalog {
         add("dashboard.view", g, "Xem bảng tin tổng quan", List.of(O,A));
         add("farm.access", g, "Mở danh sách khu nuôi và chuồng", List.of(O,W), "farm.view");
         add("farm.view", g, "Xem khu nuôi, chuồng và lứa nuôi", List.of(O,A,W));
-        add("farm.manage", g, "Thêm, sửa, xóa khu nuôi và chuồng", List.of(O), "farm.access");
+        add("farm.manage", g, "Thêm, sửa, xóa khu nuôi và chuồng", List.of(O), "farm.view");
         add("cycle.manage", g, "Mở, kết thúc lứa; quản lý và điều chuyển đàn", List.of(O), "farm.view");
         add("cycle.harvest", g, "Ghi nhận xuất bán đàn", List.of(O,A), "farm.view");
         g = "Việc hôm nay & Ghi nhật ký";
@@ -51,8 +51,8 @@ public final class PermissionCatalog {
         add("supplier.delete", g, "Xóa nhà cung cấp", List.of(O), "purchase.view");
         add("tags.manage", g, "Quản lý thẻ tag hóa đơn", List.of(O), "purchase.view");
         add("debt.view", g, "Xem công nợ nhà cung cấp", List.of(O,A));
-        g = "Thiết bị IoT & Camera chuồng";
-        add("iot.access", g, "Mở trang quản lý thiết bị IoT", List.of(O), "iot.access");
+        g = "Thiết bị IoT";
+        add("iot.access", g, "Mở trang quản lý thiết bị IoT", List.of(O), "iot.view");
         add("iot.view", g, "Xem dữ liệu IoT", List.of(O,W), "farm.view");
         add("iot.publish", g, "Gửi dữ liệu thiết bị IoT", List.of(O,W), "iot.view");
         add("iot.manage", g, "Điều khiển thiết bị và cấu hình IoT", List.of(O), "iot.access");

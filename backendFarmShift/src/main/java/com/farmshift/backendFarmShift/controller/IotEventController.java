@@ -56,6 +56,7 @@ public class IotEventController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.allowed(authentication, 'iot.view')")
     public ApiResponse<List<Event>> list(@PathVariable Long barnId, @RequestParam(defaultValue="0") int page, Authentication auth) {
         authorize(barnId, auth);
         int safePage = Math.max(0, Math.min(page, 100000));

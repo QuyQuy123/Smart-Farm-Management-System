@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import com.farmshift.backendFarmShift.security.RoleNames;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -22,20 +21,15 @@ public class BarnController {
     @GetMapping
     @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<List<BarnResponse>> list(@RequestParam(required = false) Long areaId, Authentication authentication) {
-        String workerEmail = hasRole(authentication, RoleNames.FARM_WORKER) ? authentication.getName() : null;
+        String workerEmail = null; // farm.view grants read access throughout the farm menu.
         return ApiResponse.success("Danh sách chuồng", service.list(areaId, workerEmail));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<BarnResponse> get(@PathVariable Long id, Authentication authentication) {
-        String workerEmail = hasRole(authentication, RoleNames.FARM_WORKER) ? authentication.getName() : null;
+        String workerEmail = null; // farm.view grants read access throughout the farm menu.
         return ApiResponse.success("Chi tiết chuồng", service.get(id, workerEmail));
-    }
-
-    private static boolean hasRole(Authentication authentication, String role) {
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> role.equals(a.getAuthority()));
     }
 
     @PostMapping

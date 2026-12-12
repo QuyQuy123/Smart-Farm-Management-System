@@ -109,14 +109,14 @@ public class FarmAreaService {
     }
 
     @Transactional
-    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.area(@rolePermissions.currentAuthentication(), #id)")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage')")
     public FarmAreaResponse update(Long id, FarmAreaRequest request) {
         warehouseCategoryRepository.findAllForUpdate();
         return save(find(id), request);
     }
 
     @Transactional
-    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage') and @permissionScope.area(@rolePermissions.currentAuthentication(), #id)")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'farm.manage')")
     public void delete(Long id) {
         warehouseCategoryRepository.findAllForUpdate();
         FarmArea area = find(id);

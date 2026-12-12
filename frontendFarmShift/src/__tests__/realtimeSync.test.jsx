@@ -58,6 +58,18 @@ describe('STOMP WebSocket Realtime Sync & Deploy URL Resolution', () => {
   });
 
   describe('processSyncPayload STOMP event handling', () => {
+    it('requests fresh permissions immediately when another session edits a role', () => {
+      const listener = vi.fn();
+      window.addEventListener('farmshift:permissions-refresh', listener);
+      try {
+        processSyncPayload({ type: 'DATA_CHANGED', resource: '/role-permissions/ROLE_ACCOUNTANT', method: 'PUT', originClientId: 'owner-session' });
+        expect(listener).toHaveBeenCalledTimes(1);
+        processSyncPayload({ type: 'DATA_CHANGED', resource: '/api/role-permissions/ROLE_ACCOUNTANT', method: 'PUT', originClientId: 'owner-session' });
+        expect(listener).toHaveBeenCalledTimes(2);
+        processSyncPayload({ type: 'DATA_CHANGED', resource: '/purchases/1', method: 'PUT', originClientId: 'owner-session' });
+        expect(listener).toHaveBeenCalledTimes(2);
+      } finally { window.removeEventListener('farmshift:permissions-refresh', listener); }
+    });
     it('ignores self-originated echoes to prevent duplicate fetches on the editing tab', () => {
       dataCache.set('/purchases', [{ id: 1 }]);
       dataCache.set('/reports', { total: 100 });

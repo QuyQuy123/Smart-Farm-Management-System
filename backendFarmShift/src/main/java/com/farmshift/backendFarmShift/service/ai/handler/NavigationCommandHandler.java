@@ -123,7 +123,7 @@ public class NavigationCommandHandler implements AssistantCommandHandler {
             case "/purchases" -> "purchase.view";
             case "/sales" -> "sales.view";
             case "/reports" -> "reports.view";
-            case "/iot" -> "iot.access";
+            case "/iot" -> "iot.view";
             case "/areas", "/barns", "/cycles" -> "farm.access";
             case "/today-tasks", "/journal" -> "journal.access";
             case "/transfers", "/internal-stock" -> "stock.view";
