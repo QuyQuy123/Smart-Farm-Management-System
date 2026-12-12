@@ -24,8 +24,8 @@ export function FinancialOverviewTab({ summaryStats, filteredCycles }) {
   const hasSeparateMed =
     Number(summaryStats.medicineCost || 0) > 0 || Number(summaryStats.otherDirectCost || 0) > 0;
   const costBreakdownText = hasSeparateMed
-    ? `Giống: ${shortMoney(summaryStats.chickCost)} · Cám: ${shortMoney(summaryStats.feedCost)} · Thuốc/VX: ${shortMoney(summaryStats.medicineCost)} · Khác: ${shortMoney(summaryStats.otherDirectCost)}`
-    : `Giống: ${shortMoney(summaryStats.chickCost)} · Cám: ${shortMoney(summaryStats.feedCost)} · Thuốc/VX & Khác: ${shortMoney(summaryStats.otherCost)}`;
+    ? `Giống: ${shortMoney(summaryStats.chickCost)} · Cám: ${shortMoney(summaryStats.feedCost)} · Thuốc: ${shortMoney(summaryStats.medicineCost)} · Khác: ${shortMoney(summaryStats.otherDirectCost)}`
+    : `Giống: ${shortMoney(summaryStats.chickCost)} · Cám: ${shortMoney(summaryStats.feedCost)} · Thuốc & Khác: ${shortMoney(summaryStats.otherCost)}`;
 
   return (
     <div className={styles.stack}>
@@ -74,7 +74,7 @@ export function FinancialOverviewTab({ summaryStats, filteredCycles }) {
           <div className={styles.kpiSub}>
             {summaryStats.profitableCycles}/{filteredCycles.length} lứa có lãi dương
             {summaryStats.closedCycles > 0 ? ` · Đã chốt: ${summaryStats.realizedProfit >= 0 ? '+' : ''}${shortMoney(summaryStats.realizedProfit)}` : ''}
-            {summaryStats.wipCost > 0 ? ` · Vốn đang nuôi (WIP): ${shortMoney(summaryStats.wipCost)}` : ''}
+            {summaryStats.wipCost > 0 ? ` · Vốn đang nuôi: ${shortMoney(summaryStats.wipCost)}` : ''}
           </div>
         </div>
 
@@ -86,7 +86,7 @@ export function FinancialOverviewTab({ summaryStats, filteredCycles }) {
           <div className={styles.kpiValue}>{fmtNum(summaryStats.currentLive)} con đang nuôi</div>
           <div className={styles.kpiSub}>
             Nhập {fmtNum(effectiveTotalIn)} · Tỷ lệ sống {fmtNum(summaryStats.survivalRate, 1)}%
-            {summaryStats.avgFcr ? ` · FCR TB ${fmtNum(summaryStats.avgFcr, 2)}` : ''}
+            {summaryStats.avgFcr ? ` · FCR ${fmtNum(summaryStats.avgFcr, 2)}` : ''}
           </div>
         </div>
       </div>
