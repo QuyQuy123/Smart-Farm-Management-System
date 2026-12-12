@@ -1,6 +1,7 @@
 // src/services/dataCache.js
 // Centralized Smart Client-Side Data Cache Engine for FarmShift
 // Supports RAM (Map) + sessionStorage, in-flight deduplication, and cross-module invalidation matrix.
+import { cachePolicyFor } from './cachePolicy';
 import { clearAiChatStorage } from '../utils/aiChatStorage';
 
 export const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -144,6 +145,7 @@ export const INVALIDATION_MATRIX = {
     '/purchases'
   ],
   '/barns': [
+    '/purchases', '/suppliers', '/debts', '/sales', '/customer-contacts',
     '/barn-responsibilities',
     '/warehouse-responsibilities',
     '/work-assignments',
@@ -197,6 +199,7 @@ export const INVALIDATION_MATRIX = {
     '/ai/suggestions'
   ],
   '/cycles': [
+    '/purchases', '/suppliers', '/debts', '/sales', '/customer-contacts',
     '/daily-plan',
     '/inventory-items',
     '/inventory',
@@ -386,38 +389,35 @@ export const INVALIDATION_MATRIX = {
   ]
 };
 
-export const normalizeCacheKey = (key) => {
-  if (!key) return '';
-  let str = String(key).trim();
-  if (!str.startsWith('/')) str = '/' + str;
-  if (!str.startsWith('/api/') && str !== '/api') {
-    str = '/api' + str;
-  }
-  return str;
-};
-
 export const buildCacheKey = (url, params) => {
-  if (!params || typeof params !== 'object' || Object.keys(params).length === 0) {
-    return url;
-  }
-  const searchParams = new URLSearchParams();
-  Object.keys(params)
-    .sort()
-    .forEach((k) => {
-      const val = params[k];
-      if (val !== undefined && val !== null && val !== '') {
-        searchParams.append(k, String(val));
-      }
-    });
-  const qs = searchParams.toString();
-  return qs ? `${url}?${qs}` : url;
+  const [path, query = ''] = String(url || '').split('#')[0].split('?');
+  const search = new URLSearchParams(query);
+  Object.keys(params || {}).sort().forEach(key => {
+    const value = params[key];
+    if (value === undefined || value === null || value === '') return;
+    search.delete(key);
+    if (Array.isArray(value)) value.forEach(item => search.append(`${key}[]`, String(item)));
+    else search.set(key, value instanceof Date ? value.toISOString() : String(value));
+  });
+  search.sort();
+  return search.size ? `${path}?${search}` : path;
+};
+export const normalizeCacheKey = key => {
+  if (!key) return '';
+  let result = buildCacheKey(String(key).trim());
+  if (!result.startsWith('/')) result = '/' + result;
+  if (!result.startsWith('/api/') && !result.startsWith('/api?') && result !== '/api') result = '/api' + result;
+  return result;
 };
 
 export const shouldSkipCache = (url, config = {}) => {
   if (!url) return true;
   if (config.skipCache === true) return true;
-  const lowerUrl = String(url).toLowerCase();
+  if (/^https?:/i.test(String(url))) return true;
+  const lowerUrl = String(url).toLowerCase().split('?')[0];
   if (lowerUrl.includes('/auth/')) return true;
+  if (/\/(role-permissions|iot|phone-camera)(\/|$)/.test(lowerUrl) || /\/(camera|control-permission)(\?|$)/.test(lowerUrl)) return true;
+  if (/\/push\/(status|devices|public-key)/.test(lowerUrl)) return true;
   if ((lowerUrl.includes('/ai/') && !lowerUrl.includes('/ai/suggestions')) || lowerUrl.includes('/voice/')) return true;
   if (lowerUrl.includes('/files/upload') || lowerUrl.includes('/export') || lowerUrl.includes('/excel-template')) return true;
   if (config.responseType === 'blob' || config.responseType === 'arraybuffer') return true;
@@ -461,6 +461,7 @@ export class DataCache {
     this.inFlightPromises = new Map();
     this.currentScope = null;
     this.clearEpoch = 0;
+    this.revisions = new Map();
     if (options.attachListeners !== false) {
       this.initGlobalListeners();
     }
@@ -492,57 +493,29 @@ export class DataCache {
     this.currentScope = scope;
   }
 
-  getEntry(key) {
+  getEntry(key, { allowStale = false } = {}) {
     const normalized = normalizeCacheKey(key);
-    const now = Date.now();
-    const currentScope = this.getUserScope();
-
-    // 1. Check RAM
-    if (this.memoryCache.has(normalized)) {
-      const entry = this.memoryCache.get(normalized);
-      if (entry.userScope && entry.userScope !== currentScope) {
-        this.memoryCache.delete(normalized);
-        return null;
-      }
-      if (now - entry.timestamp < entry.ttl) {
-        return entry;
-      }
-      this.memoryCache.delete(normalized);
-    }
-
-    // 2. Fallback to sessionStorage
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        const raw = window.sessionStorage.getItem(STORAGE_PREFIX + normalized);
+    const scope = this.getUserScope();
+    let entry = this.memoryCache.get(normalized);
+    if (!entry) {
+      try {
+        const raw = typeof window !== 'undefined' && window.sessionStorage?.getItem(STORAGE_PREFIX + normalized);
         if (raw) {
-          const entry = JSON.parse(raw);
-          if (entry.userScope && entry.userScope !== currentScope) {
-            window.sessionStorage.removeItem(STORAGE_PREFIX + normalized);
-            return null;
-          }
-          if (now - entry.timestamp < entry.ttl) {
-            // Reconstruct Axios response format if marked
-            if (entry.data && entry.data.__isAxios) {
-              entry.data = {
-                data: entry.data.data,
-                status: entry.data.status,
-                statusText: entry.data.statusText || 'OK',
-                headers: {},
-                config: {}
-              };
-            }
-            this.memoryCache.set(normalized, entry);
-            return entry;
-          } else {
-            window.sessionStorage.removeItem(STORAGE_PREFIX + normalized);
-          }
+          entry = JSON.parse(raw);
+          if (entry.data?.__isAxios) entry.data = { data: entry.data.data, status: entry.data.status, statusText: entry.data.statusText || 'OK', headers: {}, config: {} };
         }
-      }
-    } catch {
-      // Ignore JSON/Storage errors
+      } catch { /* A corrupt or unavailable storage entry is a cache miss. */ }
     }
-
-    return null;
+    if (!entry) return null;
+    const policy = cachePolicyFor(normalized);
+    const ttl = entry.policyVersion === 2 ? entry.ttl : Math.min(entry.ttl || policy.ttl, policy.ttl);
+    const age = Date.now() - entry.timestamp;
+    if (entry.userScope !== scope || !Number.isFinite(age) || age < 0 || age >= ttl + policy.staleMs) {
+      this.delete(normalized);
+      return null;
+    }
+    this.memoryCache.set(normalized, entry);
+    return age < ttl || allowStale ? entry : null;
   }
 
   get(key) {
@@ -550,8 +523,8 @@ export class DataCache {
     return entry ? entry.data : null;
   }
 
-  peek(key) {
-    const entry = this.getEntry(key);
+  peek(key, options) {
+    const entry = this.getEntry(key, options);
     if (!entry) return null;
     let raw = entry.data;
     if (raw && typeof raw === 'object' && 'data' in raw && 'status' in raw) {
@@ -563,21 +536,26 @@ export class DataCache {
     return raw;
   }
 
+  peekStale(key) { return this.peek(key, { allowStale: true }); }
+
   peekData(key) {
     return this.peek(key);
   }
 
   set(key, data, customTtl, explicitScope) {
     const normalized = normalizeCacheKey(key);
-    const ttl = typeof customTtl === 'number' && customTtl > 0 ? customTtl : DEFAULT_TTL_MS;
+    const ttl = typeof customTtl === 'number' && customTtl > 0 ? customTtl : cachePolicyFor(normalized).ttl;
     const entry = {
       data,
+      policyVersion: 2,
       timestamp: Date.now(),
       ttl,
       userScope: explicitScope || this.getUserScope()
     };
 
+    this.memoryCache.delete(normalized);
     this.memoryCache.set(normalized, entry);
+    while (this.memoryCache.size > 200) this.delete(this.memoryCache.keys().next().value);
 
     try {
       if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -586,6 +564,7 @@ export class DataCache {
           : data;
         const storageItem = {
           data: payloadToStore,
+          policyVersion: 2,
           timestamp: entry.timestamp,
           ttl: entry.ttl,
           userScope: entry.userScope
@@ -599,6 +578,8 @@ export class DataCache {
 
   delete(key) {
     const normalized = normalizeCacheKey(key);
+    this.revisions.set(normalized, (this.revisions.get(normalized) || 0) + 1);
+    this.inFlightPromises.delete(normalized);
     this.memoryCache.delete(normalized);
     try {
       if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -616,6 +597,12 @@ export class DataCache {
 
     if (list.length === 0) return;
 
+    for (const key of new Set([...this.memoryCache.keys(), ...this.inFlightPromises.keys()])) {
+      if (list.some(prefix => matchesPrefixBoundary(key, prefix))) {
+        this.revisions.set(key, (this.revisions.get(key) || 0) + 1);
+        this.inFlightPromises.delete(key);
+      }
+    }
     // Delete in RAM
     for (const k of this.memoryCache.keys()) {
       if (list.some(prefix => matchesPrefixBoundary(k, prefix))) {
@@ -650,6 +637,11 @@ export class DataCache {
   invalidateForMutation(url, meta = {}) {
     if (!url) return;
     const cleanUrl = String(url).split('?')[0].replace(/^\/api/, '');
+    if (/\/(ocr|preview|transcribe)(\/|$)/.test(cleanUrl)) return;
+    if (cleanUrl.includes('/iot-events')) {
+      this.invalidateByPrefix([cleanUrl.split('/iot-events')[0] + '/iot-events'], meta);
+      return;
+    }
     const matchedPrefixes = new Set();
 
     for (const [triggerPrefix, targets] of Object.entries(INVALIDATION_MATRIX)) {
@@ -710,6 +702,7 @@ export class DataCache {
     this.clearEpoch += 1;
     this.memoryCache.clear();
     this.inFlightPromises.clear();
+    this.revisions.clear();
     this.currentScope = null;
     try {
       if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -732,38 +725,43 @@ export class DataCache {
   }
 
   async fetchWithCache(key, fetcherFn, options = {}) {
-    const { forceRefresh = false, ttl = DEFAULT_TTL_MS } = options;
     const normalized = normalizeCacheKey(key);
-
+    const { forceRefresh = false, staleWhileRevalidate = false, ttl = cachePolicyFor(normalized).ttl } = options;
     if (!forceRefresh) {
-      const cached = this.get(normalized);
-      if (cached !== null) {
-        return cached;
-      }
-      if (this.inFlightPromises.has(normalized)) {
-        return this.inFlightPromises.get(normalized);
-      }
+      const fresh = this.getEntry(normalized);
+      if (fresh) return fresh.data;
     }
-
-    const reqScope = this.getUserScope();
-    const startEpoch = this.clearEpoch;
-    let promise;
-    promise = (async () => {
-      try {
-        const result = await fetcherFn();
-        if (this.clearEpoch === startEpoch && this.getUserScope() === reqScope) {
-          this.set(normalized, result, ttl, reqScope);
-        }
+    const stale = !forceRefresh && staleWhileRevalidate ? this.getEntry(normalized, { allowStale: true }) : null;
+    let request = this.inFlightPromises.get(normalized);
+    if (!request) {
+      const scope = this.getUserScope(), epoch = this.clearEpoch, revision = this.revisions.get(normalized) || 0;
+      let promise;
+      const stillSameSession = () => this.clearEpoch === epoch && this.getUserScope() === scope;
+      const discarded = () => Object.assign(new Error('Phiên dữ liệu đã thay đổi.'), { code: 'CACHE_SESSION_CHANGED', name: 'CanceledError' });
+      const retryAfterMutation = () => this.fetchWithCache(normalized, fetcherFn, { ...options, forceRefresh: true, staleWhileRevalidate: false });
+      promise = Promise.resolve().then(fetcherFn).then(result => {
+        if (!stillSameSession()) throw discarded();
+        if ((this.revisions.get(normalized) || 0) !== revision) return retryAfterMutation();
+        this.set(normalized, result, ttl, scope);
+        if (stale && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('farmshift:cache-updated', { detail: { key: normalized, prefixes: [normalized], source: 'cache-refresh' } }));
         return result;
-      } finally {
-        if (this.inFlightPromises.get(normalized) === promise) {
-          this.inFlightPromises.delete(normalized);
+      }).catch(error => {
+        if (!stillSameSession()) throw discarded();
+        if ((this.revisions.get(normalized) || 0) !== revision) return retryAfterMutation();
+        if ([401,403,404,410].includes(error?.response?.status)) {
+          this.delete(normalized);
+          if (stale && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('farmshift:cache-updated', { detail: { key: normalized, prefixes: [normalized], source: 'cache-refresh', error } }));
+          throw error;
         }
-      }
-    })();
-
-    this.inFlightPromises.set(normalized, promise);
-    return promise;
+        throw error;
+      }).finally(() => {
+        if (this.inFlightPromises.get(normalized) === promise) this.inFlightPromises.delete(normalized);
+      });
+      this.inFlightPromises.set(normalized, promise);
+      request = promise;
+    }
+    if (stale) { request.catch(() => {}); return stale.data; }
+    return request;
   }
 
   initGlobalListeners() {

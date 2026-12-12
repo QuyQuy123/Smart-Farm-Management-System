@@ -25,7 +25,7 @@ import { ButtonSpinner } from '../../components/Loading/ButtonSpinner';
 import { PasswordInput } from '../../components/PasswordInput/PasswordInput';
 import employeeFormStyles from './EmployeeForm.module.css';
 import styles from './AccountView.module.css';
-import { dataCache } from '../../services/dataCache';
+import { dataCache, buildCacheKey } from '../../services/dataCache';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { ResponsiveDataTable } from '../../components/common/ResponsiveDataTable';
 import { useViewport } from '../../hooks/useViewport';
@@ -262,7 +262,7 @@ export const AccountView = () => {
   };
 
   // Staff List State
-  const cachedStaff = canManageStaff ? dataCache.peek('/employees') : null;
+  const cachedStaff = canManageStaff ? dataCache.peekStale('/employees') : null;
   const [staffList, setStaffList] = useState(() => {
     if (Array.isArray(cachedStaff)) return cachedStaff;
     if (Array.isArray(cachedStaff?.data)) return cachedStaff.data;
@@ -439,8 +439,13 @@ export const AccountView = () => {
     const queryKey = JSON.stringify([debouncedSearch, filterRole, filterStatus]);
     const queryChanged = staffQueryRef.current !== queryKey;
     staffQueryRef.current = queryKey;
-    if (queryChanged && (!dataCache.peek('/employees') || debouncedSearch || filterRole !== 'ALL' || filterStatus !== 'ALL')) {
-      setIsLoadingStaff(true);
+    if (queryChanged) {
+      const cached = dataCache.peekStale(buildCacheKey('/employees', { keyword: debouncedSearch.trim() || undefined, role: filterRole === 'ALL' ? undefined : filterRole, isActive: filterStatus === 'ALL' ? undefined : filterStatus }));
+      setIsLoadingStaff(!Array.isArray(cached));
+      if (Array.isArray(cached)) setStaffList(previous => cached.map(row => {
+        const pending = pendingStatusRef.current.has(row.id) && previous.find(item => item.id === row.id);
+        return pending ? { ...row, isActive: pending.isActive } : row;
+      }));
     }
 
     getEmployees({

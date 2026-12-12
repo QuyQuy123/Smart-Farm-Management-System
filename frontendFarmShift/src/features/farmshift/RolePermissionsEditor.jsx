@@ -5,6 +5,31 @@ import { usePermissions } from '../../hooks/usePermissions';
 import styles from './RolePermissionsEditor.module.css';
 
 const ROLE_NAMES = { ROLE_ACCOUNTANT: 'Kế toán', ROLE_FARM_WORKER: 'Công nhân' };
+// Presentation groups reuse the existing API keys; hidden permissions remain in the draft.
+const DISPLAY_GROUPS = [
+  ['Khu nuôi, Chuồng & Lứa nuôi', [
+    ['Xem bảng tin tổng quan', ['dashboard.view']],
+    ['Xem khu nuôi, chuồng và lứa nuôi', ['farm.view']],
+    ['Thêm, sửa, xóa khu nuôi và chuồng', ['farm.manage']],
+  ]],
+  ['Việc hôm nay & Ghi nhật ký', [
+    ['Xem nhật kí', ['journal.view']],
+    ['Ghi nhật kí', ['journal.write']],
+  ]],
+  ['Kho hàng hóa & Xuất nhập nội bộ', [
+    ['Xem số lượng tồn kho', ['inventory.view']],
+    ['Thêm, sửa, xóa hàng hóa', ['inventory.manage']],
+    ['Xuất nhập nội bộ', ['stock.view', 'stock.create', 'stock.cancel']],
+  ]],
+  ['Hóa đơn mua hàng & Bán hàng', [
+    ['Xem hóa đơn (mua hàng và bán hàng)', ['purchase.view', 'sales.view']],
+    ['Tạo và chỉnh sửa hóa đơn (mua hàng và bán hàng)', ['purchase.create', 'purchase.edit', 'sales.create', 'sales.edit']],
+  ]],
+  ['Thiết bị IoT & Camera chuồng', [['Xem IOT', ['iot.view']]]],
+  ['Báo cáo & Phân tích', [['Xem báo cáo', ['reports.view']]]],
+];
+const isEnabled = (permission, values) => permission.keys.every(key => values[key]);
+
 export function changePermission(values, key, checked, catalog) {
   const next = { ...values, [key]: checked };
   if (checked) {
@@ -37,15 +62,20 @@ export function RolePermissionsEditor({ counts = {} }) {
   const current = config?.roles.find(p => p.role === role);
   const dirty = current && Object.keys(draft).some(key => draft[key] !== current.permissions[key]);
   const changes = current ? Object.keys(draft).filter(key => draft[key] !== current.permissions[key]).length : 0;
+  const displayGroups = useMemo(() => {
+    const available = new Set((config?.catalog || []).map(permission => permission.key));
+    return DISPLAY_GROUPS.map(([group, items]) => [group, items
+      .map(([label, keys]) => ({ key: keys[0], keys, label }))
+      .filter(permission => permission.keys.every(key => available.has(key)))
+    ]).filter(([, permissions]) => permissions.length);
+  }, [config]);
   const groups = useMemo(() => {
-    const result = new Map();
-    (config?.catalog || []).forEach(permission => {
-      if (!permission.label.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')) && !permission.group.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))) return;
-      if (!result.has(permission.group)) result.set(permission.group, []);
-      result.get(permission.group).push(permission);
-    });
-    return [...result];
-  }, [config, query]);
+    const search = query.trim().toLocaleLowerCase('vi');
+    return displayGroups.map(([group, permissions]) => [group, permissions.filter(permission =>
+      permission.label.toLocaleLowerCase('vi').includes(search) || group.toLocaleLowerCase('vi').includes(search)
+    )]).filter(([, permissions]) => permissions.length);
+  }, [displayGroups, query]);
+  const displayedPermissions = displayGroups.flatMap(([, permissions]) => permissions);
   function selectRole(nextRole) {
     if (nextRole === role) return;
     setRole(nextRole); setDraft(config.roles.find(p => p.role === nextRole).permissions);
@@ -81,8 +111,8 @@ export function RolePermissionsEditor({ counts = {} }) {
     <div className={styles.rolePicker} role="group" aria-label="Vai trò cần chỉnh sửa">{Object.entries(ROLE_NAMES).map(([key, label]) => <button key={key} type="button" aria-label={`${label}${counts[key] != null ? ` ${counts[key]} tài khoản` : ''}`} aria-pressed={role === key} disabled={saving || (dirty && role !== key)} className={role === key ? styles.selected : ''} onClick={() => selectRole(key)}><span>{label}</span>{counts[key] != null && <small>{counts[key]} tài khoản</small>}{role === key && <Check size={17} />}</button>)}</div>
     <div className={styles.scopeNote}>Quyền áp dụng cho toàn bộ tài khoản <strong>{ROLE_NAMES[role]}</strong>. Phạm vi khu/chuồng và các điều kiện nghiệp vụ vẫn được giữ nguyên.</div>
     <form onSubmit={save}>
-      <div className={styles.toolbar}><label className={styles.search}><Search size={17} /><input aria-label="Tìm quyền" value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm quyền hoặc nhóm nghiệp vụ..." /></label><span>{Object.values(draft).filter(Boolean).length}/{config.catalog.length} quyền đang bật</span></div>
-      <div className={styles.groups}>{groups.map(([group, permissions]) => <details key={group} className={styles.group}><summary><span>{group}</span><small>{permissions.filter(p => draft[p.key]).length}/{permissions.length}</small><ChevronDown size={17} /></summary><div>{permissions.map(permission => <label className={`${styles.permission} ${draft[permission.key] ? styles.enabled : ''}`} key={permission.key}><span>{permission.label}{permission.requires.length > 0 && <small>Cần: {permission.requires.map(id => config.catalog.find(p => p.key === id)?.label).join('; ')}</small>}</span><input type="checkbox" aria-label={permission.label} checked={Boolean(draft[permission.key])} disabled={saving} onChange={e => { setDraft(previous => changePermission(previous, permission.key, e.target.checked, config.catalog)); setMessage(''); setResetPrompt(false); }} /></label>)}</div></details>)}{!groups.length && <p className={styles.state}>Không tìm thấy quyền phù hợp.</p>}</div>
+      <div className={styles.toolbar}><label className={styles.search}><Search size={17} /><input aria-label="Tìm quyền" value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm quyền hoặc nhóm nghiệp vụ..." /></label><span>{displayedPermissions.filter(permission => isEnabled(permission, draft)).length}/{displayedPermissions.length} quyền đang bật</span></div>
+      <div className={styles.groups}>{groups.map(([group, permissions]) => <details key={group} className={styles.group}><summary><span>{group}</span><small>{permissions.filter(p => isEnabled(p, draft)).length}/{permissions.length}</small><ChevronDown size={17} /></summary><div>{permissions.map(permission => <label className={`${styles.permission} ${isEnabled(permission, draft) ? styles.enabled : ''}`} key={permission.key}><span>{permission.label}</span><input type="checkbox" aria-label={permission.label} checked={Boolean(isEnabled(permission, draft))} disabled={saving} onChange={e => { setDraft(previous => permission.keys.reduce((values, key) => changePermission(values, key, e.target.checked, config.catalog), previous)); setMessage(''); setResetPrompt(false); }} /></label>)}</div></details>)}{!groups.length && <p className={styles.state}>Không tìm thấy quyền phù hợp.</p>}</div>
       {error && <div className={styles.error} role="alert">{error}<button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving} onClick={load}>Tải lại cấu hình</button></div>}
       {message && <p className={styles.success} role="status"><Check size={17} />{message}</p>}
       {resetPrompt && <div className={styles.resetPrompt}><span>Khôi phục quyền mặc định cho {ROLE_NAMES[role]}? Thay đổi chỉ áp dụng sau khi bấm Lưu.</span><button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => { setDraft({ ...current.defaults }); setResetPrompt(false); setMessage(''); }}>Khôi phục</button><button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setResetPrompt(false)}>Bỏ qua</button></div>}

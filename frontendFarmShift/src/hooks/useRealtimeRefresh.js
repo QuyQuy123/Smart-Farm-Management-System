@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 const normalizeWatchPrefix = (prefix) => {
-  const clean = String(prefix || '').trim().replace(/^\/api/, '').replace(/\/+$/, '');
+  const clean = String(prefix || '').split('?')[0].trim().replace(/^\/api/, '').replace(/\/+$/, '');
   return clean.startsWith('/') ? clean : `/${clean}`;
 };
 
@@ -16,7 +16,7 @@ const matchesAnyPrefix = (prefixes, normalizedWatchList) => {
 };
 
 export function useRealtimeRefresh(watchPrefixes, onRefresh, options = {}) {
-  const { debounceMs = 200, skipLocalApiMutation = true, enabled = true } = options;
+  const { debounceMs = 200, skipLocalApiMutation = false, enabled = true } = options;
   const callbackRef = useRef(onRefresh);
   useEffect(() => {
     callbackRef.current = onRefresh;
@@ -55,9 +55,11 @@ export function useRealtimeRefresh(watchPrefixes, onRefresh, options = {}) {
     };
 
     window.addEventListener('farmshift:cache-invalidated', handleCacheInvalidated);
+    window.addEventListener('farmshift:cache-updated', handleCacheInvalidated);
     return () => {
       if (timerId) clearTimeout(timerId);
       window.removeEventListener('farmshift:cache-invalidated', handleCacheInvalidated);
+      window.removeEventListener('farmshift:cache-updated', handleCacheInvalidated);
     };
   }, [watchKey, debounceMs, skipLocalApiMutation, enabled]);
 }

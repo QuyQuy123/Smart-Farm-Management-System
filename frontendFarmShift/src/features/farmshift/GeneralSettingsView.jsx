@@ -1,3 +1,4 @@
+import { dataCache } from '../../services/dataCache';
 // src/features/farmshift/GeneralSettingsView.jsx
 // Thiết lập chung & Phân quyền trang trại chuẩn FarmShift & DESIGN.md
 import React, { useState, useEffect, useCallback } from 'react';
@@ -89,8 +90,8 @@ export const GeneralSettingsView = () => {
     return 'info';
   };
 
-  const [farmInfo, setFarmInfo] = useState(() => getFarmInfo(user));
-  const [isLoadingFarm, setIsLoadingFarm] = useState(() => !isStandaloneNotificationsPage);
+  const [farmInfo, setFarmInfo] = useState(() => dataCache.peek('/farm') || getFarmInfo(user));
+  const [isLoadingFarm, setIsLoadingFarm] = useState(() => !isStandaloneNotificationsPage && dataCache.peek('/farm') === null);
   const [isSavingFarm, setIsSavingFarm] = useState(false);
   const [farmError, setFarmError] = useState('');
 

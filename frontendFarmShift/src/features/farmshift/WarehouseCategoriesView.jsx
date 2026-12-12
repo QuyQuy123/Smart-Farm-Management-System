@@ -1,3 +1,4 @@
+import { useCachedQuery } from '../../hooks/useCachedQuery';
 import { useLocalPagination } from '../../hooks/useLocalPagination';
 import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +7,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { listWarehouseCategories, createWarehouseCategory, updateWarehouseCategory, deleteWarehouseCategory } from '../../services/warehouseCategoryService';
 import { sortWarehouseCategories } from '../../utils/warehouseCategoryOrder';
-import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { filterWarehouses } from './farmAreaOptions';
 import { AreaWarehouseFilter, KindTag } from './AreaWarehouseFilter';
 import styles from './WarehouseCategoriesView.module.css';
@@ -108,25 +108,15 @@ export const WarehouseCategoriesView = () => {
   const { user } = useAuth();
   const { showToast } = useNotification();
   const canEdit = user?.role === 'ROLE_FARM_OWNER';
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [areaFilter, setAreaFilter] = useState({ area: '', kind: '' });
   const [modal, setModal] = useState(null);
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-    listWarehouseCategories().then(data => { if (!cancelled) setCategories(Array.isArray(data) ? data : []); })
-      .catch(error => { if (!cancelled) setError(errorMessage(error)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [revision]);
+  const { data: cachedRows, loading, error: queryError } = useCachedQuery('/warehouse-categories', listWarehouseCategories, { apiManaged: true, deps: [revision] });
+  const categories = Array.isArray(cachedRows) ? cachedRows : [];
+  const error = queryError ? errorMessage(queryError) : '';
 
-  useRealtimeRefresh(['/warehouse-categories'], () => setRevision(value => value + 1));
 
   const needle = query.trim().toLocaleLowerCase('vi');
   const safeCategories = Array.isArray(categories) ? sortWarehouseCategories(categories) : [];

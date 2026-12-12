@@ -70,9 +70,9 @@ export const InternalStockView = () => {
     setPersistedTab('farmshift_tab_internal_stock', tab);
   };
 
-  const cachedCats = dataCache.peek('/internal-stock/categories');
-  const cachedWhs = dataCache.peek('/warehouse-categories');
-  const cachedVouchers = dataCache.peek('/internal-stock/vouchers');
+  const cachedCats = dataCache.peekStale('/internal-stock/categories');
+  const cachedWhs = dataCache.peekStale('/warehouse-categories');
+  const cachedVouchers = dataCache.peekStale('/internal-stock/vouchers');
 
   // Shared master data
   const [categories, setCategories] = useState(() => (Array.isArray(cachedCats) ? cachedCats : []));

@@ -5,7 +5,7 @@ import { dataCache } from '../../services/dataCache';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 
 export function PurchaseWarehouseSelect({ label, value, onChange, disabled, required = false, onReady }) {
-  const [warehouses, setWarehouses] = useState(() => dataCache.peek('/warehouse-categories') || []);
+  const [warehouses, setWarehouses] = useState(() => dataCache.peekStale('/warehouse-categories') || []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);

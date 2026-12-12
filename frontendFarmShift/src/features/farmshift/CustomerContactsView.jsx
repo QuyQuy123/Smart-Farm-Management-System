@@ -1,3 +1,5 @@
+import { useCachedQuery } from '../../hooks/useCachedQuery';
+import { buildCacheKey } from '../../services/dataCache';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Eye, Pencil, Trash2, X, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -65,25 +67,19 @@ function CustomerDialog({ mode, customer, onClose, onSaved }) {
 export const CustomerContactsView = () => {
   const { user } = useAuth(), { showToast } = useNotification();
   const canEdit = user?.role === 'ROLE_FARM_OWNER';
-  const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
-  const [loading, setLoading] = useState(true), [error, setError] = useState('');
   const [page, setPage] = useState(0), [query, setQuery] = useState(''), [search, setSearch] = useState('');
   const [modal, setModal] = useState(null), [revision, setRevision] = useState(0);
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), 250);
     return () => clearTimeout(timer);
   }, [query]);
+  const cacheKey = buildCacheKey('/customer-contacts', { page, q: search });
+  const { data: result, loading, error: queryError } = useCachedQuery(cacheKey, () => listCustomerContacts(page, search), { apiManaged: true, deps: [revision] });
+  const data = result || { content: [], totalElements: 0, totalPages: 0 };
+  const error = queryError ? errorMessage(queryError) : '';
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true); setError('');
-    listCustomerContacts(page, search).then(result => {
-      if (cancelled) return;
-      if (page > 0 && page >= result.totalPages) { setPage(Math.max(0, result.totalPages - 1)); return; }
-      setData(result);
-    }).catch(error => { if (!cancelled) setError(errorMessage(error)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [page, search, revision]);
+    if (result && page > 0 && page >= result.totalPages) setPage(Math.max(0, result.totalPages - 1));
+  }, [result, page]);
   const totalPages = Math.max(1, data.totalPages);
   return <div className={`farmshift-card ${styles.card}`}>
     <div className={styles.toolbar}><div className={styles.heading}><span className={styles.headingIcon}><Users size={21} /></span><div><h2>Khách hàng</h2><p>Danh bạ khách hàng · 7 khách hàng mỗi trang</p></div></div>{canEdit && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => setModal({ mode: 'create' })}><Plus size={16} />Thêm khách hàng</button>}</div>

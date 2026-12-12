@@ -62,11 +62,11 @@ export const PurchasesView = () => {
     setPersistedTab('farmshift_tab_purchases', tab);
   };
 
-  const initialPurchases = dataCache.peek('/purchases');
-  const initialSuppliers = dataCache.peek('/suppliers');
-  const initialTags = dataCache.peek('/purchase-tags');
-  const initialProductTypes = dataCache.peek('/product-types');
-  const initialProductCategories = dataCache.peek('/inventory-items');
+  const initialPurchases = dataCache.peekStale('/purchases');
+  const initialSuppliers = dataCache.peekStale('/suppliers');
+  const initialTags = dataCache.peekStale('/purchase-tags');
+  const initialProductTypes = dataCache.peekStale('/product-types');
+  const initialProductCategories = dataCache.peekStale('/inventory-items');
   const [purchases, setPurchases] = useState(() => (Array.isArray(initialPurchases) ? initialPurchases : []));
   const [suppliers, setSuppliers] = useState(() => (Array.isArray(initialSuppliers) ? initialSuppliers : []));
   const supplierNameCounts = useMemo(() => {
@@ -220,11 +220,11 @@ export const PurchasesView = () => {
           setProductTypes(Array.isArray(pts) ? pts : []);
           setProductCategories(Array.isArray(cats) ? cats : []);
           if (!searchTerm && filterPayment === 'ALL') {
-            dataCache.set('/purchases', pos);
-            dataCache.set('/suppliers', sups);
-            dataCache.set('/purchase-tags', tgs);
-            dataCache.set('/product-types', pts);
-            dataCache.set('/inventory-items', cats);
+
+
+
+
+
           }
           setLoading(false);
         }

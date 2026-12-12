@@ -1,3 +1,4 @@
+import { dataCache } from '../../services/dataCache';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Eye, History, RotateCcw } from 'lucide-react';
@@ -31,11 +32,11 @@ export function CycleHistoryView() {
   const [revision, setRevision] = useState(0);
   const [viewMode, setViewMode] = useState('grouped');
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
-  const [areas, setAreas] = useState([]);
-  const [barns, setBarns] = useState([]);
-  const [programs, setPrograms] = useState([]);
+  const [areas, setAreas] = useState(() => dataCache.peekStale('/farm-areas') || []);
+  const [barns, setBarns] = useState(() => dataCache.peekStale('/barns') || []);
+  const [programs, setPrograms] = useState(() => dataCache.peekStale('/farming-programs') || []);
   const requestKey = `${filters.areaId}|${filters.barnId}|${filters.programId}|${filters.from}|${filters.to}|${filters.search.trim()}|${revision}`;
-  const [queryState, setQueryState] = useState({ key: null, rows: [], error: '' });
+  const [queryState, setQueryState] = useState(() => { const rows = dataCache.peekStale('/cycles/history'); return { key: rows ? requestKey : null, rows: rows || [], error: '' }; });
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +69,7 @@ export function CycleHistoryView() {
     return () => { cancelled = true; };
   }, [filters, requestKey]);
 
-  const loading = queryState.key !== requestKey;
+  const loading = queryState.key === null || queryState.key.slice(0, queryState.key.lastIndexOf('|')) !== requestKey.slice(0, requestKey.lastIndexOf('|'));
   const { rows, error } = queryState;
 
   useRealtimeRefresh(

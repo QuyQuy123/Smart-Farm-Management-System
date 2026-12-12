@@ -138,7 +138,7 @@ export const AuthProvider = ({ children }) => {
       }, 2500);
 
       // Fetch full user profile from backend
-      getProfile()
+      getProfile({ skipCache: true })
         .then(profile => {
           if (isMounted && profile && getAuthToken() === token) {
             setUser(prev => ({

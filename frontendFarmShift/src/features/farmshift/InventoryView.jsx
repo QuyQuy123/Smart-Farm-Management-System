@@ -31,7 +31,7 @@ export const InventoryView = () => {
   const { isMobile, isTablet } = useViewport();
   const canEdit = can('inventory.manage');
   const canSeeFinance = can('inventory.finance');
-  const cachedWarehouses = dataCache.peek('/warehouse-categories');
+  const cachedWarehouses = dataCache.peekStale('/warehouse-categories');
   const [selectedCategory, setSelectedCategoryState] = useState(() => {
     const saved = getPersistedTab('farmshift_inv_selected_cat', null);
     if (saved && cachedWarehouses?.some(c => c.id === Number(saved))) return Number(saved);
@@ -159,7 +159,7 @@ export const InventoryView = () => {
       setLastWarehouseId(selectedCategory);
     }
     const cacheKey = `/inventory-items?includeReceipts=${canSeeFinance}&warehouseId=${selectedCategory}`;
-    const cachedItems = dataCache.peek(cacheKey);
+    const cachedItems = dataCache.peekStale(cacheKey);
     if (cachedItems && Array.isArray(cachedItems)) {
       setItems(cachedItems);
     } else {
@@ -170,7 +170,7 @@ export const InventoryView = () => {
     listInventoryItems(selectedCategory, canSeeFinance).then(data => {
       if (!cancelled) {
         setItems(data);
-        dataCache.set(cacheKey, data);
+
       }
     })
       .catch(error => { if (!cancelled) setItemError(error.response?.data?.message || 'Không tải được hàng hóa. Vui lòng thử lại.'); })

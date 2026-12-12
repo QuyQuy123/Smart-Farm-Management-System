@@ -1,3 +1,4 @@
+import { useCachedQuery } from '../../hooks/useCachedQuery';
 import { useLocalPagination } from '../../hooks/useLocalPagination';
 import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
@@ -105,22 +106,13 @@ export const MeasurementUnitsView = () => {
   const { user } = useAuth();
   const { showToast } = useNotification();
   const canEdit = user?.role === 'ROLE_FARM_OWNER';
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-    listMeasurementUnits().then(data => { if (!cancelled) setCategories(Array.isArray(data) ? data : []); })
-      .catch(error => { if (!cancelled) setError(errorMessage(error)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [revision]);
+  const { data: cachedRows, loading, error: queryError } = useCachedQuery('/measurement-units', listMeasurementUnits, { apiManaged: true, deps: [revision] });
+  const categories = Array.isArray(cachedRows) ? cachedRows : [];
+  const error = queryError ? errorMessage(queryError) : '';
 
   const needle = query.trim().toLocaleLowerCase('vi');
   const safeCategories = Array.isArray(categories) ? categories : [];

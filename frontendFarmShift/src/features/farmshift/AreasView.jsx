@@ -1,3 +1,4 @@
+import { dataCache, buildCacheKey } from '../../services/dataCache';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -315,7 +316,13 @@ export const AreasView = () => {
   const [modal, setModal] = useState(null);
   // Data is tagged with the request it answers; while the tags differ the page shows the loading state.
   const requestKey = `${mode}|${id || ''}|${revision}`;
-  const [data, setData] = useState({ key: null, areas: [], barns: [], area: null, error: '' });
+  const [data, setData] = useState(() => {
+    const areas = dataCache.peekStale('/farm-areas');
+    const barns = mode === 'areas' ? [] : dataCache.peekStale(buildCacheKey('/barns', { areaId: id || undefined }));
+    const area = id ? dataCache.peekStale(`/farm-areas/${id}`) : null;
+    const warm = Array.isArray(areas) && Array.isArray(barns) && (!id || area !== null);
+    return { key: warm ? requestKey : null, areas: areas || [], barns: barns || [], area, error: '' };
+  });
   const loading = data.key === null || !data.key.startsWith(`${mode}|${id || ''}|`);
   const { areas, barns, area, error } = loading ? { areas: data.areas, barns: [], area: null, error: '' } : data;
 

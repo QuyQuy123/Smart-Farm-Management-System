@@ -134,17 +134,17 @@ describe('STOMP WebSocket Realtime Sync & Deploy URL Resolution', () => {
       return null;
     }
 
-    it('skips local api-mutation echoes but triggers debounced refresh on remote & reconnect updates', async () => {
+    it('refreshes related views after local mutations, remote updates and reconnects', async () => {
       vi.useFakeTimers();
       const onRefresh = vi.fn();
       render(<TestObserver watchPrefixes={['/reports', '/purchases']} onRefresh={onRefresh} />);
 
-      // 1. Local API mutation echo -> ignored
+      // 1. A local mutation also refreshes other mounted tabs using the same resource.
       act(() => {
         dataCache.invalidateForMutation('/purchases', { source: 'api-mutation' });
         vi.advanceTimersByTime(100);
       });
-      expect(onRefresh).not.toHaveBeenCalled();
+      expect(onRefresh).toHaveBeenCalledTimes(1);
 
       // 2. Rapid burst of 2 remote updates -> debounced into 1 UI refresh
       act(() => {
@@ -152,14 +152,14 @@ describe('STOMP WebSocket Realtime Sync & Deploy URL Resolution', () => {
         dataCache.invalidateForMutation('/sales', { source: 'remote' });
         vi.advanceTimersByTime(60);
       });
-      expect(onRefresh).toHaveBeenCalledTimes(1);
+      expect(onRefresh).toHaveBeenCalledTimes(2);
 
       // 3. Reconnect synchronization -> triggers refresh regardless of prefixes
       act(() => {
         dataCache.invalidateAllFarmData({ source: 'reconnect' });
         vi.advanceTimersByTime(60);
       });
-      expect(onRefresh).toHaveBeenCalledTimes(2);
+      expect(onRefresh).toHaveBeenCalledTimes(3);
 
       vi.useRealTimers();
     });

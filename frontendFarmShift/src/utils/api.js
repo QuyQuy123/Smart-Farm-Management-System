@@ -1,5 +1,6 @@
 // d:\Smart-Farm-Management-System\frontendFarmShift\src\utils\api.js
 import axios from 'axios';
+import { cachePolicyFor } from '../services/cachePolicy';
 import { getAuthToken, clearAuthToken } from './authStorage';
 import { dataCache, buildCacheKey, shouldSkipCache } from '../services/dataCache';
 import { CLIENT_SESSION_ID } from './clientSession';
@@ -46,7 +47,7 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 403 && !String(error.config?.url || '').includes('/role-permissions/me')) window.dispatchEvent(new Event('farmshift:permissions-refresh'));
-    if (error.response && error.response.status === 401) {
+    if (error.response && error.response.status === 401 && (!error.config?.headers?.Authorization || error.config.headers.Authorization === `Bearer ${getAuthToken()}`)) {
       // Clear token and cache, force re-login if unauthorized
       clearAuthToken();
       dataCache.clearAll();
@@ -79,8 +80,9 @@ api.get = (url, config = {}) => {
     return originalGet(url, config);
   }
 
-  const { signal, forceRefresh, ttl, ...restConfig } = config;
+  const { signal, forceRefresh, ttl, staleWhileRevalidate = cachePolicyFor(url).staleWhileRevalidate, ...restConfig } = config;
   const cacheKey = buildCacheKey(url, restConfig.params);
+  const epoch = dataCache.clearEpoch, scope = dataCache.getUserScope();
 
   // Decouple background network fetch from caller's AbortSignal so React StrictMode or
   // debounced searches do not abort the background cached promise
@@ -90,10 +92,12 @@ api.get = (url, config = {}) => {
       () => originalGet(url, restConfig),
       {
         forceRefresh: Boolean(forceRefresh),
+        staleWhileRevalidate,
         ttl
       }
     )
     .then((result) => {
+      if (epoch !== dataCache.clearEpoch || scope !== dataCache.getUserScope()) throw Object.assign(new Error('canceled'), { name: 'CanceledError', code: 'ERR_CANCELED', __CANCEL__: true });
       const response = ensureAxiosResponse(result, restConfig);
       return { ...response, data: normalizeResponseMessages(response.data) };
     });
