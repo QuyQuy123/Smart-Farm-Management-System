@@ -4,18 +4,15 @@ import { Eye, Search } from 'lucide-react';
 import { ResponsiveDataTable } from '../../../components/common/ResponsiveDataTable';
 import styles from '../ReportsView.module.css';
 import { fmtDate, fmtNum, fmtVnd } from './reportUtils';
-import {
-  FcrComparisonChart,
-  HarvestAreaDonutChart,
-  HarvestRevenueChart,
-  WeightAndAdgChart,
-} from './ReportCharts';
+import { CycleComparisonCharts } from './CycleComparisonCharts';
 import { CycleSummaryDrawer } from './CycleSummaryDrawer';
 
 export function PerformanceCyclesTab({
   filteredCycles,
   filteredGrowth,
+  fcrCycles = filteredGrowth,
   filteredHarvest,
+  harvestCycles = filteredHarvest,
   growthLookup,
   harvestLookup,
   searchTerm,
@@ -132,17 +129,7 @@ export function PerformanceCyclesTab({
 
   return (
     <div className={styles.stack}>
-      <div className={styles.analyticsGridEqual}>
-        <FcrComparisonChart cycles={filteredGrowth} />
-        <WeightAndAdgChart cycles={filteredGrowth} />
-      </div>
-
-      {filteredHarvest.length > 0 && (
-        <div className={styles.analyticsGridEqual}>
-          <HarvestRevenueChart rows={filteredHarvest} />
-          <HarvestAreaDonutChart rows={filteredHarvest} />
-        </div>
-      )}
+      <CycleComparisonCharts cycles={fcrCycles} harvestCycles={harvestCycles} />
 
       <div className={`farmshift-card ${styles.performanceList}`}>
         <div className={styles.sectionToolbar}>

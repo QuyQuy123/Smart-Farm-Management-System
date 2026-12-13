@@ -1064,6 +1064,8 @@ export const ReportsView = () => {
             <PerformanceCyclesTab
               filteredCycles={filteredCycles}
               filteredGrowth={filteredGrowth}
+              fcrCycles={growthReport.cycles}
+              harvestCycles={harvestReport.rows}
               filteredHarvest={filteredHarvest}
               growthLookup={growthLookup}
               harvestLookup={harvestLookup}
