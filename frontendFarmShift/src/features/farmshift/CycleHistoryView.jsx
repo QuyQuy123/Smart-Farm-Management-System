@@ -1,7 +1,7 @@
 import { dataCache } from '../../services/dataCache';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Eye, History, RotateCcw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronDown, ChevronRight, History, RotateCcw } from 'lucide-react';
 import { FarmShiftLayout } from '../../layouts/FarmShiftLayout';
 import { useAuth } from '../../context/AuthContext';
 import { listBarns, listFarmAreas } from '../../services/farmAreaService';
@@ -25,6 +25,7 @@ const INITIAL_FILTERS = { areaId: '', barnId: '', programId: '', from: '', to: '
  * Tích hợp số đợt bệnh & tiền thuốc từ OPS-02; tự động ẩn mọi cột tài chính khi ROLE_FARM_WORKER.
  */
 export function CycleHistoryView() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const canFinance = user?.role === 'ROLE_FARM_OWNER' || user?.role === 'ROLE_ACCOUNTANT';
 
@@ -124,7 +125,7 @@ export function CycleHistoryView() {
                   className={styles.groupRowBtn}
                   aria-expanded={isOpen}
                   aria-label={`${isOpen ? 'Thu gọn' : 'Mở'} lô tách đàn ${row.barnNames.join(' + ')}`}
-                  onClick={() => toggleGroup(row.batchGroupKey)}
+                  onClick={event => { event.stopPropagation(); toggleGroup(row.batchGroupKey); }}
                 >
                   {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                 </button>
@@ -135,7 +136,10 @@ export function CycleHistoryView() {
             </div>;
           }
           return <div className={`${styles.cycleTitle} ${row.isGroupChild ? styles.childIndent : ''}`}>
-            <strong>{row.isGroupChild ? `↳ Lứa thứ ${row.cycleNumber}` : `Lứa thứ ${row.cycleNumber}`}</strong>
+            <button type="button" className={styles.cycleOpen} aria-label={`Xem lứa ${row.cycleCode}`}
+              onClick={event => { event.stopPropagation(); navigate(`/barns/${row.barnId}?cycle=${row.cycleId}`); }}>
+              <strong>{row.isGroupChild ? `↳ Lứa thứ ${row.cycleNumber}` : `Lứa thứ ${row.cycleNumber}`}</strong>
+            </button>
             <small>{row.cycleCode}{row.breeds?.length ? ` · ${row.breeds.join(', ')}` : ''}</small>
             {row.transferLinks?.length > 0 && <div className={styles.transferBadges}>
               {row.transferLinks.map(link => (
@@ -192,16 +196,6 @@ export function CycleHistoryView() {
           <span className={styles.sub}>Sản lượng: {dec(row.harvestedWeightKg, 1)} kg</span>
         </>,
       },
-      {
-        key: 'disease',
-        label: canFinance ? 'Đợt bệnh & Tiền thuốc' : 'Đợt bệnh',
-        render: (_, row) => <>
-          <span className={row.diseaseCount > 0 ? styles.diseaseBadge : styles.cleanBadge}>
-            {row.diseaseCount > 0 ? `${row.diseaseCount} đợt bệnh` : 'Không ghi nhận'}
-          </span>
-          {canFinance && <span className={styles.sub}>Tiền thuốc: {money(row.totalDiseaseMedicineCost)}</span>}
-        </>,
-      },
     ];
 
     if (canFinance) {
@@ -217,27 +211,8 @@ export function CycleHistoryView() {
         },
       });
     }
-
-    base.push({
-      key: 'actions',
-      label: 'Chi tiết',
-      isAction: true,
-      render: (_, row) => {
-        if (row.isGroupRow) {
-          const isOpen = expandedGroups.has(row.batchGroupKey);
-          return <button type="button" className={styles.detailLink} onClick={() => toggleGroup(row.batchGroupKey)}>
-            {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            {isOpen ? 'Thu gọn' : `Xem ${row.members.length} chuồng`}
-          </button>;
-        }
-        return <Link to={`/barns/${row.barnId}?cycle=${row.cycleId}`} className={styles.detailLink}>
-          <Eye size={14} />Xem chi tiết
-        </Link>;
-      },
-    });
-
     return base;
-  }, [canFinance, expandedGroups]);
+  }, [canFinance, expandedGroups, navigate]);
 
   const setFilter = (key, value) => setFilters(current => {
     if (key === 'areaId') return { ...current, areaId: value, barnId: '' };
@@ -338,7 +313,8 @@ export function CycleHistoryView() {
         {loading ? <p className={styles.empty} role="status">Đang tải lịch sử lứa nuôi...</p>
           : error ? <p className={styles.error} role="alert">{error}</p>
             : tableRows.length === 0 ? <p className={styles.empty}>Không có lứa nuôi đã kết thúc nào khớp bộ lọc.</p>
-              : <ResponsiveDataTable columns={columns} data={tableRows} rowKey="rowKey" />}
+              : <ResponsiveDataTable columns={columns} data={tableRows} rowKey="rowKey"
+                  onRowClick={row => row.isGroupRow ? toggleGroup(row.batchGroupKey) : navigate(`/barns/${row.barnId}?cycle=${row.cycleId}`)} />}
       </section>
     </div>
   </FarmShiftLayout>;
