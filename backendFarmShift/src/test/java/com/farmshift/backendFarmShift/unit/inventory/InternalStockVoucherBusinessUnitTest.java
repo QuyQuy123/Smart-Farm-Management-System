@@ -8,6 +8,7 @@ import com.farmshift.backendFarmShift.repository.*;
 import com.farmshift.backendFarmShift.service.InternalStockCodeGenerator;
 import com.farmshift.backendFarmShift.service.InternalStockService;
 import com.farmshift.backendFarmShift.service.InventoryItemService;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,11 +49,51 @@ class InternalStockVoucherBusinessUnitTest {
         warehouse(3L, "Kho thuốc");
     }
 
-    @ParameterizedTest(name = "{0} / {1} — records {2} and takes stock from the selected warehouse")
-    @CsvSource({"createInternalStockVoucher,UTCID01,EXPORT,1",
-            "createInternalTransferCategory,UTCID01,TRANSFER,1",
-            "createInternalTransferCategory,UTCID02,TRANSFER,3"})
-    void createsVoucher(String sheet, String id, String type, long source) {
+    @Nested
+    @DisplayName("createInternalStockVoucher")
+    class CreateInternalStockVoucher {
+        @Test
+        @DisplayName("createInternalStockVoucher / UTCID01 — records an export and deducts stock")
+        void recordsExport() {
+            assertCreatesVoucher("EXPORT", 1L);
+        }
+
+        @Test
+        @DisplayName("createInternalStockVoucher / UTCID02 — rejects an export above available stock")
+        void rejectsExportAboveStock() {
+            assertRejectsOverdraw("EXPORT", 1L, 1000);
+        }
+    }
+
+    @Nested
+    @DisplayName("createInternalTransferCategory")
+    class CreateInternalTransferCategory {
+        @ParameterizedTest(name = "createInternalTransferCategory / {0} — moves stock between warehouses")
+        @CsvSource({"UTCID01,1", "UTCID02,3"})
+        void recordsTransfer(String id, long source) {
+            assertCreatesVoucher("TRANSFER", source);
+        }
+
+        @Test
+        @DisplayName("createInternalTransferCategory / UTCID04 — rejects a transfer above available stock")
+        void rejectsTransferAboveStock() {
+            assertRejectsOverdraw("TRANSFER", 3L, 111);
+        }
+
+        @Test
+        @DisplayName("createInternalTransferCategory / UTCID03 — source and destination must differ")
+        void rejectsSameWarehouse() {
+            category("TRANSFER");
+
+            var error = assertThrows(BadRequestException.class,
+                    () -> service.create(request("TRANSFER", 1L, 1L, 1), "owner"));
+
+            assertTrue(error.getMessage().contains("phải khác nhau"));
+            verifyNoInteractions(stock, vouchers);
+        }
+    }
+
+    private void assertCreatesVoucher(String type, long source) {
         stockLot(source);
         category(type);
         when(stock.takeStock(12L, new BigDecimal("1.000"))).thenReturn(1);
@@ -73,10 +114,7 @@ class InternalStockVoucherBusinessUnitTest {
         verify(vouchers).save(any(InternalStockVoucher.class));
     }
 
-    @ParameterizedTest(name = "{0} / {1} — rejects quantities above available stock")
-    @CsvSource({"createInternalStockVoucher,UTCID02,EXPORT,1,1000",
-            "createInternalTransferCategory,UTCID04,TRANSFER,3,111"})
-    void rejectsOverdraw(String sheet, String id, String type, long source, int quantity) {
+    private void assertRejectsOverdraw(String type, long source, int quantity) {
         stockLot(source);
         category(type);
         var error = assertThrows(BadRequestException.class, () -> service.create(
@@ -86,18 +124,6 @@ class InternalStockVoucherBusinessUnitTest {
         verify(stock).takeStock(12L, BigDecimal.valueOf(quantity).setScale(3));
         verify(stock, never()).save(any());
         verifyNoInteractions(vouchers);
-    }
-
-    @Test
-    @DisplayName("createInternalTransferCategory / UTCID03 — source and destination must differ")
-    void rejectsSameWarehouse() {
-        category("TRANSFER");
-
-        var error = assertThrows(BadRequestException.class,
-                () -> service.create(request("TRANSFER", 1L, 1L, 1), "owner"));
-
-        assertTrue(error.getMessage().contains("phải khác nhau"));
-        verifyNoInteractions(stock, vouchers);
     }
 
     private void category(String type) {
@@ -112,13 +138,13 @@ class InternalStockVoucherBusinessUnitTest {
         var warehouse = new WarehouseCategory();
         warehouse.setId(id);
         warehouse.setName(name);
-        when(warehouses.findById(id)).thenReturn(Optional.of(warehouse));
+        when(warehouses.findByIdAndDeletedFalse(id)).thenReturn(Optional.of(warehouse));
     }
 
     private void stockLot(long warehouseId) {
         var lot = new InventoryItem();
         lot.setId(12L);
-        lot.setWarehouse(warehouses.findById(warehouseId).orElseThrow());
+        lot.setWarehouse(warehouses.findByIdAndDeletedFalse(warehouseId).orElseThrow());
         lot.setProduct(product);
         lot.setStock(BigDecimal.TEN);
         lot.setPrice(BigDecimal.valueOf(15000));

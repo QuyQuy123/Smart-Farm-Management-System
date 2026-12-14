@@ -74,7 +74,8 @@ class WorkTaskBusinessRulesUnitTest {
 
     @ParameterizedTest(name = "{0} / {1} — rejects an expired or reversed assignment range")
     @CsvSource({"createWorkTask,UTCID04,-3,-1", "createWorkTask,UTCID08,5,3",
-            "updateWorkTask,UTCID04,-3,-1", "updateWorkTask,UTCID08,5,3"})
+            "createWorkTask,UTCID07,-17,-11", "updateWorkTask,UTCID04,-3,-1",
+            "updateWorkTask,UTCID07,-17,-11", "updateWorkTask,UTCID08,5,3"})
     void rejectsInvalidRange(String sheet, String id, int start, int end) {
         var request = request(start, end, LocalTime.of(8, 0));
         var error = assertThrows(BadRequestException.class, () -> {

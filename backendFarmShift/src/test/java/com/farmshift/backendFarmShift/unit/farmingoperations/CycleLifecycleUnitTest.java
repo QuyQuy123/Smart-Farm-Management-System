@@ -8,6 +8,7 @@ import com.farmshift.backendFarmShift.exception.ConflictException;
 import com.farmshift.backendFarmShift.repository.*;
 import com.farmshift.backendFarmShift.service.BarnService;
 import com.farmshift.backendFarmShift.service.CycleService;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -51,88 +52,96 @@ class CycleLifecycleUnitTest {
         });
     }
 
-    @ParameterizedTest(name = "startCycle / {0} — opens an empty barn")
-    @CsvSource(value = {"UTCID01,0,NONE", "UTCID02,0,-1", "UTCID03,-1,-1"}, nullValues = "NONE")
-    void opensCycle(String id, int startOffset, Integer hatchOffset) {
-        var start = today.plusDays(startOffset);
-        var hatch = hatchOffset == null ? null : today.plusDays(hatchOffset);
+    @Nested
+    @DisplayName("startCycle")
+    class StartCycle {
+        @ParameterizedTest(name = "startCycle / {0} — opens an empty barn")
+        @CsvSource(value = {"UTCID01,0,NONE", "UTCID02,0,-1", "UTCID03,-1,-1"}, nullValues = "NONE")
+        void opensCycle(String id, int startOffset, Integer hatchOffset) {
+            var start = today.plusDays(startOffset);
+            var hatch = hatchOffset == null ? null : today.plusDays(hatchOffset);
 
-        var result = service.start(1L, new StartCycleRequest(start, hatch, null));
+            var result = service.start(1L, new StartCycleRequest(start, hatch, null));
 
-        assertAll(
-                () -> assertEquals(1, result.cycleNumber()),
-                () -> assertEquals(start, result.startDate()),
-                () -> assertEquals(hatch, result.hatchDate()),
-                () -> assertEquals(0, result.currentQuantity()),
-                () -> assertEquals(CycleStatus.ACTIVE, result.status()),
-                () -> assertEquals(BarnStatus.ACTIVE, barn.getStatus()));
+            assertAll(
+                    () -> assertEquals(1, result.cycleNumber()),
+                    () -> assertEquals(start, result.startDate()),
+                    () -> assertEquals(hatch, result.hatchDate()),
+                    () -> assertEquals(0, result.currentQuantity()),
+                    () -> assertEquals(CycleStatus.ACTIVE, result.status()),
+                    () -> assertEquals(BarnStatus.ACTIVE, barn.getStatus()));
+        }
+
+        @ParameterizedTest(name = "startCycle / {0} — rejects invalid dates")
+        @CsvSource(value = {"UTCID04,-1,0,CYCLE_HATCH_AFTER_START", "UTCID05,1,NONE,CYCLE_FUTURE_DATE"},
+                nullValues = "NONE")
+        void rejectsInvalidStartDates(String id, int startOffset, Integer hatchOffset, String code) {
+            var hatch = hatchOffset == null ? null : today.plusDays(hatchOffset);
+
+            var error = assertThrows(BadRequestException.class,
+                    () -> service.start(1L, new StartCycleRequest(today.plusDays(startOffset), hatch, null)));
+
+            assertEquals(code, error.getErrorCode());
+            assertEquals(BarnStatus.INACTIVE, barn.getStatus());
+            verify(cycles, never()).saveAndFlush(any());
+        }
+
+        @Test
+        @DisplayName("startCycle / UTCID06 — rejects a second active cycle in the same barn")
+        void rejectsOccupiedBarn() {
+            when(cycles.findFirstByBarnIdAndStatus(1L, CycleStatus.ACTIVE)).thenReturn(Optional.of(cycle));
+
+            var error = assertThrows(ConflictException.class,
+                    () -> service.start(1L, new StartCycleRequest(today, null, null)));
+
+            assertEquals("CYCLE_ALREADY_ACTIVE", error.getErrorCode());
+            verify(cycles, never()).saveAndFlush(any());
+        }
     }
 
-    @ParameterizedTest(name = "startCycle / {0} — rejects invalid dates")
-    @CsvSource(value = {"UTCID04,-1,0,CYCLE_HATCH_AFTER_START", "UTCID05,1,NONE,CYCLE_FUTURE_DATE"},
-            nullValues = "NONE")
-    void rejectsInvalidStartDates(String id, int startOffset, Integer hatchOffset, String code) {
-        var hatch = hatchOffset == null ? null : today.plusDays(hatchOffset);
+    @Nested
+    @DisplayName("closeCycle")
+    class CloseCycle {
+        @ParameterizedTest(name = "closeCycle / {0} — closes on an allowed date")
+        @CsvSource(value = {"UTCID01,0,-2", "UTCID02,-10,NONE", "UTCID05,-2,-2"}, nullValues = "NONE")
+        void closesCycle(String id, int endOffset, Integer latestMovementOffset) {
+            prepareCycle(CycleStatus.ACTIVE, 0, latestMovementOffset);
+            var end = today.plusDays(endOffset);
 
-        var error = assertThrows(BadRequestException.class,
-                () -> service.start(1L, new StartCycleRequest(today.plusDays(startOffset), hatch, null)));
+            var result = service.close(12L, new CloseCycleRequest(end, null));
 
-        assertEquals(code, error.getErrorCode());
-        assertEquals(BarnStatus.INACTIVE, barn.getStatus());
-        verify(cycles, never()).saveAndFlush(any());
-    }
+            assertAll(
+                    () -> assertEquals(end, result.endDate()),
+                    () -> assertEquals(CycleStatus.CLOSED, result.status()),
+                    () -> assertEquals(BarnStatus.INACTIVE, barn.getStatus()),
+                    () -> assertEquals(0, barn.getCurrentQuantity()));
+        }
 
-    @Test
-    @DisplayName("startCycle / UTCID06 — rejects a second active cycle in the same barn")
-    void rejectsOccupiedBarn() {
-        when(cycles.findFirstByBarnIdAndStatus(1L, CycleStatus.ACTIVE)).thenReturn(Optional.of(cycle));
+        @ParameterizedTest(name = "closeCycle / {0} — rejects a date outside the permitted range")
+        @CsvSource(value = {"UTCID03,-11,NONE", "UTCID04,1,NONE", "UTCID06,-9,0"}, nullValues = "NONE")
+        void rejectsInvalidEndDates(String id, int endOffset, Integer latestMovementOffset) {
+            prepareCycle(CycleStatus.ACTIVE, 0, latestMovementOffset);
 
-        var error = assertThrows(ConflictException.class,
-                () -> service.start(1L, new StartCycleRequest(today, null, null)));
+            var error = assertThrows(BadRequestException.class,
+                    () -> service.close(12L, new CloseCycleRequest(today.plusDays(endOffset), null)));
 
-        assertEquals("CYCLE_ALREADY_ACTIVE", error.getErrorCode());
-        verify(cycles, never()).saveAndFlush(any());
-    }
+            assertEquals("CYCLE_END_DATE", error.getErrorCode());
+            assertEquals(CycleStatus.ACTIVE, cycle.getStatus());
+            verify(cycles, never()).saveAndFlush(any());
+        }
 
-    @ParameterizedTest(name = "closeCycle / {0} — closes on an allowed date")
-    @CsvSource(value = {"UTCID01,0,-2", "UTCID02,-10,NONE", "UTCID05,-2,-2"}, nullValues = "NONE")
-    void closesCycle(String id, int endOffset, Integer latestMovementOffset) {
-        prepareCycle(CycleStatus.ACTIVE, 0, latestMovementOffset);
-        var end = today.plusDays(endOffset);
+        @ParameterizedTest(name = "closeCycle / {0} — cycle cannot be closed")
+        @CsvSource({"UTCID07,ACTIVE,1,CYCLE_HAS_ANIMALS", "UTCID08,CLOSED,0,CYCLE_CLOSED"})
+        void rejectsClosedOrOccupiedCycle(String id, CycleStatus status, int flockCount, String code) {
+            prepareCycle(status, flockCount, null);
 
-        var result = service.close(12L, new CloseCycleRequest(end, null));
+            var error = assertThrows(ConflictException.class,
+                    () -> service.close(12L, new CloseCycleRequest(today, null)));
 
-        assertAll(
-                () -> assertEquals(end, result.endDate()),
-                () -> assertEquals(CycleStatus.CLOSED, result.status()),
-                () -> assertEquals(BarnStatus.INACTIVE, barn.getStatus()),
-                () -> assertEquals(0, barn.getCurrentQuantity()));
-    }
-
-    @ParameterizedTest(name = "closeCycle / {0} — rejects a date outside the permitted range")
-    @CsvSource(value = {"UTCID03,-11,NONE", "UTCID04,1,NONE", "UTCID06,-9,0"}, nullValues = "NONE")
-    void rejectsInvalidEndDates(String id, int endOffset, Integer latestMovementOffset) {
-        prepareCycle(CycleStatus.ACTIVE, 0, latestMovementOffset);
-
-        var error = assertThrows(BadRequestException.class,
-                () -> service.close(12L, new CloseCycleRequest(today.plusDays(endOffset), null)));
-
-        assertEquals("CYCLE_END_DATE", error.getErrorCode());
-        assertEquals(CycleStatus.ACTIVE, cycle.getStatus());
-        verify(cycles, never()).saveAndFlush(any());
-    }
-
-    @ParameterizedTest(name = "closeCycle / {0} — cycle cannot be closed")
-    @CsvSource({"UTCID07,ACTIVE,1,CYCLE_HAS_ANIMALS", "UTCID08,CLOSED,0,CYCLE_CLOSED"})
-    void rejectsClosedOrOccupiedCycle(String id, CycleStatus status, int flockCount, String code) {
-        prepareCycle(status, flockCount, null);
-
-        var error = assertThrows(ConflictException.class,
-                () -> service.close(12L, new CloseCycleRequest(today, null)));
-
-        assertEquals(code, error.getErrorCode());
-        assertEquals(status, cycle.getStatus());
-        verify(cycles, never()).saveAndFlush(any());
+            assertEquals(code, error.getErrorCode());
+            assertEquals(status, cycle.getStatus());
+            verify(cycles, never()).saveAndFlush(any());
+        }
     }
 
     private void prepareCycle(CycleStatus status, int remaining, Integer latestMovementOffset) {

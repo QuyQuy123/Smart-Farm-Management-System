@@ -5,7 +5,9 @@ import com.farmshift.backendFarmShift.dto.request.WeightSampleRequest;
 import com.farmshift.backendFarmShift.entity.*;
 import com.farmshift.backendFarmShift.exception.BadRequestException;
 import com.farmshift.backendFarmShift.repository.*;
+import com.farmshift.backendFarmShift.service.BarnResponsibilityService;
 import com.farmshift.backendFarmShift.service.BarnService;
+import com.farmshift.backendFarmShift.service.FarmAreaService;
 import com.farmshift.backendFarmShift.service.CycleRecordService;
 import com.farmshift.backendFarmShift.service.CycleService;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +28,11 @@ class CycleJournalBusinessRulesUnitTest {
     private final FeedRecordRepository feeds = mock(FeedRecordRepository.class);
     private final WeightSampleRepository weights = mock(WeightSampleRepository.class);
     private final CycleExpenseRepository expenses = mock(CycleExpenseRepository.class);
-    private final CycleService cycleService = new CycleService(cycles, mock(BarnService.class),
+    private final BarnRepository barns = mock(BarnRepository.class);
+    private final BarnService barnService = new BarnService(barns, mock(FarmAreaService.class), cycles,
+            mock(BarnWorkerRepository.class), mock(WorkTaskRepository.class),
+            mock(WorkTaskCheckRepository.class), mock(BarnResponsibilityService.class));
+    private final CycleService cycleService = new CycleService(cycles, barnService,
             mock(FlockRepository.class), mock(FlockMovementRepository.class), feeds, weights, expenses,
             mock(CycleCarriedExpenseRepository.class), mock(PurchaseInvoiceRepository.class),
             mock(CycleOpenedFeedRepository.class), mock(WarehouseCategoryRepository.class), mock(InventoryItemRepository.class));
@@ -41,6 +47,10 @@ class CycleJournalBusinessRulesUnitTest {
         cycle.setId(1L);
         cycle.setStatus(CycleStatus.ACTIVE);
         cycle.setStartDate(activeSince);
+        var barn = new Barn();
+        barn.setId(2L);
+        cycle.setBarn(barn);
+        when(barns.findById(2L)).thenReturn(Optional.of(barn));
         when(cycles.findById(1L)).thenReturn(Optional.of(cycle));
     }
 

@@ -3,6 +3,7 @@ package com.farmshift.backendFarmShift.unit.finance;
 import com.farmshift.backendFarmShift.dto.request.PurchaseInvoiceRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet createPurchaseInvoice. Each UTCID is local to this sheet. */
+@DisplayName("createPurchaseInvoice")
 class CreatePurchaseInvoiceUnitTest {
     private static final String VALID_REQUEST = "{\"date\":\"2026-11-26\",\"items\":[{\"name\":\"cám gà\",\"qty\":2,\"unit\":\"Kg\",\"price\":1000}],\"supplierId\":1,\"referenceCode\":null,\"attachmentUrl\":null,\"paymentStatus\":\"Trả sau\",\"stockStatus\":\"Chưa nhập kho\",\"paidAmount\":null,\"note\":null,\"tagIds\":null,\"discountAmount\":0,\"otherCost\":0}";
 

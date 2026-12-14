@@ -19,6 +19,7 @@ import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.VIOLAT
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("changePassword")
 class PasswordChangeUnitTest {
     private static final String EMAIL = "owner@example.test";
     private static final String CURRENT = "OldPass123";

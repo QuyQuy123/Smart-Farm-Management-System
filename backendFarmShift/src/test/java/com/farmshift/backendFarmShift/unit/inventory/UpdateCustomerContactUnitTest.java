@@ -1,5 +1,7 @@
 package com.farmshift.backendFarmShift.unit.inventory;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import com.farmshift.backendFarmShift.dto.request.CustomerContactRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
@@ -12,6 +14,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet updateCustomerContact. Each UTCID is local to this sheet. */
+@DisplayName("updateCustomerContact")
 class UpdateCustomerContactUnitTest {
     private static final String VALID_REQUEST = "{\"name\":\"Phạm Đức T\",\"phone\":\"0788251925\"}";
 
@@ -31,5 +34,11 @@ class UpdateCustomerContactUnitTest {
                 Arguments.of("UTCID07", "Số điện thoại (wrong phone)", VIOLATION, "phone", "{\"phone\":\"abcd\"}"),
                 Arguments.of("UTCID08", "Số điện thoại", VIOLATION, "phone", "{\"phone\":null}")
         );
+    }
+
+    @Test
+    @DisplayName("updateCustomerContact / UTCID04 — backend name accepts 200 characters and rejects 255")
+    void nameLengthBoundary() throws Exception {
+        RequestContract.assertTextLimit(CustomerContactRequest.class, VALID_REQUEST, "name", 200, 255);
     }
 }

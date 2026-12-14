@@ -131,6 +131,26 @@ class AccountBusinessRulesUnitTest {
         verify(customers).save(argThat(customer -> customer.getAccount() == owner));
     }
 
+    @Test
+    @DisplayName("updateProfile / UTCID20 — updates the existing profile and keeps its own phone number")
+    void updatesExistingProfile() {
+        var existing = new Customer();
+        existing.setAccount(owner);
+        existing.setPhone("0965122005");
+        when(customers.findByAccount(owner)).thenReturn(Optional.of(existing));
+        when(customers.findAll(org.mockito.ArgumentMatchers.<Specification<Customer>>any()))
+                .thenReturn(List.of(existing));
+        var request = profile(OWNER, existing.getPhone());
+
+        var result = profiles.updateProfile(OWNER, request);
+
+        assertEquals(OWNER, result.getEmail());
+        assertEquals(request.getFullName(), result.getFullName());
+        assertEquals(request.getPhone(), result.getPhone());
+        verify(accounts).save(owner);
+        verify(customers).save(existing);
+    }
+
     @ParameterizedTest(name = "createEmployee / {0} — stores the worker account with the expected role and password")
     @CsvSource(value = {"UTCID01,0965122004,Test123@,Test123@,ROLE_FARM_WORKER",
             "UTCID12,NA,Test123@,Test123@,ROLE_FARM_WORKER",

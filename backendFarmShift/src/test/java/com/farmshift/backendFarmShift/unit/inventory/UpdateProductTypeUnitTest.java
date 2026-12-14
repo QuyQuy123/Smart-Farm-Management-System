@@ -1,5 +1,7 @@
 package com.farmshift.backendFarmShift.unit.inventory;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import com.farmshift.backendFarmShift.dto.request.ProductTypeRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
@@ -12,6 +14,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet updateProductType. Each UTCID is local to this sheet. */
+@DisplayName("updateProductType")
 class UpdateProductTypeUnitTest {
     private static final String VALID_REQUEST = "{\"name\":\"Thuốc vắc-xin\",\"description\":\"Thuốc trị bệnh\"}";
 
@@ -29,5 +32,11 @@ class UpdateProductTypeUnitTest {
                 Arguments.of("UTCID04", "Tên loại hàng (255 characters)", VIOLATION, "name", "{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"),
                 Arguments.of("UTCID05", "Mô tả", ACCEPTED, "", "{\"description\":null}")
         );
+    }
+
+    @Test
+    @DisplayName("updateProductType / UTCID06 — backend description accepts 1000 characters and rejects 1001")
+    void descriptionLengthBoundary() throws Exception {
+        RequestContract.assertTextLimit(ProductTypeRequest.class, VALID_REQUEST, "description", 1000, 1001);
     }
 }
