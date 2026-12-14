@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmShift - Cấu trúc thư mục</title>
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --surface: #ffffff;
+      --border: #d7e3df;
+      --ink: #13231f;
+      --muted: #526761;
+      --teal: #019788;
+      --teal-dark: #016f64;
+      --teal-soft: #e6f6f4;
+      --l1: #7c3aed; --l1-bg: #f5f3ff; --l1-bd: #ddd6fe;
+      --l2: #0284c7; --l2-bg: #f0f9ff; --l2-bd: #bae6fd;
+      --l3: #019788; --l3-bg: #f0fdfa; --l3-bd: #99f6e4;
+      --l4: #d97706; --l4-bg: #fffbeb; --l4-bd: #fde68a;
+      --l5: #334155; --l5-bg: #f8fafc; --l5-bd: #cbd5e1;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── Top Navigation ─────────────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .nav-row1 {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 7px; font-weight: 800;
+      font-size: 14.5px; color: var(--teal-dark); margin-right: 4px;
+    }
+    .brand-badge {
+      width: 26px; height: 26px; border-radius: 7px; background: var(--teal);
+      color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    }
+    .search-wrap {
+      flex: 1; min-width: 210px; display: flex; align-items: center; gap: 8px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 10px;
+    }
+    .search-wrap:focus-within {
+      border-color: var(--teal); background: #fff;
+      box-shadow: 0 0 0 3px rgba(1, 151, 136, 0.14);
+    }
+    .search-wrap input {
+      border: none; outline: none; background: transparent; width: 100%;
+      font-size: 13px; color: var(--ink);
+    }
+    .search-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+    .screen-pills {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .pill {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .pill:hover { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-dark); }
+    .pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .pill.trap { border-style: dashed; border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .pill.trap.active { border-style: solid; background: #d97706; color: #fff; border-color: #d97706; }
+
+    .nav-row2 {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding-top: 6px; border-top: 1px dashed var(--border);
+    }
+    .flow-label {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      color: var(--muted); letter-spacing: 0.04em; margin-right: 4px;
+    }
+    .flow-tab {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      border-radius: 7px; padding: 5px 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .flow-tab:hover { background: var(--teal-soft); border-color: var(--teal); }
+    .flow-tab.active {
+      background: #0f172a; color: #fff; border-color: #0f172a;
+    }
+
+    /* ── Main Swimlane Container ────────────────────────────────────────── */
+    .container {
+      max-width: 1260px; margin: 0 auto; padding: 14px 14px 48px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .lane {
+      display: flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .lane-label {
+      width: 118px; flex-shrink: 0; padding: 12px 10px;
+      display: flex; flex-direction: column; justify-content: center; gap: 3px;
+      color: #fff; font-weight: 800; font-size: 11.5px; letter-spacing: 0.04em;
+      text-transform: uppercase; text-align: center;
+    }
+    .lane-label small {
+      font-weight: 600; font-size: 10px; opacity: 0.9; text-transform: none; letter-spacing: 0;
+    }
+    .l1 .lane-label { background: var(--l1); }
+    .l2 .lane-label { background: var(--l2); }
+    .l3 .lane-label { background: var(--l3); }
+    .l4 .lane-label { background: var(--l4); }
+    .l5 .lane-label { background: var(--l5); }
+
+    .lane-body {
+      flex: 1; min-width: 0; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .lane-arrow {
+      display: flex; justify-content: center; align-items: center;
+      height: 20px; color: var(--teal-dark); font-weight: 900; font-size: 16px;
+      user-select: none;
+    }
+
+    /* ── Code Link & Copy Buttons ───────────────────────────────────────── */
+    .code-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--teal); color: #fff; text-decoration: none;
+      font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+      white-space: nowrap;
+    }
+    .code-btn:hover { background: var(--teal-dark); }
+    .copy-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--teal-soft); border-color: var(--teal); }
+
+    /* ── Lane 1: Mini-Screen Preview + Live Iframe ──────────────────────── */
+    .fe-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px;
+    }
+    .fe-meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 12px; font-family: Consolas, monospace; color: var(--muted);
+    }
+
+    .mini-shell {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      background: #f8faf9; display: flex; min-height: 175px;
+    }
+    .mini-side {
+      width: 118px; flex-shrink: 0; background: #ffffff;
+      border-right: 1px solid var(--border); padding: 8px 6px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .mini-logo {
+      font-weight: 800; font-size: 12px; color: var(--teal); padding: 2px 5px 6px;
+      border-bottom: 1px solid var(--border); margin-bottom: 3px;
+    }
+    .mini-nav-item {
+      font-size: 10.5px; padding: 3px 6px; border-radius: 5px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mini-nav-item.active {
+      background: var(--teal-soft); color: var(--teal-dark); font-weight: 700;
+    }
+    .mini-main {
+      flex: 1; min-width: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .mini-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    .mini-h1 { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .mini-sub { font-size: 11px; color: var(--muted); }
+    .mini-grid {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch;
+    }
+    .mini-kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 9px; min-width: 120px; flex: 1;
+      display: flex; flex-direction: column; gap: 2px; position: relative;
+    }
+    .mini-kpi-lbl { font-size: 10.5px; color: var(--muted); }
+    .mini-kpi-val { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .mini-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--teal); color: #fff; border: none; border-radius: 6px;
+      padding: 5px 9px; font-size: 11.5px; font-weight: 700;
+    }
+    .mini-btn.ghost {
+      background: #fff; color: var(--ink); border: 1px solid var(--border);
+    }
+
+    /* Hotspots on Mini-Screen */
+    .hotspot {
+      display: inline-flex; align-items: center; gap: 4px;
+      text-decoration: none; cursor: pointer;
+      border: 2px solid #f59e0b !important;
+      background: #fffbeb !important; color: #78350f !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+      border-radius: 7px; padding: 3px 7px; font-size: 11.5px; font-weight: 800;
+      transition: transform 0.1s;
+    }
+    .hotspot:hover { transform: scale(1.03); background: #fef3c7 !important; }
+    .hs-num {
+      display: inline-grid; place-items: center; width: 17px; height: 17px;
+      border-radius: 50%; background: #d97706; color: #fff; font-size: 10.5px; font-weight: 800;
+    }
+
+    /* ── Cards inside Lanes 2–5 ─────────────────────────────────────────── */
+    .cards-wrap {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch;
+    }
+    .node-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
+      min-width: 210px; flex: 1;
+    }
+    .node-card.match {
+      border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      background: #fffdf5;
+    }
+    .l2 .node-card { background: var(--l2-bg); border-color: var(--l2-bd); }
+    .l3 .node-card { background: var(--l3-bg); border-color: var(--l3-bd); }
+    .l4 .node-card { background: var(--l4-bg); border-color: var(--l4-bd); }
+
+    .card-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .step-badge {
+      font-size: 10.5px; font-weight: 800; background: var(--teal); color: #fff;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .http-badge {
+      font-size: 10.5px; font-weight: 800; background: var(--l2); color: #fff;
+      padding: 2px 7px; border-radius: 5px; font-family: Consolas, monospace;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 800; color: var(--ink); word-break: break-word;
+    }
+    .card-desc {
+      font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.4;
+    }
+    .formula-box {
+      background: #fff; border-left: 3px solid var(--teal);
+      padding: 6px 9px; border-radius: 5px; font-family: Consolas, monospace;
+      font-size: 11.5px; color: #0f3d37; white-space: pre-wrap;
+    }
+    .real-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
+      padding: 5px 8px; font-size: 12px; color: #451a03;
+    }
+    .step-arrow {
+      display: flex; align-items: center; font-weight: 900; font-size: 16px;
+      color: var(--teal-dark); padding: 0 2px;
+    }
+
+    .db-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid var(--l5-bd); border-radius: 8px;
+      padding: 6px 10px; font-family: Consolas, monospace; font-size: 12.5px; font-weight: 700;
+    }
+    .db-chip.match { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.25); }
+    .rw-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+      font-family: sans-serif;
+    }
+    .rw-read { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .rw-write { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    @media (max-width: 720px) {
+      .lane { flex-direction: column; }
+      .lane-label { width: 100%; padding: 7px 10px; flex-direction: row; justify-content: space-between; }
+      .mini-side { display: none; }
+      .step-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-row1">
+      <div class="brand">
+        <div class="brand-badge">FS</div>
+        <span>FarmShift - Cấu trúc thư mục</span>
+      </div>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Tìm nhanh: 42,792, FCR, takeStock, cycle_opened_feeds, chuyển gà..." autocomplete="off" />
+        <span id="searchMeta" class="search-meta"></span>
+      </div>
+    </div>
+    <div class="screen-pills" id="screenPills"></div>
+    <div class="nav-row2" id="flowTabs"></div>
+  </header>
+
+  <main class="container" id="diagram"></main>
+
+  <script>
+    const REPO = "D:/Smart-Farm-Management-System/";
+    const codeUri = (file, line) => `vscode://file/${REPO}${file}:${line}`;
+
+    const SCREENS = [
+      {
+        id: "dashboard", label: "1. Bảng tin", route: "/dashboard",
+        feFile: "frontendFarmShift/src/features/farmshift/DashboardView.jsx", feLine: 74,
+        flows: [
+          {
+            id: "dash-kpi", label: "Luồng 1: Tổng hợp KPI & Nợ mở NCC",
+            mini: {
+              title: "Bảng tin trang trại", sub: "3 lứa đang nuôi · Snapshot 2026-12-14",
+              kpis: [
+                { lbl: "Đầu con đang nuôi", val: "2.790 con" },
+                { lbl: "Tổng chi phí / Lợi nhuận", val: "Ẩn với Worker", hs: 1, file: "frontendFarmShift/src/features/farmshift/DashboardView.jsx", line: 74 },
+                { lbl: "Nợ NCC chưa trả", val: "DashboardService", hs: 2, file: "frontendFarmShift/src/services/dashboardService.js", line: 4 }
+              ]
+            },
+            controllers: [
+              { method: "GET", path: "/api/dashboard", call: "DashboardController.get()", desc: "Lấy canSeeFinance & workerEmail từ Authentication.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DashboardController.java", line: 21 }
+            ],
+            services: [
+              { call: "DashboardService.get()", desc: "Gom snapshot các lứa active và tổng hợp chi phí/doanh thu/lợi nhuận.", formula: "totalCost = chick + feed + medicine + otherDirect\nprofit = revenue - totalCost\ncostPerKg = ROUND(totalCost / (biomassKg + harvestedWeightKg), 0, HALF_UP)\navgFcr = ROUND(SUM(validFcr) / count, 2, HALF_UP)", real: "3 lứa ACTIVE: Mía 1 (790 con), Mía 2 (1.000 con), Hồ 1 (1.000 con).", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DashboardService.java", line: 54 },
+              { call: "CycleService.dashboardSnapshots()", desc: "Tính FCR, sinh khối & tài chính từng lứa theo batch.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java", line: 720 }
+            ],
+            repos: [
+              { call: "FarmingCycleRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FarmingCycleRepository.java", line: 12 },
+              { call: "PurchaseInvoiceRepository.sumOpenDebt()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchaseInvoiceRepository.java", line: 36 }
+            ],
+            dbs: [
+              { name: "farming_cycles", mode: "READ" },
+              { name: "flocks", mode: "READ" },
+              { name: "purchase_invoices", mode: "READ" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "areas", label: "2. Khu nuôi", route: "/areas",
+        feFile: "frontendFarmShift/src/features/farmshift/AreasView.jsx", feLine: 304,
+        flows: [
+          {
+            id: "area-create", label: "Luồng 1: Tạo Khu nuôi tự sinh cặp Kho",
+            mini: {
+              title: "Quản lý Khu nuôi", sub: "2 khu · 5 chuồng",
+              kpis: [
+                { lbl: "Khu Gà Mía", val: "Kho cám + Kho thuốc Mía" },
+                { lbl: "Khu Gà Hồ", val: "Kho cám + Kho thuốc Hồ" }
+              ],
+              actions: [
+                { lbl: "+ Tạo khu nuôi", hs: 1, file: "frontendFarmShift/src/features/farmshift/AreasView.jsx", line: 304 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/farm-areas", call: "FarmAreaController.create()", desc: "Chỉ OWNER được tạo khu nuôi.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FarmAreaController.java", line: 42 }
+            ],
+            services: [
+              { call: "AreaWarehouseService.ensure()", desc: "Nếu chưa chọn kho sẵn, tự sinh cặp kho FEED và MEDICINE theo tên khu.", formula: "Kho cám <Tên khu> (FEED) + Kho thuốc <Tên khu> (MEDICINE)", real: "Khu Gà Mía -> Kho cám Gà Mía & Kho thuốc Gà Mía.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AreaWarehouseService.java", line: 38 },
+              { call: "BarnService.list()", desc: "Lọc chuồng theo phân công khu (farm_area_workers) hoặc barn_workers.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/BarnService.java", line: 42 }
+            ],
+            repos: [
+              { call: "FarmAreaRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FarmAreaRepository.java", line: 10 },
+              { call: "WarehouseCategoryRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/WarehouseCategoryRepository.java", line: 1 }
+            ],
+            dbs: [
+              { name: "farm_areas", mode: "WRITE" },
+              { name: "warehouse_categories", mode: "WRITE" },
+              { name: "farm_area_warehouses", mode: "WRITE" }
+            ]
+          },
+          {
+            id: "barn-transfer", label: "Luồng 2: Tuổi gà, Hao hụt & Chuyển đàn",
+            mini: {
+              title: "Chi tiết chuồng Mía 1", sub: "BarnDetailView · 790 con · Ngày 90",
+              kpis: [
+                { lbl: "Số con & Tuổi", val: "790 con · 90 ngày", hs: 1, file: "frontendFarmShift/src/features/farmshift/BarnDetailView.jsx", line: 665 },
+                { lbl: "Tỷ lệ hao hụt", val: "1.00% (10 con)" }
+              ],
+              actions: [
+                { lbl: "Chuyển đàn", hs: 2, file: "frontendFarmShift/src/services/cycleService.js", line: 27 },
+                { lbl: "Ghi hao hụt", hs: 3, file: "frontendFarmShift/src/features/farmshift/BarnDetailView.jsx", line: 543 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/flocks/{id}/transfer", call: "FlockController.transfer()", desc: "Chuyển một phần hoặc toàn bộ đàn sang chuồng khác.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FlockController.java", line: 40 },
+              { method: "POST", path: "/api/flocks/{id}/losses", call: "FlockController.recordLoss()", desc: "Ghi nhận DEATH/CULL và cảnh báo nếu vượt 0.5%.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FlockController.java", line: 53 }
+            ],
+            services: [
+              { call: "CycleService.metrics() & ageOn()", desc: "Tính tuổi gà từ hatch_date, mật độ chuồng và các tỷ lệ hao hụt/loại/xuất theo tổng nhập.", formula: "ageDays = DAYS.between(hatchDate, ref) + 1\ndensity = ROUND(current / areaM2, 1, HALF_UP)\nlossRate = ROUND(deaths * 100 / totalIn, 2, HALF_UP) | cullRate / harvestRate tương tự\nMAX_IMPORT_SPREAD_DAYS = 3 (khóa nhập thêm đàn sau 3 ngày)", real: "Mía 1: 1.000 - 10 - 200 = 790 con; lossRate = 1.00%; mật độ 790 / 125 m² = 6.3 con/m².", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java", line: 881 },
+              { call: "FlockService.transfer() & CycleService.carryWithFlock()", desc: "Ghi TRANSFER_OUT/IN, giảm flock.quantity & chia tỷ lệ cám/chi phí/tăng trọng mang sang lứa mới.", formula: "carryRatio = movedQty / currentQty (scale 3 HALF_UP)\ncarried_feed_kg / cost / gain_kg = value * carryRatio", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java", line: 383 }
+            ],
+            repos: [
+              { call: "FlockRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FlockRepository.java", line: 12 },
+              { call: "FlockMovementRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FlockMovementRepository.java", line: 12 }
+            ],
+            dbs: [
+              { name: "flocks", mode: "WRITE" },
+              { name: "flock_movements", mode: "WRITE" },
+              { name: "barns", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "today-tasks", label: "3. Việc hôm nay", route: "/today-tasks?cycle=1",
+        feFile: "frontendFarmShift/src/features/farmshift/TodayTasksView.jsx", feLine: 62,
+        flows: [
+          {
+            id: "td-ration", label: "Luồng 1: Tính cám 42,792 kg/cữ & Chuyển bớt gà có giảm không",
+            mini: {
+              title: "Mía 1 · Khu Gà Mía", sub: "790 con · ngày tuổi 90 · 2 đàn",
+              kpis: [
+                { lbl: "Cữ 1/2 · Cám vỗ béo gđ 3", val: "42,792 kg", hs: 1, file: "frontendFarmShift/src/features/farmshift/DailyPlanCard.jsx", line: 24 },
+                { lbl: "Định mức chương trình", val: "108,333 g/con/ngày · 2 cữ" },
+                { lbl: "Cám đang mở bao", val: "5,288 kg" }
+              ],
+              actions: [
+                { lbl: "Chi tiết kế hoạch ngày", hs: 2, file: "frontendFarmShift/src/features/farmshift/TodayTasksView.jsx", line: 62 }
+              ]
+            },
+            controllers: [
+              { method: "GET", path: "/api/cycles/{id}/daily-plan", call: "DailyPlanController.barn()", desc: "Lấy kế hoạch ăn, thuốc, vắc-xin theo ngày.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DailyPlanController.java", line: 35 }
+            ],
+            services: [
+              { call: "DailyPlanService.headsAtEndOf()", desc: "Lấy flock.quantity hiện tại (sau chuyển đàn) làm số đầu con tính cám.", formula: "heads = flock.quantity - netMovementsAfter(day)", real: "Mía 1: 395 Trống + 395 Mái = 790 con.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 773 },
+              { call: "FarmingProgramService.toGramPerBirdPerDay()", desc: "Quy đổi bao/1.000 con/30 ngày sang g/con/ngày.", formula: "130 * 25 / 30 = 108.333 g/con/ngày", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FarmingProgramService.java", line: 53 },
+              { call: "DailyPlanService.computeWithData()", desc: "Nhân theo số con còn lại & chia đều số cữ. Chuyển gà -> cữ chưa làm tự giảm!", formula: "perMeal = ROUND(SUM(108.333 * heads / 1000) / 2, 3) = 42.792 kg\nWATER_LITERS_PER_FEED_KG = 2 | Ngưỡng sai lệch: Cám ±10% (FEED_TOLERANCE), Thuốc ±1% (DOSE_TOLERANCE)", real: "790 con -> 42,792 kg/cữ. Chuyển đi 190 con -> Cữ 2 giảm còn 32,500 kg.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 738 },
+              { call: "DailyPlanService.averagePrice()", desc: "Tính giá bình quân gia quyền các lô còn tồn để hiển thị chi phí dự kiến cả ngày.", formula: "plannedCost = actualKg * averagePricePerKg", real: "Mía 1 (14/12): Cữ 1 (537.724đ) + Cữ 2 (537.724đ) = dự kiến 1.075.448đ.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 1066 }
+            ],
+            repos: [
+              { call: "FlockRepository.findAllByCycleIdOrderByImportDateAscIdAsc()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FlockRepository.java", line: 24 },
+              { call: "FarmingProgramRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FarmingProgramRepository.java", line: 13 }
+            ],
+            dbs: [
+              { name: "flocks", mode: "READ" },
+              { name: "flock_movements", mode: "READ" },
+              { name: "farming_program_steps", mode: "READ" }
+            ]
+          },
+          {
+            id: "td-confirm", label: "Luồng 2: Bấm Xong chốt cữ, Mở bao & Trừ kho FIFO",
+            mini: {
+              title: "Mía 1 · Cữ 1/2 (06:30)", sub: "Dùng 5,288 kg đã mở + xuất 1 Bao 25 kg",
+              kpis: [
+                { lbl: "Cám đang mở bao", val: "5,288 kg", hs: 1, file: "frontendFarmShift/src/features/farmshift/DailyPlanCard.jsx", line: 289 },
+                { lbl: "Chi phí dự kiến cả ngày", val: "1.075.448đ" }
+              ],
+              actions: [
+                { lbl: "✓ Xong", hs: 2, file: "frontendFarmShift/src/features/farmshift/DailyPlanCard.jsx", line: 89 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/cycles/{id}/daily-plan/tasks", call: "DailyPlanController.confirm()", desc: "Xác nhận hoàn thành cữ ăn hoặc uống thuốc.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DailyPlanController.java", line: 42 }
+            ],
+            services: [
+              { call: "DailyPlanService.confirm()", desc: "Tính số bao chẵn cần mở (ROUND_CEILING), gộp bể mở bao và trích đúng tỷ lệ thực ăn. Vượt ngưỡng ±10% cám / ±1% thuốc bắt buộc nhập note.", formula: "poolKg = prevKg + bagsToOpen * 25\ncost = ROUND(poolValue * actualKg / poolKg, 0, HALF_UP)\nremainingKg = poolKg - actualKg | remainingValue = poolValue - cost", real: "Mía 1 Cữ 1 (2026-09-16): mở 1 bao 25kg (340k), ăn 6.25kg -> cost = 85.000đ, dư 18.75kg.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 344 },
+              { call: "UsageMath.toStock()", desc: "Vắc-xin làm tròn nguyên lọ CEILING; thiếu liều -> không trừ kho.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/UsageMath.java", line: 66 }
+            ],
+            repos: [
+              { call: "InventoryItemRepository.takeStock()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InventoryItemRepository.java", line: 51 },
+              { call: "CycleOpenedFeedRepository.findByCycleIdAndProductId()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleOpenedFeedRepository.java", line: 20 }
+            ],
+            dbs: [
+              { name: "inventory_items", mode: "WRITE" },
+              { name: "cycle_opened_feeds", mode: "WRITE" },
+              { name: "daily_stock_allocations", mode: "WRITE" },
+              { name: "feed_records", mode: "WRITE" },
+              { name: "daily_task_logs", mode: "WRITE" }
+            ]
+          },
+          {
+            id: "td-undo", label: "Luồng 3: Bấm Hoàn tác trả kho 1:1",
+            mini: {
+              title: "Mía 1 · Cữ 1/2 (Đã xong 07:00)", sub: "Nguyễn Văn Tuấn · 42,792 kg · 537.724đ",
+              kpis: [
+                { lbl: "Đã trừ kho", val: "1 Bao 25 kg + cám mở" }
+              ],
+              actions: [
+                { lbl: "↺ Hoàn tác", hs: 1, file: "frontendFarmShift/src/features/farmshift/useDailyPlanActions.js", line: 30 }
+              ]
+            },
+            controllers: [
+              { method: "DELETE", path: "/api/cycles/{id}/daily-plan/tasks", call: "DailyPlanController.undo()", desc: "Hoàn tác việc đã xác nhận.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DailyPlanController.java", line: 50 }
+            ],
+            services: [
+              { call: "DailyPlanService.undo()", desc: "Trả đúng số lượng từng lô đã lưu ở daily_stock_allocations và khôi phục cả kg lẫn giá trị cám mở bao.", formula: "restoredKg = currentKg - openedBagsKg + actualKg\nrestoredVal = currentVal - openedBagsCost + mealCost", real: "Xóa FeedRecord / CycleExpense liên kết và hoàn kho 1:1.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 494 }
+            ],
+            repos: [
+              { call: "InventoryItemRepository.returnStock()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InventoryItemRepository.java", line: 56 },
+              { call: "DailyTaskLogRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/DailyTaskLogRepository.java", line: 23 }
+            ],
+            dbs: [
+              { name: "inventory_items", mode: "WRITE" },
+              { name: "cycle_opened_feeds", mode: "WRITE" },
+              { name: "feed_records", mode: "WRITE" },
+              { name: "daily_task_logs", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "journal", label: "4. Ghi nhật ký", route: "/journal",
+        feFile: "frontendFarmShift/src/features/farmshift/JournalView.jsx", feLine: 19,
+        flows: [
+          {
+            id: "jrn-weight", label: "Luồng 1: Ghi cân mẫu & chi phí chuồng",
+            mini: {
+              title: "Ghi nhật ký chuồng", sub: "Cám · Cân mẫu · Chi phí · Môi trường",
+              kpis: [
+                { lbl: "Cân mẫu Mía 1 (14/12)", val: "2.900 kg/con (30 con)", hs: 1, file: "frontendFarmShift/src/features/farmshift/JournalView.jsx", line: 19 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/cycles/{id}/weight-samples", call: "CycleController.addWeight()", desc: "Lưu mẫu cân làm mới Biomass và FCR.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleController.java", line: 131 }
+            ],
+            services: [
+              { call: "CycleRecordService.addWeight()", desc: "Chặn xóa bản ghi sinh từ Việc hôm nay/Phiếu xuất/Bệnh án.", real: "Mía 1 cân mẫu 2026-12-14 = 2.900 kg/con; Hồ 2 = 2.720 kg/con.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleRecordService.java", line: 73 }
+            ],
+            repos: [
+              { call: "FeedRecordRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FeedRecordRepository.java", line: 12 }
+            ],
+            dbs: [
+              { name: "weight_samples", mode: "WRITE" },
+              { name: "feed_records", mode: "WRITE" },
+              { name: "cycle_expenses", mode: "WRITE" }
+            ]
+          },
+          {
+            id: "jrn-disease", label: "Luồng 2: Bệnh án & Cấp thuốc trừ kho FIFO",
+            mini: {
+              title: "Theo dõi bệnh án", sub: "Mía 1: 2 bệnh án (1 RECOVERED · 1 ACTIVE)",
+              kpis: [
+                { lbl: "Theo dõi hô hấp", val: "ACTIVE · 10 con", hs: 1, file: "frontendFarmShift/src/services/cycleDiseaseService.js", line: 10 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/cycles/{id}/diseases/{did}/treatments", call: "CycleDiseaseController.addTreatment()", desc: "Cấp thuốc điều trị theo bệnh án.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleDiseaseController.java", line: 98 }
+            ],
+            services: [
+              { call: "CycleDiseaseService.addTreatment()", desc: "Trừ thuốc FIFO nguyên tử, lưu allocation và sinh CycleExpense(MEDICINE).", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleDiseaseService.java", line: 201 }
+            ],
+            repos: [
+              { call: "InventoryItemRepository.takeStock()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InventoryItemRepository.java", line: 51 },
+              { call: "CycleDiseaseRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleDiseaseRepository.java", line: 15 }
+            ],
+            dbs: [
+              { name: "inventory_items", mode: "WRITE" },
+              { name: "disease_treatment_stock_allocations", mode: "WRITE" },
+              { name: "cycle_expenses", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "inventory", label: "5. Kho hàng hóa", route: "/inventory",
+        feFile: "frontendFarmShift/src/features/farmshift/InventoryView.jsx", feLine: 26,
+        flows: [
+          {
+            id: "inv-list", label: "Luồng 1: Tồn kho từng lô FIFO & Giá bình quân gia quyền",
+            mini: {
+              title: "Kho hàng hóa", sub: "55 lô còn tồn · 0 lô lệch",
+              kpis: [
+                { lbl: "Tổng đơn vị tồn", val: "329,002 đơn vị", hs: 1, file: "frontendFarmShift/src/features/farmshift/InventoryView.jsx", line: 26 },
+                { lbl: "Giá bình quân", val: "Weighted Avg (bỏ lô 0)" }
+              ]
+            },
+            controllers: [
+              { method: "GET", path: "/api/inventory-items", call: "InventoryItemController.list()", desc: "Lọc theo phạm vi kho công nhân và ẩn giá với Worker.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/InventoryItemController.java", line: 34 }
+            ],
+            services: [
+              { call: "InventoryItemService.list()", desc: "Tính giá bình quân gia quyền theo tồn còn lại của từng nhóm (kho, sản phẩm, đơn vị).", formula: "averagePrice = ROUND(SUM(stock_i * price_i) / SUM(stock_i), 0, HALF_UP)", real: "55 lô còn tồn; lô stock = 0 không góp vào giá bình quân.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/InventoryItemService.java", line: 72 }
+            ],
+            repos: [
+              { call: "InventoryItemRepository.findAllWithDetailsBy()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InventoryItemRepository.java", line: 15 }
+            ],
+            dbs: [
+              { name: "inventory_items", mode: "READ" },
+              { name: "warehouse_categories", mode: "READ" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "internal-stock", label: "6. Xuất nhập nội bộ", route: "/internal-stock",
+        feFile: "frontendFarmShift/src/features/farmshift/InternalStockView.jsx", feLine: 341,
+        flows: [
+          {
+            id: "is-create", label: "Luồng 1: Lập & Hủy phiếu TRANSFER / EXPORT",
+            mini: {
+              title: "Xuất nhập nội bộ", sub: "50 TRANSFER · 1 EXPORT · 1 CANCELLED",
+              kpis: [
+                { lbl: "Điều chuyển từ Kho tổng", val: "Giữ nguyên đơn giá gốc" }
+              ],
+              actions: [
+                { lbl: "+ Lập phiếu nội bộ", hs: 1, file: "frontendFarmShift/src/features/farmshift/InternalStockView.jsx", line: 341 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/internal-stock/vouchers", call: "InternalStockController.createVoucher()", desc: "Tạo phiếu TRANSFER hoặc EXPORT.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/InternalStockController.java", line: 115 }
+            ],
+            services: [
+              { call: "InternalStockService.create() & cancel()", desc: "TRANSFER trừ FIFO kho nguồn và cộng lô kho đích giữ nguyên giá gốc; cancel hoàn trả 1:1.", formula: "TRANSFER: takeStock(src) + returnStock/tạo lô dst", real: "52 phiếu nội bộ trong DB; 0 lô lệch.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/InternalStockService.java", line: 158 }
+            ],
+            repos: [
+              { call: "InternalStockVoucherRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InternalStockVoucherRepository.java", line: 13 },
+              { call: "InventoryItemRepository.takeStock()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InventoryItemRepository.java", line: 51 }
+            ],
+            dbs: [
+              { name: "internal_stock_vouchers", mode: "WRITE" },
+              { name: "internal_stock_voucher_items", mode: "WRITE" },
+              { name: "inventory_items", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "purchases", label: "7. Hóa đơn nhập hàng", route: "/purchases",
+        feFile: "frontendFarmShift/src/features/farmshift/PurchasesView.jsx", feLine: 834,
+        flows: [
+          {
+            id: "pur-create", label: "Luồng 1: Tính tiền, Nhập kho từng dòng & Trả nợ NCC",
+            mini: {
+              title: "Hóa đơn nhập hàng", sub: "43 hóa đơn · 33 phiếu chi",
+              kpis: [
+                { lbl: "NH000005 (Đã nhập kho)", val: "18.300.000đ" },
+                { lbl: "NH000042 (Chưa nhập)", val: "3.400.000đ" }
+              ],
+              actions: [
+                { lbl: "+ Tạo hóa đơn", hs: 1, file: "frontendFarmShift/src/features/farmshift/PurchasesView.jsx", line: 834 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/purchases", call: "PurchaseController.create() / importStock() / pay()", desc: "Tạo hóa đơn, nhập kho từng dòng và thanh toán NCC.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/PurchaseController.java", line: 44 }
+            ],
+            services: [
+              { call: "PurchaseService.create() & increaseStockForInvoice()", desc: "Nhập vào warehouse_id từng dòng (thiếu -> Kho tổng), mỗi đợt tạo lô InventoryItem mới.", formula: "total = SUM(lineAmount) - discount + otherCost\nsupplierRemainingDebt = MAX(0, openingDebt + totalPurchased - totalPaid)\nnetDebtPosition = totalCustomerReceivable - totalSupplierPayable", real: "43 hóa đơn & 33 phiếu chi khớp tuyệt đối.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/PurchaseService.java", line: 113 }
+            ],
+            repos: [
+              { call: "PurchaseInvoiceRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchaseInvoiceRepository.java", line: 11 }
+            ],
+            dbs: [
+              { name: "purchase_invoices", mode: "WRITE" },
+              { name: "purchase_payments", mode: "WRITE" },
+              { name: "inventory_items", mode: "WRITE" }
+            ]
+          },
+          {
+            id: "pur-ocr", label: "Luồng 2: OCR Hóa đơn mua hàng (Vision LLM)",
+            mini: {
+              title: "Đọc ảnh hóa đơn nhập", sub: "Tự điền nháp MSG30/MSG55 · Không tự ghi DB · Không bịa số",
+              actions: [
+                { lbl: "📷 Đọc hóa đơn OCR", hs: 1, file: "frontendFarmShift/src/features/farmshift/PurchasesView.jsx", line: 985 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/purchases/ocr", call: "PurchaseController.ocr()", desc: "Chuyển ảnh sang AI Service trích xuất hóa đơn.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/PurchaseController.java", line: 87 }
+            ],
+            services: [
+              { call: "PurchaseOcrService.extract()", desc: "Bridge Backend gửi multipart sang AI Service kèm X-Internal-AI-Token.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ocr/PurchaseOcrService.java", line: 49 },
+              { call: "ocr.py:extract_invoice() -> OcrService.extract_invoice()", desc: "Tiền xử lý ảnh & trích xuất JSON dòng hàng bằng Vision LLM.", file: "aiServiceFarmShift/app/services/ocr_service.py", line: 322 },
+              { call: "OcrService._verify_and_reconcile_invoice_math()", desc: "Đối soát chiết khấu dòng & chiết khấu hóa đơn (không trừ 2 lần), lỗi provider -> MSG30/MSG55, không bịa số.", formula: "SUM(qty * unitPrice - lineDiscount) - invoiceDiscount == totalAmount", file: "aiServiceFarmShift/app/services/ocr_service.py", line: 184 }
+            ],
+            repos: [
+              { call: "PurchaseInvoiceRepository (chỉ ghi khi User xác nhận lưu)", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchaseInvoiceRepository.java", line: 11 }
+            ],
+            dbs: [
+              { name: "purchase_invoices", mode: "READ" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "sales", label: "8. Quản lý bán hàng", route: "/sales",
+        feFile: "frontendFarmShift/src/features/farmshift/SalesView.jsx", feLine: 397,
+        flows: [
+          {
+            id: "sal-multi", label: "Luồng 1: Xuất nhiều dòng Trống/Mái & Công nợ khách",
+            mini: {
+              title: "Quản lý bán hàng", sub: "Đơn BH00003 · Mía 1 (2026-12-09)",
+              kpis: [
+                { lbl: "BH00003 · 200 con (550 kg)", val: "46.810.000đ", hs: 1, file: "frontendFarmShift/src/features/farmshift/SalesView.jsx", line: 397 },
+                { lbl: "Tách dòng Trống / Mái", val: "88.000đ / 82.000đ", hs: 2, file: "frontendFarmShift/src/features/farmshift/SalesDetailLines.jsx", line: 7 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/sales/orders", call: "SalesOrderController.create() / pay()", desc: "Tạo/sửa đơn bán 1–100 dòng JSONB và thu nợ.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesOrderController.java", line: 47 }
+            ],
+            services: [
+              { call: "SalesOrderService.save() & applyHarvest()", desc: "Validate tồn cộng dồn, tách nghiêm MALE/FEMALE không mượn MIXED, phân bổ cân theo đàn cuối giữ remainingWeight và cập nhật total_bought/debt.", formula: "total = 285*88.000 + 265*82.000 = 46.810.000đ\nunitPriceTB = ROUND(46.810.000 / 550, 2) = 85.109,09đ/kg\nallocatedWeight = ROUND(totalWeight * taken / line.qty, 3, HALF_UP) (đàn cuối = remainingWeight)", real: "BH00003 khớp tuyệt đối sales_orders & customer_contacts.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/SalesOrderService.java", line: 134 },
+              { call: "DebtService.getDebtSummary()", desc: "Tổng hợp công nợ khách hàng & NCC toàn trại.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DebtService.java", line: 40 }
+            ],
+            repos: [
+              { call: "SalesOrderRepository & CustomerContactRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/SalesOrderRepository.java", line: 9 }
+            ],
+            dbs: [
+              { name: "sales_orders", mode: "WRITE" },
+              { name: "customer_contacts", mode: "WRITE" },
+              { name: "flock_movements", mode: "WRITE" },
+              { name: "flocks", mode: "WRITE" }
+            ]
+          },
+          {
+            id: "sal-ocr", label: "Luồng 2: OCR Phiếu cân viết tay & Chống bịa số",
+            mini: {
+              title: "Đọc phiếu cân xuất bán", sub: "Kiểm tra gross - tare == net · Không bịa số",
+              actions: [
+                { lbl: "📷 Chụp / Tải phiếu cân", hs: 1, file: "frontendFarmShift/src/features/farmshift/WeightSlipCapture.jsx", line: 5 },
+                { lbl: "Bảng đối chiếu dòng cân", hs: 2, file: "frontendFarmShift/src/features/farmshift/WeightSlipDetails.jsx", line: 5 },
+                { lbl: "Kiểm tra dòng kg trống", hs: 3, file: "frontendFarmShift/src/utils/salesOcr.js", line: 21 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/sales/orders/ocr", call: "SalesOrderController.extractWeightSlip()", desc: "Nhận ảnh phiếu cân gọi AI Service.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesOrderController.java", line: 24 },
+              { method: "POST", path: "/api/sales/orders/weight-slip", call: "SalesOrderController.confirmWeightSlip()", desc: "Lưu đơn bán kèm ảnh phiếu cân sau khi người dùng xác nhận.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesOrderController.java", line: 29 }
+            ],
+            services: [
+              { call: "SalesWeightVisionClient.extract()", desc: "Gửi multipart kèm X-Internal-AI-Token sang FastAPI (/api/ocr/extract-weight-slip).", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ocr/SalesWeightVisionClient.java", line: 33 },
+              { call: "ocr.py:extract_weight_slip() -> weight_slip_ocr.py", desc: "Đọc từng dòng phiếu cân viết tay; cấm suy diễn ký tự (/ ? ~).", file: "aiServiceFarmShift/app/api/endpoints/ocr.py", line: 113 },
+              { call: "_reconcile_template_rows() & _verify_handwriting()", desc: "Kiểm tra gross - tare == net & male + female == qty; ảnh mờ/lệch gắn reviewFields để trống cho người dùng sửa.", formula: "gross - tare == net | male + female == qty | lệch -> reviewFields", file: "aiServiceFarmShift/app/services/weight_slip_ocr.py", line: 348 },
+              { call: "salesOcr.js:buildOcrSalesLines()", desc: "Chỉ gộp Trống/Mái nếu đủ chứng cứ từng dòng; thiếu -> đánh dấu ocrNeedsWeight.", file: "frontendFarmShift/src/utils/salesOcr.js", line: 21 }
+            ],
+            repos: [
+              { call: "SalesOrderRepository (chỉ ghi sau khi User duyệt)", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/SalesOrderRepository.java", line: 9 }
+            ],
+            dbs: [
+              { name: "sales_orders", mode: "READ" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "accounts", label: "9. Tài khoản & Nhân sự", route: "/account",
+        feFile: "frontendFarmShift/src/features/farmshift/AccountView.jsx", feLine: 242,
+        flows: [
+          {
+            id: "acc-rbac", label: "Luồng 1: Quản lý 5 tài khoản & Giao việc chuồng",
+            mini: {
+              title: "Tài khoản & Nhân sự", sub: "1 Chủ trại · 1 Kế toán · 3 Công nhân",
+              kpis: [
+                { lbl: "admin@farmshift.com", val: "Miền Bính (OWNER)" },
+                { lbl: "tuannguyen / binhle / huongpham", val: "3 Công nhân", hs: 1, file: "frontendFarmShift/src/features/farmshift/AccountView.jsx", line: 242 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/employees", call: "EmployeeController.createEmployee()", desc: "Chỉ OWNER tạo/sửa nhân sự.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/EmployeeController.java", line: 43 }
+            ],
+            services: [
+              { call: "WorkAssignmentService.requireAssigned()", desc: "Ép công nhân chỉ thao tác trên chuồng được giao.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/WorkAssignmentService.java", line: 174 }
+            ],
+            repos: [
+              { call: "AccountRepository.findByEmail()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/AccountRepository.java", line: 13 }
+            ],
+            dbs: [
+              { name: "accounts", mode: "WRITE" },
+              { name: "work_tasks", mode: "WRITE" },
+              { name: "barn_workers", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "iot", label: "10. Thiết bị IoT", route: "/iot",
+        feFile: "frontendFarmShift/src/features/farmshift/IotView.jsx", feLine: 81,
+        flows: [
+          {
+            id: "iot-relay", label: "Luồng 1: Bật/tắt Relay MQTT & Ghi lịch sử PostgreSQL",
+            mini: {
+              title: "Thiết bị IoT · Mía 1", sub: "Quạt hút relay 4 · MANUAL",
+              actions: [
+                { lbl: "⚡ Bật/Tắt Quạt hút", hs: 1, file: "frontendFarmShift/src/features/farmshift/IotView.jsx", line: 81 },
+                { lbl: "MQTT Publish", hs: 2, file: "frontendFarmShift/src/services/esp32MqttService.js", line: 18 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/barns/{id}/iot-events", call: "IotEventController.create()", desc: "Ghi sự kiện bật/tắt vào DB bằng JdbcTemplate.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotEventController.java", line: 38 },
+              { method: "POST", path: "/api/iot/telemetry", call: "IotTelemetryController.publishTelemetry()", desc: "Đồng bộ nhiệt/ẩm vào RAM backend.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotTelemetryController.java", line: 31 }
+            ],
+            services: [
+              { call: "IotTelemetryRegistry & JdbcTemplate", desc: "Telemetry lưu RAM; sự kiện bật relay lưu bền vững ON CONFLICT DO NOTHING.", real: "Mía 1 có 7 sự kiện Quạt hút trong iot_activation_events.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotEventController.java", line: 41 }
+            ],
+            repos: [
+              { call: "JdbcTemplate (iot_activation_events)", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotEventController.java", line: 41 }
+            ],
+            dbs: [
+              { name: "iot_activation_events", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "reports", label: "11. Báo cáo & Thống kê", route: "/reports",
+        feFile: "frontendFarmShift/src/features/farmshift/ReportsView.jsx", feLine: 119,
+        flows: [
+          {
+            id: "rep-fcr", label: "Luồng 1: Tính FCR (2.24), ADG & Lợi nhuận thực / dở dang",
+            mini: {
+              title: "Báo cáo & Thống kê", sub: "Mía 1 (ACTIVE) · Hồ 2 (CLOSED)",
+              kpis: [
+                { lbl: "FCR Mía 1", val: "2.24", hs: 1, file: "frontendFarmShift/src/features/farmshift/ReportsView.jsx", line: 119 },
+                { lbl: "Tách lợi nhuận", val: "CLOSED vs WIP" }
+              ]
+            },
+            controllers: [
+              { method: "GET", path: "/api/reports/summary", call: "ReportController.summary()", desc: "Chỉ OWNER & ACCOUNTANT được xem.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/ReportController.java", line: 23 }
+            ],
+            services: [
+              { call: "ReportService.getSummary()", desc: "Tính Gain, FCR, ADG, CostPerKg & backtest [from, to] theo effectiveTo; bỏ qua Điện/Nước/Nhân công; tách realizedProfit (CLOSED) với wipCost (ACTIVE).", formula: "Gain = rawBiomass + outWeight - inWeight + carriedGainKg\nFCR = ROUND(feedKg / Gain, 2, HALF_UP) | ADG = ROUND((avgW - initW)*1000 / ageDays, 1)\nCostPerKg = ROUND(totalCost / (biomassKg + harvestedWeightKg), 0, HALF_UP)\nfarmSurvivalRate = max(0, 100 - farmLossRate) | marginPct = profit / revenue * 100", real: "Mía 1 FCR = 2.24; Hồ 2 CLOSED có FCR lịch sử dù chuồng hiện 0 con.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ReportService.java", line: 312 }
+            ],
+            repos: [
+              { call: "CycleExpenseRepository & FeedRecordRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleExpenseRepository.java", line: 12 }
+            ],
+            dbs: [
+              { name: "feed_records", mode: "READ" },
+              { name: "cycle_expenses", mode: "READ" },
+              { name: "weight_samples", mode: "READ" },
+              { name: "flock_movements", mode: "READ" }
+            ]
+          },
+          {
+            id: "rep-close", label: "Luồng 2: Đóng lứa & WRITE_OFF cám mở dở",
+            mini: {
+              title: "Đóng lứa Hồ 2", sub: "Xử lý 25,807 kg cám dư",
+              actions: [
+                { lbl: "Đóng lứa (WRITE_OFF)", hs: 1, file: "frontendFarmShift/src/features/farmshift/CloseCycleDialog.jsx", line: 34 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/cycles/{id}/close", call: "CycleController.close()", desc: "Đóng lứa và xử lý cám mở bao.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleController.java", line: 93 }
+            ],
+            services: [
+              { call: "CycleService.close() -> handleOpenedFeedAtClose()", desc: "Hỗ trợ TRANSFER_TO_CYCLE, RETURN_TO_WAREHOUSE hoặc WRITE_OFF.", formula: "WRITE_OFF: CycleExpense(OTHER, remainingValue) & remainingKg = 0", real: "Hồ 2 (30/10/2026): 25,807 kg (321.327đ) đã WRITE_OFF về 0.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java", line: 576 }
+            ],
+            repos: [
+              { call: "CycleOpenedFeedRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleOpenedFeedRepository.java", line: 14 }
+            ],
+            dbs: [
+              { name: "cycle_opened_feeds", mode: "WRITE" },
+              { name: "cycle_expenses", mode: "WRITE" },
+              { name: "farming_cycles", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "catalog-settings", label: "12. Thiết lập danh mục", route: "/catalog-settings",
+        feFile: "frontendFarmShift/src/features/farmshift/CatalogSettingsView.jsx", feLine: 24,
+        flows: [
+          {
+            id: "cat-wh", label: "Luồng 1: Kho tổng (is_general) & Xóa kho giữ FIFO",
+            mini: {
+              title: "Thiết lập danh mục · Kho", sub: "1 Kho tổng duy nhất · sort_order 0..4",
+              kpis: [
+                { lbl: "Kho tổng", val: "is_general = TRUE", hs: 1, file: "frontendFarmShift/src/features/farmshift/WarehouseCategoriesView.jsx", line: 107 }
+              ]
+            },
+            controllers: [
+              { method: "DELETE", path: "/api/warehouse-categories/{id}", call: "WarehouseCategoryController.delete()", desc: "Xóa kho phụ và di dời nguyên lô.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/WarehouseCategoryController.java", line: 51 }
+            ],
+            services: [
+              { call: "WarehouseCategoryService.delete()", desc: "Chuyển nguyên lô sang Kho tổng (giữ ID/FIFO/giá) rồi đặt deleted=TRUE.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/WarehouseCategoryService.java", line: 87 }
+            ],
+            repos: [
+              { call: "WarehouseCategoryRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/WarehouseCategoryRepository.java", line: 1 }
+            ],
+            dbs: [
+              { name: "warehouse_categories", mode: "WRITE" },
+              { name: "inventory_items", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "breeding-settings", label: "13. Thiết lập chăn nuôi", route: "/breeding-settings",
+        feFile: "frontendFarmShift/src/features/farmshift/BreedingSettingsView.jsx", feLine: 19,
+        flows: [
+          {
+            id: "brd-prog", label: "Luồng 1: Chương trình 90 ngày (BAGS_PER_1000_BIRDS)",
+            mini: {
+              title: "Thiết lập chăn nuôi", sub: "Gà Mía · Gà Hồ (90 ngày)",
+              kpis: [
+                { lbl: "3 giai đoạn cám", val: "30 / 100 / 130 bao", hs: 1, file: "frontendFarmShift/src/features/farmshift/BreedingSettingsView.jsx", line: 19 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/farming-programs", call: "FarmingProgramController.create()", desc: "Lưu chương trình nuôi & hỗ trợ Excel.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FarmingProgramController.java", line: 46 }
+            ],
+            services: [
+              { call: "FarmingProgramService.save() & toGramPerBirdPerDay()", desc: "Lưu bags_per_1000_birds và bag_weight_kg để round-trip chính xác.", formula: "gram/con/ngày = ROUND(bags * 25 / 30, 3, HALF_UP)", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FarmingProgramService.java", line: 101 }
+            ],
+            repos: [
+              { call: "FarmingProgramRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FarmingProgramRepository.java", line: 13 }
+            ],
+            dbs: [
+              { name: "farming_programs", mode: "WRITE" },
+              { name: "farming_program_steps", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "general-settings", label: "14. Thiết lập chung", route: "/general-settings",
+        feFile: "frontendFarmShift/src/features/farmshift/GeneralSettingsView.jsx", feLine: 134,
+        flows: [
+          {
+            id: "gen-farm", label: "Luồng 1: Cấu hình trang trại & Giờ cữ ăn đầu ngày",
+            mini: {
+              title: "Thiết lập chung", sub: "Trang trại Miền Bính · 06:30:00",
+              kpis: [
+                { lbl: "Giờ cữ ăn đầu ngày", val: "06:30:00", hs: 1, file: "frontendFarmShift/src/features/farmshift/GeneralSettingsView.jsx", line: 134 }
+              ]
+            },
+            controllers: [
+              { method: "PUT", path: "/api/farm", call: "FarmController.updateFarm()", desc: "Cập nhật thông tin trại & giờ ăn.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FarmController.java", line: 26 }
+            ],
+            services: [
+              { call: "FarmService.updateCurrentFarm()", desc: "Lưu thông tin trại và first_meal_time.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FarmService.java", line: 29 }
+            ],
+            repos: [
+              { call: "FarmRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FarmRepository.java", line: 6 }
+            ],
+            dbs: [
+              { name: "farms", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "ai-assistant", label: "15. Trợ lý AI & Giọng nói", route: "/dashboard",
+        feFile: "frontendFarmShift/src/components/AIChatbot/AIChatbot.jsx", feLine: 482,
+        flows: [
+          {
+            id: "ai-chat", label: "Luồng 1: Hỏi đáp AI (LLM-first, SSE Stream & Guardrail)",
+            mini: {
+              title: "Trợ lý AI FarmShift", sub: "LLM-first = true · SSE Stream · RBAC theo Role",
+              kpis: [
+                { lbl: "Chế độ định tuyến", val: "LLM-first (fallback 5 handler)" },
+                { lbl: "Chống Prompt Injection", val: "AiSecurityGuard", hs: 1, file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/AiSecurityGuard.java", line: 44 }
+              ],
+              actions: [
+                { lbl: "Gửi câu hỏi AI", hs: 2, file: "frontendFarmShift/src/components/AIChatbot/AIChatbot.jsx", line: 1624 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/ai/assistant | /stream", call: "AiAssistantController.chat() / stream()", desc: "Nhận câu hỏi chat hoặc SSE stream từ AIChatbot.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/AiAssistantController.java", line: 167 }
+            ],
+            services: [
+              { call: "AiAssistantService (llmFirstEnabled=true)", desc: "Ưu tiên LLM + tool calling; deterministic dispatcher chỉ làm fallback khi LLM lỗi.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java", line: 193 },
+              { call: "voice.py:assistant_chat() -> VoiceService.chat_completion()", desc: "Groq Chat -> OpenAI fallback -> LOCAL_FALLBACK.", file: "aiServiceFarmShift/app/services/voice_service.py", line: 398 },
+              { call: "AiSecurityGuard & AiRbacPolicy", desc: "Chặn prompt injection/PII, sanitize context tài chính với Worker.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/AiRbacPolicy.java", line: 101 }
+            ],
+            repos: [
+              { call: "AiInteractionLogRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/AiInteractionLogRepository.java", line: 10 }
+            ],
+            dbs: [
+              { name: "ai_interaction_logs", mode: "WRITE" },
+              { name: "accounts", mode: "READ" }
+            ]
+          },
+          {
+            id: "ai-stt", label: "Luồng 2: Giọng nói STT (Groq Whisper)",
+            mini: {
+              title: "Nhập liệu bằng Giọng nói", sub: "Groq Whisper STT · Tự gửi transcript không tự ghi DB",
+              actions: [
+                { lbl: "🎙️ Ghi âm giọng nói", hs: 1, file: "frontendFarmShift/src/components/AIChatbot/AIChatbot.jsx", line: 482 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/ai/transcribe", call: "AiAssistantController.transcribe()", desc: "Nhận audio multipart chuyển sang AI Service.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/AiAssistantController.java", line: 75 }
+            ],
+            services: [
+              { call: "voice.py:transcribe_voice() -> VoiceService.transcribe_audio()", desc: "Nhận diện tiếng Việt nông trại qua Groq Whisper.", file: "aiServiceFarmShift/app/services/voice_service.py", line: 221 },
+              { call: "AiAssistantService (allowClientAutoExecute=false)", desc: "Tự gửi transcript KHÔNG đồng nghĩa xác nhận ghi DB.", formula: "allowClientAutoExecute = false (bắt buộc PendingActionCard)", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java", line: 190 }
+            ],
+            repos: [
+              { call: "AccountRepository.findByEmail()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/AccountRepository.java", line: 13 }
+            ],
+            dbs: [
+              { name: "accounts", mode: "READ" }
+            ]
+          },
+          {
+            id: "ai-confirm", label: "Luồng 3: Lệnh ghi & Tạo Khu/Chuồng (HMAC-SHA256)",
+            mini: {
+              title: "Thẻ xác nhận PendingActionCard", sub: "Tạo khu/chuồng chỉ OWNER · TTL 5 phút · Chống replay",
+              actions: [
+                { lbl: "✓ Xác nhận thực thi", hs: 1, file: "frontendFarmShift/src/components/AIChatbot/AIChatbot.jsx", line: 1285 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/ai/confirm", call: "AiAssistantController.confirmAssistantAction()", desc: "Xác nhận thực thi PendingActionCard đã ký.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/AiAssistantController.java", line: 195 }
+            ],
+            services: [
+              { call: "FarmStructureCommandService", desc: "CREATE_AREA / CREATE_BARN chỉ cho OWNER và luôn trả requiresConfirmation=true.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/FarmStructureCommandService.java", line: 138 },
+              { call: "AiSecurityGuard & AiAssistantService.confirmAction()", desc: "Xác thực HMAC-SHA256, TTL 5 phút, xóa nonce dùng 1 lần và kiểm tra AiRbacPolicy (chặn 34 action Worker / 32 Accountant).", formula: "HMAC-SHA256(actionId|username|role|actionType|canonicalJson|expiresAt), TTL 300s", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java", line: 334 }
+            ],
+            repos: [
+              { call: "FarmAreaRepository & BarnRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/BarnRepository.java", line: 11 }
+            ],
+            dbs: [
+              { name: "farm_areas", mode: "WRITE" },
+              { name: "barns", mode: "WRITE" },
+              { name: "warehouse_categories", mode: "WRITE" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "traps", label: "16. Câu hỏi xoáy & Chống bẫy", isTrap: true, route: "/dashboard",
+        feFile: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/AiSecurityGuard.java", feLine: 44,
+        flows: [
+          {
+            id: "trap-sec", label: "Bẫy 1: Sửa F12 gửi Role giả lên AI / Trừ kho song song",
+            mini: {
+              title: "Chống bẫy Bảo mật & Đồng thời", sub: "JWT Stateless · HMAC-SHA256 · takeStock nguyên tử",
+              kpis: [
+                { lbl: "Chữ ký AI PendingAction", val: "HMAC-SHA256 · TTL 5p", hs: 1, file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/AiSecurityGuard.java", line: 44 },
+                { lbl: "Chặn quyền AI", val: "34 Worker / 32 Accountant", hs: 2, file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/AiRbacPolicy.java", line: 101 }
+              ]
+            },
+            controllers: [
+              { method: "FILTER", path: "JwtAuthFilter + SecurityConfig", call: "SecurityConfig.securityFilterChain()", desc: "Role lấy từ DB qua JWT, không bao giờ tin client.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/config/SecurityConfig.java", line: 60 },
+              { method: "FILTER", path: "JwtAuthFilter.doFilterInternal()", call: "JwtAuthFilter.doFilterInternal()", desc: "Giải mã Bearer token và nạp authorities.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/security/JwtAuthFilter.java", line: 38 }
+            ],
+            services: [
+              { call: "AiSecurityGuard & AiRbacPolicy", desc: "Ký HMAC-SHA256 + nonce dùng 1 lần chống replay; chặn tạo khu/chuồng ngoài OWNER.", formula: "HMAC-SHA256(actionId|username|role|actionType|canonicalJson|expiresAt)", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ai/AiSecurityGuard.java", line: 44 }
+            ],
+            repos: [
+              { call: "InventoryItemRepository.takeStock()", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/InventoryItemRepository.java", line: 51 }
+            ],
+            dbs: [
+              { name: "inventory_items", mode: "WRITE" },
+              { name: "accounts", mode: "READ" }
+            ]
+          },
+          {
+            id: "trap-open", label: "Bẫy 2: Mở bao 25kg mới ăn 6,25kg có tính tiền 2 lần không?",
+            mini: {
+              title: "Chống bẫy Cám mở bao", sub: "cycle_opened_feeds tách phần dư",
+              kpis: [
+                { lbl: "Mở 25kg (340k), ăn 6.25kg", val: "Tính vào lứa 85.000đ", hs: 1, file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 384 }
+              ]
+            },
+            controllers: [
+              { method: "POST", path: "/api/cycles/{id}/daily-plan/tasks", call: "DailyPlanController.confirm()", desc: "Xác nhận cữ ăn.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DailyPlanController.java", line: 42 }
+            ],
+            services: [
+              { call: "DailyPlanService.confirm()", desc: "Chỉ trích đúng actualKg/poolKg vào FeedRecord; phần còn lại giữ nguyên ở cycle_opened_feeds.", formula: "cost = 340.000 * 6.250 / 25.000 = 85.000đ | dư = 255.000đ", real: "Không bao giờ tính trùng 2 lần.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/DailyPlanService.java", line: 384 }
+            ],
+            repos: [
+              { call: "CycleOpenedFeedRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleOpenedFeedRepository.java", line: 20 }
+            ],
+            dbs: [
+              { name: "cycle_opened_feeds", mode: "WRITE" },
+              { name: "feed_records", mode: "WRITE" }
+            ]
+          },
+          {
+            id: "trap-closed", label: "Bẫy 3: Báo cáo có FCR của Hồ 2 nhưng vào chuồng thấy trống 0 con?",
+            mini: {
+              title: "Chống bẫy Lứa đã đóng vs Chuồng trống", sub: "realizedProfit (CLOSED) vs wipCost (ACTIVE)",
+              kpis: [
+                { lbl: "Hồ 2 (Lứa 4, CLOSED 30/10)", val: "Bán hết 994 con -> 0 con", hs: 1, file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ReportService.java", line: 378 }
+              ]
+            },
+            controllers: [
+              { method: "GET", path: "/api/reports/summary", call: "ReportController.summary()", desc: "Báo cáo tổng hợp cả lứa ACTIVE và CLOSED.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/ReportController.java", line: 23 }
+            ],
+            services: [
+              { call: "ReportService.getSummary()", desc: "Lứa CLOSED (Hồ 2) vẫn giữ lịch sử FCR & tính vào realizedProfit; còn màn hình Chuồng chỉ hiện số gà đang nuôi hiện tại (0 con).", formula: "realizedProfit => lứa CLOSED | wipCost / wipRevenue => lứa ACTIVE", real: "Hồ 2: nhập 1.000 - chết 6 - bán 994 = 0 con; đóng lứa ngày 2026-10-30.", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/ReportService.java", line: 378 }
+            ],
+            repos: [
+              { call: "FarmingCycleRepository", file: "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FarmingCycleRepository.java", line: 12 }
+            ],
+            dbs: [
+              { name: "farming_cycles", mode: "READ" },
+              { name: "flocks", mode: "READ" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const state = {
+      screenId: "today-tasks",
+      flowId: "td-ration",
+      query: ""
+    };
+
+    function foldVi(s) {
+      return (s || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+    }
+    function esc(s) {
+      return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function flowText(screen, flow) {
+      return foldVi([
+        screen.label, screen.feFile, flow.label, flow.mini.title, flow.mini.sub,
+        ...(flow.mini.kpis || []).map(k => `${k.lbl} ${k.val}`),
+        ...(flow.controllers || []).map(c => `${c.method} ${c.path} ${c.call} ${c.desc}`),
+        ...(flow.services || []).map(s => `${s.call} ${s.desc} ${s.formula || ""} ${s.real || ""}`),
+        ...(flow.repos || []).map(r => r.call),
+        ...(flow.dbs || []).map(d => `${d.name} ${d.mode}`)
+      ].join(" "));
+    }
+
+    function cardMatches(str, q) {
+      return q ? foldVi(str).includes(q) : false;
+    }
+
+    function renderMiniScreen(screen, flow) {
+      const m = flow.mini;
+      const sideItems = ["Bảng tin", "Khu nuôi", "Việc hôm nay", "Ghi nhật ký", "Kho hàng hóa", "Quản lý bán hàng", "Báo cáo"];
+      const activeTitle = screen.label.replace(/^\d+\.\s*/, "");
+      const kpisHtml = (m.kpis || []).map(k => {
+        if (k.hs) {
+          return `
+            <a class="mini-kpi hotspot" href="${esc(codeUri(k.file, k.line))}" title="Mở ${esc(k.file)}:${k.line}">
+              <span class="mini-kpi-lbl"><span class="hs-num">${k.hs}</span> ${esc(k.lbl)}</span>
+              <span class="mini-kpi-val">${esc(k.val)} ↗</span>
+            </a>
+          `;
+        }
+        return `
+          <div class="mini-kpi">
+            <span class="mini-kpi-lbl">${esc(k.lbl)}</span>
+            <span class="mini-kpi-val">${esc(k.val)}</span>
+          </div>
+        `;
+      }).join("");
+
+      const actionsHtml = (m.actions || []).map(a =>
+        `<a class="hotspot" href="${esc(codeUri(a.file, a.line))}" title="Mở ${esc(a.file)}:${a.line}"><span class="hs-num">${a.hs}</span> ${esc(a.lbl)} ↗</a>`
+      ).join("");
+
+      return `
+        <div class="mini-shell">
+          <div class="mini-side">
+            <div class="mini-logo">farmShift</div>
+            ${sideItems.map(it => `<div class="mini-nav-item ${activeTitle.includes(it) || it.includes(activeTitle) ? "active" : ""}">${esc(it)}</div>`).join("")}
+          </div>
+          <div class="mini-main">
+            <div class="mini-head">
+              <div>
+                <div class="mini-h1">${esc(m.title)}</div>
+                <div class="mini-sub">${esc(m.sub)}</div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">${actionsHtml}</div>
+            </div>
+            <div class="mini-grid">${kpisHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const qNorm = foldVi(state.query);
+      const screen = SCREENS.find(s => s.id === state.screenId) || SCREENS[0];
+      const flow = screen.flows.find(f => f.id === state.flowId) || screen.flows[0];
+      state.flowId = flow.id;
+
+      // Pills
+      document.getElementById("screenPills").innerHTML = SCREENS.map(s =>
+        `<button class="pill ${s.isTrap ? "trap" : ""} ${s.id === screen.id ? "active" : ""}" data-sid="${s.id}" type="button">${esc(s.label)}</button>`
+      ).join("");
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.screenId = btn.dataset.sid;
+          const next = SCREENS.find(x => x.id === state.screenId);
+          state.flowId = next.flows[0].id;
+          render();
+        });
+      });
+
+      // Flow tabs
+      document.getElementById("flowTabs").innerHTML =
+        `<span class="flow-label">Luồng nghiệp vụ:</span>` +
+        screen.flows.map(f =>
+          `<button class="flow-tab ${f.id === flow.id ? "active" : ""}" data-fid="${f.id}" type="button">${esc(f.label)}</button>`
+        ).join("");
+      document.querySelectorAll(".flow-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.flowId = btn.dataset.fid;
+          render();
+        });
+      });
+
+      // Count search matches across all flows
+      if (qNorm) {
+        let count = 0;
+        SCREENS.forEach(s => s.flows.forEach(f => { if (flowText(s, f).includes(qNorm)) count++; }));
+        document.getElementById("searchMeta").textContent = `${count} luồng khớp`;
+      } else {
+        document.getElementById("searchMeta").textContent = "14 màn + AI/OCR + chống bẫy";
+      }
+
+      // Lane 1: Frontend
+      const liveUrl = `http://localhost:5173${screen.route}`;
+      const feView = renderMiniScreen(screen, flow);
+
+      const feLane = `
+        <section class="lane l1">
+          <div class="lane-label">01 · Frontend<small>Màn thu nhỏ</small></div>
+          <div class="lane-body">
+            <div class="fe-toolbar">
+              <div class="fe-meta">
+                <span>${esc(screen.feFile)}:${screen.feLine}</span>
+                <a class="code-btn" href="${esc(codeUri(screen.feFile, screen.feLine))}">↗ Code</a>
+                <button class="copy-btn" type="button" data-copy="${esc(screen.feFile + ":" + screen.feLine)}">Copy</button>
+              </div>
+              <a class="code-btn" href="${esc(liveUrl)}" target="_blank" rel="noopener">Mở Live App :5173 ↗</a>
+            </div>
+            ${feView}
+          </div>
+        </section>
+      `;
+
+      // Lane 2: Controller
+      const ctrlCards = flow.controllers.map(c => {
+        const hit = cardMatches(`${c.method} ${c.path} ${c.call} ${c.desc}`, qNorm);
+        return `
+          <div class="node-card ${hit ? "match" : ""}">
+            <div class="card-top">
+              <span class="http-badge">${esc(c.method)} ${esc(c.path)}</span>
+              <a class="code-btn" href="${esc(codeUri(c.file, c.line))}">↗ Code</a>
+            </div>
+            <div class="card-title">${esc(c.call)}</div>
+            <p class="card-desc">${esc(c.desc)}</p>
+          </div>
+        `;
+      }).join("");
+
+      // Lane 3: Service & Logic
+      const svcCards = flow.services.map((s, idx) => {
+        const hit = cardMatches(`${s.call} ${s.desc} ${s.formula || ""} ${s.real || ""}`, qNorm);
+        const arrow = idx < flow.services.length - 1 ? `<div class="step-arrow">→</div>` : "";
+        return `
+          <div class="node-card ${hit ? "match" : ""}">
+            <div class="card-top">
+              <span class="step-badge">Bước ${idx + 1}</span>
+              <a class="code-btn" href="${esc(codeUri(s.file, s.line))}">↗ Code</a>
+            </div>
+            <div class="card-title">${esc(s.call)}</div>
+            <p class="card-desc">${esc(s.desc)}</p>
+            ${s.formula ? `<div class="formula-box">${esc(s.formula)}</div>` : ""}
+            ${s.real ? `<div class="real-box"><strong>Số thật:</strong> ${esc(s.real)}</div>` : ""}
+          </div>${arrow}
+        `;
+      }).join("");
+
+      // Lane 4: Repository
+      const repoCards = flow.repos.map(r => {
+        const hit = cardMatches(r.call, qNorm);
+        return `
+          <div class="node-card ${hit ? "match" : ""}">
+            <div class="card-top">
+              <span class="card-title" style="font-family:Consolas,monospace;font-size:12.5px;">${esc(r.call)}</span>
+              <a class="code-btn" href="${esc(codeUri(r.file, r.line))}">↗ Code</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Lane 5: Database
+      const dbChips = flow.dbs.map(d => {
+        const hit = cardMatches(`${d.name} ${d.mode}`, qNorm);
+        return `
+          <div class="db-chip ${hit ? "match" : ""}">
+            <span>${esc(d.name)}</span>
+            <span class="rw-badge ${d.mode === "WRITE" ? "rw-write" : "rw-read"}">${d.mode}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("diagram").innerHTML = `
+        ${feLane}
+        <div class="lane-arrow">↓</div>
+        <section class="lane l2">
+          <div class="lane-label">02 · Controller<small>REST API</small></div>
+          <div class="lane-body"><div class="cards-wrap">${ctrlCards}</div></div>
+        </section>
+        <div class="lane-arrow">↓</div>
+        <section class="lane l3">
+          <div class="lane-label">03 · Service<small>Logic & Công thức</small></div>
+          <div class="lane-body"><div class="cards-wrap">${svcCards}</div></div>
+        </section>
+        <div class="lane-arrow">↓</div>
+        <section class="lane l4">
+          <div class="lane-label">04 · Repository<small>JPA / JDBC</small></div>
+          <div class="lane-body"><div class="cards-wrap">${repoCards}</div></div>
+        </section>
+        <div class="lane-arrow">↓</div>
+        <section class="lane l5">
+          <div class="lane-label">05 · Database<small>PostgreSQL 16</small></div>
+          <div class="lane-body"><div class="cards-wrap">${dbChips}</div></div>
+        </section>
+      `;
+
+      document.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (_) {}
+          btn.textContent = "Đã copy";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+        });
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.query = e.target.value;
+      const qNorm = foldVi(state.query);
+      if (qNorm) {
+        const curS = SCREENS.find(s => s.id === state.screenId);
+        const curF = curS?.flows.find(f => f.id === state.flowId);
+        if (!curS || !curF || !flowText(curS, curF).includes(qNorm)) {
+          for (const s of SCREENS) {
+            const found = s.flows.find(f => flowText(s, f).includes(qNorm));
+            if (found) {
+              state.screenId = s.id;
+              state.flowId = found.id;
+              break;
+            }
+          }
+        }
+      }
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
