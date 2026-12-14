@@ -387,6 +387,44 @@
     .rw-read { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .rw-write { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
+    /* ── Quick Guide Panel ──────────────────────────────────────────────── */
+    .guide-btn {
+      border: 1px solid var(--l3-bd); background: var(--teal-soft); color: var(--teal-dark);
+      border-radius: 9999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.12s;
+    }
+    .guide-btn:hover, .guide-btn.active {
+      background: var(--teal-dark); color: #fff; border-color: var(--teal-dark);
+    }
+    .guide-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f3fbfa 100%);
+      border: 1px solid var(--l3-bd); border-left: 4px solid var(--teal);
+      border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .guide-panel.hidden { display: none; }
+    .guide-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .guide-title {
+      margin: 0; font-size: 15px; font-weight: 700; color: var(--ink);
+    }
+    .guide-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    }
+    .guide-step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .guide-step strong { font-size: 13px; color: var(--teal-dark); }
+    .guide-step span { font-size: 12.5px; color: var(--body); line-height: 1.45; }
+    .guide-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding-top: 8px; border-top: 1px dashed var(--l3-bd);
+      font-size: 12.5px; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
     @media (max-width: 960px) {
       .menu-toggle { display: inline-flex; }
       .sidebar {
@@ -406,7 +444,7 @@
   <header class="topbar">
     <button class="menu-toggle" id="menuToggle" type="button">☰ Danh mục</button>
     <div class="brand">
-      <span class="brand-wordmark">farm<span>Shift</span><small>MB · Tra cứu bảo vệ</small></span>
+      <span class="brand-wordmark">farm<span>Shift</span><small>MB · Tra cứu</small></span>
     </div>
     <div class="search-wrap">
       <input id="searchInput" type="search" placeholder="Tìm nhanh: 42,792, FCR, takeStock, cycle_opened_feeds, chuyển gà..." autocomplete="off" />
@@ -416,6 +454,7 @@
       <span id="searchMeta" class="search-meta"></span>
       <button class="nav-mini-btn" id="prevMatchBtn" type="button" title="Kết quả trước" style="display:none;">← Trước</button>
       <button class="nav-mini-btn" id="nextMatchBtn" type="button" title="Kết quả tiếp theo" style="display:none;">Sau →</button>
+      <button class="guide-btn" id="guideToggleBtn" type="button" title="Xem hướng dẫn cách đọc & tra cứu">? Hướng dẫn</button>
     </div>
   </header>
 
@@ -426,6 +465,37 @@
     </aside>
 
     <main class="main-area" id="mainArea">
+      <section class="guide-panel" id="guidePanel">
+        <div class="guide-head">
+          <h2 class="guide-title">Cách đọc & tra cứu nhanh khi bảo vệ</h2>
+          <button class="copy-btn" id="guideDismissBtn" type="button">Đã hiểu, ẩn hướng dẫn ✕</button>
+        </div>
+        <div class="guide-steps">
+          <div class="guide-step">
+            <strong>1. Chọn Màn hình (cột trái)</strong>
+            <span>Mục <strong>1–15</strong> là từng chức năng trên web; mục đỏ <strong>16</strong> là 10 câu hỏi xoáy & bẫy thường gặp của hội đồng.</span>
+          </div>
+          <div class="guide-step">
+            <strong>2. Chọn Luồng nghiệp vụ (phía trên)</strong>
+            <span>Mỗi màn hình có 1–4 luồng xử lý cụ thể (ví dụ: tính cám, chốt cữ, hoàn tác FIFO...). Bấm <strong>← / →</strong> để chuyển nhanh.</span>
+          </div>
+          <div class="guide-step">
+            <strong>3. Đọc từ trên xuống dưới (01 → 05)</strong>
+            <span>Theo dõi đường đi của dữ liệu từ <strong>Giao diện → Controller API → Service (công thức + số thật) → Repository → Bảng DB</strong>.</span>
+          </div>
+          <div class="guide-step">
+            <strong>4. Tìm nhanh bằng Ctrl+K (hoặc /)</strong>
+            <span>Gõ bất kỳ con số, công thức, tên bảng hoặc hàm (vd: <code>42,792</code>, <code>FCR</code>, <code>takeStock</code>) rồi bấm <strong>Sau →</strong> để nhảy giữa các kết quả.</span>
+          </div>
+        </div>
+        <div class="guide-legend">
+          <span class="legend-item"><span class="hs-num">1</span> Điểm nhấn trên UI (bấm để mở thẳng dòng code)</span>
+          <span class="legend-item"><span class="code-btn" style="padding:2px 8px;font-size:11px;">↗ Code</span> Mở file trong VS Code</span>
+          <span class="legend-item"><span class="rw-badge rw-read">READ</span> Chỉ đọc bảng</span>
+          <span class="legend-item"><span class="rw-badge rw-write">WRITE</span> Có ghi/sửa dữ liệu</span>
+          <span class="legend-item"><mark class="hl">Từ khóa</mark> Khớp tìm kiếm</span>
+        </div>
+      </section>
       <section class="screen-header" id="screenHeader"></section>
       <div class="diagram-stack" id="diagram"></div>
     </main>
@@ -4423,6 +4493,26 @@
     document.getElementById("nextMatchBtn").addEventListener("click", () => jumpMatch(1));
     document.getElementById("menuToggle").addEventListener("click", () => {
       document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    const GUIDE_STORAGE_KEY = "farmshift_defense_guide_hidden";
+    const guidePanel = document.getElementById("guidePanel");
+    const guideToggleBtn = document.getElementById("guideToggleBtn");
+    function setGuideVisible(visible) {
+      guidePanel.classList.toggle("hidden", !visible);
+      guideToggleBtn.classList.toggle("active", visible);
+      try { localStorage.setItem(GUIDE_STORAGE_KEY, visible ? "0" : "1"); } catch (_) {}
+    }
+    try {
+      setGuideVisible(localStorage.getItem(GUIDE_STORAGE_KEY) !== "1");
+    } catch (_) {
+      setGuideVisible(true);
+    }
+    guideToggleBtn.addEventListener("click", () => {
+      setGuideVisible(guidePanel.classList.contains("hidden"));
+    });
+    document.getElementById("guideDismissBtn").addEventListener("click", () => {
+      setGuideVisible(false);
     });
 
     document.getElementById("searchInput").addEventListener("input", e => {
