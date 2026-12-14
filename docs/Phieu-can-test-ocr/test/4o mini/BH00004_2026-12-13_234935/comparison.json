@@ -1,0 +1,168 @@
+{
+  "direct_fields_match": 9,
+  "direct_fields_total": 15,
+  "comparison": [
+    {
+      "field": "Mã phiếu",
+      "key": "referenceCode",
+      "expected": "BH00004",
+      "raw_first": "BH00004",
+      "raw_verification": "BH00004",
+      "final": "BH00004",
+      "final_match": true
+    },
+    {
+      "field": "Ngày cân",
+      "key": "date",
+      "expected": "2026-05-10",
+      "raw_first": "2025-10-05",
+      "raw_verification": "2023-10-05",
+      "final": null,
+      "final_match": false
+    },
+    {
+      "field": "Khu vực nuôi",
+      "key": "areaName",
+      "expected": "Khu Gà Mía",
+      "raw_first": "Khu Gà Mào",
+      "raw_verification": "Khu vực nuôi: 16 chuồng Gà Mái",
+      "final": null,
+      "final_match": false
+    },
+    {
+      "field": "Chuồng",
+      "key": "barnName",
+      "expected": "Mía 1",
+      "raw_first": "Mái 1",
+      "raw_verification": "Mái 1",
+      "final": "Mái 1",
+      "final_match": false
+    },
+    {
+      "field": "Khách hàng",
+      "key": "customer",
+      "expected": "Nguyễn Văn Hải",
+      "raw_first": "Anh Hải",
+      "raw_verification": "Anh Hải",
+      "final": "Anh Hải",
+      "final_match": false
+    },
+    {
+      "field": "SĐT khách",
+      "key": "phone",
+      "expected": "0987652431",
+      "raw_first": "0989652431",
+      "raw_verification": "0987652431",
+      "final": null,
+      "final_match": false
+    },
+    {
+      "field": "Tổng số con",
+      "key": "quantity",
+      "expected": 115,
+      "raw_first": 115,
+      "raw_verification": 115,
+      "final": 115,
+      "final_match": true
+    },
+    {
+      "field": "Trống (con)",
+      "key": "maleQuantity",
+      "expected": 115,
+      "raw_first": 0,
+      "raw_verification": 115,
+      "final": null,
+      "final_match": false
+    },
+    {
+      "field": "Mái (con)",
+      "key": "femaleQuantity",
+      "expected": 0,
+      "raw_first": 0,
+      "raw_verification": 0,
+      "final": 0,
+      "final_match": true
+    },
+    {
+      "field": "Tổng lồng",
+      "key": "totalCages",
+      "expected": 15,
+      "raw_first": 15,
+      "raw_verification": 15,
+      "final": 15,
+      "final_match": true
+    },
+    {
+      "field": "Tổng cân cả bì (kg)",
+      "key": "totalGrossWeight",
+      "expected": 408,
+      "raw_first": 408,
+      "raw_verification": null,
+      "final": 408.0,
+      "final_match": true
+    },
+    {
+      "field": "Tổng bì (kg)",
+      "key": "totalTareWeight",
+      "expected": 60,
+      "raw_first": 60,
+      "raw_verification": null,
+      "final": 60.0,
+      "final_match": true
+    },
+    {
+      "field": "Cân thực tế (kg)",
+      "key": "totalWeight",
+      "expected": 348,
+      "raw_first": 348,
+      "raw_verification": 409,
+      "final": 348.0,
+      "final_match": true
+    },
+    {
+      "field": "Đơn giá (đ/kg)",
+      "key": "unitPrice",
+      "expected": 88000,
+      "raw_first": 88000,
+      "raw_verification": 88000,
+      "final": 88000.0,
+      "final_match": true
+    },
+    {
+      "field": "Tổng thành tiền (VNĐ)",
+      "key": "totalAmount",
+      "expected": 30624000,
+      "raw_first": 30624000,
+      "raw_verification": 30624000,
+      "final": 30624000.0,
+      "final_match": true
+    }
+  ],
+  "checks": {
+    "weighing_count": true,
+    "birds": true,
+    "male_birds_from_rows": true,
+    "female_birds_from_rows": true,
+    "cages": true,
+    "gross_kg": true,
+    "tare_kg": true,
+    "net_kg": true,
+    "all_row_weight_equations": true,
+    "all_row_gender_equations": true,
+    "amount_equation": true
+  },
+  "row_totals": {
+    "quantity": "115",
+    "cages": "15",
+    "maleQuantity": "115",
+    "femaleQuantity": "0",
+    "grossWeight": "408.0",
+    "tareWeight": "60.0",
+    "netWeight": "348.0"
+  },
+  "source_files_unchanged": true,
+  "golden_caveats": [
+    "Ngày cân trong golden là 2026-05-10; ảnh thể hiện 05/10/2026.",
+    "Tên người mua trên ảnh là Anh Hải; golden dùng Nguyễn Văn Hải."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "path": "D:\\Smart-Farm-Management-System\\docs\\Phieu-can-test-ocr\\test\\4o mini\\BH00004_2026-12-13_234935",
+  "files": {
+    "bao_cao_BH00004.md": "e412256071ee1f218370c6318fc2e91220c9661acfb3fecbff7d97c781993a02",
+    "compare_result.py": "5d2c28bb083587c427b8eadb31586f9c25b46d89b37236a1ec0f8535a63b91e8",
+    "comparison.json": "6c9083d2e12cbc1b42e11ba42703c2030ae994e1925ce9918166f592c1268bae",
+    "frontend_sales_lines.json": "03198fe1913f973a393248fda23597612292a9a3012da8497423522493af757e",
+    "golden.json": "d4d3b82ae30c140bf47cb50aae834ff3a0ab8e1b4b3c458f325db91c9a0491ba",
+    "metadata.connection_error.json": "72cdae45dc16bc682b96b801101b60c2dbacfe2181e0ffd3486e2ed3e564a899",
+    "metadata.json": "5a74f9174716b3379f8d2ddea65626a152c2500166059d280d6bab02b573dbac",
+    "ocr_result.json": "959782e84f2ac269b59dc1b7778ca85c390e4a909ad91be59c28998ac7214d3d",
+    "provider_calls.json": "e0288beb394b40a46c2c18a77142767e5dda3ac28df20d2f33288bcbf2a205cd",
+    "run_ocr.py": "9118a4eb4f3b6e17df5b6d5345f16ec29588c8aa277b029a6f4d206f28ff47c4",
+    "source_manifest.json": "4e541750eb023860dee1433aca718a8b1c664c62a8b67bf6698a8e8469df472a"
+  }
+}

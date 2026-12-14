@@ -1,0 +1,172 @@
+{
+  "direct_fields_match": 12,
+  "direct_fields_total": 15,
+  "reference_whitespace_normalized_matches": 13,
+  "baseline_matches": 9,
+  "fields": [
+    {
+      "field": "Mã phiếu",
+      "key": "referenceCode",
+      "expected": "BH00004",
+      "4o_mini_final": "BH00004",
+      "raw_first": "BH 00004",
+      "raw_verification": "BH 00004",
+      "final": "BH 00004",
+      "final_match": false
+    },
+    {
+      "field": "Ngày cân",
+      "key": "date",
+      "expected": "2026-05-10",
+      "4o_mini_final": null,
+      "raw_first": "2026-10-05",
+      "raw_verification": "2026-10-05",
+      "final": "2026-10-05",
+      "final_match": false
+    },
+    {
+      "field": "Khu vực nuôi",
+      "key": "areaName",
+      "expected": "Khu Gà Mía",
+      "4o_mini_final": null,
+      "raw_first": "Khu Gà Mía",
+      "raw_verification": "Khu Gà Mía",
+      "final": "Khu Gà Mía",
+      "final_match": true
+    },
+    {
+      "field": "Chuồng",
+      "key": "barnName",
+      "expected": "Mía 1",
+      "4o_mini_final": "Mái 1",
+      "raw_first": "Mía 1",
+      "raw_verification": "Mía 1",
+      "final": "Mía 1",
+      "final_match": true
+    },
+    {
+      "field": "Khách hàng",
+      "key": "customer",
+      "expected": "Nguyễn Văn Hải",
+      "4o_mini_final": "Anh Hải",
+      "raw_first": "Anh Hải",
+      "raw_verification": "Nguyễn Văn Hải",
+      "final": null,
+      "final_match": false
+    },
+    {
+      "field": "SĐT khách",
+      "key": "phone",
+      "expected": "0987652431",
+      "4o_mini_final": null,
+      "raw_first": "0987652431",
+      "raw_verification": "0987652431",
+      "final": "0987652431",
+      "final_match": true
+    },
+    {
+      "field": "Tổng số con",
+      "key": "quantity",
+      "expected": 115,
+      "4o_mini_final": 115,
+      "raw_first": 115,
+      "raw_verification": 115,
+      "final": 115,
+      "final_match": true
+    },
+    {
+      "field": "Trống (con)",
+      "key": "maleQuantity",
+      "expected": 115,
+      "4o_mini_final": null,
+      "raw_first": 115,
+      "raw_verification": 115,
+      "final": 115,
+      "final_match": true
+    },
+    {
+      "field": "Mái (con)",
+      "key": "femaleQuantity",
+      "expected": 0,
+      "4o_mini_final": 0,
+      "raw_first": 0,
+      "raw_verification": 0,
+      "final": 0,
+      "final_match": true
+    },
+    {
+      "field": "Tổng lồng",
+      "key": "totalCages",
+      "expected": 15,
+      "4o_mini_final": 15,
+      "raw_first": 15,
+      "raw_verification": 15,
+      "final": 15,
+      "final_match": true
+    },
+    {
+      "field": "Tổng cân cả bì (kg)",
+      "key": "totalGrossWeight",
+      "expected": 408,
+      "4o_mini_final": 408.0,
+      "raw_first": 408,
+      "raw_verification": null,
+      "final": 408.0,
+      "final_match": true
+    },
+    {
+      "field": "Tổng bì (kg)",
+      "key": "totalTareWeight",
+      "expected": 60,
+      "4o_mini_final": 60.0,
+      "raw_first": 60,
+      "raw_verification": null,
+      "final": 60.0,
+      "final_match": true
+    },
+    {
+      "field": "Cân thực tế (kg)",
+      "key": "totalWeight",
+      "expected": 348,
+      "4o_mini_final": 348.0,
+      "raw_first": 348,
+      "raw_verification": 348,
+      "final": 348.0,
+      "final_match": true
+    },
+    {
+      "field": "Đơn giá (đ/kg)",
+      "key": "unitPrice",
+      "expected": 88000,
+      "4o_mini_final": 88000.0,
+      "raw_first": 88000,
+      "raw_verification": 88000,
+      "final": 88000.0,
+      "final_match": true
+    },
+    {
+      "field": "Tổng thành tiền (VNĐ)",
+      "key": "totalAmount",
+      "expected": 30624000,
+      "4o_mini_final": 30624000.0,
+      "raw_first": 30624000,
+      "raw_verification": 30624000,
+      "final": 30624000.0,
+      "final_match": true
+    }
+  ],
+  "checks": {
+    "10_weighings": true,
+    "quantity_total": true,
+    "male_total": true,
+    "female_total": true,
+    "cages_total": true,
+    "gross_total": true,
+    "tare_total": true,
+    "net_total": true,
+    "row_weights": true,
+    "row_gender": true,
+    "amount": true
+  },
+  "baseline_and_golden_unchanged": true
+}
