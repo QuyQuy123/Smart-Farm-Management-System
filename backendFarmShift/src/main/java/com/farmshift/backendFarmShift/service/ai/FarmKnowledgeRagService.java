@@ -93,6 +93,12 @@ public class FarmKnowledgeRagService {
                             d.path("keywords").forEach(k -> kws.add(k.asText("")));
                         }
                         String combinedBody = d.path("symptoms").asText("") + "\n" + d.path("content").asText("");
+                        String source = d.path("source").asText("").trim();
+                        String sourceUrl = d.path("sourceUrl").asText("").trim();
+                        if (!source.isEmpty()) {
+                            combinedBody = combinedBody.trim() + "\nNguồn tham khảo: " + source
+                                    + (sourceUrl.isEmpty() ? "" : " (" + sourceUrl + ")");
+                        }
                         docs.add(new RagDocument(
                                 d.path("id").asText(""),
                                 "VET_DOC",
