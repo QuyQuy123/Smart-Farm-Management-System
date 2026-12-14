@@ -101,7 +101,7 @@ public class ProcurementAndDebtHandler implements AssistantCommandHandler {
         boolean isPayment = norm.contains("tra no") || norm.contains("thanh toan no") || norm.contains("thanh toan");
         boolean mentionsSpecificInvoice = Pattern.compile("\\bnh\\s*[-_]?\\s*\\d+\\b").matcher(norm).find();
         if (isPayment && mentionsSpecificInvoice) {
-            if (context.isWorker()) {
+            if (!AiRbacPolicy.hasPermission("purchase.pay", !context.isWorker()) || !AiRbacPolicy.hasPermission("ai.finance", !context.isWorker())) {
                 return AiRbacPolicy.createForbiddenResponse();
             }
             return null;
@@ -126,7 +126,7 @@ public class ProcurementAndDebtHandler implements AssistantCommandHandler {
                         .orElse(null));
 
         if (targetSupplier != null) {
-            if (context.isWorker()) {
+            if (!AiRbacPolicy.hasPermission("debt.view", !context.isWorker()) || !AiRbacPolicy.hasPermission("ai.finance", !context.isWorker())) {
                 return AiRbacPolicy.createForbiddenResponse();
             }
 
@@ -158,7 +158,7 @@ public class ProcurementAndDebtHandler implements AssistantCommandHandler {
     }
 
     private AiAssistantResponse handleAllSuppliersDebtSummary(AssistantExecutionContext context) {
-        if (context.isWorker()) {
+        if (!AiRbacPolicy.hasPermission("debt.view", !context.isWorker()) || !AiRbacPolicy.hasPermission("ai.finance", !context.isWorker())) {
             return AiRbacPolicy.createForbiddenResponse();
         }
 
@@ -233,7 +233,7 @@ public class ProcurementAndDebtHandler implements AssistantCommandHandler {
     }
 
     private AiAssistantResponse handleCustomerReceivablesQuery(AssistantExecutionContext context) {
-        if (context.isWorker()) {
+        if (!AiRbacPolicy.hasPermission("debt.view", !context.isWorker()) || !AiRbacPolicy.hasPermission("ai.finance", !context.isWorker())) {
             return AiRbacPolicy.createForbiddenResponse();
         }
         if (debtService == null) {
@@ -280,7 +280,7 @@ public class ProcurementAndDebtHandler implements AssistantCommandHandler {
     }
 
     private AiAssistantResponse handleProfitAndWipQuery(AssistantExecutionContext context, String norm) {
-        if (context.isWorker()) {
+        if (!AiRbacPolicy.hasPermission("reports.view", !context.isWorker()) || !AiRbacPolicy.hasPermission("ai.finance", !context.isWorker())) {
             return AiRbacPolicy.createForbiddenResponse();
         }
         if (reportService == null) {

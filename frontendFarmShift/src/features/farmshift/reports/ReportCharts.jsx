@@ -1137,20 +1137,17 @@ export function ActivityVisualRow({ items, activeModule, onSelectModule }) {
   );
 }
 
-/* ── Chart 3: Horizontal Bar SVG — So sánh FCR giữa các Chuồng (Ngưỡng 2.20) ────────────────── */
-export function FcrComparisonChart({ cycles }) {
+/* ── Chart 3: Horizontal Bar SVG — So sánh FCR giữa các Chuồng ────────────────── */
+export function FcrComparisonChart({ cycles = [] }) {
   const [tip, setTip] = useState(null);
-  const rows = useMemo(() => cycles.filter((g) => g.fcr !== null && g.fcr !== undefined).slice(0, 10), [cycles]);
-
-  if (!rows.length) return null;
-
-  const targetFcr = 2.2;
-  const maxVal = Math.max(targetFcr * 1.25, ...rows.map((r) => Number(r.fcr || 0))) * 1.1;
-  const L = 128;
+  const rows = cycles.filter(row => row.fcr !== null && row.fcr !== undefined && row.fcr !== '' && Number.isFinite(Number(row.fcr)) && Number(row.fcr) >= 0);
+  const ticks = niceTicks(Math.max(1, ...rows.map(row => Number(row.fcr))) * 1.1);
+  const maxVal = ticks[ticks.length - 1];
+  const L = 190;
   const R = 68;
   const T = 18;
   const rowH = 28;
-  const W = 640;
+  const W = 760;
   const H = T + rows.length * rowH + 26;
   const plotW = W - L - R;
   const X = (v) => L + (Math.min(v, maxVal) / maxVal) * plotW;
@@ -1159,20 +1156,16 @@ export function FcrComparisonChart({ cycles }) {
     <section className={styles.chartCard} aria-label="Biểu đồ So sánh FCR theo chuồng">
       <div className={styles.chartHeader}>
         <div className={styles.chartTitleGroup}>
-          <h3 className={styles.chartTitle}><BarChart3 size={16} color="#007968" /> So sánh Hệ số chuyển đổi thức ăn (FCR) theo Chuồng</h3>
-          <span className={styles.chartSubtitle}>FCR càng thấp càng tiết kiệm cám · Đường đứt nét là mức chuẩn {fmtNum(targetFcr, 2)}</span>
-        </div>
-        <div className={styles.chartLegend}>
-          <span className={styles.chartLegendItem}><i className={styles.chartLegendSwatch} style={{ background: '#007968' }} />Rất tốt (&le; 2,0)</span>
-          <span className={styles.chartLegendItem}><i className={styles.chartLegendSwatch} style={{ background: '#0284c7' }} />Đạt chuẩn (&le; 2,3)</span>
-          <span className={styles.chartLegendItem}><i className={styles.chartLegendSwatch} style={{ background: '#d97706' }} />Cần tối ưu (&gt; 2,3)</span>
+          <h3 className={styles.chartTitle}><BarChart3 size={16} color="#007968" /> So sánh Hệ số chuyển đổi thức ăn (FCR) theo Lứa nuôi</h3>
         </div>
       </div>
 
-      <div className={styles.svgPlot} onMouseLeave={() => setTip(null)}>
+      {!rows.length && <p className={styles.chartEmpty}>Chưa có dữ liệu FCR phù hợp.</p>}
+      {rows.length > 0 && <div className={`${styles.svgPlot} ${styles.fcrPlot}`} onMouseLeave={() => setTip(null)}>
+
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Biểu đồ ngang FCR các chuồng">
           <line x1={L} x2={L} y1={T} y2={H - 22} stroke={CHART_COLORS.axis} />
-          {[0, 1, 2, 2.5, 3].filter((t) => t <= maxVal).map((t) => (
+          {ticks.map((t) => (
             <g key={t}>
               <line x1={X(t)} x2={X(t)} y1={T} y2={H - 22} stroke={CHART_COLORS.grid} />
               <text x={X(t)} y={H - 7} textAnchor="middle" className={styles.axisText}>{fmtNum(t, 1)}</text>
@@ -1184,13 +1177,13 @@ export function FcrComparisonChart({ cycles }) {
             const y = T + i * rowH + 5;
             const h = rowH - 11;
             const w = Math.max(2, X(val) - L);
-            const fill = val <= 2.0 ? '#007968' : val <= 2.3 ? '#0284c7' : '#d97706';
-            const label = `${g.barnName} (${g.cycleCode})`;
+            const fill = '#007968';
+            const label = `${g.cycleCode} · ${g.barnName}`;
             const showTip = () =>
               setTip({
                 x: (X(val) / W) * 100,
                 y,
-                title: label,
+                title: `${label} · ${g.areaName || 'Chưa có khu'}`,
                 lines: [
                   `Hệ số FCR: ${fmtNum(val, 2)}`,
                   `Cân TB: ${g.avgWeightKg ? `${fmtNum(g.avgWeightKg, 2)} kg` : '—'} · Cám: ${fmtNum(g.feedKg, 0)} kg`,
@@ -1202,7 +1195,7 @@ export function FcrComparisonChart({ cycles }) {
               <g key={g.cycleId || i} onMouseEnter={showTip} onFocus={showTip} onClick={showTip} onTouchStart={showTip} tabIndex={0} style={{ cursor: 'pointer' }}>
                 <rect x={0} y={T + i * rowH} width={W} height={rowH} fill="transparent" />
                 <text x={L - 8} y={y + h / 2 + 4} textAnchor="end" className={styles.axisText}>
-                  {label.length > 18 ? `${label.slice(0, 17)}…` : label}
+                  {label.length > 28 ? `${label.slice(0, 27)}…` : label}
                 </text>
                 <rect x={L} y={y} width={w} height={h} rx="4" fill={fill} />
                 <text x={L + w + 6} y={y + h / 2 + 4} className={styles.barValueText}>{fmtNum(val, 2)}</text>
@@ -1210,38 +1203,25 @@ export function FcrComparisonChart({ cycles }) {
             );
           })}
 
-          <line
-            x1={X(targetFcr)}
-            x2={X(targetFcr)}
-            y1={T - 4}
-            y2={H - 22}
-            stroke="#dc2626"
-            strokeDasharray="5 4"
-            strokeWidth="1.5"
-          />
-          <text x={X(targetFcr) + 4} y={T + 6} className={styles.axisText} fill="#dc2626">
-            Chuẩn {fmtNum(targetFcr, 2)}
-          </text>
         </svg>
         <ChartTooltip tip={tip} />
-      </div>
+      </div>}
     </section>
   );
 }
 
 /* ── Chart 4: Harvest Revenue Comparison Bar Chart ─────────────────────────────────────────── */
-export function HarvestRevenueChart({ rows }) {
+export function HarvestRevenueChart({ rows = [] }) {
   const [tip, setTip] = useState(null);
-  const topRows = useMemo(() => rows.slice(0, 8), [rows]);
-  if (!topRows.length) return null;
+  const topRows = useMemo(() => rows, [rows]);
 
   const maxRev = Math.max(1, ...topRows.map((h) => Number(h.totalRevenue || 0)));
-  const L = 128;
+  const L = 190;
   const R = 148;
-  const T = 12;
+  const T = 18;
   const rowH = 28;
-  const W = 640;
-  const H = T + topRows.length * rowH + 14;
+  const W = 760;
+  const H = T + topRows.length * rowH + 26;
   const plotW = W - L - R;
   const X = (v) => L + (v / maxRev) * plotW;
 
@@ -1249,19 +1229,20 @@ export function HarvestRevenueChart({ rows }) {
     <section className={styles.chartCard} aria-label="Biểu đồ Doanh thu thu hoạch theo chuồng">
       <div className={styles.chartHeader}>
         <div className={styles.chartTitleGroup}>
-          <h3 className={styles.chartTitle}><BarChart3 size={16} color="#007968" /> Doanh thu &amp; Sản lượng Thu hoạch theo Chuồng</h3>
-          <span className={styles.chartSubtitle}>Xếp theo các lứa xuất chuồng gần nhất</span>
+          <h3 className={styles.chartTitle}><BarChart3 size={16} color="#007968" /> Doanh thu &amp; Sản lượng Thu hoạch</h3>
+          <span className={styles.chartSubtitle}>Chiều dài thanh thể hiện doanh thu · Sản lượng hiển thị kèm theo</span>
         </div>
       </div>
 
-      <div className={styles.svgPlot} onMouseLeave={() => setTip(null)}>
+      {!topRows.length && <p className={styles.chartEmpty}>Chưa có ghi nhận thu hoạch phù hợp.</p>}
+      {topRows.length > 0 && <div className={`${styles.svgPlot} ${styles.fcrPlot}`} onMouseLeave={() => setTip(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Biểu đồ doanh thu thu hoạch">
           {topRows.map((h, i) => {
             const rev = Number(h.totalRevenue || 0);
             const y = T + i * rowH + 5;
             const barH = rowH - 11;
             const w = Math.max(2, X(rev) - L);
-            const label = `${h.barnName} · ${h.cycleCode}`;
+            const label = `${h.cycleCode} · ${h.barnName}`;
             const showTip = () =>
               setTip({
                 x: (X(rev) / W) * 100,
@@ -1278,7 +1259,7 @@ export function HarvestRevenueChart({ rows }) {
               <g key={h.cycleId || i} onMouseEnter={showTip} onFocus={showTip} onClick={showTip} onTouchStart={showTip} tabIndex={0} style={{ cursor: 'pointer' }}>
                 <rect x={0} y={T + i * rowH} width={W} height={rowH} fill="transparent" />
                 <text x={L - 8} y={y + barH / 2 + 4} textAnchor="end" className={styles.axisText}>
-                  {label.length > 18 ? `${label.slice(0, 17)}…` : label}
+                  {label.length > 28 ? `${label.slice(0, 27)}…` : label}
                 </text>
                 <rect x={L} y={y} width={w} height={barH} rx="4" fill="#007968" />
                 <text x={L + w + 6} y={y + barH / 2 + 4} className={styles.barValueText}>
@@ -1289,7 +1270,7 @@ export function HarvestRevenueChart({ rows }) {
           })}
         </svg>
         <ChartTooltip tip={tip} />
-      </div>
+      </div>}
     </section>
   );
 }

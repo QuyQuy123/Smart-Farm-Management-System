@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCachedQuery } from '../../hooks/useCachedQuery';
+import { useState } from 'react';
 import { Users, Warehouse } from 'lucide-react';
 import { getWarehouseResponsibilities } from '../../services/warehouseResponsibilityService';
 import { apiErrorMessage, filterWarehouses } from './farmAreaOptions';
@@ -6,22 +7,13 @@ import { AreaWarehouseFilter, KindTag } from './AreaWarehouseFilter';
 import styles from './BarnResponsibilities.module.css';
 
 export function WarehouseResponsibilities({ canEdit }) {
-  const [state, setState] = useState({ data: null, error: '', loading: true });
-  const [revision, setRevision] = useState(0);
   const [filter, setFilter] = useState({ area: '', kind: '' });
 
-  useEffect(() => {
-    if (!canEdit) return;
-    let cancelled = false;
-    getWarehouseResponsibilities().then(data => { if (!cancelled) setState({ data, error: '', loading: false }); })
-      .catch(error => { if (!cancelled) setState({ data: null, error: apiErrorMessage(error), loading: false }); });
-    return () => { cancelled = true; };
-  }, [canEdit, revision]);
-
-  const retry = () => { setState(current => ({ ...current, loading: true })); setRevision(current => current + 1); };
+  const { data, loading, error: queryError, refetch } = useCachedQuery('/warehouse-responsibilities', getWarehouseResponsibilities, { apiManaged: true, enabled: canEdit });
+  const error = queryError ? apiErrorMessage(queryError) : '';
+  const retry = () => refetch().catch(() => {});
 
   if (!canEdit) return <div className="farmshift-card farmshift-card-body">Chỉ chủ trang trại có quyền quản lý phân công kho.</div>;
-  const { data, error, loading } = state;
   const shown = data?.warehouses ? filterWarehouses(data.warehouses, filter) : [];
 
   return <section className="farmshift-card">

@@ -1,3 +1,5 @@
+import { dataCache, buildCacheKey } from '../../services/dataCache';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -302,18 +304,25 @@ function AreaSummary({ area }) {
 }
 
 export const AreasView = () => {
+  const { can } = usePermissions();
   const { id } = useParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useNotification();
-  const canEdit = user?.role === 'ROLE_FARM_OWNER';
+  const canEdit = can('farm.manage');
   const mode = id ? 'area' : pathname.startsWith('/barns') ? 'barns' : 'areas';
   const [revision, setRevision] = useState(0);
   const [modal, setModal] = useState(null);
   // Data is tagged with the request it answers; while the tags differ the page shows the loading state.
   const requestKey = `${mode}|${id || ''}|${revision}`;
-  const [data, setData] = useState({ key: null, areas: [], barns: [], area: null, error: '' });
+  const [data, setData] = useState(() => {
+    const areas = dataCache.peekStale('/farm-areas');
+    const barns = mode === 'areas' ? [] : dataCache.peekStale(buildCacheKey('/barns', { areaId: id || undefined }));
+    const area = id ? dataCache.peekStale(`/farm-areas/${id}`) : null;
+    const warm = Array.isArray(areas) && Array.isArray(barns) && (!id || area !== null);
+    return { key: warm ? requestKey : null, areas: areas || [], barns: barns || [], area, error: '' };
+  });
   const loading = data.key === null || !data.key.startsWith(`${mode}|${id || ''}|`);
   const { areas, barns, area, error } = loading ? { areas: data.areas, barns: [], area: null, error: '' } : data;
 
@@ -343,7 +352,7 @@ export const AreasView = () => {
 
   return <FarmShiftLayout pageTitle={title} breadcrumbs={breadcrumbs}>
     <AreaTabs areas={areas} active={mode === 'area' ? id : mode} />
-    {!canEdit && <p className={styles.readOnly} role="note"><Info size={16} />Bạn đang xem ở chế độ chỉ đọc. Chỉ chủ trang trại được thêm, sửa hoặc xóa khu nuôi và chuồng.</p>}
+    {!canEdit && <p className={styles.readOnly} role="note"><Info size={16} />Bạn đang xem ở chế độ chỉ đọc. Tài khoản chưa được cấp quyền thêm, sửa hoặc xóa khu nuôi và chuồng.</p>}
     {mode === 'area' && area && <>
       <div className={styles.areaHeader}>
         <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => navigate('/areas')}><ArrowLeft size={15} />Quay lại</button>
@@ -359,9 +368,9 @@ export const AreasView = () => {
           : mode === 'areas' ? <AreaList areas={areas} canEdit={canEdit} onOpen={setModal} />
             : <BarnList key={mode} barns={barns} areas={areas} area={area} canEdit={canEdit} onOpen={setModal} />}
     </div>
-    {modal?.type === 'area' && <AreaDialog area={modal.item} onClose={() => setModal(null)} onSaved={done} />}
-    {modal?.type === 'barn' && <BarnDialog barn={modal.item} areas={areas} defaultAreaId={modal.defaultAreaId} onClose={() => setModal(null)} onSaved={done} />}
-    {modal?.type === 'delete' && <DeleteDialog kind={modal.kind} item={modal.item} onClose={() => setModal(null)}
+    {canEdit && modal?.type === 'area' && <AreaDialog area={modal.item} onClose={() => setModal(null)} onSaved={done} />}
+    {canEdit && modal?.type === 'barn' && <BarnDialog barn={modal.item} areas={areas} defaultAreaId={modal.defaultAreaId} onClose={() => setModal(null)} onSaved={done} />}
+    {canEdit && modal?.type === 'delete' && <DeleteDialog kind={modal.kind} item={modal.item} onClose={() => setModal(null)}
       onDeleted={message => { if (modal.kind === 'area' && mode === 'area') { setModal(null); showToast(message, 'success'); navigate('/areas'); } else done(message); }} />}
   </FarmShiftLayout>;
 };

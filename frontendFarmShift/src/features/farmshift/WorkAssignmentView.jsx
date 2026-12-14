@@ -1,3 +1,4 @@
+import { dataCache, buildCacheKey } from '../../services/dataCache';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock, MapPinned, Pencil, Plus, Settings, Trash2, UserCog, Users, Warehouse } from 'lucide-react';
 import { useNotification } from '../../context/NotificationContext';
@@ -101,7 +102,7 @@ export function WorkAssignmentPanel({ date, onSummary, onDateChange }) {
   const [workerFilter, setWorkerFilter] = useState(null);
   // Sơ đồ khu → bấm khu mở cả khu, bấm ô chuồng mở riêng chuồng đó.
   const [focus, setFocus] = useState({ areaId: null, barnId: null });
-  const [state, setState] = useState({ key: null, board: null, error: '' });
+  const [state, setState] = useState(() => { const board = dataCache.peekStale(buildCacheKey('/work-assignments', { date: date || undefined })); return { key: board ? `${date}:0` : null, board, error: '' }; });
   const [modal, setModal] = useState(null);
   const requestKey = `${date}:${revision}`;
 

@@ -16,11 +16,13 @@ import java.time.LocalTime;
 @RestController
 @RequiredArgsConstructor
 public class DashboardController {
+    private final com.farmshift.backendFarmShift.security.RolePermissionService permissions;
     private final DashboardService service;
 
     @GetMapping("/api/dashboard")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.allowed(authentication, 'dashboard.view')")
     public ApiResponse<DashboardResponse> get(Authentication authentication) {
         boolean worker = authentication.getAuthorities().stream().anyMatch(authority -> RoleNames.FARM_WORKER.equals(authority.getAuthority()));
-        return ApiResponse.success("Bảng tin", service.get(CycleController.canSeeFinance(authentication), worker ? authentication.getName() : null, LocalTime.now(CycleService.VN_ZONE)));
+        return ApiResponse.success("Bảng tin", service.get(permissions.allowed(authentication, "expense.view"), worker ? authentication.getName() : null, LocalTime.now(CycleService.VN_ZONE)));
     }
 }

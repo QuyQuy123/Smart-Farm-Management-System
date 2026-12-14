@@ -2116,3 +2116,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* FCR filters are independent so any two cycles in the reporting period can be compared. */
+.fcrControls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; margin: 8px 0; background: #f5faf9; border: 1px solid #dcebe7; border-radius: 12px; }
+.fcrControls label { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #244d46; }
+.fcrControls select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid #ccded8; border-radius: 9px; background: white; color: #153b34; font: inherit; text-overflow: ellipsis; }
+.fcrControls select:focus-visible { outline: 2px solid #009688; outline-offset: 2px; }
+.fcrScopeNote { margin: 4px 0 10px; color: #617b75; font-size: 12px; line-height: 1.6; }
+.fcrControls .fcrScopeNote { align-self: end; margin: 0; font-weight: 400; }
+.fcrPlot { max-height: 460px; overflow-y: auto; scrollbar-gutter: stable; }
+@media (max-width: 600px) { .fcrControls { grid-template-columns: 1fr; } }
+
+.comparisonChartsGrid .chartHeader { min-height: 72px; align-items: flex-start; }

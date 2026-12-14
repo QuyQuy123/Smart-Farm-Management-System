@@ -572,9 +572,9 @@ async def _verify_handwriting(draft: WeightSlipDraft, views: list[tuple[str, byt
 
 
 def _build_openai_payload(model_name: str, parts: list[dict]) -> dict:
-    """Hỗ trợ cả model thường (gpt-4.1, gpt-4o) và model reasoning (gpt-5, o3, o4-mini)."""
+    """Hỗ trợ cả model thường (gpt-4.1, gpt-4o) và model reasoning (gpt-5/6, o3, o4-mini)."""
     lower = (model_name or "").strip().lower()
-    is_reasoning = lower.startswith(("gpt-5", "o1", "o3", "o4"))
+    is_reasoning = lower.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
     payload: dict = {
         "model": model_name,
         "messages": [{"role": "user", "content": parts}],

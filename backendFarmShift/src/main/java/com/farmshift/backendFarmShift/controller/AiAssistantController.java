@@ -63,6 +63,7 @@ public class AiAssistantController {
     }
 
     @GetMapping("/suggestions")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.use')")
     public ResponseEntity<AiSuggestionResponse> getSuggestions(
             @RequestParam(value = "route", required = false) String route,
             Authentication authentication
@@ -73,6 +74,7 @@ public class AiAssistantController {
     }
 
     @PostMapping(value = {"/transcribe", "/voice/transcribe"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.voice')")
     public ResponseEntity<SpeechTranscribeResponse> transcribe(
             @RequestParam(value = "file", required = false) MultipartFile file,
             Authentication authentication) {
@@ -165,6 +167,7 @@ public class AiAssistantController {
     }
 
     @PostMapping({"/assistant", "/chat"})
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.use')")
     public ResponseEntity<AiAssistantResponse> handleAssistantRequest(
             @Valid @RequestBody AiAssistantRequest request,
             @RequestHeader(value = "X-Client-Id", required = false) String clientId,
@@ -193,6 +196,7 @@ public class AiAssistantController {
     }
 
     @PostMapping("/confirm")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.use')")
     public ResponseEntity<AiAssistantResponse> confirmAssistantAction(
             @Valid @RequestBody AiAssistantRequest request,
             @RequestHeader(value = "X-Client-Id", required = false) String clientId,
@@ -203,6 +207,7 @@ public class AiAssistantController {
     }
 
     @PostMapping("/feedback")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.use')")
     public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> submitFeedback(
             @Valid @RequestBody AiFeedbackRequest request,
             Authentication authentication
@@ -243,6 +248,7 @@ public class AiAssistantController {
     }
 
     @PostMapping(value = "/assistant/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.use')")
     public SseEmitter streamAssistantPost(
             @Valid @RequestBody AiAssistantRequest request,
             @RequestHeader(value = "X-Client-Id", required = false) String clientId,
@@ -252,6 +258,7 @@ public class AiAssistantController {
     }
 
     @GetMapping(value = "/assistant/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'ai.use')")
     public SseEmitter streamAssistantGet(
             @RequestParam("message") String message,
             @RequestParam(value = "currentRoute", required = false) String currentRoute,
@@ -299,6 +306,9 @@ public class AiAssistantController {
         }
 
         sseExecutor.execute(() -> {
+            var securityContext = org.springframework.security.core.context.SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(authentication);
+            org.springframework.security.core.context.SecurityContextHolder.setContext(securityContext);
             try {
                 AiAssistantResponse response = assistantService.processRequest(request, username, authorities);
                 if (AiAssistantService.isMutatingExecution(response)) {
@@ -327,6 +337,8 @@ public class AiAssistantController {
                 if (!cancelled.get()) {
                     emitter.completeWithError(ex);
                 }
+            } finally {
+                org.springframework.security.core.context.SecurityContextHolder.clearContext();
             }
         });
 

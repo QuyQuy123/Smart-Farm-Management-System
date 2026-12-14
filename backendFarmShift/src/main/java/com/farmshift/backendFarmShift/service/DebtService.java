@@ -37,6 +37,7 @@ public class DebtService {
     private final CustomerContactRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'debt.view')")
     public DebtSummaryResponse getDebtSummary() {
         List<Supplier> suppliers = supplierRepository.findAll(Sort.by("name").ascending());
         List<PurchaseInvoice> activeInvoices = invoiceRepository.findByStockStatusNot("Đã hủy");

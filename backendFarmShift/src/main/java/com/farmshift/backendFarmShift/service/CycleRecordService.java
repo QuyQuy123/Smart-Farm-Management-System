@@ -49,6 +49,7 @@ public class CycleRecordService {
                 + "để tồn kho được hoàn lại.", "RECORD_FROM_DAILY_PLAN", null);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public Long addFeed(Long cycleId, FeedRecordRequest request, String user) {
         FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.recordDate(), "Ngày cho ăn");
@@ -63,6 +64,7 @@ public class CycleRecordService {
         return feedRepository.save(record).getId();
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.undo') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public void deleteFeed(Long cycleId, Long id) {
         cycleService.requireActiveForBarnWrite(cycleId);
         if (taskLogRepository.existsByFeedRecordId(id)) throw fromDailyPlan("Nhật ký cám");
@@ -70,6 +72,7 @@ public class CycleRecordService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhật ký cám.")));
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public Long addWeight(Long cycleId, WeightSampleRequest request, String user) {
         FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.sampleDate(), "Ngày cân");
@@ -83,12 +86,14 @@ public class CycleRecordService {
         return weightRepository.save(sample).getId();
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.undo') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public void deleteWeight(Long cycleId, Long id) {
         cycleService.requireActiveForBarnWrite(cycleId);
         weightRepository.delete(weightRepository.findByIdAndCycleId(id, cycleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lần cân mẫu.")));
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'expense.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public Long addExpense(Long cycleId, CycleExpenseRequest request, String user) {
         FarmingCycle cycle = cycleService.requireActiveForBarnWrite(cycleId);
         checkDate(cycle, request.expenseDate(), "Ngày chi");
@@ -103,6 +108,7 @@ public class CycleRecordService {
         return saved.getId();
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'expense.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public void deleteExpense(Long cycleId, Long id) {
         cycleService.requireActiveForBarnWrite(cycleId);
         if (taskLogRepository.existsByExpenseId(id)) throw fromDailyPlan("Khoản chi");

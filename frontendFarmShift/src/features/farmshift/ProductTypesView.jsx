@@ -1,3 +1,4 @@
+import { useCachedQuery } from '../../hooks/useCachedQuery';
 import { useLocalPagination } from '../../hooks/useLocalPagination';
 import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
@@ -157,23 +158,13 @@ export const ProductTypesView = () => {
   const { user } = useAuth();
   const { showToast } = useNotification();
   const canEdit = user?.role === 'ROLE_FARM_OWNER';
-  const [types, setTypes] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-    listProductTypes()
-      .then(data => { if (!cancelled) setTypes(Array.isArray(data) ? data : []); })
-      .catch(err => { if (!cancelled) setError(errorMessage(err)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [revision]);
+  const { data: cachedRows, loading, error: queryError } = useCachedQuery('/product-types', listProductTypes, { apiManaged: true, deps: [revision] });
+  const types = Array.isArray(cachedRows) ? cachedRows : [];
+  const error = queryError ? errorMessage(queryError) : '';
 
   const needle = query.trim().toLocaleLowerCase('vi');
   const safeTypes = Array.isArray(types) ? types : [];

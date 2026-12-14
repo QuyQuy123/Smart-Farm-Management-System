@@ -15,13 +15,13 @@ public class DebtController {
     private final DebtService debtService;
 
     @GetMapping("/summary")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'debt.view')")
     public ApiResponse<DebtSummaryResponse> summary() {
         return ApiResponse.success("Tổng hợp công nợ phải trả & phải thu", debtService.getDebtSummary());
     }
 
     @GetMapping("/suppliers/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'debt.view')")
     public ApiResponse<SupplierDebtHistoryResponse> supplierHistory(@PathVariable Long id) {
         return ApiResponse.success("Lịch sử công nợ nhà cung cấp", debtService.getSupplierDebtHistory(id));
     }

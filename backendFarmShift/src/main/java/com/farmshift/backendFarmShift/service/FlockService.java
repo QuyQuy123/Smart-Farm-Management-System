@@ -59,6 +59,7 @@ public class FlockService {
 
     /** Nhập đàn con giống vào lứa đang nuôi. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public FlockResponse importFlock(Long cycleId, FlockImportRequest request, String user) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         Barn barn = lockBarn(cycle.getBarn());
@@ -114,6 +115,7 @@ public class FlockService {
 
     /** Correct the initial declaration before a breeding program or downstream activity. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.flock(@rolePermissions.currentAuthentication(), #flockId)")
     public FlockResponse updateImport(Long flockId, FlockImportRequest request, String user) {
         Flock flock = correctionTarget(flockId);
         FarmingCycle cycle = flock.getCycle();
@@ -157,6 +159,7 @@ public class FlockService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.flock(@rolePermissions.currentAuthentication(), #flockId)")
     public void deleteImport(Long flockId) {
         Flock flock = correctionTarget(flockId);
         Barn barn = flock.getCycle().getBarn();
@@ -217,6 +220,7 @@ public class FlockService {
      * Chuồng đích đang có lứa thì nhập vào lứa đó; chuồng trống thì tự mở lứa mới từ ngày chuyển. Tổng số con toàn trại không đổi.
      */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.flock(@rolePermissions.currentAuthentication(), #flockId) and @permissionScope.barn(@rolePermissions.currentAuthentication(), #request.targetBarnId())")
     public FlockResponse transfer(Long flockId, FlockTransferRequest request, String user) {
         Flock unlockedSource = requireActive(flockId);
         FarmingCycle sourceCycle = unlockedSource.getCycle();
@@ -286,6 +290,7 @@ public class FlockService {
      * nên không cho gắn chương trình ngắn hơn tuổi của đàn.
      */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.flock(@rolePermissions.currentAuthentication(), #flockId)")
     public FlockResponse assignProgram(Long flockId, FlockProgramRequest request) {
         Flock original = requireActive(flockId);
         lockBarn(original.getCycle().getBarn());
@@ -298,6 +303,7 @@ public class FlockService {
 
     /** Gắn cùng một chương trình nuôi cho tất cả đàn đang nuôi của lứa; đàn nào quá tuổi chương trình thì không gắn đàn nào. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.manage') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public List<FlockResponse> assignProgramToCycle(Long cycleId, FlockProgramRequest request) {
         FarmingCycle cycle = cycleService.requireActive(cycleId);
         lockBarn(cycle.getBarn());
@@ -334,6 +340,7 @@ public class FlockService {
 
     /** Ghi hao hụt (chết) hoặc loại thải. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.write') and @permissionScope.flock(@rolePermissions.currentAuthentication(), #flockId)")
     public FlockMovementResponse recordLoss(Long flockId, FlockLossRequest request, String user) {
         if (request.type() != FlockMovementType.DEATH && request.type() != FlockMovementType.CULL) {
             throw new BadRequestException("Chỉ ghi nhận hao hụt (chết) hoặc loại thải.", "FLOCK_LOSS_TYPE");
@@ -391,6 +398,7 @@ public class FlockService {
 
     /** Xuất bán / thu hoạch, ghi doanh thu theo khối lượng và đơn giá. */
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'cycle.harvest') and @permissionScope.flock(@rolePermissions.currentAuthentication(), #flockId)")
     public FlockMovementResponse harvest(Long flockId, FlockHarvestRequest request, String user) {
         Flock original = requireActive(flockId);
         Barn barn = lockBarn(original.getCycle().getBarn());

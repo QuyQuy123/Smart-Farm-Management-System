@@ -12,6 +12,7 @@ import {
   AI_CHAT_OWNER_KEY,
 } from '../utils/aiChatStorage';
 
+vi.mock('../services/rolePermissionService', () => ({ getMyPermissions: vi.fn(async () => ({ role: 'ROLE_FARM_OWNER', version: -1, permissions: {} })) }));
 vi.mock('../services/userService', () => ({ getProfile: vi.fn() }));
 
 const token = (exp = Math.floor(Date.now() / 1000) + 3600, sub = 'owner@farm.test') =>

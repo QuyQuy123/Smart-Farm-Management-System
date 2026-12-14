@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Pencil, Pill, PlusCircle, RotateCcw, Stethoscope, Trash2 } from 'lucide-react';
 import {
@@ -36,6 +37,8 @@ export function DiseaseLogPanel({
   embedded = false,
   showToast,
 }) {
+  const { can } = usePermissions();
+  const canWriteDisease = can('disease.write', canDaily);
   const active = cycle?.status === 'ACTIVE';
   const today = todayIso();
   const [diseases, setDiseases] = useState([]);
@@ -62,7 +65,7 @@ export function DiseaseLogPanel({
     try {
       const [list, medSources] = await Promise.all([
         listCycleDiseases(cycle.id),
-        active && canDaily ? listDiseaseMedicineSources(cycle.id).catch(() => []) : Promise.resolve([]),
+        active && canWriteDisease ? listDiseaseMedicineSources(cycle.id).catch(() => []) : Promise.resolve([]),
       ]);
       if (!mountedRef.current || seq !== loadSeqRef.current) return;
       const nextList = Array.isArray(list) ? list : [];
@@ -284,7 +287,7 @@ export function DiseaseLogPanel({
   return <section className={`${styles.panel} ${embedded ? styles.panelEmbedded : ''}`} aria-label="Sổ bệnh án">
     <header className={styles.header}>
       <h3><Stethoscope size={17} />Sổ bệnh án ({diseases.length})</h3>
-      {active && canDaily && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={openCreateDisease}>
+      {active && canWriteDisease && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={openCreateDisease}>
         <PlusCircle size={15} />Khai báo đợt bệnh
       </button>}
     </header>
@@ -319,16 +322,16 @@ export function DiseaseLogPanel({
                   </div>
                 </div>
                 {active && <div className={styles.actions}>
-                  {canDaily && disease.status === 'ACTIVE' && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => openAddTreatment(disease)} disabled={busy}>
+                  {canWriteDisease && disease.status === 'ACTIVE' && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => openAddTreatment(disease)} disabled={busy}>
                     <Pill size={14} />Ghi dùng thuốc
                   </button>}
-                  {canDaily && disease.status === 'ACTIVE' && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => handleMarkRecovered(disease)} disabled={busy}>
+                  {canWriteDisease && disease.status === 'ACTIVE' && <button type="button" className="farmshift-btn farmshift-btn-mint" onClick={() => handleMarkRecovered(disease)} disabled={busy}>
                     <CheckCircle2 size={14} />Đánh dấu đã khỏi
                   </button>}
-                  {canDaily && disease.status === 'RECOVERED' && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => handleReopenDisease(disease)} disabled={busy}>
+                  {canWriteDisease && disease.status === 'RECOVERED' && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => handleReopenDisease(disease)} disabled={busy}>
                     <RotateCcw size={14} />Mở lại điều trị
                   </button>}
-                  {isOwner && disease.treatments.length === 0 && <button type="button" className={styles.iconButton} aria-label={`Xóa đợt bệnh ${disease.diseaseName}`}
+                  {can('disease.delete', isOwner) && disease.treatments.length === 0 && <button type="button" className={styles.iconButton} aria-label={`Xóa đợt bệnh ${disease.diseaseName}`}
                     onClick={() => handleDeleteDisease(disease)} disabled={busy}><Trash2 size={14} /></button>}
                 </div>}
               </div>
@@ -358,7 +361,7 @@ export function DiseaseLogPanel({
                         {canFinance && <td>{money(t.cost)}</td>}
                         <td>{t.createdBy || '—'}</td>
                         <td className={styles.rowActions}>
-                          {active && canFinance && t.inventoryItemId == null && t.stockQuantity == null && <button
+                          {active && can('expense.manage', canFinance) && t.inventoryItemId == null && t.stockQuantity == null && <button
                             type="button"
                             className={styles.editIconButton}
                             title="Cập nhật chi phí thuốc ngoài kho"
@@ -366,7 +369,7 @@ export function DiseaseLogPanel({
                             onClick={() => openEditTreatmentCost(disease, t)}
                             disabled={busy}
                           ><Pencil size={14} /></button>}
-                          {active && canUndoTreatment(t) && <button type="button" className={styles.iconButton}
+                          {active && canWriteDisease && canUndoTreatment(t) && <button type="button" className={styles.iconButton}
                             title="Hoàn tác lần dùng thuốc" aria-label={`Hoàn tác thuốc ${t.medicineName}`}
                             onClick={() => handleUndoTreatment(disease, t)} disabled={busy}><RotateCcw size={14} /></button>}
                         </td>

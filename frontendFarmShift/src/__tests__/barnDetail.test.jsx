@@ -404,7 +404,7 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     expect(screen.queryByRole('tab', { name: /Doanh thu/ })).not.toBeInTheDocument();
   });
 
-  it('shows accountants accounting and sales but not flock imports, losses, or restricted farm/task navigation links', async () => {
+  it('shows farm navigation with read access while keeping accounting writes and task permissions separate', async () => {
     mocks.role = 'ROLE_ACCOUNTANT';
     renderAt('/barns/2');
     await screen.findByText(/Lứa nuôi thứ 1, từ/);
@@ -417,12 +417,12 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     expect(screen.queryByRole('button', { name: 'Nhập đàn' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ghi hao hụt H0004' })).not.toBeInTheDocument();
 
-    // Accountant must NOT see AreaTabs, /areas/:id link, or /today-tasks link, and shortcuts must be disabled
-    expect(screen.queryByRole('navigation', { name: 'Điều hướng khu nuôi' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Khu Mía Thịt' })).not.toBeInTheDocument();
+    // Farm read access shows area navigation without granting unrelated task actions.
+    expect(screen.getByRole('navigation', { name: 'Điều hướng khu nuôi' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Khu Mía Thịt' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Mở tất cả chuồng' })).not.toBeInTheDocument();
     expect(mocks.layoutProps.showShortcuts).toBe(false);
-    expect(mocks.layoutProps.breadcrumbs.map(b => b.path).filter(Boolean)).toEqual(['/dashboard', '/cycles/history']);
+    expect(mocks.layoutProps.breadcrumbs.map(b => b.path).filter(Boolean)).toEqual(['/areas', '/areas/1']);
   });
 
   it('paginates and searches long feed records, and switches left info and detail section tabs cleanly', async () => {
@@ -477,20 +477,20 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     expect(screen.queryByText('Thuốc đợt 11')).not.toBeInTheDocument();
   });
 
-  it('routes accountant error fallback to /cycles/history instead of /barns', async () => {
+  it('routes staff with farm read access back to the barn list on error', async () => {
     mocks.role = 'ROLE_ACCOUNTANT';
     cycles.getBarn.mockRejectedValueOnce({ response: { status: 404 } });
     render(
       <MemoryRouter initialEntries={['/barns/999']}>
         <Routes>
           <Route path="/barns/:id" element={<BarnDetailView />} />
-          <Route path="/cycles/history" element={<div>Trang lịch sử lứa nuôi</div>} />
+          <Route path="/barns" element={<div>Trang danh sách chuồng</div>} />
         </Routes>
       </MemoryRouter>,
     );
-    const backBtn = await screen.findByRole('button', { name: 'Về lịch sử lứa nuôi' });
+    const backBtn = await screen.findByRole('button', { name: 'Về danh sách chuồng' });
     fireEvent.click(backBtn);
-    expect(await screen.findByText('Trang lịch sử lứa nuôi')).toBeInTheDocument();
+    expect(await screen.findByText('Trang danh sách chuồng')).toBeInTheDocument();
   });
 
   it('shows CloseCycleDialog with opened-feed disposition and area warehouse alert, then submits action', async () => {

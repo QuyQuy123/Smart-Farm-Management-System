@@ -27,6 +27,7 @@ import java.util.List;
 @RequestMapping("/api/cycles/{cycleId}/diseases")
 @RequiredArgsConstructor
 public class CycleDiseaseController {
+    private final com.farmshift.backendFarmShift.security.RolePermissionService permissions;
     private final CycleDiseaseService diseaseService;
     private final CycleService cycleService;
     private final WorkAssignmentService workAssignment;
@@ -42,26 +43,26 @@ public class CycleDiseaseController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<List<CycleDiseaseResponse>> list(@PathVariable Long cycleId, Authentication auth) {
         if (isWorker(auth)) {
             workAssignment.requireAssigned(auth, cycleService.barnIdOf(cycleId));
         }
-        return ApiResponse.success("Sổ bệnh án của lứa nuôi", diseaseService.list(cycleId, CycleController.canSeeFinance(auth)));
+        return ApiResponse.success("Sổ bệnh án của lứa nuôi", diseaseService.list(cycleId, permissions.allowed(auth, "expense.view")));
     }
 
     @GetMapping("/medicine-sources")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'farm.view')")
     public ApiResponse<List<MedicineSource>> medicineSources(@PathVariable Long cycleId, Authentication auth) {
         if (isWorker(auth)) {
             workAssignment.requireAssigned(auth, cycleService.barnIdOf(cycleId));
         }
-        return ApiResponse.success("Danh sách thuốc kho khu nuôi", diseaseService.listMedicineSources(cycleId, CycleController.canSeeFinance(auth)));
+        return ApiResponse.success("Danh sách thuốc kho khu nuôi", diseaseService.listMedicineSources(cycleId, permissions.allowed(auth, "expense.view")));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'disease.write')")
     public ApiResponse<CycleDiseaseResponse> create(@PathVariable Long cycleId,
                                                     @Valid @RequestBody CycleDiseaseRequest request,
                                                     Authentication auth) {
@@ -69,11 +70,11 @@ public class CycleDiseaseController {
             workAssignment.requireAssigned(auth, cycleService.barnIdOf(cycleId));
         }
         return ApiResponse.success("Đã khai báo đợt bệnh",
-                diseaseService.createDisease(cycleId, request, auth.getName(), CycleController.canSeeFinance(auth)));
+                diseaseService.createDisease(cycleId, request, auth.getName(), permissions.allowed(auth, "expense.view")));
     }
 
     @PutMapping("/{diseaseId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'disease.write')")
     public ApiResponse<CycleDiseaseResponse> update(@PathVariable Long cycleId,
                                                     @PathVariable Long diseaseId,
                                                     @Valid @RequestBody CycleDiseaseUpdateRequest request,
@@ -82,11 +83,11 @@ public class CycleDiseaseController {
             workAssignment.requireAssigned(auth, cycleService.barnIdOf(cycleId));
         }
         return ApiResponse.success("Đã cập nhật đợt bệnh",
-                diseaseService.updateDisease(cycleId, diseaseId, request, CycleController.canSeeFinance(auth)));
+                diseaseService.updateDisease(cycleId, diseaseId, request, permissions.allowed(auth, "expense.view")));
     }
 
     @DeleteMapping("/{diseaseId}")
-    @PreAuthorize("hasAuthority('ROLE_FARM_OWNER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'disease.delete')")
     public ApiResponse<Void> delete(@PathVariable Long cycleId, @PathVariable Long diseaseId) {
         diseaseService.deleteDisease(cycleId, diseaseId);
         return ApiResponse.success("Đã xóa đợt bệnh");
@@ -94,7 +95,7 @@ public class CycleDiseaseController {
 
     @PostMapping("/{diseaseId}/treatments")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'disease.write')")
     public ApiResponse<CycleDiseaseResponse> addTreatment(@PathVariable Long cycleId,
                                                           @PathVariable Long diseaseId,
                                                           @Valid @RequestBody DiseaseTreatmentRequest request,
@@ -103,11 +104,11 @@ public class CycleDiseaseController {
             workAssignment.requireAssigned(auth, cycleService.barnIdOf(cycleId));
         }
         return ApiResponse.success("Đã ghi nhận lần dùng thuốc",
-                diseaseService.addTreatment(cycleId, diseaseId, request, auth.getName(), CycleController.canSeeFinance(auth)));
+                diseaseService.addTreatment(cycleId, diseaseId, request, auth.getName(), permissions.allowed(auth, "expense.view")));
     }
 
     @PutMapping("/{diseaseId}/treatments/{treatmentId}/cost")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'expense.manage')")
     public ApiResponse<CycleDiseaseResponse> updateTreatmentCost(@PathVariable Long cycleId,
                                                                  @PathVariable Long diseaseId,
                                                                  @PathVariable Long treatmentId,
@@ -118,7 +119,7 @@ public class CycleDiseaseController {
     }
 
     @DeleteMapping("/{diseaseId}/treatments/{treatmentId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'disease.write')")
     public ApiResponse<CycleDiseaseResponse> deleteTreatment(@PathVariable Long cycleId,
                                                              @PathVariable Long diseaseId,
                                                              @PathVariable Long treatmentId,
@@ -127,6 +128,6 @@ public class CycleDiseaseController {
             workAssignment.requireAssigned(auth, cycleService.barnIdOf(cycleId));
         }
         return ApiResponse.success("Đã hoàn tác lần dùng thuốc và hoàn lại tồn kho",
-                diseaseService.deleteTreatment(cycleId, diseaseId, treatmentId, auth.getName(), isOwner(auth), CycleController.canSeeFinance(auth)));
+                diseaseService.deleteTreatment(cycleId, diseaseId, treatmentId, auth.getName(), isOwner(auth), permissions.allowed(auth, "expense.view")));
     }
 }

@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreVertical, Eye, Pencil, Trash2, X, Plus } from 'lucide-react';
@@ -82,6 +83,7 @@ function InvoiceDialog({ mode, invoice, suppliers, tags, onClose, onSaved }) {
   </section></dialog>;
 }
 export function PurchaseRowActions({ invoice, canEdit, suppliers, tags, onView, onReload }) {
+  const { can } = usePermissions();
   const trigger = useRef(null), menu = useRef(null);
   const [position, setPosition] = useState(null), [mode, setMode] = useState(null);
   const { showToast } = useNotification();
@@ -104,7 +106,7 @@ export function PurchaseRowActions({ invoice, canEdit, suppliers, tags, onView, 
     <button ref={trigger} type="button" className={styles.iconButton} aria-label={`Thao tác hóa đơn ${invoice.code}`} aria-haspopup="menu" aria-expanded={!!position} onClick={() => { const rect = trigger.current.getBoundingClientRect(); setPosition(position ? null : { left: Math.max(8, Math.min(rect.right - 190, window.innerWidth - 198)), top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 150)) }); }}><MoreVertical size={18} /></button>
     {position && createPortal(<div ref={menu} role="menu" aria-label={`Thao tác ${invoice.code}`} className={purchaseStyles.rowMenu} style={position} onKeyDown={event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); const buttons = [...menu.current.querySelectorAll('button:not(:disabled)')]; const index = buttons.indexOf(document.activeElement); buttons[(index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus(); } }}>
       <button role="menuitem" onClick={() => choose('view')}><Eye size={16} />Chi tiết</button>
-      {canEdit && <><button role="menuitem" disabled={invoice.stockStatus === 'Đã hủy' || protectedInvoice} title={protectedTitle || (protectedInvoice ? 'Hóa đơn đã thanh toán hoặc nhập kho không được sửa' : 'Sửa hóa đơn')} onClick={() => choose('edit')}><Pencil size={16} />Sửa hóa đơn</button><button role="menuitem" className={purchaseStyles.deleteAction} disabled={protectedInvoice} title={protectedTitle || (protectedInvoice ? 'Hóa đơn đã nhập kho hoặc thanh toán không thể xóa' : 'Xóa hóa đơn')} onClick={() => choose('delete')}><Trash2 size={16} />Xóa hóa đơn</button></>}
+      {canEdit && <><button hidden={!can('purchase.edit', canEdit)} role="menuitem" disabled={invoice.stockStatus === 'Đã hủy' || protectedInvoice} title={protectedTitle || (protectedInvoice ? 'Hóa đơn đã thanh toán hoặc nhập kho không được sửa' : 'Sửa hóa đơn')} onClick={() => choose('edit')}><Pencil size={16} />Sửa hóa đơn</button><button hidden={!can('purchase.cancel', canEdit)} role="menuitem" className={purchaseStyles.deleteAction} disabled={protectedInvoice} title={protectedTitle || (protectedInvoice ? 'Hóa đơn đã nhập kho hoặc thanh toán không thể xóa' : 'Xóa hóa đơn')} onClick={() => choose('delete')}><Trash2 size={16} />Xóa hóa đơn</button></>}
     </div>, document.body)}
     {mode && <InvoiceDialog mode={mode} invoice={invoice} suppliers={suppliers} tags={tags} onClose={() => setMode(null)} onSaved={text => { setMode(null); showToast(text, 'success'); onReload(); }} />}
   </>;

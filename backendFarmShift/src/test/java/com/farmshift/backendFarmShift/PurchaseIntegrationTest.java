@@ -423,7 +423,7 @@ class PurchaseIntegrationTest {
                     .andExpect(jsonPath("$.data[1].receipt.quantity").value(200))
                     .andExpect(jsonPath("$.data[1].receipt.price").value(400000))
                     .andExpect(jsonPath("$.data[0].receipt.invoiceCode").isNotEmpty());
-            assertEquals(4, statistics.getPrepareStatementCount(), "purchase and transfer history are each fetched once for all lots");
+            assertEquals(5, statistics.getPrepareStatementCount(), "one role-policy lookup plus batched purchase and transfer history, independent of lot count");
         } finally {
             statistics.setStatisticsEnabled(statisticsEnabled);
         }

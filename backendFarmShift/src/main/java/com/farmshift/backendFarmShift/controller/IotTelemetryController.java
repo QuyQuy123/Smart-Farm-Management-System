@@ -29,7 +29,7 @@ public class IotTelemetryController {
     private final WorkAssignmentService workAssignmentService;
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'iot.publish')")
     public ResponseEntity<ApiResponse<Map<String, Object>>> publishTelemetry(
             @Valid @RequestBody IotTelemetryPushRequest request,
             Authentication authentication
@@ -55,7 +55,7 @@ public class IotTelemetryController {
     }
 
     @GetMapping("/{barnId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'iot.view')")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getTelemetry(
             @PathVariable Long barnId,
             Authentication authentication

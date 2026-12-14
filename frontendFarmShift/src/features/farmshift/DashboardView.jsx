@@ -62,7 +62,7 @@ export const DashboardView = () => {
   const isAccountant = role === 'ROLE_ACCOUNTANT';
   const [revision, setRevision] = useState(0);
   // Kết quả gắn với lượt tải (revision); lượt mới chưa về thì đang tải.
-  const cachedDashboard = dataCache.peek('/dashboard');
+  const cachedDashboard = dataCache.peekStale('/dashboard');
   const [state, setState] = useState(() => ({
     revision: cachedDashboard && cachedDashboard.kpis ? 0 : -1,
     data: cachedDashboard && cachedDashboard.kpis ? cachedDashboard : null,

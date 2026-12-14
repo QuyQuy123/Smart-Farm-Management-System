@@ -89,6 +89,9 @@ export const processSyncPayload = (rawBody, { clientSessionId = CLIENT_SESSION_I
     return true;
   }
 
+  if (/^\/(?:api\/)?role-permissions(?:\/|$)/.test(payload.resource) && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('farmshift:permissions-refresh'));
+  }
   cache.invalidateForMutation(payload.resource, meta);
   return true;
 };
@@ -137,6 +140,7 @@ class RealtimeSocketService {
     client.onConnect = () => {
       if (this.hasConnectedOnce) {
         dataCache.invalidateAllFarmData({ source: 'reconnect' });
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event('farmshift:permissions-refresh'));
       }
       this.hasConnectedOnce = true;
 

@@ -49,7 +49,8 @@ public class SalesOrderService {
  }
 
  @Transactional
- public SalesOrder createWithWeightSlip(SalesOrderRequest request, org.springframework.web.multipart.MultipartFile file) {
+ @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'sales.create')")
+    public SalesOrder createWithWeightSlip(SalesOrderRequest request, org.springframework.web.multipart.MultipartFile file) {
   var existing = orders.findById(request.id());
   if (existing.isPresent()) {
    if (existing.get().getWeightSlipUrl() == null) throw new BadRequestException("Mã đơn đã tồn tại. Vui lòng tạo đơn mới.");
@@ -74,21 +75,24 @@ public class SalesOrderService {
  }
 
  @Transactional
- public SalesOrder create(SalesOrderRequest request) {
+ @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'sales.create')")
+    public SalesOrder create(SalesOrderRequest request) {
   var existing = orders.findById(request.id());
   if (existing.isPresent()) return existing.get();
   return save(new SalesOrder(), request);
  }
 
  @Transactional
- public SalesOrder update(String id, SalesOrderRequest request) {
+ @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'sales.edit')")
+    public SalesOrder update(String id, SalesOrderRequest request) {
   if (!id.equals(request.id())) throw new BadRequestException("Mã hóa đơn không khớp.");
   var order = orders.findForUpdate(id).orElseThrow(() -> new com.farmshift.backendFarmShift.exception.ResourceNotFoundException("Không tìm thấy hóa đơn."));
   return save(order, request);
  }
 
  @Transactional
- public List<SalesOrder> pay(SalesPaymentRequest request) {
+ @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'sales.pay')")
+    public List<SalesOrder> pay(SalesPaymentRequest request) {
   var invoices = orders.findByPhoneOrderByDateAscCreatedAtAscCodeAsc(request.phone().strip());
   var debt = invoices.stream().map(SalesOrderService::outstanding).reduce(BigDecimal.ZERO, BigDecimal::add);
   if (debt.compareTo(request.expectedDebt()) != 0) {

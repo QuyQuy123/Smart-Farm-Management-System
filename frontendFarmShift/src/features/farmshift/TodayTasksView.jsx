@@ -42,7 +42,7 @@ export const TodayTasksView = () => {
   const [routineModalPlan, setRoutineModalPlan] = useState(null);
   const [assignSummary, setAssignSummary] = useState(null);
   const [revision, setRevision] = useState(0);
-  const cachedPlans = dataCache.peek(`/daily-plan?date=${today}`) || dataCache.peek('/daily-plan') || dataCache.peek(`/daily-plans/farm?date=${today}`) || dataCache.peek('/daily-plans/farm');
+  const cachedPlans = dataCache.peekStale(`/daily-plan?date=${today}`) || dataCache.peekStale('/daily-plan') || dataCache.peekStale(`/daily-plans/farm?date=${today}`) || dataCache.peekStale('/daily-plans/farm');
   const [state, setState] = useState(() => ({
     key: cachedPlans ? `${today}:0` : null,
     plans: Array.isArray(cachedPlans) ? cachedPlans : [],
@@ -64,7 +64,7 @@ export const TodayTasksView = () => {
         if (!cancelled) {
           const list = Array.isArray(plans) ? plans : [];
           setState({ key: requestKey, plans: list, error: '' });
-          dataCache.set(`/daily-plans/farm?date=${date}`, list);
+
         }
       })
       .catch(error => { if (!cancelled) setState({ key: requestKey, plans: [], error: apiErrorMessage(error) }); });

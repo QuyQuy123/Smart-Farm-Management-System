@@ -1,0 +1,31 @@
+{
+  "source": "D:\\Smart-Farm-Management-System\\docs\\Phieu-can-test-ocr\\bang_doi_soat_30_phieu_ban-v2.xlsx",
+  "sheet": "Tong_Hop_30_Phieu",
+  "row": 5,
+  "range": "A5:W5",
+  "values": {
+    "Mã phiếu": "BH00004",
+    "Ngày cân": "2026-05-10T00:00:00",
+    "Khu vực nuôi": "Khu Gà Mía",
+    "Chuồng": "Mía 1",
+    "Tuổi gà (ngày)": 91,
+    "Loại xuất": "Trống",
+    "Khách hàng": "Nguyễn Văn Hải",
+    "SĐT khách": "0987652431",
+    "Công nhân bắt cân": "Nguyễn Văn Tuấn",
+    "Chủ trại / Kế toán": "Miền Bính",
+    "Số mã cân": 10,
+    "Bì/lồng (kg)": 4,
+    "Tổng lồng": 15,
+    "Trống (con)": 115,
+    "Mái (con)": 0,
+    "Tổng số con": 115,
+    "Tổng cân cả bì (kg)": 408,
+    "Tổng bì (kg)": 60,
+    "Cân thực tế (kg)": 348,
+    "Bình quân (kg/con)": 3.03,
+    "Đơn giá (đ/kg)": 88000,
+    "Tổng thành tiền (VNĐ)": 30624000,
+    "Số tiền viết bằng chữ": "Ba mươi triệu sáu trăm hai mươi tư nghìn đồng chẵn."
+  }
+}

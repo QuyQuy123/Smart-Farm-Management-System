@@ -8,6 +8,8 @@ import {
   Warehouse, BarChart3, Users, FileText, TrendingUp,
   Activity, Sparkles, Plus, Calendar
 } from 'lucide-react';
+import { usePermissions } from '../hooks/usePermissions';
+import { permissionForPath } from '../utils/permissionRoutes';
 import { useAuth } from '../context/AuthContext';
 import { UserProfileModal } from '../features/profile/UserProfileModal';
 import { AIChatbot } from '../components/AIChatbot/AIChatbot';
@@ -76,6 +78,7 @@ export const DashboardLayout = ({
   pageActions,
 }) => {
   const { user, logout } = useAuth();
+  const { can } = usePermissions();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -84,7 +87,10 @@ export const DashboardLayout = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   const roleKey = user?.role || 'ROLE_FARM_OWNER';
-  const navList = ROLE_NAV[roleKey] || OWNER_NAV;
+  const navList = (ROLE_NAV[roleKey] || OWNER_NAV).filter(item => {
+    const permission = permissionForPath(item.path);
+    return !permission || can(permission);
+  });
 
   const roleTitleMap = {
     'ROLE_FARM_OWNER': 'Chủ trang trại',
@@ -371,7 +377,7 @@ export const DashboardLayout = ({
             </div>
             <div className="actions">
               {pageActions || (
-                currentTitle !== 'Tổng quan' && currentTitle !== 'Trang chủ' ? (
+                can('dashboard.view') && currentTitle !== 'Tổng quan' && currentTitle !== 'Trang chủ' ? (
                   <Link to="/" className="btn">
                     ← Tổng quan
                   </Link>

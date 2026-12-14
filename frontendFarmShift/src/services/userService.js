@@ -3,8 +3,8 @@
 import { api } from '../utils/api';
 import { setAuthToken } from '../utils/authStorage';
 
-export const getProfile = async () => {
-  const response = await api.get('/user/profile');
+export const getProfile = async (config = {}) => {
+  const response = await api.get('/user/profile', config);
   return response.data?.data || response.data;
 };
 

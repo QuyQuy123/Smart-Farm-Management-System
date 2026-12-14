@@ -1,9 +1,11 @@
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CycleHistoryView } from '../features/farmshift/CycleHistoryView';
 import * as cycleService from '../services/cycleService';
+
+function CurrentRoute() { const location = useLocation(); return <output data-testid="current-route">{location.pathname}{location.search}</output>; }
 
 const mocks = vi.hoisted(() => ({ role: 'ROLE_FARM_OWNER' }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { role: mocks.role, email: 'user@farm.test' } }) }));
@@ -58,18 +60,19 @@ describe('CycleHistoryView (OPS-03)', () => {
     mocks.role = 'ROLE_FARM_OWNER';
   });
 
-  it('renders farm-wide closed cycles with disease cost, profit, filters and detail link', async () => {
+  it('keeps summary metrics and filters while opening details from the cycle title', async () => {
     cycleService.listClosedCycleHistory.mockResolvedValue([sampleRow(true)]);
 
-    render(<MemoryRouter><CycleHistoryView /></MemoryRouter>);
+    render(<MemoryRouter><CurrentRoute /><CycleHistoryView /></MemoryRouter>);
 
     expect(await screen.findByText('Lứa thứ 3')).toBeInTheDocument();
-    expect(screen.getByText('2 đợt bệnh')).toBeInTheDocument();
-    expect(screen.getByText('Tiền thuốc: 450.000đ')).toBeInTheDocument();
+    expect(screen.getByText('2 đợt')).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Đợt bệnh & Tiền thuốc' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Chi tiết' })).not.toBeInTheDocument();
     expect(screen.getAllByText('39.400.000đ').length).toBeGreaterThanOrEqual(1);
 
-    const detailLink = screen.getByRole('link', { name: /Xem chi tiết/ });
-    expect(detailLink).toHaveAttribute('href', '/barns/10?cycle=42');
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lứa L000042' }));
+    expect(screen.getByTestId('current-route')).toHaveTextContent('/barns/10?cycle=42');
 
     // Trigger area filter
     fireEvent.change(screen.getByLabelText('Khu nuôi'), { target: { value: '1' } });
@@ -80,24 +83,26 @@ describe('CycleHistoryView (OPS-03)', () => {
     mocks.role = 'ROLE_FARM_WORKER';
     cycleService.listClosedCycleHistory.mockResolvedValue([sampleRow(false)]);
 
-    render(<MemoryRouter><CycleHistoryView /></MemoryRouter>);
+    render(<MemoryRouter><CurrentRoute /><CycleHistoryView /></MemoryRouter>);
 
     expect(await screen.findByText('Lứa thứ 3')).toBeInTheDocument();
-    expect(screen.getByText('2 đợt bệnh')).toBeInTheDocument();
+    expect(screen.getByText('2 đợt')).toBeInTheDocument();
     expect(screen.queryByText(/Tiền thuốc/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Lãi \/ Lỗ thực hiện/)).not.toBeInTheDocument();
   });
 
-  it('shows financial metrics and hides AreaTabs for ROLE_ACCOUNTANT while keeping detail link', async () => {
+  it('hides the disease and detail columns and opens the cycle when its row is clicked', async () => {
     mocks.role = 'ROLE_ACCOUNTANT';
     cycleService.listClosedCycleHistory.mockResolvedValue([sampleRow(true)]);
 
-    render(<MemoryRouter><CycleHistoryView /></MemoryRouter>);
+    render(<MemoryRouter><CurrentRoute /><CycleHistoryView /></MemoryRouter>);
 
     expect(await screen.findByText('Lứa thứ 3')).toBeInTheDocument();
-    expect(screen.getByText('Tiền thuốc: 450.000đ')).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Đợt bệnh & Tiền thuốc' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Chi tiết' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Danh sách khu nuôi' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Xem chi tiết/ })).toHaveAttribute('href', '/barns/10?cycle=42');
+    fireEvent.click(screen.getByText('Lứa thứ 3').closest('tr'));
+    expect(screen.getByTestId('current-route')).toHaveTextContent('/barns/10?cycle=42');
   });
 
   it('groups transferred closed cycles by batchGroupKey with net math, expands children, and toggles flat view', async () => {
@@ -159,7 +164,7 @@ describe('CycleHistoryView (OPS-03)', () => {
     };
     cycleService.listClosedCycleHistory.mockResolvedValue([dstCycle, srcCycle]);
 
-    render(<MemoryRouter><CycleHistoryView /></MemoryRouter>);
+    render(<MemoryRouter><CurrentRoute /><CycleHistoryView /></MemoryRouter>);
 
     // 1. Default grouped mode combines into 1 batch row without double-counting the 5,000 transferred birds
     expect(await screen.findByText('Lô tách đàn (2 chuồng)')).toBeInTheDocument();
@@ -171,11 +176,15 @@ describe('CycleHistoryView (OPS-03)', () => {
     expect(screen.queryByText('↳ Lứa thứ 1')).not.toBeInTheDocument();
 
     // 2. Expand group -> reveals both child rows with transfer badges and detail links
-    fireEvent.click(screen.getByRole('button', { name: /Xem 2 chuồng/ }));
+    fireEvent.click(screen.getByText('Lô tách đàn (2 chuồng)').closest('tr'));
     expect(screen.getAllByText('↳ Lứa thứ 1')).toHaveLength(2);
     expect(screen.getByText('Tách sang Nhà A2 (L000102)')).toBeInTheDocument();
     expect(screen.getByText('Tách từ Nhà A1 (L000101)')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Xem chi tiết/ })).toHaveLength(2);
+    expect(screen.queryByRole('link', { name: /Xem chi tiết/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Thu gọn lô tách đàn/ }));
+    expect(screen.queryByText('↳ Lứa thứ 1')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Mở lô tách đàn/ }));
+    expect(screen.getAllByText('↳ Lứa thứ 1')).toHaveLength(2);
 
     // 3. Switch to flat mode -> shows both cycles ungrouped with transfer badges
     fireEvent.click(screen.getByRole('button', { name: 'Xem từng chuồng' }));

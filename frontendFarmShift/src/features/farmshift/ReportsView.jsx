@@ -1,3 +1,5 @@
+import { dataCache, buildCacheKey } from '../../services/dataCache';
+import { usePermissions } from '../../hooks/usePermissions';
 // src/features/farmshift/ReportsView.jsx
 // Báo cáo & Thống kê FarmShift (4 tab phẳng, 1 thanh bộ lọc hợp nhất & component tách module)
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -52,6 +54,7 @@ const PERIOD_OPTIONS = [
 ];
 
 export const ReportsView = () => {
+  const { can } = usePermissions();
   const notification = useNotification();
   const showToast = notification?.showToast || (() => {});
   const [searchParams, setSearchParams] = useSearchParams();
@@ -78,10 +81,12 @@ export const ReportsView = () => {
   const [salesStatusFilter, setSalesStatusFilter] = useState('ALL');
   const [purchasePaymentFilter, setPurchasePaymentFilter] = useState('ALL');
 
+  const reportCacheKey = buildCacheKey('/reports/summary', { from: dateFrom || undefined, to: dateTo || undefined });
+  const cachedReport = dataCache.peekStale(reportCacheKey);
   const [farmName, setFarmName] = useState('Trang trại FarmShift');
-  const [report, setReport] = useState(EMPTY_REPORT);
-  const [loading, setLoading] = useState(true);
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [report, setReport] = useState(() => normalizeReportData(cachedReport || EMPTY_REPORT));
+  const [loading, setLoading] = useState(() => cachedReport === null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(() => cachedReport !== null);
   const [errorMsg, setErrorMsg] = useState('');
   const [refreshNonce, setRefreshNonce] = useState(0);
 
@@ -116,10 +121,13 @@ export const ReportsView = () => {
 
   useEffect(() => {
     let cancelled = false;
+    const cached = dataCache.peekStale(reportCacheKey);
+    if (cached !== null) { setReport(normalizeReportData(cached)); setHasLoadedOnce(true); setLoading(false); }
+    else setLoading(true);
     getReportSummary({
       from: dateFrom || undefined,
       to: dateTo || undefined,
-      forceRefresh: refreshNonce > 0,
+      forceRefresh: false,
     })
       .then((payload) => {
         if (cancelled) return;
@@ -224,6 +232,7 @@ export const ReportsView = () => {
   };
 
   const handleRetry = () => {
+    dataCache.delete(reportCacheKey);
     setLoading(true);
     setErrorMsg('');
     setRefreshNonce((n) => n + 1);
@@ -922,10 +931,10 @@ export const ReportsView = () => {
               </button>
               {mobileMenuOpen && (
                 <div className={styles.mobileExportDropdown}>
-                  <button type="button" onClick={() => handleExportExcel('tab')}>
+                  <button type="button" disabled={!can('reports.export')} onClick={() => handleExportExcel('tab')}>
                     <FileSpreadsheet size={15} /> Xuất tab đang xem
                   </button>
-                  <button type="button" onClick={() => handleExportExcel('all')}>
+                  <button type="button" disabled={!can('reports.export')} onClick={() => handleExportExcel('all')}>
                     <FileSpreadsheet size={15} /> Xuất toàn bộ báo cáo
                   </button>
                   <button type="button" onClick={() => { setMobileMenuOpen(false); window.print(); }}>
@@ -939,7 +948,7 @@ export const ReportsView = () => {
               <button
                 type="button"
                 className="farmshift-btn farmshift-btn-secondary"
-                onClick={() => window.print()}
+                disabled={!can('reports.export')} onClick={() => window.print()}
               >
                 <Printer size={15} /> In báo cáo
               </button>
@@ -949,16 +958,16 @@ export const ReportsView = () => {
                   className="farmshift-btn farmshift-btn-excel"
                   aria-haspopup="menu"
                   aria-expanded={exportMenuOpen}
-                  onClick={() => setExportMenuOpen((prev) => !prev)}
+                  disabled={!can('reports.export')} onClick={() => setExportMenuOpen((prev) => !prev)}
                 >
                   <FileSpreadsheet size={15} /> Xuất Excel <ChevronDown size={14} />
                 </button>
                 {exportMenuOpen && (
                   <div className={styles.exportDropdownMenu} role="menu" aria-label="Tùy chọn xuất Excel">
-                    <button type="button" role="menuitem" onClick={() => handleExportExcel('tab')}>
+                    <button type="button" role="menuitem" disabled={!can('reports.export')} onClick={() => handleExportExcel('tab')}>
                       Xuất tab đang xem
                     </button>
-                    <button type="button" role="menuitem" onClick={() => handleExportExcel('all')}>
+                    <button type="button" role="menuitem" disabled={!can('reports.export')} onClick={() => handleExportExcel('all')}>
                       Xuất toàn bộ báo cáo
                     </button>
                   </div>
@@ -1055,6 +1064,8 @@ export const ReportsView = () => {
             <PerformanceCyclesTab
               filteredCycles={filteredCycles}
               filteredGrowth={filteredGrowth}
+              fcrCycles={growthReport.cycles}
+              harvestCycles={harvestReport.rows}
               filteredHarvest={filteredHarvest}
               growthLookup={growthLookup}
               harvestLookup={harvestLookup}

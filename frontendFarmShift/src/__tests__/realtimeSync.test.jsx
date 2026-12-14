@@ -58,6 +58,18 @@ describe('STOMP WebSocket Realtime Sync & Deploy URL Resolution', () => {
   });
 
   describe('processSyncPayload STOMP event handling', () => {
+    it('requests fresh permissions immediately when another session edits a role', () => {
+      const listener = vi.fn();
+      window.addEventListener('farmshift:permissions-refresh', listener);
+      try {
+        processSyncPayload({ type: 'DATA_CHANGED', resource: '/role-permissions/ROLE_ACCOUNTANT', method: 'PUT', originClientId: 'owner-session' });
+        expect(listener).toHaveBeenCalledTimes(1);
+        processSyncPayload({ type: 'DATA_CHANGED', resource: '/api/role-permissions/ROLE_ACCOUNTANT', method: 'PUT', originClientId: 'owner-session' });
+        expect(listener).toHaveBeenCalledTimes(2);
+        processSyncPayload({ type: 'DATA_CHANGED', resource: '/purchases/1', method: 'PUT', originClientId: 'owner-session' });
+        expect(listener).toHaveBeenCalledTimes(2);
+      } finally { window.removeEventListener('farmshift:permissions-refresh', listener); }
+    });
     it('ignores self-originated echoes to prevent duplicate fetches on the editing tab', () => {
       dataCache.set('/purchases', [{ id: 1 }]);
       dataCache.set('/reports', { total: 100 });
@@ -134,17 +146,17 @@ describe('STOMP WebSocket Realtime Sync & Deploy URL Resolution', () => {
       return null;
     }
 
-    it('skips local api-mutation echoes but triggers debounced refresh on remote & reconnect updates', async () => {
+    it('refreshes related views after local mutations, remote updates and reconnects', async () => {
       vi.useFakeTimers();
       const onRefresh = vi.fn();
       render(<TestObserver watchPrefixes={['/reports', '/purchases']} onRefresh={onRefresh} />);
 
-      // 1. Local API mutation echo -> ignored
+      // 1. A local mutation also refreshes other mounted tabs using the same resource.
       act(() => {
         dataCache.invalidateForMutation('/purchases', { source: 'api-mutation' });
         vi.advanceTimersByTime(100);
       });
-      expect(onRefresh).not.toHaveBeenCalled();
+      expect(onRefresh).toHaveBeenCalledTimes(1);
 
       // 2. Rapid burst of 2 remote updates -> debounced into 1 UI refresh
       act(() => {
@@ -152,14 +164,14 @@ describe('STOMP WebSocket Realtime Sync & Deploy URL Resolution', () => {
         dataCache.invalidateForMutation('/sales', { source: 'remote' });
         vi.advanceTimersByTime(60);
       });
-      expect(onRefresh).toHaveBeenCalledTimes(1);
+      expect(onRefresh).toHaveBeenCalledTimes(2);
 
       // 3. Reconnect synchronization -> triggers refresh regardless of prefixes
       act(() => {
         dataCache.invalidateAllFarmData({ source: 'reconnect' });
         vi.advanceTimersByTime(60);
       });
-      expect(onRefresh).toHaveBeenCalledTimes(2);
+      expect(onRefresh).toHaveBeenCalledTimes(3);
 
       vi.useRealTimers();
     });

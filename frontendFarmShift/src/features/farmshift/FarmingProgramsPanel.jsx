@@ -1,3 +1,4 @@
+import { useCachedQuery } from '../../hooks/useCachedQuery';
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, ClipboardList, Download, FileSpreadsheet, Pencil, PlusCircle, Trash2, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -31,23 +32,14 @@ export function FarmingProgramsPanel() {
   const { showToast } = useNotification();
   const canEdit = user?.role === 'ROLE_FARM_OWNER';
   const [revision, setRevision] = useState(0);
-  const [state, setState] = useState({ key: -1, programs: [], error: '' });
   const [selectedId, setSelectedId] = useState(null);
   const [lookupDay, setLookupDay] = useState('1');
   const [modal, setModal] = useState(null);
   const [downloading, setDownloading] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    listPrograms().then(programs => { if (!cancelled) setState({ key: revision, programs: Array.isArray(programs) ? programs : [], error: '' }); })
-      .catch(error => { if (!cancelled) setState({ key: revision, programs: [], error: apiErrorMessage(error) }); });
-    return () => { cancelled = true; };
-  }, [revision]);
-
-  useRealtimeRefresh(['/farming-programs'], () => setRevision(value => value + 1));
-
-  const loading = state.key !== revision;
-  const { programs, error } = state;
+  const { data: rows, loading, error: queryError } = useCachedQuery('/farming-programs', listPrograms, { apiManaged: true, deps: [revision] });
+  const programs = Array.isArray(rows) ? rows : [];
+  const error = queryError ? apiErrorMessage(queryError) : '';
   const selected = programs.find(program => program.id === selectedId) || programs[0];
   const day = Number(lookupDay);
   const todaySteps = useMemo(() => (selected && Number.isInteger(day) && day > 0

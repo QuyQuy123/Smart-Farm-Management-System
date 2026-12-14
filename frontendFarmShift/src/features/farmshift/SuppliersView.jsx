@@ -1,3 +1,4 @@
+import { useCachedQuery } from '../../hooks/useCachedQuery';
 import { useLocalPagination } from '../../hooks/useLocalPagination';
 import { CatalogPagination } from '../../components/common/CatalogPagination';
 import { useEffect, useRef, useState } from 'react';
@@ -181,15 +182,10 @@ export const SuppliersView = () => {
   const { showToast } = useNotification();
   const canEdit = ['ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT'].includes(user?.role);
   const canDelete = user?.role === 'ROLE_FARM_OWNER';
-  const [suppliers, setSuppliers] = useState([]), [loading, setLoading] = useState(true), [error, setError] = useState('');
   const [query, setQuery] = useState(''), [modal, setModal] = useState(null), [revision, setRevision] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true); setError('');
-    listSuppliers().then(data => { if (!cancelled) setSuppliers(Array.isArray(data) ? data : []); })
-      .catch(error => { if (!cancelled) setError(message(error)); }).finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [revision]);
+  const { data: cachedRows, loading, error: queryError } = useCachedQuery('/suppliers', listSuppliers, { apiManaged: true, deps: [revision] });
+  const suppliers = Array.isArray(cachedRows) ? cachedRows : [];
+  const error = queryError ? message(queryError) : '';
   useEffect(() => {
     // Trợ lý AI vừa sửa/tạo nhà cung cấp trong DB → tải lại bảng ngay lập tức.
     const handleAiAction = event => {

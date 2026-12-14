@@ -257,6 +257,20 @@ class InventoryItemIntegrationTest {
                 .andExpect(jsonPath("$.data.stock").value(10))
                 .andExpect(jsonPath("$.data.price").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.data.receipt").value(org.hamcrest.Matchers.nullValue()));
+
+        // A newly granted write permission must still respect the worker's assigned warehouses.
+        var permissions = com.farmshift.backendFarmShift.security.PermissionCatalog.defaults("ROLE_FARM_WORKER");
+        permissions.put("inventory.manage",true); permissions.put("inventory.finance",true);
+        mvc.perform(put("/api/role-permissions/ROLE_FARM_WORKER")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("owner.scope@farm.test").authorities(() -> "ROLE_FARM_OWNER"))
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(new com.farmshift.backendFarmShift.security.RolePermissionService.Update(-1,permissions))))
+                .andExpect(status().isOk());
+        mvc.perform(put(API + "/" + assignedItem.getId()).with(workerAuth).contentType(MediaType.APPLICATION_JSON)
+                .content(payload(Map.of("warehouseId",assignedWarehouse.getId(),"name",assignedItem.getProduct().getName(),"imageUrl","/img/allowed-update.jpg"))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.stock").value(10));
+        mvc.perform(put(API + "/" + unassignedItem.getId()).with(workerAuth).contentType(MediaType.APPLICATION_JSON)
+                .content(payload(Map.of("warehouseId",warehouseId,"name","Không được sửa ngoài kho giao"))))
+                .andExpect(status().isForbidden());
     }
 
     @Test @WithMockUser(authorities="ROLE_ACCOUNTANT")

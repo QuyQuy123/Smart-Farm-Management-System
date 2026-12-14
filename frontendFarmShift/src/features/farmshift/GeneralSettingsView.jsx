@@ -1,3 +1,4 @@
+import { dataCache } from '../../services/dataCache';
 // src/features/farmshift/GeneralSettingsView.jsx
 // Thiết lập chung & Phân quyền trang trại chuẩn FarmShift & DESIGN.md
 import React, { useState, useEffect, useCallback } from 'react';
@@ -26,62 +27,13 @@ import {
   updateNotificationPreferences,
 } from '../../services/webPushClient';
 import { BarnResponsibilities } from './BarnResponsibilities';
+import { RolePermissionsEditor } from './RolePermissionsEditor';
 import styles from './GeneralSettingsView.module.css';
 import { toUserMessage } from '../../utils/userMessages';
 
 const VALID_TABS = ['info', 'barn_roles', 'roles', 'notifications'];
 
-const RBAC_DOMAINS = [
-  {
-    domain: '1. Khu nuôi, Chuồng & Lứa nuôi',
-    owner: { label: 'Toàn quyền', variant: 'success' },
-    accountant: { label: 'Xem quy mô & đầu con', variant: 'neutral' },
-    worker: { label: 'Theo khu/chuồng giao', variant: 'info' },
-    guardrail: 'Chặn truy cập chuồng ngoài phạm vi',
-  },
-  {
-    domain: '2. Việc hôm nay & Ghi nhật ký',
-    owner: { label: 'Toàn quyền + Hoàn tác', variant: 'success' },
-    accountant: { label: 'Xem đối chiếu', variant: 'neutral' },
-    worker: { label: 'Ghi cám, cân mẫu, hao hụt', variant: 'success' },
-    guardrail: 'Tự động trừ kho nguyên tử & hoàn tác 1:1',
-  },
-  {
-    domain: '3. Kho hàng hóa & Xuất nhập nội bộ',
-    owner: { label: 'Toàn quyền (Số lượng + Giá)', variant: 'success' },
-    accountant: { label: 'Toàn quyền (Số lượng + Giá)', variant: 'success' },
-    worker: { label: 'Chỉ xem số lượng tồn', variant: 'neutral' },
-    guardrail: 'Ẩn toàn bộ đơn giá & thành tiền (null) với Công nhân',
-  },
-  {
-    domain: '4. Hóa đơn nhập, Xuất bán & Công nợ',
-    owner: { label: 'Toàn quyền', variant: 'success' },
-    accountant: { label: 'Toàn quyền (Nháp OCR, Thanh toán)', variant: 'success' },
-    worker: { label: 'Không có quyền', variant: 'danger' },
-    guardrail: 'Chặn tuyệt đối truy cập tài chính & công nợ',
-  },
-  {
-    domain: '5. Thiết bị IoT & Camera chuồng',
-    owner: { label: 'Cấu hình ngưỡng & Điều khiển', variant: 'success' },
-    accountant: { label: 'Không truy cập /iot', variant: 'danger' },
-    worker: { label: 'Nhận cảnh báo đẩy theo chuồng', variant: 'neutral' },
-    guardrail: 'Giữ khoảng chênh lệch 1°C khi bật/tắt tự động và giới hạn quyền sửa ngưỡng',
-  },
-  {
-    domain: '6. Báo cáo & Phân tích (8 Tab)',
-    owner: { label: 'Toàn bộ 8 tab + Xuất CSV', variant: 'success' },
-    accountant: { label: 'Toàn bộ 8 tab + Xuất CSV', variant: 'success' },
-    worker: { label: 'Chỉ xem FCR & Tăng trọng tại chuồng', variant: 'neutral' },
-    guardrail: 'Giới hạn quyền xem báo cáo; ẩn lãi/lỗ, doanh thu và chi phí',
-  },
-  {
-    domain: '7. Trợ lý AI, Giọng nói & OCR',
-    owner: { label: 'Toàn quyền + Xác nhận 2 bước', variant: 'success' },
-    accountant: { label: 'Nghiệp vụ kho/hóa đơn + OCR', variant: 'info' },
-    worker: { label: 'Ghi nhật ký giọng nói', variant: 'neutral' },
-    guardrail: 'Chặn thao tác sửa giá, xóa dữ liệu và tài chính ngoài quyền',
-  },
-];
+
 
 const NOTIFICATION_TOGGLES = [
   {
@@ -118,19 +70,6 @@ const NOTIFICATION_TOGGLES = [
   },
 ];
 
-function badgeClassFor(variant) {
-  switch (variant) {
-    case 'success':
-      return 'farmshift-badge-success';
-    case 'danger':
-      return 'farmshift-badge-danger';
-    case 'info':
-      return 'farmshift-badge-info';
-    default:
-      return 'farmshift-badge-neutral';
-  }
-}
-
 export const GeneralSettingsView = () => {
   const { user } = useAuth();
   const { showToast } = useNotification();
@@ -151,8 +90,8 @@ export const GeneralSettingsView = () => {
     return 'info';
   };
 
-  const [farmInfo, setFarmInfo] = useState(() => getFarmInfo(user));
-  const [isLoadingFarm, setIsLoadingFarm] = useState(() => !isStandaloneNotificationsPage);
+  const [farmInfo, setFarmInfo] = useState(() => dataCache.peek('/farm') || getFarmInfo(user));
+  const [isLoadingFarm, setIsLoadingFarm] = useState(() => !isStandaloneNotificationsPage && dataCache.peek('/farm') === null);
   const [isSavingFarm, setIsSavingFarm] = useState(false);
   const [farmError, setFarmError] = useState('');
 
@@ -531,9 +470,6 @@ export const GeneralSettingsView = () => {
           <div className={`farmshift-card-header ${styles.roleHeader}`}>
             <div className={styles.roleHeaderText}>
               <h3 className="farmshift-card-title">Phân quyền chức năng theo vị trí công việc</h3>
-              <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
-                Ma trận kiểm soát truy cập 7 phân hệ nghiệp vụ áp dụng đồng bộ trên API, giao diện và Trợ lý AI.
-              </p>
             </div>
             {canEditFarm && (
               <div className={styles.roleHeaderActions}>
@@ -566,49 +502,13 @@ export const GeneralSettingsView = () => {
                       {typeof card.count === 'number' ? `${card.count} tài khoản` : '— tài khoản'}
                     </span>
                   </div>
-                  <code className={styles.roleCode}>{card.roleCode}</code>
                   <p className={styles.roleDesc}>{card.description}</p>
                 </article>
               );
             })}
           </div>
 
-          <div className={`farmshift-table-container ${styles.rbacTableWrap}`} style={{ border: 'none' }}>
-            <table className={`farmshift-table ${styles.rbacTable}`}>
-              <thead>
-                <tr>
-                  <th>Phân hệ nghiệp vụ</th>
-                  <th>Chủ trang trại</th>
-                  <th>Kế toán</th>
-                  <th>Công nhân</th>
-                  <th>Quy tắc bảo mật thực thi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {RBAC_DOMAINS.map((row) => (
-                  <tr key={row.domain}>
-                    <td className={styles.rbacDomainCell}><strong>{row.domain}</strong></td>
-                    <td className={styles.rbacRoleCell} data-label="Chủ trang trại">
-                      <span className={`farmshift-badge ${badgeClassFor(row.owner.variant)}`}>
-                        {row.owner.label}
-                      </span>
-                    </td>
-                    <td className={styles.rbacRoleCell} data-label="Kế toán">
-                      <span className={`farmshift-badge ${badgeClassFor(row.accountant.variant)}`}>
-                        {row.accountant.label}
-                      </span>
-                    </td>
-                    <td className={styles.rbacRoleCell} data-label="Công nhân">
-                      <span className={`farmshift-badge ${badgeClassFor(row.worker.variant)}`}>
-                        {row.worker.label}
-                      </span>
-                    </td>
-                    <td className={`${styles.guardrailText} ${styles.rbacGuardrailCell}`} data-label="Quy tắc bảo mật">{row.guardrail}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RolePermissionsEditor counts={Object.fromEntries(roleCards.map(card => [card.roleCode, card.count]))} />
         </div>
       )}
 

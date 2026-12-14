@@ -83,6 +83,7 @@ public class IoTTelemetryCommandHandler implements AssistantCommandHandler {
 
     @Override
     public AiAssistantResponse handle(AssistantExecutionContext context) {
+        if (!com.farmshift.backendFarmShift.service.ai.AiRbacPolicy.hasPermission("iot.view", true)) return com.farmshift.backendFarmShift.service.ai.AiRbacPolicy.createForbiddenResponse();
         String msg = context.getMessage();
         String norm = VietnameseSpeechNormalizer.removeVietnameseDiacritics(msg).toLowerCase();
 

@@ -35,7 +35,15 @@ public class IotEventController {
         barns.get(barnId, worker ? auth.getName() : null);
     }
 
+    @GetMapping("/control-permission")
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.allowed(authentication, 'iot.manage')")
+    public ApiResponse<Void> controlPermission(@PathVariable Long barnId, Authentication auth) {
+        authorize(barnId, auth);
+        return ApiResponse.success("Được phép điều khiển thiết bị trong chuồng");
+    }
+
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.allowed(authentication, 'iot.manage')")
     public ApiResponse<Void> create(@PathVariable Long barnId, @Valid @RequestBody Activation event, Authentication auth) {
         authorize(barnId, auth);
         jdbc.update("""
@@ -48,6 +56,7 @@ public class IotEventController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.allowed(authentication, 'iot.view')")
     public ApiResponse<List<Event>> list(@PathVariable Long barnId, @RequestParam(defaultValue="0") int page, Authentication auth) {
         authorize(barnId, auth);
         int safePage = Math.max(0, Math.min(page, 100000));

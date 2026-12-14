@@ -1,3 +1,4 @@
+import { dataCache } from '../../services/dataCache';
 import { useEffect, useState } from 'react';
 import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { Building2, Pencil, Plus, Users, Warehouse } from 'lucide-react';
@@ -163,7 +164,7 @@ function ResponsibilityDialog({ target, workers, onClose, onSaved }) {
 
 export function BarnResponsibilities({ canEdit }) {
   const { showToast } = useNotification();
-  const [state, setState] = useState({ data: null, error: '', loading: true });
+  const [state, setState] = useState(() => { const data = dataCache.peekStale('/barn-responsibilities'); return { data, error: '', loading: data === null }; });
   const [revision, setRevision] = useState(0);
   const [target, setTarget] = useState(null);
   useEffect(() => {

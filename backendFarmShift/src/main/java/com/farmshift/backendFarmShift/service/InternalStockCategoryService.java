@@ -49,6 +49,7 @@ public class InternalStockCategoryService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.categories')")
     public InternalStockCategoryResponse create(InternalStockCategoryRequest request) {
         String name = Normalizer.normalize(request.name().strip(), Normalizer.Form.NFC);
         String key = name.toLowerCase(Locale.ROOT);
@@ -75,6 +76,7 @@ public class InternalStockCategoryService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.categories')")
     public InternalStockCategoryResponse update(Long id, InternalStockCategoryRequest request) {
         InternalStockCategory category = find(id);
         long count = voucherRepository.countByCategory_IdAndStatusNot(id, "CANCELLED");
@@ -106,6 +108,7 @@ public class InternalStockCategoryService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'stock.categories')")
     public void delete(Long id) {
         InternalStockCategory category = find(id);
         if (category.isSystem()) {

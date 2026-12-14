@@ -28,45 +28,46 @@ import java.util.Set;
 @RequestMapping("/api/internal-stock")
 @RequiredArgsConstructor
 public class InternalStockController {
+    private final com.farmshift.backendFarmShift.security.RolePermissionService permissions;
     private static final Set<String> FINANCE_ROLES = Set.of(RoleNames.FARM_OWNER, RoleNames.ACCOUNTANT);
     private static final int MAX_PAGE_SIZE = 100;
 
     private final InternalStockCategoryService categoryService;
     private final InternalStockService voucherService;
 
-    private static boolean canSeeFinance(Authentication authentication) {
-        if (authentication == null) return false;
-        return authentication.getAuthorities().stream()
-                .anyMatch(authority -> FINANCE_ROLES.contains(authority.getAuthority()));
+    private boolean canSeeFinance(Authentication authentication) {
+        return permissions.allowed(authentication, "inventory.finance");
     }
 
     // ── Categories ──────────────────────────────────────────────────────────
 
     @GetMapping("/categories")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.view')")
     public ApiResponse<List<InternalStockCategoryResponse>> listCategories() {
         return ApiResponse.success("Danh sách danh mục xuất nhập nội bộ", categoryService.list());
     }
 
     @GetMapping("/categories/{id}")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.view')")
     public ApiResponse<InternalStockCategoryResponse> getCategory(@PathVariable Long id) {
         return ApiResponse.success("Chi tiết danh mục", categoryService.get(id));
     }
 
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.categories')")
     public ApiResponse<InternalStockCategoryResponse> createCategory(@Valid @RequestBody InternalStockCategoryRequest request) {
         return ApiResponse.success("Đã tạo danh mục phiếu", categoryService.create(request));
     }
 
     @PutMapping("/categories/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.categories')")
     public ApiResponse<InternalStockCategoryResponse> updateCategory(@PathVariable Long id, @Valid @RequestBody InternalStockCategoryRequest request) {
         return ApiResponse.success("Đã cập nhật danh mục phiếu", categoryService.update(id, request));
     }
 
     @DeleteMapping("/categories/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.categories')")
     public ApiResponse<Void> deleteCategory(@PathVariable Long id) {
         categoryService.delete(id);
         return ApiResponse.success("Đã xóa danh mục phiếu");
@@ -75,6 +76,7 @@ public class InternalStockController {
     // ── Vouchers ────────────────────────────────────────────────────────────
 
     @GetMapping("/vouchers")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.view')")
     public ApiResponse<InternalStockVoucherPageResponse> listVouchers(
             @RequestParam(required = false) String movementType,
             @RequestParam(required = false) Long categoryId,
@@ -104,6 +106,7 @@ public class InternalStockController {
     }
 
     @GetMapping("/vouchers/{id}")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.view')")
     public ApiResponse<InternalStockVoucherResponse> getVoucher(@PathVariable Long id, Authentication authentication) {
         boolean canFinance = canSeeFinance(authentication);
         return ApiResponse.success("Chi tiết phiếu xuất nhập nội bộ", voucherService.get(id, canFinance, null));
@@ -111,7 +114,7 @@ public class InternalStockController {
 
     @PostMapping("/vouchers")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.create')")
     public ApiResponse<InternalStockVoucherResponse> createVoucher(
             @Valid @RequestBody InternalStockVoucherRequest request,
             Authentication authentication
@@ -122,7 +125,7 @@ public class InternalStockController {
     }
 
     @PostMapping("/vouchers/{id}/cancel")
-    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT')")
+    @PreAuthorize("@rolePermissions.allowed(authentication, 'stock.cancel')")
     public ApiResponse<InternalStockVoucherResponse> cancelVoucher(
             @PathVariable Long id,
             Authentication authentication

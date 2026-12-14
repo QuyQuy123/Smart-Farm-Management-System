@@ -1,0 +1,12 @@
+{
+  "image": "BH00004.jpg",
+  "configured_model": "gpt-6.2-sol",
+  "started_at": "2026-12-13T23:58:51.008846+07:00",
+  "service_sha256": "e50974b4539af1bbc5714d4481adae5ecb54ae7d3a80e3328b4d919a2f987c63",
+  "execution": "production extract_weight_slip function, real provider, original image bytes; no golden data sent to model",
+  "success": false,
+  "error_type": "HTTPException",
+  "detail": "Dịch vụ OpenAI phản hồi lỗi HTTP 400. Vui lòng thử lại.",
+  "elapsed_seconds": 3.625,
+  "provider_calls": 1
+}

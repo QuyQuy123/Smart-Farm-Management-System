@@ -1,3 +1,4 @@
+import { usePermissions } from '../../hooks/usePermissions';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, ClipboardCheck, Clock, Droplets, RotateCcw, Scissors, Settings, SlidersHorizontal, Syringe, Thermometer, Utensils, Pill } from 'lucide-react';
 import { METHODS, formatAmount, isTaskOverdue, labelOf, todayIso } from './farmAreaOptions';
@@ -59,6 +60,7 @@ const doneActualText = (done, task, roundFeed = false) => {
  * (bắt buộc ghi lý do nếu lệch nhiều). onConfirm / onUndo trả về thông báo lỗi (chuỗi) hoặc null khi thành công.
  */
 export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUndo, onConfirmAssigned, onUndoAssigned, onToggleRoutine, onConfigureRoutine, showHeader = true, hideDone = false, compact = false }) {
+  const { can } = usePermissions();
   const [editing, setEditing] = useState(null);
   const [errors, setErrors] = useState({});
   const [sourceSelections, setSourceSelections] = useState({});
@@ -69,7 +71,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
     return () => clearInterval(timer);
   }, []);
   const future = plan.date > todayIso(now);
-  const canAct = !future && (isOwner || role === 'ROLE_FARM_WORKER');
+  const canAct = !future && can('journal.check', isOwner || role === 'ROLE_FARM_WORKER');
   const overdue = task => isTaskOverdue(plan.date, task, now);
   const overdueLabel = task => overdue(task) && <small className={styles.overdueText}><AlertTriangle size={14} />{plan.date < todayIso(now) ? 'Quá hạn · chưa hoàn thành' : 'Quá giờ · chưa hoàn thành'}</small>;
   const assigned = plan.assignedTasks || [];
@@ -93,7 +95,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
     ...sourceExtra(task),
   }));
   const undo = task => run(task, () => onUndo(plan, task));
-  const canUndo = done => isOwner || (role === 'ROLE_FARM_WORKER' && sameEmail(done?.doneBy, userEmail) && plan.date === todayIso());
+  const canUndo = done => can('journal.check', isOwner || role === 'ROLE_FARM_WORKER') && (isOwner || (sameEmail(done?.doneBy, userEmail) && plan.date === todayIso()));
   // Việc được giao dùng khóa riêng ("A<id>") để báo lỗi / trạng thái đang lưu không lẫn với việc theo chương trình.
   const assignedKey = task => `A${task.id}`;
   const runAssigned = async (task, action) => {

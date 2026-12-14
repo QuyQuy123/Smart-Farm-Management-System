@@ -90,6 +90,8 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
      * ROLE_ACCOUNTANT never receives barn-ops / direct journal logging tools.
      */
     public List<Map<String, Object>> buildToolSchemas(boolean isWorker, boolean isAccountant) {
+        boolean dynamic = AiRbacPolicy.hasDynamicPermissions();
+        if (dynamic) { isWorker = false; isAccountant = false; }
         List<Map<String, Object>> tools = new ArrayList<>();
         boolean isOwner = !isWorker && !isAccountant;
 
@@ -257,6 +259,7 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
             ));
         }
 
+        if (dynamic) tools.removeIf(tool -> !isCoreToolAllowedByPermissions(String.valueOf(((Map<?,?>) tool.get("function")).get("name"))));
         return List.copyOf(tools);
     }
 
@@ -266,12 +269,14 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
      * ROLE_ACCOUNTANT never receives barn-ops write tools).
      */
     public List<Map<String, Object>> buildCoreLlmFirstToolSchemas(boolean isWorker, boolean isAccountant) {
+        boolean dynamic = AiRbacPolicy.hasDynamicPermissions();
+        if (dynamic) { isWorker = false; isAccountant = false; }
         List<Map<String, Object>> tools = new ArrayList<>();
 
         // Group A: Read-Only Tools (Auto-executed against PostgreSQL with RBAC filtering)
         tools.add(coreFunctionTool(
                 "get_dashboard_summary",
-                "Lấy bản tin tổng quan trang trại hôm nay: tổng đàn, hao hụt, việc quá giờ, cảnh báo FCR, tồn kho thấp, công nợ (ẩn tiền & công nợ với Công nhân). Gọi khi user hỏi 'hôm nay có gì mới', 'tình hình trại', 'có biến gì không', 'báo cáo nhanh', 'cần xử lý gì trước'.",
+                "Lấy bản tin tổng quan trang trại hôm nay: tổng đàn, hao hụt, việc quá giờ, cảnh báo FCR, tồn kho thấp, công nợ (ẩn tiền và công nợ chưa được cấp quyền). Gọi khi user hỏi 'hôm nay có gì mới', 'tình hình trại', 'có biến gì không', 'báo cáo nhanh', 'cần xử lý gì trước'.",
                 orderedMap(
                         "date", prop("string", "Ngày cần xem định dạng YYYY-MM-DD (tùy chọn, mặc định hôm nay)")
                 ),
@@ -301,7 +306,7 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
 
         tools.add(coreFunctionTool(
                 "get_inventory_stock",
-                "Kiểm tra tồn kho cám, thuốc, vắc-xin theo kho hoặc sản phẩm, lọc hàng sắp cạn (ẩn giá vốn với Công nhân).",
+                "Kiểm tra tồn kho cám, thuốc, vắc-xin theo kho hoặc sản phẩm, lọc hàng sắp cạn (chỉ hiển thị giá vốn khi được cấp quyền).",
                 orderedMap(
                         "product_name", prop("string", "Tên sản phẩm / loại cám / thuốc (tùy chọn)"),
                         "warehouse_name", prop("string", "Tên kho cần lọc (tùy chọn)"),
@@ -313,7 +318,7 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
         if (!isWorker) {
             tools.add(coreFunctionTool(
                     "get_financial_and_debts",
-                    "Tra cứu công nợ nhà cung cấp (nợ NCC nào nhiều nhất), công nợ khách hàng, hóa đơn quá hạn, doanh thu và lãi/lỗ P&L trang trại theo toàn kỳ hoặc khoảng ngày. Dành cho Chủ trại và Kế toán.",
+                    "Tra cứu công nợ nhà cung cấp (nợ NCC nào nhiều nhất), công nợ khách hàng, hóa đơn quá hạn, doanh thu và lãi/lỗ P&L trang trại theo toàn kỳ hoặc khoảng ngày. Chỉ dành cho tài khoản được cấp quyền tra cứu tài chính.",
                     orderedMap(
                             "scope", enumProp("string", "Phạm vi tra cứu tài chính / công nợ", List.of("supplier_debt", "customer_debt", "pnl", "summary")),
                             "partner_name", prop("string", "Tên nhà cung cấp hoặc khách hàng cụ thể (tùy chọn)"),
@@ -383,14 +388,15 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
             ));
         }
 
+        if (dynamic) tools.removeIf(tool -> !isCoreToolAllowedByPermissions(String.valueOf(((Map<?,?>) tool.get("function")).get("name"))));
         return List.copyOf(tools);
     }
 
     private static List<Map<String, Object>> structureToolSchemas() {
         return List.of(
-                coreFunctionTool("create_area", "Tạo khu nuôi mới, chỉ ROLE_FARM_OWNER; yêu cầu xác nhận. Hỏi tên nếu thiếu, không tự bịa tên.",
+                coreFunctionTool("create_area", "Tạo khu nuôi mới khi được cấp quyền; yêu cầu xác nhận. Hỏi tên nếu thiếu, không tự bịa tên.",
                         orderedMap("name", prop("string", "Tên khu nuôi mới, ví dụ Khu Gà Đẻ")), List.of("name")),
-                coreFunctionTool("create_barn", "Tạo nhà/chuồng mới, chỉ ROLE_FARM_OWNER; yêu cầu xác nhận. Không tự chọn khu hoặc suy sức chứa từ diện tích.",
+                coreFunctionTool("create_barn", "Tạo nhà/chuồng mới khi được cấp quyền; yêu cầu xác nhận. Không tự chọn khu hoặc suy sức chứa từ diện tích.",
                         orderedMap("name", prop("string", "Tên nhà/chuồng mới, ví dụ Nhà C1"),
                                 "area_name", prop("string", "Tên khu nuôi có sẵn, ví dụ Khu Gà Đẻ"),
                                 "capacity", Map.of("type", "integer", "minimum", 1, "maximum", 10_000_000),
@@ -597,7 +603,32 @@ public class StructuredLlmToolFallbackHandler implements AssistantCommandHandler
         return s.trim();
     }
 
+    public static boolean isCoreToolAllowedByPermissions(String name) {
+        if (!AiRbacPolicy.hasDynamicPermissions()) return true;
+        return switch (name.toLowerCase(java.util.Locale.ROOT)) {
+            case "get_dashboard_summary" -> AiRbacPolicy.hasPermission("farm.view",false) && AiRbacPolicy.hasPermission("journal.view",false);
+            case "get_barn_status" -> AiRbacPolicy.hasPermission("farm.view",false);
+            case "get_today_tasks" -> AiRbacPolicy.hasPermission("journal.view",false);
+            case "get_inventory_stock" -> AiRbacPolicy.hasPermission("inventory.view",false);
+            case "get_financial_and_debts" -> AiRbacPolicy.hasPermission("ai.finance",false) && (AiRbacPolicy.hasPermission("debt.view",false) || AiRbacPolicy.hasPermission("reports.view",false));
+            case "log_feed", "log_weight", "log_mortality", "log_feed_consumption", "log_flock_loss", "log_weight_sample" -> AiRbacPolicy.hasPermission("journal.write",false);
+            case "complete_daily_task", "complete_daily_tasks" -> AiRbacPolicy.hasPermission("journal.check",false);
+            case "create_area", "create_barn" -> AiRbacPolicy.hasPermission("farm.manage",false);
+            case "vet_diagnosis", "navigate_screen", "search_vet_knowledge" -> AiRbacPolicy.hasPermission("ai.use",false);
+            case "query_farm_status" -> AiRbacPolicy.hasPermission("farm.view",false);
+            case "log_expense" -> AiRbacPolicy.hasPermission("expense.manage",false) && AiRbacPolicy.hasPermission("ai.finance",false);
+            case "pay_purchase_invoice" -> AiRbacPolicy.hasPermission("purchase.pay",false) && AiRbacPolicy.hasPermission("ai.finance",false);
+            case "cancel_purchase_invoice" -> AiRbacPolicy.hasPermission("purchase.cancel",false);
+            case "import_purchase_stock" -> AiRbacPolicy.hasPermission("purchase.import",false);
+            case "update_inventory_item" -> AiRbacPolicy.hasPermission("inventory.manage",false);
+            case "update_supplier_info" -> AiRbacPolicy.hasPermission("supplier.edit",false);
+            case "update_barn_info" -> AiRbacPolicy.hasPermission("farm.manage",false);
+            default -> false;
+        };
+    }
+
     public static boolean isToolAllowedForRole(boolean isWorker, boolean isAccountant, String intent) {
+        if (AiRbacPolicy.hasDynamicPermissions()) return intent != null && isCoreToolAllowedByPermissions(intent);
         if (isWorker) {
             return AiRbacPolicy.isAllowed(true, intent);
         }
