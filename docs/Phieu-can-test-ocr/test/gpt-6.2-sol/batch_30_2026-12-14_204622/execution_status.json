@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "processed_images": 30,
+  "provider": "https://api.openai.com/v1/chat/completions",
+  "model": "gpt-6.2-sol",
+  "ignored_scoring_fields": [
+    "date",
+    "customer"
+  ],
+  "source_and_previous_results_unchanged": true
+}
