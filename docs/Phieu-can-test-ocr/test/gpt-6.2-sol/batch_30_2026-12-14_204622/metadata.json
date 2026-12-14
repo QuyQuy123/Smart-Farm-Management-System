@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-12-15T01:00:27.228768+07:00",
+  "model": "gpt-6.2-sol",
+  "provider": "https://api.openai.com/v1/chat/completions",
+  "concurrency": 2,
+  "ignored_scoring_fields": [
+    "date",
+    "customer"
+  ],
+  "expected_documents": 30,
+  "service_sha256": "f0a5ed4e64342d761e241dc7c57f99b6d05154dbe0265fb84ca4b17f0ddbea67",
+  "prompt_sha256": "a78f1506344893a33d194e43acc2e968d07a2d3cf6e473d15141cdda32878b05",
+  "execution": "Production extract_weight_slip with unchanged request, image processing and reconciliation; no Java/HTTP/UI/DB mutation",
+  "elapsed_seconds": 439.744,
+  "completed_documents": 30,
+  "finished_at": "2026-12-15T01:07:46.976983+07:00"
+}

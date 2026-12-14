@@ -1,0 +1,102 @@
+[
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:04:09.835973+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4hB3M2nEYzWOgiqyQIUVJSvOz73",
+      "object": "chat.completion",
+      "created": 1797271453,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isSalesDocument\": true,\n  \"hasGenderColumns\": true,\n  \"maleQuantity\": 35,\n  \"femaleQuantity\": 45,\n  \"totalCages\": 12,\n  \"documentKind\": \"WEIGHT_SLIP\",\n  \"customer\": \"Nhà hàng Quê Hương\",\n  \"phone\": \"0968241753\",\n  \"address\": \"Sóc Sơn, Hà N\",\n  \"taxCode\": null,\n  \"date\": \"2026-11-15\",\n  \"referenceCode\": \"BH00020\",\n  \"areaName\": \"Khu Gà Mía\",\n  \"barnName\": \"Mía 2\",\n  \"cycleCode\": null,\n  \"quantity\": 80,\n  \"totalWeight\": 225.5,\n  \"totalGrossWeight\": 267.5,\n  \"totalTareWeight\": 42,\n  \"unitPrice\": 85000,\n  \"totalAmount\": null,\n  \"totalAmountInWords\": null,\n  \"paymentMethod\": null,\n  \"status\": null,\n  \"paidAmount\": null,\n  \"note\": \"\",\n  \"warnings\": [\n    \"Kiểm tra dòng cân số 11: cân cả lồng 26,5 kg trừ bì 3,5 kg cho kết quả 23 kg, không khớp với 17 kg ghi ở cột cân thực tế.\",\n    \"Đối chiếu tổng cân cả bì: cộng các dòng được 273,5 kg, trong khi ô tổng ghi 267,5 kg.\",\n    \"Ô tổng thành tiền và số tiền viết bằng chữ để trống; cần bổ sung sau khi đối chiếu số cân.\"\n  ],\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\":\"1\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":3.5,\"netWeight\":19.5,\"maleQuantity\":3,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"2\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":3.5,\"netWeight\":19.5,\"maleQuantity\":3,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"3\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":3,\"femaleQuantity\":3,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"4\",\"quantity\":8,\"cages\":1,\"grossWeight\":26,\"tareWeight\":3.5,\"netWeight\":22.5,\"maleQuantity\":3,\"femaleQuantity\":5,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"5\",\"quantity\":7,\"cages\":1,\"grossWeight\":23.5,\"tareWeight\":3.5,\"netWeight\":20,\"maleQuantity\":3,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"6\",\"quantity\":8,\"cages\":1,\"grossWeight\":26,\"tareWeight\":3.5,\"netWeight\":22.5,\"maleQuantity\":4,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"7\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":3.5,\"netWeight\":19.5,\"maleQuantity\":3,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"8\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":3,\"femaleQuantity\":3,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"9\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":2,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"10\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":3,\"femaleQuantity\":3,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"11\",\"quantity\":6,\"cages\":1,\"grossWeight\":26.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":2,\"femaleQuantity\":4,\"reviewFields\":[],\"note\":\"Cân cả lồng trừ bì không khớp với cân thực tế ghi trên phiếu.\"},\n    {\"code\":\"12\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":3,\"femaleQuantity\":3,\"reviewFields\":[],\"note\":\"\"}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 16814,
+        "completion_tokens": 1115,
+        "total_tokens": 17929,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16811,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 87,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 17.496
+  },
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:04:27.346258+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4hSGdaWl4k4zvhGttUR12tANIFt",
+      "object": "chat.completion",
+      "created": 1797271470,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"customer\": \"Nhà hàng Quê Hương\",\n  \"phone\": \"0968241753\",\n  \"date\": \"2026-11-15\",\n  \"referenceCode\": \"BH00020\",\n  \"areaName\": \"Khu Gà Mía\",\n  \"barnName\": \"Mía 2\",\n  \"cycleCode\": null,\n  \"quantity\": 80,\n  \"totalWeight\": 225.5,\n  \"unitPrice\": 85000,\n  \"totalAmount\": null,\n  \"maleQuantity\": null,\n  \"femaleQuantity\": null,\n  \"totalCages\": 12,\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\": \"1\", \"quantity\": 7, \"netWeight\": 19.5, \"maleQuantity\": 3, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"2\", \"quantity\": 7, \"netWeight\": 19.5, \"maleQuantity\": 3, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"3\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 3, \"femaleQuantity\": 3, \"reviewFields\": []},\n    {\"code\": \"4\", \"quantity\": 8, \"netWeight\": 22.5, \"maleQuantity\": 3, \"femaleQuantity\": 5, \"reviewFields\": []},\n    {\"code\": \"5\", \"quantity\": 7, \"netWeight\": 20, \"maleQuantity\": 3, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"6\", \"quantity\": 8, \"netWeight\": 22.5, \"maleQuantity\": 4, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"7\", \"quantity\": 7, \"netWeight\": 19.5, \"maleQuantity\": 3, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"8\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 3, \"femaleQuantity\": 3, \"reviewFields\": []},\n    {\"code\": \"9\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 2, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"10\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 3, \"femaleQuantity\": 3, \"reviewFields\": []},\n    {\"code\": \"11\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 2, \"femaleQuantity\": 4, \"reviewFields\": []},\n    {\"code\": \"12\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 3, \"femaleQuantity\": 3, \"reviewFields\": []}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 12053,
+        "completion_tokens": 645,
+        "total_tokens": 12698,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 12050,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 11.211
+  }
+]

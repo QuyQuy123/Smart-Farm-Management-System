@@ -1,0 +1,328 @@
+{
+  "id": "BH00030",
+  "attempts": [
+    {
+      "attempt": 1,
+      "success": true,
+      "elapsed_seconds": 30.756
+    }
+  ],
+  "success": true,
+  "result": {
+    "isWeightSlip": true,
+    "hasGenderColumns": true,
+    "maleQuantity": 50,
+    "femaleQuantity": 40,
+    "totalCages": 14,
+    "documentKind": "WEIGHT_SLIP",
+    "customer": "Nhà hàng Quê Hương",
+    "phone": "0968241753",
+    "address": "Sóc Sơn, Hà Nội",
+    "taxCode": null,
+    "date": null,
+    "referenceCode": "BH00030",
+    "areaName": "Khu Gà Hồ",
+    "barnName": "Hồ 1",
+    "cycleCode": null,
+    "quantity": 90,
+    "totalWeight": 264.0,
+    "unitPrice": 86000.0,
+    "totalAmount": 22704000.0,
+    "paymentMethod": null,
+    "status": null,
+    "paidAmount": null,
+    "note": null,
+    "warnings": [
+      "Chữ số cuối của năm trong mục Ngày cân không rõ; cần đối chiếu phiếu gốc.",
+      "Chưa đọc kiểm tra được chữ viết tay. Vui lòng đối chiếu phiếu gốc trước khi xác nhận."
+    ],
+    "reviewFields": [
+      "date",
+      "customer",
+      "phone",
+      "referenceCode",
+      "areaName",
+      "barnName",
+      "cycleCode",
+      "quantity",
+      "totalWeight",
+      "unitPrice",
+      "totalAmount",
+      "maleQuantity",
+      "femaleQuantity",
+      "totalCages"
+    ],
+    "weighings": [
+      {
+        "code": "1",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "2",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "3",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "4",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "5",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "6",
+        "quantity": 7,
+        "cages": 1,
+        "maleQuantity": 4,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 24.5,
+        "tareWeight": 3.5,
+        "netWeight": 21.0,
+        "note": null
+      },
+      {
+        "code": "7",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 4,
+        "femaleQuantity": 2,
+        "reviewFields": [],
+        "grossWeight": 21.5,
+        "tareWeight": 3.5,
+        "netWeight": 18.0,
+        "note": null
+      },
+      {
+        "code": "8",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "9",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 4,
+        "femaleQuantity": 2,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "10",
+        "quantity": 7,
+        "cages": 1,
+        "maleQuantity": 4,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 24.0,
+        "tareWeight": 3.5,
+        "netWeight": 20.5,
+        "note": null
+      },
+      {
+        "code": "11",
+        "quantity": 7,
+        "cages": 1,
+        "maleQuantity": 4,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 24.0,
+        "tareWeight": 3.5,
+        "netWeight": 20.5,
+        "note": null
+      },
+      {
+        "code": "12",
+        "quantity": 6,
+        "cages": 1,
+        "maleQuantity": 3,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 21.0,
+        "tareWeight": 3.5,
+        "netWeight": 17.5,
+        "note": null
+      },
+      {
+        "code": "13",
+        "quantity": 8,
+        "cages": 1,
+        "maleQuantity": 5,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 27.0,
+        "tareWeight": 3.5,
+        "netWeight": 23.5,
+        "note": null
+      },
+      {
+        "code": "14",
+        "quantity": 7,
+        "cages": 1,
+        "maleQuantity": 4,
+        "femaleQuantity": 3,
+        "reviewFields": [],
+        "grossWeight": 24.0,
+        "tareWeight": 3.5,
+        "netWeight": 20.5,
+        "note": null
+      }
+    ],
+    "totalGrossWeight": 313.0,
+    "totalTareWeight": 49.0
+  },
+  "elapsed_seconds": 30.756,
+  "comparison": {
+    "fields": {
+      "phone": {
+        "label": "SĐT khách",
+        "expected": "0968241753",
+        "actual": "0968241753",
+        "match": true,
+        "review": true
+      },
+      "quantity": {
+        "label": "Tổng số con",
+        "expected": 90,
+        "actual": 90,
+        "match": true,
+        "review": true
+      },
+      "maleQuantity": {
+        "label": "Trống (con)",
+        "expected": 50,
+        "actual": 50,
+        "match": true,
+        "review": true
+      },
+      "femaleQuantity": {
+        "label": "Mái (con)",
+        "expected": 40,
+        "actual": 40,
+        "match": true,
+        "review": true
+      },
+      "totalCages": {
+        "label": "Tổng lồng",
+        "expected": 14,
+        "actual": 14,
+        "match": true,
+        "review": true
+      },
+      "totalGrossWeight": {
+        "label": "Tổng cân cả bì (kg)",
+        "expected": 313,
+        "actual": 313.0,
+        "match": true,
+        "review": false
+      },
+      "totalTareWeight": {
+        "label": "Tổng bì (kg)",
+        "expected": 49,
+        "actual": 49.0,
+        "match": true,
+        "review": false
+      },
+      "totalWeight": {
+        "label": "Cân thực tế (kg)",
+        "expected": 264,
+        "actual": 264.0,
+        "match": true,
+        "review": true
+      },
+      "unitPrice": {
+        "label": "Đơn giá (đ/kg)",
+        "expected": 86000,
+        "actual": 86000.0,
+        "match": true,
+        "review": true
+      },
+      "totalAmount": {
+        "label": "Tổng thành tiền (VNĐ)",
+        "expected": 22704000,
+        "actual": 22704000.0,
+        "match": true,
+        "review": true
+      }
+    },
+    "matched_fields": 10,
+    "all_numeric_phone_match": true,
+    "core_match": true,
+    "weighing_count": 14,
+    "expected_weighing_count": 14,
+    "weighing_count_match": true,
+    "row_sums": {
+      "quantity": "90",
+      "maleQuantity": "50",
+      "femaleQuantity": "40",
+      "cages": "14",
+      "grossWeight": "313.0",
+      "tareWeight": "49.0",
+      "netWeight": "264.0"
+    },
+    "numeric_review_fields": [
+      "phone",
+      "quantity",
+      "maleQuantity",
+      "femaleQuantity",
+      "totalCages",
+      "totalWeight",
+      "unitPrice",
+      "totalAmount"
+    ]
+  }
+}

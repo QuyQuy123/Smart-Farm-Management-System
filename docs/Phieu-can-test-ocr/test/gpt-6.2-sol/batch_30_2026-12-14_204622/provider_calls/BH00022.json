@@ -1,0 +1,66 @@
+[
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:04:39.066906+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4he9s3prJCVmDH1C5bk00hWtxAP",
+      "object": "chat.completion",
+      "created": 1797271482,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isSalesDocument\": true,\n  \"hasGenderColumns\": true,\n  \"maleQuantity\": 0,\n  \"femaleQuantity\": 75,\n  \"totalCages\": 12,\n  \"documentKind\": \"WEIGHT_SLIP\",\n  \"customer\": \"CH Gà sạch Hương Việt\",\n  \"phone\": \"0974328615\",\n  \"address\": \"Từ Sơn, Bắc Ninh\",\n  \"taxCode\": null,\n  \"date\": \"2026-11-21\",\n  \"referenceCode\": \"BH00022\",\n  \"areaName\": \"Khu Gà Hồ\",\n  \"barnName\": \"Hồ 1\",\n  \"cycleCode\": null,\n  \"quantity\": 75,\n  \"totalWeight\": 204,\n  \"totalGrossWeight\": 252,\n  \"totalTareWeight\": 48,\n  \"unitPrice\": 83000,\n  \"totalAmount\": 16932000,\n  \"totalAmountInWords\": \"Mười sáu triệu chín trăm ba hai nghìn đồng chẵn\",\n  \"paymentMethod\": null,\n  \"status\": null,\n  \"paidAmount\": null,\n  \"note\": \"\",\n  \"warnings\": [],\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\":\"1\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":4,\"netWeight\":16.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"2\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":4,\"netWeight\":16.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"3\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":4,\"netWeight\":16.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"4\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":4,\"netWeight\":19,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"5\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":4,\"netWeight\":16.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"6\",\"quantity\":6,\"cages\":1,\"grossWeight\":20,\"tareWeight\":4,\"netWeight\":16,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"7\",\"quantity\":6,\"cages\":1,\"grossWeight\":20,\"tareWeight\":4,\"netWeight\":16,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"8\",\"quantity\":6,\"cages\":1,\"grossWeight\":20,\"tareWeight\":4,\"netWeight\":16,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"9\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":4,\"netWeight\":16.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"10\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":4,\"netWeight\":16.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"11\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":4,\"netWeight\":19,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"12\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":4,\"netWeight\":19,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 16814,
+        "completion_tokens": 878,
+        "total_tokens": 17692,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16811,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 14.491
+  },
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:04:53.579994+07:00",
+    "transport_error": "CancelledError",
+    "elapsed_seconds": 12.006
+  }
+]
