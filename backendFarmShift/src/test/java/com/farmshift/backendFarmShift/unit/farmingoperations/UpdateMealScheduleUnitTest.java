@@ -15,6 +15,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("updateMealSchedule")
 class UpdateMealScheduleUnitTest {
     private final FarmRepository farms = mock(FarmRepository.class);
     private final FarmService service = new FarmService(farms);

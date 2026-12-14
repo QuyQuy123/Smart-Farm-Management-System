@@ -11,6 +11,7 @@ import com.farmshift.backendFarmShift.service.EmailService;
 import com.farmshift.backendFarmShift.service.impl.AuthServiceImpl;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("resetPassword (supplementary)")
 class ResetPasswordUnitTest {
     @Mock AuthenticationManager authenticationManager;
     @Mock JwtProvider jwtProvider;
@@ -36,7 +38,9 @@ class ResetPasswordUnitTest {
     @Mock EmailService emailService;
     @InjectMocks AuthServiceImpl service;
 
-    @Test void UTC021_resetPasswordWithValidOtpUpdatesEncodedPasswordAndConsumesOtp() {
+    @Test
+    @DisplayName("resetPassword / supplementary — reset password with valid otp updates encoded password and consumes otp")
+    void resetPasswordWithValidOtpUpdatesEncodedPasswordAndConsumesOtp() {
         OtpToken token = token("623368");
         Account account = new Account(); account.setEmail("dg.hungdung@gmail.com"); account.setPassword("old-hash");
         stubToken(token); when(accountRepository.findByEmail("dg.hungdung@gmail.com")).thenReturn(Optional.of(account));
@@ -48,17 +52,23 @@ class ResetPasswordUnitTest {
         verify(otpTokenRepository).save(token); verify(accountRepository).save(account);
     }
 
-    @Test void UTC022_passwordShorterThanEightCharactersIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("resetPassword / supplementary — password shorter than eight characters is rejected by bean validation")
+    void passwordShorterThanEightCharactersIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("dg.hungdung@gmail.com", "623368", "NewPass")).isEmpty());
     }
 
-    @Test void UTC024_blankNewPasswordIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("resetPassword / supplementary — blank new password is rejected by bean validation")
+    void blankNewPasswordIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("dg.hungdung@gmail.com", "623368", "")).isEmpty());
     }
 
-    @Test void resetPassword_wrongOtpIsRejected() {
+    @Test
+    @DisplayName("resetPassword / supplementary — rejects an incorrect OTP")
+    void rejectsIncorrectOtp() {
         stubToken(token("623368"));
         BadRequestException error = assertThrows(BadRequestException.class,
                 () -> service.resetPassword(request("dg.hungdung@gmail.com", "000000", "NewPass123")));
@@ -66,15 +76,17 @@ class ResetPasswordUnitTest {
         verify(accountRepository, never()).save(any());
     }
 
-    // UTC023 and UTC025 are frontend-only confirm-password checks; ResetPasswordRequest has no confirmation field.
-
-    @Test void UTC026_passwordWithSpacesIsRejectedByValidation() {
+    @Test
+    @DisplayName("resetPassword / supplementary — password with spaces is rejected by validation")
+    void passwordWithSpacesIsRejectedByValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("dg.hungdung@gmail.com", "623368", "   NewPass123   ")).isEmpty(),
                 "Passwords containing whitespace must be rejected.");
     }
 
-    @Test void UTC027_passwordLength255IsRejectedByValidation() {
+    @Test
+    @DisplayName("resetPassword / supplementary — rejects a password above the API length limit")
+    void rejectsOverlengthPassword() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("dg.hungdung@gmail.com", "623368", "P".repeat(255))).isEmpty(),
                 "Password length must not exceed the documented maximum.");

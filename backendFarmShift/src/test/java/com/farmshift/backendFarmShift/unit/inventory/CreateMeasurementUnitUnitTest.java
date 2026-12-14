@@ -1,5 +1,7 @@
 package com.farmshift.backendFarmShift.unit.inventory;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import com.farmshift.backendFarmShift.dto.request.MeasurementUnitRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
@@ -12,6 +14,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet createMeasurementUnit. Each UTCID is local to this sheet. */
+@DisplayName("createMeasurementUnit")
 class CreateMeasurementUnitUnitTest {
     private static final String VALID_REQUEST = "{\"code\":\"Kg\",\"name\":\"Kilogram\",\"contentQuantity\":1,\"contentUnit\":\"KG\",\"description\":\"Kilogram tiêu chuẩn\"}";
 
@@ -36,5 +39,11 @@ class CreateMeasurementUnitUnitTest {
                 Arguments.of("UTCID11", "Đơn vị", ACCEPTED, "", "{\"contentUnit\":\"G\"}"),
                 Arguments.of("UTCID13", "Mô tả", ACCEPTED, "", "{\"description\":null}")
         );
+    }
+
+    @Test
+    @DisplayName("createMeasurementUnit / UTCID14 — backend description accepts 1000 characters and rejects 1001")
+    void descriptionLengthBoundary() throws Exception {
+        RequestContract.assertTextLimit(MeasurementUnitRequest.class, VALID_REQUEST, "description", 1000, 1001);
     }
 }

@@ -3,6 +3,7 @@ package com.farmshift.backendFarmShift.unit.farmmanagement;
 import com.farmshift.backendFarmShift.dto.request.FarmAreaRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet updateFarmArea. Each UTCID is local to this sheet. */
+@DisplayName("updateFarmArea")
 class UpdateFarmAreaUnitTest {
     private static final String VALID_REQUEST = "{\"name\":\"Khu Mía Thịt\",\"warehouseId\":null,\"description\":\"Khu nuôi gà Mía thương phẩm\"}";
 

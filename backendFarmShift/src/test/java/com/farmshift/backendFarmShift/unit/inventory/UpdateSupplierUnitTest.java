@@ -3,6 +3,7 @@ package com.farmshift.backendFarmShift.unit.inventory;
 import com.farmshift.backendFarmShift.dto.request.SupplierRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet updateSupplier. Each UTCID is local to this sheet. */
+@DisplayName("updateSupplier")
 class UpdateSupplierUnitTest {
     private static final String VALID_REQUEST = "{\"name\":\"Công ty Minh An\",\"representative\":\"Phạm Đức T\",\"phone\":\"0788251925\",\"productTypeId\":1}";
 

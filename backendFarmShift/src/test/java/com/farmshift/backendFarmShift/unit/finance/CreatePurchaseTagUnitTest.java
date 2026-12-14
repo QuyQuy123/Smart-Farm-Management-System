@@ -3,6 +3,7 @@ package com.farmshift.backendFarmShift.unit.finance;
 import com.farmshift.backendFarmShift.dto.request.PurchaseTagRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet createPurchaseTag. Each UTCID is local to this sheet. */
+@DisplayName("createPurchaseTag")
 class CreatePurchaseTagUnitTest {
     private static final String VALID_REQUEST = "{\"name\":\"Cám mới\",\"color\":\"#019788\",\"description\":null}";
 
@@ -29,7 +31,9 @@ class CreatePurchaseTagUnitTest {
                 Arguments.of("UTCID03", "Tên thẻ Tag (100 digits)", ACCEPTED, "", "{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"),
                 Arguments.of("UTCID04", "Tên thẻ Tag (over 100 digits)", VIOLATION, "name", "{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"),
                 Arguments.of("UTCID06", "Tên thẻ Tag (blank)", VIOLATION, "name", "{\"name\":null}"),
-                Arguments.of("UTCID08", "Màu sắc nhận diện (blank)", VIOLATION, "color", "{\"color\":null}")
+                Arguments.of("UTCID08", "Màu sắc nhận diện (blank)", VIOLATION, "color", "{\"color\":null}"),
+                Arguments.of("UTCID05", "backend accepts a nonblank one-character name", ACCEPTED, "", "{\"name\": \"a\"}"),
+                Arguments.of("UTCID09", "backend accepts a nonblank color name", ACCEPTED, "", "{\"color\": \"red\"}")
         );
     }
 }

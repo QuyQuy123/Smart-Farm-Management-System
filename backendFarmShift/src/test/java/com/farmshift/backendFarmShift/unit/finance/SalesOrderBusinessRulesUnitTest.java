@@ -129,7 +129,8 @@ class SalesOrderBusinessRulesUnitTest {
         var error = assertThrows(BadRequestException.class,
                 () -> sales.create(request(orderId, date, "PAID", "Tiền mặt", null, 2L)));
 
-        assertTrue(error.getMessage().contains("MSG27"));
+        assertEquals("MSG27", error.getErrorCode());
+        assertTrue(error.getMessage().contains("vượt quá số lượng tồn"));
         assertEquals(5, flock.getQuantity());
         assertEquals(5, barn.getCurrentQuantity());
         verifyNoInteractions(movements);
