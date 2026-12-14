@@ -1,7 +1,7 @@
 // src/__tests__/voiceAssistant.test.jsx
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AIChatbot } from '../components/AIChatbot/AIChatbot';
 import * as aiAssistantService from '../services/aiAssistantService';
@@ -703,5 +703,68 @@ describe('Voice Assistant & Actionable AI Chatbot Suite', () => {
     await waitFor(() => {
       expect(screen.getByText(/Quá nhiều yêu cầu gửi tới Trợ lý AI trong thời gian ngắn/i)).toBeInTheDocument();
     });
+  });
+
+  it('ignores late transcribeAudio response and hides confidence banner after user already clicked Send', async () => {
+    let recorderInstance = null;
+    let resolveStt;
+    window.MediaRecorder = class {
+      constructor() {
+        this.state = 'inactive';
+        this.ondataavailable = null;
+        this.onstop = null;
+        recorderInstance = this;
+      }
+      start() { this.state = 'recording'; }
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['audio-bytes'], { type: 'audio/webm' }) });
+        this.onstop?.();
+      }
+      static isTypeSupported() { return true; }
+    };
+
+    aiAssistantService.transcribeAudio.mockImplementationOnce(
+      () => new Promise((resolve) => { resolveStt = resolve; })
+    );
+    aiAssistantService.sendAssistantMessage.mockResolvedValueOnce({
+      reply: 'Hôm nay có 12 việc quá giờ cần xử lý.',
+      actionType: 'QUERY_FARM_STATUS',
+      executed: false
+    });
+
+    renderComponent();
+    fireEvent.click(screen.getByTestId('ai-chatbot-launcher'));
+
+    // Record and stop to start transcribing
+    fireEvent.click(screen.getByTestId('voice-mic-button'));
+    await waitFor(() => expect(recorderInstance).not.toBeNull());
+    fireEvent.click(screen.getByTestId('voice-mic-button'));
+    await waitFor(() => expect(aiAssistantService.transcribeAudio).toHaveBeenCalled());
+
+    // User types/keeps draft and clicks Send before transcribeAudio finishes
+    const input = screen.getByPlaceholderText(/Hỏi hoặc ra lệnh/i);
+    fireEvent.change(input, { target: { value: 'Hôm nay có gì mới?' } });
+    fireEvent.click(screen.getByTitle('Gửi câu lệnh'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Hôm nay có 12 việc quá giờ/i)).toBeInTheDocument();
+    });
+
+    // Now late low-confidence STT result arrives
+    await act(async () => {
+      resolveStt({
+        text: 'Hôm nay có gì mới?',
+        normalizedText: 'Hôm nay có gì mới?',
+        confidence: 0.64,
+        autoSubmitEligible: false,
+        fallback: false,
+        corrections: []
+      });
+    });
+
+    expect(screen.queryByTestId('voice-confidence-pill')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('voice-notice-banner')).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Hỏi hoặc ra lệnh/i)).toHaveValue('');
   });
 });
