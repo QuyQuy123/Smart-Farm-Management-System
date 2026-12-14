@@ -6,73 +6,91 @@
       "id": "crd_hen_ga",
       "category": "DISEASE",
       "title": "Bệnh hô hấp mãn tính ở gà (CRD / Hen gà - Mycoplasma gallisepticum)",
-      "keywords": ["khò khè", "ngáp gió", "hen gà", "crd", "vẩy mỏ", "chảy nước mũi", "hô hấp", "mycoplasma"],
-      "symptoms": "Gà thở khò khè về đêm, ngáp gió, vẩy mỏ, chảy dịch mũi mắt, giảm ăn và chậm lớn.",
-      "content": "1. Cách ly ngay cá thể thở khò khè nặng, tăng cường thông thoáng chuồng nuôi nhưng tránh gió lùa trực tiếp và kiểm soát khí NH3 từ đệm lót.\n2. Rà soát sát trùng chuồng trại bằng dung dịch BKC 80% đúng liều khuyến cáo (phun sương khi chuồng thông thoáng).\n3. Hỗ trợ tăng sức đề kháng bằng Vitamin C + Điện giải (Gluco-K-C / Han-Electrolyte) pha nước uống và men tiêu hóa Bio-Zyme.\n4. Tham vấn bác sĩ thú y để kiểm tra chẩn đoán phân biệt CRD / IB / ORT trước khi dùng kháng sinh đặc hiệu (nhóm Tylosin / Doxycycline)."
+      "keywords": ["khò khè", "ngáp gió", "hen gà", "crd", "ccrd", "vẩy mỏ", "chảy nước mũi", "hô hấp mạn tính", "mycoplasma", "túi khí đục", "viêm khí quản"],
+      "symptoms": "Gà ho, vẩy mỏ, thở khò khè rõ về đêm hoặc sáng sớm, chảy nước mũi, mắt có bọt/dịch nhầy, kém ăn, chậm lớn; mổ khám thấy viêm niêm mạc khí quản, túi khí đục dày có dịch hoặc bã đậu vàng (nhất là khi ghép E.coli - hội chứng CCRD).",
+      "source": "Tạp chí Khoa học và Phát triển (Học viện Nông nghiệp Việt Nam) — Nghiên cứu nhiễm Mycoplasma gallisepticum (CRD) ở gà hướng thịt tại miền Bắc Việt Nam (Trương Hà Thái và cs.)",
+      "sourceUrl": "https://tapchi.vnua.edu.vn/wp-content/uploads/old/2462009-Bai%2013%20_306%20-%20313%20da%20sua_.pdf",
+      "content": "1. Cách ly cá thể thở khò khè nặng, giảm mật độ nuôi, tăng thông thoáng chuồng và kiểm soát bụi, khí độc NH3 từ đệm lót.\n2. Vệ sinh, phun sát trùng chuồng trại định kỳ để hạn chế mầm bệnh kế phát.\n3. Trợ lực bằng long đờm, Vitamin C + điện giải pha nước uống để tăng sức đề kháng.\n4. Tham vấn bác sĩ thú y chẩn đoán phân biệt CRD / CCRD ghép E.coli trước khi dùng kháng sinh nhạy cảm (nhóm Tylosin, Tiamulin, Doxycycline hoặc Enrofloxacin theo chỉ định thú y)."
     },
     {
       "id": "coccidiosis_cau_trung",
       "category": "DISEASE",
       "title": "Bệnh cầu trùng manh tràng và ruột non ở gà (Coccidiosis)",
-      "keywords": ["cầu trùng", "phân sáp", "phân máu", "phân nâu", "ủ rũ", "xù lông", "toltrazuril", "han-coc"],
-      "symptoms": "Gà ủ rũ, xù lông, tụm đống, tiêu chảy phân sáp nâu hoặc lẫn máu tươi, tỷ lệ đồng đều giảm nhanh.",
-      "content": "1. Giữ đệm lót chuồng luôn khô ráo, thay ngay vùng trấu ẩm ướt quanh máng uống (nơi nang cầu trùng phát triển mạnh).\n2. Thuốc đặc trị thường dùng theo chỉ dẫn thú y: Toltrazuril 2.5% (Han-Coc) pha nước uống đúng liệu trình 2 ngày liên tục.\n3. Bổ sung Vitamin K, Vitamin C + Điện giải để hỗ trợ cầm máu niêm mạc ruột và phục hồi niêm mạc bằng men tiêu hóa Bio-Zyme.\n4. Tuyệt đối không tự ý tăng liều; liên hệ bác sĩ thú y nếu tỷ lệ chết tăng nhanh."
+      "keywords": ["cầu trùng", "eimeria", "phân sáp", "phân máu", "phân nâu", "máu tươi", "ủ rũ", "xù lông", "mào nhợt", "toltrazuril", "amprolium"],
+      "symptoms": "Thường gặp ở gà 2–8 tuần tuổi: ủ rũ, xù lông, xõa cánh, kém ăn, uống nhiều nước, tiêu chảy phân sáp nâu đỏ hoặc lẫn máu tươi, mào nhợt nhạt thiếu máu; bệnh tích manh tràng sưng to chứa đầy máu/kén nâu hoặc ruột non phình to xuất huyết.",
+      "source": "Tạp chí Khoa học Nông nghiệp Việt Nam (Học viện Nông nghiệp Việt Nam) — Đặc điểm bệnh lý chủ yếu của gà mắc bệnh cầu trùng",
+      "sourceUrl": "https://tapchi.vnua.edu.vn/wp-content/uploads/old/2582016-so%206%20ban%20877-884%20.pdf",
+      "content": "1. Giữ nền chuồng và chất độn chuồng luôn khô ráo, thay ngay vùng trấu ẩm ướt quanh máng uống và sát trùng chuồng nuôi định kỳ.\n2. Dùng thuốc đặc trị cầu trùng (hoạt chất Toltrazuril hoặc Amprolium) đúng liệu trình theo chỉ dẫn của bác sĩ thú y và nhãn nhà sản xuất.\n3. Bổ sung Vitamin K hỗ trợ cầm máu niêm mạc ruột, Vitamin C + điện giải và men tiêu hóa để phục hồi đàn.\n4. Tuyệt đối không tự ý tăng liều; liên hệ bác sĩ thú y mổ khám kiểm tra manh tràng/ruột non nếu tỷ lệ chết tăng."
     },
     {
       "id": "gumboro_ibd",
       "category": "DISEASE",
       "title": "Bệnh Gumboro truyền nhiễm ở gà (IBD)",
-      "keywords": ["gumboro", "phân trắng nhớt", "mổ khám túi fabricius", "xù lông", "suy giảm miễn dịch", "run rẩy"],
-      "symptoms": "Gà 3-6 tuần tuổi ủ rũ đột ngột, xù lông, tiêu chảy phân trắng nhớt dính hậu môn, mổ hậu môn cắn lẫn nhau, chết tăng nhanh ngày 2-4.",
-      "content": "1. Bệnh do virus gây suy giảm miễn dịch nên KHÔNG dùng kháng sinh diệt virus; tuyệt đối không tiêm vắc-xin hoặc gây stress thêm khi đàn đang phát bệnh.\n2. Tập trung hạ sốt, giải độc gan thận, bổ sung Điện giải + Gluco-K-C + Vitamin C liều hỗ trợ trong nước uống sạch.\n3. Sát trùng chuồng trại định kỳ bằng BKC 80% hoặc vôi bột lối đi để giảm áp lực mầm bệnh.\n4. Phòng ngừa chủ động bằng vắc-xin Gumboro đúng lịch ngày 10-14 và nhắc lại ngày 21."
+      "keywords": ["gumboro", "ibd", "túi fabricius", "phân trắng nhớt", "mổ hậu môn", "xuất huyết cơ đùi", "xù lông", "run rẩy", "suy giảm miễn dịch"],
+      "symptoms": "Hay gặp ở gà 3–6 tuần tuổi: ủ rũ đột ngột, chán ăn, run rẩy, tự mổ hậu môn nhau, tiêu chảy phân trắng nhớt hoặc có bọt vàng, mất nước, chân khô; bệnh tích túi Fabricius sưng to (ngày 2–3) rồi teo nhỏ (ngày 5–6), xuất huyết vệt cơ đùi/cơ ngực.",
+      "source": "Tạp chí Khoa học Đại học Cần Thơ — Khảo sát tỷ lệ nhiễm virus Newcastle và Gumboro trên gà",
+      "sourceUrl": "https://ctujsvn.ctu.edu.vn/index.php/ctujsvn/article/download/2663/1156/1156",
+      "content": "1. Bệnh do virus Birnaviridae gây suy giảm miễn dịch nên KHÔNG dùng kháng sinh diệt virus; tuyệt đối không tiêm vắc-xin hoặc gây stress thêm khi đàn đang phát bệnh.\n2. Tập trung hạ sốt, bổ gan thận, bổ sung điện giải + Vitamin C trong nước uống sạch để chống mất nước.\n3. Vệ sinh, sát trùng chuồng trại định kỳ để giảm áp lực mầm bệnh.\n4. Phòng bệnh chủ động bằng vắc-xin Gumboro đúng lịch theo hướng dẫn cơ quan thú y."
     },
     {
       "id": "newcastle_ga_ru",
       "category": "DISEASE",
       "title": "Bệnh Newcastle (Dịch tả gà / Gà rù)",
-      "keywords": ["newcastle", "gà rù", "dịch tả", "lasota", "phân xanh trắng", "ngoẹo cổ", "liệt chân", "khò khè"],
-      "symptoms": "Gà bỏ ăn, diều căng hơi/nước, thở khò khè, đi ngoài phân xanh loãng lẫn trắng, giai đoạn muộn có biểu hiện thần kinh ngoẹo cổ, liệt cánh.",
-      "content": "1. Cách ly triệt để ô chuồng nghi nhiễm, kiểm soát ra vào an toàn sinh học và tiêu độc bằng BKC 80%.\n2. Nếu đàn chưa nhiễm toàn bộ và được bác sĩ thú y chỉ định, có thể xem xét giải pháp khẩn cấp kết hợp tăng cường điện giải Vitamin C.\n3. Phòng bệnh bắt buộc bằng vắc-xin nhỏ mắt/mũi Lasota (ND-IB) ở ngày 3-5, nhắc lại ngày 18-21 và tiêm nhắc đối với gà nuôi dài ngày (Gà Mía, Gà Ta)."
+      "keywords": ["newcastle", "gà rù", "dịch tả", "lasota", "phân xanh trắng", "vẹo cổ", "ngoẹo cổ", "liệt cánh", "liệt chân", "khó thở", "diều chướng"],
+      "symptoms": "Gà ủ rũ, sốt cao, khó thở, chảy nước dãi, diều chứa đầy dịch chua, tiêu chảy phân trắng xanh/xanh xám; thể thần kinh có biểu hiện vẹo cổ, quay cuồng, liệt cánh hoặc liệt chân; bệnh tích xuất huyết vành khuyết dạ dày tuyến, loét ruột non.",
+      "source": "Tạp chí Khoa học Đại học Cần Thơ — Khảo sát tỷ lệ nhiễm virus Newcastle và Gumboro trên gà",
+      "sourceUrl": "https://ctujsvn.ctu.edu.vn/index.php/ctujsvn/article/download/2663/1156/1156",
+      "content": "1. Cách ly triệt để ô chuồng nghi nhiễm, kiểm soát chặt ra vào an toàn sinh học và vệ sinh tiêu độc sát trùng chuồng trại.\n2. Bệnh do Paramyxovirus chưa có thuốc đặc trị; báo ngay cho bác sĩ thú y địa phương để xử lý ổ dịch và bổ sung điện giải, Vitamin C nâng cao sức đề kháng.\n3. Phòng bệnh bắt buộc bằng vắc-xin nhỏ mắt/mũi (Lasota / ND-IB) và tiêm nhắc đúng lịch theo khuyến cáo thú y."
     },
     {
       "id": "coryza_sung_phu_dau",
       "category": "DISEASE",
       "title": "Bệnh sổ mũi truyền nhiễm (Coryza - Sưng phù đầu)",
-      "keywords": ["coryza", "sưng phù đầu", "sưng mặt", "nước mũi hôi", "dính mắt", "khò khè"],
-      "symptoms": "Gà sưng phù vùng mặt quanh mắt, chảy nước mũi đặc có mùi hôi khắm đặc trưng, gà vẩy mỏ và giảm ăn.",
-      "content": "1. Vệ sinh máng uống và khử trùng nguồn nước sạch hằng ngày.\n2. Tách riêng gà sưng mặt nặng để tránh lây lan qua nước uống chung.\n3. Bổ sung Vitamin C + Điện giải chống stress và liên hệ bác sĩ thú y để kê phác đồ kháng sinh phù hợp (tránh dùng kháng sinh bừa bãi gây nhờn thuốc)."
+      "keywords": ["coryza", "sổ mũi truyền nhiễm", "sưng phù đầu", "sưng mặt", "sưng mắt", "dính mắt", "nước mũi hôi", "bã đậu xoang mũi", "khò khè"],
+      "symptoms": "Phù đầu và mặt, sưng húp một hoặc hai bên mắt, viêm kết mạc dính mí mắt, chảy nước mũi ban đầu loãng sau đặc quánh màu vàng đục có mùi thối khẳn đặc trưng, ăn kém; bệnh tích xoang mũi và xoang dưới mắt chứa dịch mủ hoặc bã đậu vàng.",
+      "source": "Tạp chí Khoa học Nông nghiệp Việt Nam (Học viện Nông nghiệp Việt Nam) — Phân lập, xác định đặc điểm vi khuẩn gây bệnh sổ mũi truyền nhiễm (Infectious Coryza) trên gà tại miền Bắc Việt Nam",
+      "sourceUrl": "https://tapchi.vnua.edu.vn/wp-content/uploads/2019/12/so-8.2.3.pdf",
+      "content": "1. Tách riêng gà sưng mặt nặng để tránh lây lan qua nước uống, thức ăn chung.\n2. Vệ sinh máng uống và khử trùng nguồn nước sạch hằng ngày, giữ chuồng thông thoáng.\n3. Hỗ trợ long đờm, Vitamin A phục hồi niêm mạc mắt/hô hấp, Vitamin C + điện giải và liên hệ bác sĩ thú y kê kháng sinh nhạy cảm theo kháng sinh đồ thực tế tại vùng nuôi."
     },
     {
       "id": "vaccine_schedule",
       "category": "VACCINE",
       "title": "Lịch phòng vắc-xin chuẩn cho gà thịt thương phẩm (Mía, J-Dabaco, Gà Ta)",
-      "keywords": ["vắc-xin", "vac xin", "tiêm phòng", "lịch tiêm", "marek", "lasota", "gumboro", "đậu gà", "h5n1", "cúm gia cầm"],
-      "symptoms": "Hướng dẫn lịch nhỏ/uống/tiêm vắc-xin theo ngày tuổi đàn gà thịt.",
-      "content": "Lịch vắc-xin tham khảo cho gà thịt an toàn sinh học:\n• Ngày 1: Vắc-xin Marek (HVT) tiêm dưới da cổ tại lò ấp.\n• Ngày 3–5: Nhỏ mắt/mũi vắc-xin Newcastle Lasota + IB lần 1.\n• Ngày 7: Chủng màng cánh vắc-xin Đậu gà hoặc tiêm phòng Cúm gia cầm H5N1 (tùy vùng dịch tễ).\n• Ngày 10–14: Nhỏ/uống vắc-xin Gumboro lần 1 (cắt nước 1.5–2 giờ trước khi pha).\n• Ngày 18–21: Nhắc lại Newcastle Lasota và Gumboro lần 2.\n• Lưu ý: Trước và sau ngày làm vắc-xin 1–2 ngày nên pha Vitamin C + Điện giải (Han-Electrolyte) để giảm stress."
+      "keywords": ["vắc-xin", "vac xin", "tiêm phòng", "lịch tiêm", "marek", "lasota", "gumboro", "đậu gà", "h5n1", "cúm gia cầm", "nhỏ mắt mũi"],
+      "symptoms": "Hướng dẫn lịch nhỏ/uống/tiêm vắc-xin theo ngày tuổi đàn gà thịt và nguyên tắc sử dụng vắc-xin an toàn.",
+      "source": "Trung tâm Khuyến nông Quốc gia — Sổ tay kỹ thuật chăn nuôi gà thịt & lịch phòng vắc-xin (Số 22)",
+      "sourceUrl": "https://khuyennongvn.gov.vn/portals/0/tailieu/tailieu/ttknvn_so_22.pdf",
+      "content": "Lịch vắc-xin tham khảo cho gà thịt theo khuyến cáo Trung tâm Khuyến nông Quốc gia (điều chỉnh theo dịch tễ địa phương & nhãn vắc-xin):\n• Ngày 1: Vắc-xin Marek (tiêm dưới da cổ tại lò ấp, cần thiết cho gà nuôi dài ngày/vùng áp lực dịch).\n• Ngày 3–5: Nhỏ mắt/mũi vắc-xin Newcastle (Lasota / ND-IB) lần 1.\n• Ngày 7: Chủng màng cánh vắc-xin Đậu gà; Gumboro lần 1 (ngày 7–10).\n• Ngày 14–15: Nhắc lại Gumboro lần 2; tiêm phòng Cúm gia cầm H5N1 theo hướng dẫn thú y địa phương.\n• Ngày 18–21: Nhắc lại Newcastle (Lasota / ND-IB) lần 2.\n• Lưu ý: Chỉ dùng vắc-xin cho đàn khỏe mạnh, bảo quản lạnh đúng quy định; trước và sau làm vắc-xin 1–2 ngày pha Vitamin C + điện giải giảm stress."
     },
     {
       "id": "brooding_temperature",
       "category": "MANAGEMENT",
       "title": "Kỹ thuật úm gà con & Biểu đồ nhiệt độ - độ ẩm theo tuần tuổi",
-      "keywords": ["úm gà", "nhiệt độ úm", "gà con", "quây úm", "đèn sưởi", "tụm đống", "tản đều"],
-      "symptoms": "Hướng dẫn điều chỉnh nhiệt độ quây úm, độ ẩm và quan sát hành vi đàn gà con.",
-      "content": "Chuẩn nhiệt độ úm gà con thương phẩm:\n• Ngày 1–3: 32–34°C, độ ẩm 65–70%.\n• Ngày 4–7: 30–32°C, độ ẩm 60–70%.\n• Tuần 2 (ngày 8–14): 28–30°C.\n• Tuần 3 trở đi: 24–26°C, mở rộng dần quây úm và tăng thông thoáng.\nQuan sát đàn gà: Gà tản đều, ăn ngủ yên tĩnh là đủ nhiệt; tụm đống dưới chụp sưởi là bị lạnh; tản ra sát thành quây, há mỏ thở là quá nóng."
+      "keywords": ["úm gà", "nhiệt độ úm", "gà con", "quây úm", "đèn sưởi", "tụm đống", "tản đều", "há mỏ thở", "mật độ úm"],
+      "symptoms": "Hướng dẫn chuẩn bị quây úm, điều chỉnh nhiệt độ sưởi theo tuần tuổi và nhận biết nhiệt độ qua hành vi đàn gà con.",
+      "source": "Trung tâm Khuyến nông Quốc gia — Sổ tay kỹ thuật úm gà con & quản lý chuồng nuôi (Số 22)",
+      "sourceUrl": "https://khuyennongvn.gov.vn/portals/0/tailieu/tailieu/ttknvn_so_22.pdf",
+      "content": "Chuẩn bị quây úm & nhiệt độ sưởi gà con (bật sưởi trước khi thả gà ~2 giờ, trấu sạch khô):\n• Tuần 1: 31–34°C (ngày 1–3 giữ 32–34°C).\n• Tuần 2: 28–30°C.\n• Tuần 3: 24–28°C, mở rộng dần quây úm và giảm dần về nhiệt độ môi trường ở tuần 4.\nQuan sát hành vi đàn gà: Đi lại nhanh nhẹn, phân bố đều khắp quây là đủ nhiệt; tụm đống quanh nguồn nhiệt, kêu chiếp chiếp là bị lạnh; tản ra sát thành quây, há mỏ thở là quá nóng."
     },
     {
       "id": "heat_stress",
       "category": "MANAGEMENT",
       "title": "Biện pháp chống nóng và giảm stress nhiệt cho đàn gà",
-      "keywords": ["chống nóng", "sốc nhiệt", "stress nhiệt", "oi bức", "nắng nóng", "quạt hút", "giàn mát"],
-      "symptoms": "Gà há mỏ thở dốc, dang cánh, uống nước nhiều nhưng bỏ ăn khi nhiệt độ chuồng vượt 32°C.",
-      "content": "1. Bật quạt thông gió và vận hành giàn mát Cooling Pad / phun sương mái chuồng (tránh phun trực tiếp làm ướt nền đệm lót).\n2. Pha Vitamin C + Điện giải (Han-Electrolyte / Gluco-K-C) vào nước mát cho gà uống từ 9h sáng đến 16h chiều.\n3. Dồn lịch cho ăn chính vào sáng sớm mát mẻ (5h–8h) và chiều tối, treo máng cám cao hoặc rút cám giờ cao điểm trưa nắng để giảm sinh nhiệt tiêu hóa.\n4. Kiểm tra mật độ đàn, tách giãn chuồng nếu mật độ quá dày."
+      "keywords": ["chống nóng", "sốc nhiệt", "stress nhiệt", "oi bức", "nắng nóng", "quạt hút", "giàn mát", "cooling pad", "phun mái", "mất nước"],
+      "symptoms": "Khi nhiệt độ chuồng vượt ngưỡng trung hòa (trên 28–30°C, đặc biệt ≥33°C), gà há mỏ thở dốc, dang cánh, uống nước nhiều, giảm ăn 10–25% và dễ tăng FCR hoặc chết do sốc nhiệt.",
+      "source": "Tạp chí Khoa học Đại học Cần Thơ — Ảnh hưởng của nhiệt độ và ẩm độ chuồng nuôi lên sức khỏe gà thịt công nghiệp và kháng sinh đồ",
+      "sourceUrl": "https://sj.ctu.edu.vn/ql/docgia/download/baibao-5771/trongtruong_so22c_11.pdf",
+      "content": "1. Làm mát chuồng: Vận hành quạt thông gió, tấm làm mát (Cooling Pad) hoặc phun nước mái chuồng giờ nắng cao điểm (10h–16h), tránh phun ướt nền đệm lót.\n2. Giãn mật độ nuôi hợp lý trong mùa nóng (khoảng 7–10 con/m² tùy giai đoạn tuổi).\n3. Cung cấp nước uống sạch, mát liên tục; pha bổ sung Vitamin C và chất điện giải để chống mất nước và tăng sức đề kháng.\n4. Điều chỉnh giờ cho ăn vào sáng sớm và chiều tối mát mẻ, hạn chế cho ăn giữa trưa nắng gắt để giảm sinh nhiệt tiêu hóa."
     },
     {
       "id": "fcr_optimization",
       "category": "MANAGEMENT",
       "title": "Kiểm soát hệ số tiêu tốn thức ăn (FCR) và tốc độ tăng trọng (ADG)",
-      "keywords": ["fcr", "tiêu tốn thức ăn", "adg", "tăng trọng", "rơi vãi cám", "đồng đều", "hiệu suất"],
-      "symptoms": "FCR tăng cao bất thường, gà chậm lớn hoặc hao hụt thức ăn.",
-      "content": "1. Kiểm soát rơi vãi: Điều chỉnh chiều cao máng ăn ngang lưng gà, không đổ cám đầy quá 1/3–1/2 máng.\n2. Đúng giai đoạn dinh dưỡng: Chuyển đổi mượt từ cám úm (CP 511) sang cám phát triển (Higro 510) và vỗ béo (Cargill 1502) theo ngày tuổi trong chương trình nuôi.\n3. Bảo quản kho cám khô ráo, xuất theo nguyên tắc nhập trước xuất trước (FIFO) để tránh cám ẩm mốc.\n4. Định kỳ tẩy giun, phòng cầu trùng (Toltrazuril) và cân mẫu 50 con mỗi tuần để theo dõi ADG thực tế."
+      "keywords": ["fcr", "hệ số chuyển đổi thức ăn", "tiêu tốn thức ăn", "adg", "tăng trọng", "rơi vãi cám", "khẩu phần", "năng lượng trao đổi", "đồng đều"],
+      "symptoms": "Hệ số chuyển đổi thức ăn (FCR) tăng cao bất thường, gà chậm tăng trọng hoặc hao hụt thức ăn.",
+      "source": "Trung tâm Khuyến nông Quốc gia — Tài liệu hướng dẫn dinh dưỡng và thức ăn cho gia cầm",
+      "sourceUrl": "https://khuyennongvn.gov.vn/portals/0/tailieu/2014/12/host/merge_7.pdf",
+      "content": "1. Kiểm soát rơi vãi thức ăn: Điều chỉnh chiều cao máng ăn phù hợp tầm lưng gà, không đổ cám quá đầy.\n2. Đảm bảo khẩu phần đúng giai đoạn sinh trưởng (khởi đầu, phát triển, vỗ béo) với cân đối năng lượng trao đổi và protein/axit amin thiết yếu theo chương trình nuôi.\n3. Bảo quản thức ăn nơi khô ráo, xuất theo nguyên tắc nhập trước xuất trước (FIFO) để tránh ẩm mốc sinh độc tố.\n4. Cung cấp nước uống sạch mát liên tục, định kỳ kiểm tra sức khỏe tiêu hóa và cân mẫu đàn theo dõi tăng trọng (ADG) thực tế."
     }
   ]
 }

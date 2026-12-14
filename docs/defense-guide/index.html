@@ -7,309 +7,499 @@
   <style>
     :root {
       /* FarmShift DESIGN.md + farmshift.css tokens (100% offline) */
-      --bg: #f8fafc;
+      --bg: #f4f6f9;
       --surface: #ffffff;
-      --surface-strong: #e0e2e6;
-      --border: #dddddd;
-      --border-strong: #9297a0;
-      --ink: #181d26;
-      --body: #1f242c;
-      --muted: #3f4a59;
+      --surface-soft: #f8fafc;
+      --border: #dfe4ea;
+      --border-strong: #94a3b8;
+      --ink: #111827;
+      --body: #1f2937;
+      --muted: #4b5563;
       --primary: #181d26;
       --primary-active: #0d1218;
       --teal: #019788;
       --teal-dark: #00796b;
       --teal-soft: #e6f5f3;
       --forest: #0a2e0e;
-      --coral: #aa2d00;
+      --coral: #b42318;
       --mustard: #d9a441;
-      --info: #254fad;
-      --success: #006400;
-      --l1: #0a2e0e; --l1-bg: #f4f9f6; --l1-bd: #c7dfd2;
       --l2: #254fad; --l2-bg: #f5f8fd; --l2-bd: #cddbfa;
       --l3: #019788; --l3-bg: #f3fbfa; --l3-bd: #bce6e1;
-      --l4: #d9a441; --l4-bg: #fdfaf2; --l4-bd: #f0dfb4;
-      --l5: #181d26; --l5-bg: #f8fafc; --l5-bd: #dddddd;
-      --shadow: 0 1px 2px rgba(24, 29, 38, 0.05);
+      --l4: #b45309; --l4-bg: #fffbeb; --l4-bd: #fde68a;
+      --shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+      --topbar-h: 58px;
+      --sidebar-w: 270px;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg); color: var(--body);
-      overflow-x: hidden;
+      font-size: 14px; line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* ── Top Navigation (FarmShift Editorial Header) ───────────────────── */
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 10px 18px; display: flex; flex-direction: column; gap: 9px;
-      box-shadow: 0 1px 3px rgba(24, 29, 38, 0.04);
+    mark.hl {
+      background: #fef08a; color: #111827; padding: 0 2px; border-radius: 3px; font-weight: 600;
     }
-    .nav-row1 {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+
+    /* ── Topbar (1 compact row) ─────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      height: var(--topbar-h);
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 1px 4px rgba(17, 24, 39, 0.05);
+    }
+    .menu-toggle {
+      display: none; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 13px;
+      font-weight: 600; cursor: pointer;
     }
     .brand {
       display: flex; align-items: baseline; gap: 6px;
-      font-size: 17px; font-weight: 600; color: var(--ink);
-      letter-spacing: -0.02em; margin-right: 6px;
+      font-size: 18px; font-weight: 700; color: var(--ink);
+      letter-spacing: -0.02em; white-space: nowrap;
     }
-    .brand-wordmark span { color: var(--teal); font-weight: 700; }
+    .brand-wordmark span { color: var(--teal); }
     .brand-wordmark small {
-      font-size: 10px; font-weight: 600; color: var(--muted);
-      background: var(--bg); border: 1px solid var(--border);
-      padding: 1px 6px; border-radius: 9999px; margin-left: 2px;
+      font-size: 10.5px; font-weight: 700; color: var(--teal-dark);
+      background: var(--teal-soft); border: 1px solid var(--l3-bd);
+      padding: 1px 7px; border-radius: 9999px; margin-left: 4px;
+      vertical-align: middle;
     }
+
     .search-wrap {
-      flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 11px;
+      flex: 1; max-width: 680px; position: relative;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 12px; transition: all 0.15s;
     }
     .search-wrap:focus-within {
-      border-color: var(--ink);
-      box-shadow: 0 0 0 2px rgba(24, 29, 38, 0.08);
+      background: var(--surface); border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(1, 151, 136, 0.12);
     }
     .search-wrap input {
       border: none; outline: none; background: transparent; width: 100%;
-      font-size: 13px; color: var(--ink);
+      font-size: 13.5px; color: var(--ink);
     }
-    .search-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .kbd-hint {
+      font-size: 11px; font-family: Consolas, monospace; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+    }
+    .search-nav {
+      display: flex; align-items: center; gap: 6px; margin-left: auto;
+    }
+    .search-meta {
+      font-size: 12.5px; color: var(--muted); font-weight: 500; white-space: nowrap;
+    }
+    .nav-mini-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      border-radius: 7px; padding: 4px 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-mini-btn:hover:not(:disabled) {
+      background: var(--teal-soft); border-color: var(--teal); color: var(--teal-dark);
+    }
+    .nav-mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .screen-pills {
-      display: flex; flex-wrap: wrap; gap: 5px;
-    }
-    .pill {
-      border: 1px solid var(--border); background: var(--surface); color: var(--body);
-      border-radius: 9999px; padding: 4px 11px; font-size: 12px; font-weight: 500;
-      cursor: pointer; transition: all 0.12s;
-    }
-    .pill:hover { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-dark); }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
-    .pill.trap { border-style: dashed; border-color: var(--coral); background: #fdf5f2; color: var(--coral); }
-    .pill.trap.active { border-style: solid; background: var(--coral); color: #fff; border-color: var(--coral); }
-
-    .nav-row2 {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      padding-top: 7px; border-top: 1px solid var(--border);
-    }
-    .flow-label {
-      font-size: 11px; font-weight: 600; text-transform: uppercase;
-      color: var(--muted); letter-spacing: 0.04em; margin-right: 4px;
-    }
-    .flow-tab {
-      border: 1px solid var(--border); background: var(--surface); color: var(--body);
-      border-radius: 6px; padding: 5px 11px; font-size: 12.5px; font-weight: 500;
-      cursor: pointer; transition: all 0.12s;
-    }
-    .flow-tab:hover { background: var(--bg); border-color: var(--border-strong); }
-    .flow-tab.active {
-      background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal); font-weight: 600;
+    /* ── App Shell (Sidebar + Main) ─────────────────────────────────────── */
+    .app-shell {
+      display: flex; align-items: flex-start;
+      max-width: 1640px; margin: 0 auto;
     }
 
-    /* ── Main Swimlane Container ────────────────────────────────────────── */
-    .container {
-      max-width: 1260px; margin: 0 auto; padding: 16px 18px 48px;
+    .sidebar {
+      position: sticky; top: var(--topbar-h);
+      width: var(--sidebar-w); flex-shrink: 0;
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 12px 10px 24px;
       display: flex; flex-direction: column; gap: 4px;
     }
+    .sidebar-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+    .nav-item {
+      width: 100%; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border: 1px solid transparent; background: transparent; color: var(--body);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .nav-item:hover { background: var(--surface-soft); color: var(--ink); }
+    .nav-item.active {
+      background: var(--primary); color: #fff; font-weight: 600;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.15);
+    }
+    .nav-item.trap { color: var(--coral); }
+    .nav-item.trap:hover { background: #fef2f2; }
+    .nav-item.trap.active { background: var(--coral); color: #fff; }
+    .nav-item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-badge {
+      font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 9999px;
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.18); color: #fff; border-color: transparent;
+    }
+    .nav-badge.hit {
+      background: #fef08a; color: #854d0e; border-color: #fde047;
+    }
+
+    /* ── Main Content ───────────────────────────────────────────────────── */
+    .main-area {
+      flex: 1; min-width: 0;
+      padding: 18px 24px 60px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .screen-header {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .screen-header-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .screen-title {
+      margin: 0; font-size: 19px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .route-pill {
+      font-size: 12px; font-family: Consolas, monospace; font-weight: 600;
+      background: var(--surface-soft); color: var(--teal-dark);
+      border: 1px solid var(--l3-bd); padding: 2px 9px; border-radius: 9999px;
+    }
+    .header-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+
+    .flow-tabs {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .flow-tab {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--body);
+      border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .flow-tab:hover { background: var(--surface); border-color: var(--border-strong); }
+    .flow-tab.active {
+      background: var(--teal-soft); color: var(--teal-dark);
+      border-color: var(--teal); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(1, 151, 136, 0.12);
+    }
+    .flow-tab.has-hit::after {
+      content: " •"; color: #ca8a04; font-weight: 900;
+    }
+
+    /* ── Swimlanes ──────────────────────────────────────────────────────── */
+    .diagram-stack {
+      display: flex; flex-direction: column; gap: 12px;
+    }
     .lane {
-      display: flex; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; overflow: hidden; box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
+      display: flex; flex-direction: column;
     }
-    .lane-label {
-      width: 120px; flex-shrink: 0; padding: 12px 10px;
-      display: flex; flex-direction: column; justify-content: center; gap: 3px;
-      font-weight: 600; font-size: 11.5px; letter-spacing: 0.04em;
-      text-transform: uppercase; text-align: center;
-      border-right: 1px solid var(--border);
+    .lane-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      cursor: pointer; user-select: none;
     }
-    .lane-label small {
-      font-weight: 500; font-size: 10.5px; opacity: 0.85; text-transform: none; letter-spacing: 0;
+    .lane-head-left {
+      display: flex; align-items: center; gap: 10px;
     }
-    .l1 .lane-label { background: var(--forest); color: #fff; border-right-color: var(--forest); }
-    .l2 .lane-label { background: var(--l2-bg); color: var(--l2); border-left: 4px solid var(--l2); }
-    .l3 .lane-label { background: var(--l3-bg); color: var(--teal-dark); border-left: 4px solid var(--teal); }
-    .l4 .lane-label { background: var(--l4-bg); color: #8a6116; border-left: 4px solid var(--mustard); }
-    .l5 .lane-label { background: var(--ink); color: #fff; border-right-color: var(--ink); }
+    .lane-tag {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 9999px;
+    }
+    .lane-sub { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .lane-count { font-size: 12px; color: var(--muted); }
+    .lane.collapsed .lane-body { display: none; }
+    .lane.collapsed .lane-head { border-bottom: none; }
+
+    .l1 .lane-head { background: #f2f7f4; }
+    .l1 .lane-tag { background: var(--forest); color: #fff; }
+    .l2 .lane-head { background: var(--l2-bg); }
+    .l2 .lane-tag { background: var(--l2); color: #fff; }
+    .l3 .lane-head { background: var(--l3-bg); }
+    .l3 .lane-tag { background: var(--teal-dark); color: #fff; }
+    .l4 .lane-head { background: var(--l4-bg); }
+    .l4 .lane-tag { background: #b45309; color: #fff; }
+    .l5 .lane-head { background: #f1f5f9; }
+    .l5 .lane-tag { background: var(--ink); color: #fff; }
 
     .lane-body {
-      flex: 1; min-width: 0; padding: 12px 14px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .lane-arrow {
-      display: flex; justify-content: center; align-items: center;
-      height: 18px; color: var(--muted); font-weight: 700; font-size: 14px;
-      user-select: none;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
     }
 
-    /* ── FarmShift Pill CTA & Outlined Secondary Buttons ────────────────── */
+    /* ── Buttons ────────────────────────────────────────────────────────── */
     .code-btn {
       display: inline-flex; align-items: center; gap: 4px;
       background: var(--primary); color: #fff; text-decoration: none;
-      font-size: 11.5px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;
+      font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 9999px;
       white-space: nowrap; transition: background 0.12s;
     }
-    .code-btn:hover { background: var(--primary-active); }
+    .code-btn:hover { background: var(--teal-dark); }
     .copy-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 9999px;
-      cursor: pointer;
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap;
     }
-    .copy-btn:hover { background: var(--bg); border-color: var(--border-strong); }
+    .copy-btn:hover { background: var(--surface-soft); border-color: var(--border-strong); }
 
-    /* ── Lane 1: Mini-Screen Preview (FarmShiftLayout Style) ────────────── */
+    /* ── Lane 1: Mini-Screen Preview ────────────────────────────────────── */
     .fe-toolbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px;
+      gap: 10px; background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px;
     }
     .fe-meta {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      font-size: 12px; font-family: Consolas, monospace; color: var(--muted);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font-size: 12.5px; font-family: Consolas, monospace; color: var(--body);
+      word-break: break-all;
     }
-
     .mini-shell {
       border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
-      background: var(--bg); display: flex; min-height: 170px;
+      background: var(--surface-soft); display: flex; min-height: 170px;
     }
     .mini-side {
-      width: 126px; flex-shrink: 0; background: var(--surface);
-      border-right: 1px solid var(--border); padding: 9px 7px;
+      width: 148px; flex-shrink: 0; background: var(--surface);
+      border-right: 1px solid var(--border); padding: 10px 8px;
       display: flex; flex-direction: column; gap: 3px;
     }
     .mini-logo {
-      font-weight: 600; font-size: 12.5px; color: var(--ink); padding: 2px 6px 7px;
-      border-bottom: 1px solid var(--border); margin-bottom: 3px;
+      font-weight: 700; font-size: 13px; color: var(--ink); padding: 2px 6px 8px;
+      border-bottom: 1px solid var(--border); margin-bottom: 4px;
     }
-    .mini-logo::after { content: " MB"; font-size: 9px; color: var(--teal); font-weight: 700; }
+    .mini-logo::after { content: " MB"; font-size: 9.5px; color: var(--teal); font-weight: 700; }
     .mini-nav-item {
-      font-size: 11px; padding: 4px 7px; border-radius: 6px; color: var(--muted);
+      font-size: 12px; padding: 5px 8px; border-radius: 6px; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .mini-nav-item.active {
       background: var(--teal-soft); color: var(--teal-dark); font-weight: 600;
     }
     .mini-main {
-      flex: 1; min-width: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px;
+      flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .mini-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
-      border-bottom: 1px solid var(--border); padding-bottom: 7px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
     }
-    .mini-h1 { font-size: 13.5px; font-weight: 600; color: var(--ink); }
-    .mini-sub { font-size: 11px; color: var(--muted); }
+    .mini-h1 { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .mini-sub { font-size: 12.5px; color: var(--muted); }
     .mini-grid {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
     }
     .mini-kpi {
       background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 10px; min-width: 125px; flex: 1;
-      display: flex; flex-direction: column; gap: 2px; position: relative;
+      padding: 9px 12px; display: flex; flex-direction: column; gap: 3px;
     }
-    .mini-kpi-lbl { font-size: 11px; color: var(--muted); }
-    .mini-kpi-val { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .mini-kpi-lbl { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .mini-kpi-val { font-size: 14px; font-weight: 600; color: var(--ink); }
 
-    /* Hotspots on Mini-Screen */
     .hotspot {
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 6px;
       text-decoration: none; cursor: pointer;
       border: 1.5px solid var(--teal) !important;
       background: var(--teal-soft) !important; color: var(--teal-dark) !important;
-      border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 600;
+      border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600;
       transition: transform 0.1s, box-shadow 0.12s;
     }
-    .hotspot:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(1, 151, 136, 0.2); }
+    .hotspot:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(1, 151, 136, 0.22); }
     .hs-num {
-      display: inline-grid; place-items: center; width: 17px; height: 17px;
-      border-radius: 50%; background: var(--teal); color: #fff; font-size: 10.5px; font-weight: 700;
+      display: inline-grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0;
+      border-radius: 50%; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700;
     }
 
     /* ── Cards inside Lanes 2–5 ─────────────────────────────────────────── */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 12px; align-items: stretch;
+    }
     .cards-wrap {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch;
     }
     .node-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
-      min-width: 215px; flex: 1;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
     }
+    .cards-wrap .node-card { min-width: 240px; flex: 1; }
     .node-card.match {
-      border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.28);
-      background: #fffdf7;
+      border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.3);
+      background: #fffdf5;
     }
     .l2 .node-card { background: var(--l2-bg); border-color: var(--l2-bd); }
     .l3 .node-card { background: var(--surface); border-color: var(--l3-bd); }
     .l4 .node-card { background: var(--l4-bg); border-color: var(--l4-bd); }
 
     .card-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .card-actions { display: inline-flex; align-items: center; gap: 6px; }
     .step-badge {
-      font-size: 10.5px; font-weight: 600; background: var(--teal-soft); color: var(--teal-dark);
-      border: 1px solid var(--l3-bd); padding: 2px 8px; border-radius: 9999px;
+      font-size: 11.5px; font-weight: 700; background: var(--teal-soft); color: var(--teal-dark);
+      border: 1px solid var(--l3-bd); padding: 2px 10px; border-radius: 9999px;
     }
     .http-badge {
-      font-size: 10.5px; font-weight: 600; background: var(--l2); color: #fff;
-      padding: 2px 7px; border-radius: 5px; font-family: Consolas, monospace;
+      font-size: 11.5px; font-weight: 700; background: var(--l2); color: #fff;
+      padding: 3px 9px; border-radius: 6px; font-family: Consolas, monospace;
+      word-break: break-all;
     }
     .card-title {
-      font-size: 13px; font-weight: 600; color: var(--ink); word-break: break-word;
+      font-size: 14px; font-weight: 700; color: var(--ink); word-break: break-word;
     }
     .card-desc {
-      font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.45;
+      font-size: 13.5px; color: var(--body); margin: 0; line-height: 1.55;
     }
     .formula-box {
-      background: var(--bg); border-left: 3px solid var(--teal);
-      padding: 6px 9px; border-radius: 5px; font-family: Consolas, monospace;
-      font-size: 11.5px; color: var(--ink); white-space: pre-wrap;
+      position: relative;
+      background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--teal);
+      padding: 9px 11px; border-radius: 6px; font-family: Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; color: var(--ink); white-space: pre-wrap;
+      overflow-x: auto;
     }
     .real-box {
-      background: #f5e9d4; border: 1px solid #e7d4b3; border-radius: 6px;
-      padding: 6px 9px; font-size: 12px; color: var(--ink);
-    }
-    .step-arrow {
-      display: flex; align-items: center; font-weight: 600; font-size: 15px;
-      color: var(--muted); padding: 0 2px;
+      background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px;
+      padding: 8px 11px; font-size: 13px; line-height: 1.5; color: #78350f;
     }
 
     .db-chip {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 8px;
       background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 11px; font-family: Consolas, monospace; font-size: 12.5px; font-weight: 600;
+      padding: 7px 12px; font-family: Consolas, monospace; font-size: 13px; font-weight: 600;
       color: var(--ink);
     }
-    .db-chip.match { border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.28); }
+    .db-chip.match { border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.3); }
     .rw-badge {
-      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
       font-family: sans-serif;
     }
-    .rw-read { background: #e8f5e9; color: var(--success); border: 1px solid #a5d6a7; }
-    .rw-write { background: #fdf2ee; color: var(--coral); border: 1px solid #f5c2b3; }
+    .rw-read { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .rw-write { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    @media (max-width: 720px) {
-      .lane { flex-direction: column; }
-      .lane-label { width: 100%; padding: 7px 10px; flex-direction: row; justify-content: space-between; border-left: none; }
+    /* ── Quick Guide Panel ──────────────────────────────────────────────── */
+    .guide-btn {
+      border: 1px solid var(--l3-bd); background: var(--teal-soft); color: var(--teal-dark);
+      border-radius: 9999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.12s;
+    }
+    .guide-btn:hover, .guide-btn.active {
+      background: var(--teal-dark); color: #fff; border-color: var(--teal-dark);
+    }
+    .guide-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f3fbfa 100%);
+      border: 1px solid var(--l3-bd); border-left: 4px solid var(--teal);
+      border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .guide-panel.hidden { display: none; }
+    .guide-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .guide-title {
+      margin: 0; font-size: 15px; font-weight: 700; color: var(--ink);
+    }
+    .guide-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    }
+    .guide-step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .guide-step strong { font-size: 13px; color: var(--teal-dark); }
+    .guide-step span { font-size: 12.5px; color: var(--body); line-height: 1.45; }
+    .guide-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding-top: 8px; border-top: 1px dashed var(--l3-bd);
+      font-size: 12.5px; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+    @media (max-width: 960px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed; left: 0; top: var(--topbar-h); z-index: 45;
+        transform: translateX(-100%); transition: transform 0.2s;
+        box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { padding: 14px 14px 48px; }
+      .cards-grid { grid-template-columns: 1fr; }
       .mini-side { display: none; }
-      .step-arrow { display: none; }
+      .kbd-hint { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="nav-row1">
-      <div class="brand">
-        <span class="brand-wordmark">farm<span>Shift</span><small>MB</small></span>
-      </div>
-      <div class="search-wrap">
-        <input id="searchInput" type="search" placeholder="Tìm nhanh: 42,792, FCR, takeStock, cycle_opened_feeds, chuyển gà..." autocomplete="off" />
-        <span id="searchMeta" class="search-meta"></span>
-      </div>
+    <button class="menu-toggle" id="menuToggle" type="button">☰ Danh mục</button>
+    <div class="brand">
+      <span class="brand-wordmark">farm<span>Shift</span><small>MB · Tra cứu</small></span>
     </div>
-    <div class="screen-pills" id="screenPills"></div>
-    <div class="nav-row2" id="flowTabs"></div>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Tìm nhanh: 42,792, FCR, takeStock, cycle_opened_feeds, chuyển gà..." autocomplete="off" />
+      <span class="kbd-hint">Ctrl+K</span>
+    </div>
+    <div class="search-nav">
+      <span id="searchMeta" class="search-meta"></span>
+      <button class="nav-mini-btn" id="prevMatchBtn" type="button" title="Kết quả trước" style="display:none;">← Trước</button>
+      <button class="nav-mini-btn" id="nextMatchBtn" type="button" title="Kết quả tiếp theo" style="display:none;">Sau →</button>
+      <button class="guide-btn" id="guideToggleBtn" type="button" title="Xem hướng dẫn cách đọc & tra cứu">? Hướng dẫn</button>
+    </div>
   </header>
 
-  <main class="container" id="diagram"></main>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">16 Mục tra cứu</div>
+      <div id="screenPills"></div>
+    </aside>
+
+    <main class="main-area" id="mainArea">
+      <section class="guide-panel" id="guidePanel">
+        <div class="guide-head">
+          <h2 class="guide-title">Cách đọc & tra cứu nhanh khi bảo vệ</h2>
+          <button class="copy-btn" id="guideDismissBtn" type="button">Đã hiểu, ẩn hướng dẫn ✕</button>
+        </div>
+        <div class="guide-steps">
+          <div class="guide-step">
+            <strong>1. Chọn Màn hình (cột trái)</strong>
+            <span>Mục <strong>1–15</strong> là từng chức năng trên web; mục đỏ <strong>16</strong> là 10 câu hỏi xoáy & bẫy thường gặp của hội đồng.</span>
+          </div>
+          <div class="guide-step">
+            <strong>2. Chọn Luồng nghiệp vụ (phía trên)</strong>
+            <span>Mỗi màn hình có 1–4 luồng xử lý cụ thể (ví dụ: tính cám, chốt cữ, hoàn tác FIFO...). Bấm <strong>← / →</strong> để chuyển nhanh.</span>
+          </div>
+          <div class="guide-step">
+            <strong>3. Đọc từ trên xuống dưới (01 → 05)</strong>
+            <span>Theo dõi đường đi của dữ liệu từ <strong>Giao diện → Controller API → Service (công thức + số thật) → Repository → Bảng DB</strong>.</span>
+          </div>
+          <div class="guide-step">
+            <strong>4. Tìm nhanh bằng Ctrl+K (hoặc /)</strong>
+            <span>Gõ bất kỳ con số, công thức, tên bảng hoặc hàm (vd: <code>42,792</code>, <code>FCR</code>, <code>takeStock</code>) rồi bấm <strong>Sau →</strong> để nhảy giữa các kết quả.</span>
+          </div>
+        </div>
+        <div class="guide-legend">
+          <span class="legend-item"><span class="hs-num">1</span> Điểm nhấn trên UI (bấm để mở thẳng dòng code)</span>
+          <span class="legend-item"><span class="code-btn" style="padding:2px 8px;font-size:11px;">↗ Code</span> Mở file trong VS Code</span>
+          <span class="legend-item"><span class="rw-badge rw-read">READ</span> Chỉ đọc bảng</span>
+          <span class="legend-item"><span class="rw-badge rw-write">WRITE</span> Có ghi/sửa dữ liệu</span>
+          <span class="legend-item"><mark class="hl">Từ khóa</mark> Khớp tìm kiếm</span>
+        </div>
+      </section>
+      <section class="screen-header" id="screenHeader"></section>
+      <div class="diagram-stack" id="diagram"></div>
+    </main>
+  </div>
 
   <script>
     const REPO = "D:/Smart-Farm-Management-System/";
@@ -3958,14 +4148,27 @@
     const state = {
       screenId: "today-tasks",
       flowId: "td-ration",
-      query: ""
+      query: "",
+      collapsedLanes: new Set(),
+      matchIdx: 0
     };
 
     function foldVi(s) {
       return (s || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
     }
     function esc(s) {
-      return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return (s || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escHl(s, qRaw) {
+      const safe = esc(s);
+      const q = (qRaw || "").trim();
+      if (!q || q.length < 2) return safe;
+      try {
+        const escapedRe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return safe.replace(new RegExp(`(${escapedRe})`, "gi"), '<mark class="hl">$1</mark>');
+      } catch (_) {
+        return safe;
+      }
     }
 
     function flowText(screen, flow) {
@@ -3983,6 +4186,17 @@
       return q ? foldVi(str).includes(q) : false;
     }
 
+    function getAllFlowMatches(qNorm) {
+      if (!qNorm) return [];
+      const list = [];
+      SCREENS.forEach(s => s.flows.forEach(f => {
+        if (flowText(s, f).includes(qNorm)) {
+          list.push({ screenId: s.id, flowId: f.id });
+        }
+      }));
+      return list;
+    }
+
     function renderMiniScreen(screen, flow) {
       const m = flow.mini;
       const sideItems = ["Bảng tin", "Khu nuôi", "Việc hôm nay", "Ghi nhật ký", "Kho hàng hóa", "Quản lý bán hàng", "Báo cáo"];
@@ -3991,21 +4205,21 @@
         if (k.hs) {
           return `
             <a class="mini-kpi hotspot" href="${esc(codeUri(k.file, k.line))}" title="Mở ${esc(k.file)}:${k.line}">
-              <span class="mini-kpi-lbl"><span class="hs-num">${k.hs}</span> ${esc(k.lbl)}</span>
-              <span class="mini-kpi-val">${esc(k.val)} ↗</span>
+              <span class="mini-kpi-lbl"><span class="hs-num">${k.hs}</span> ${escHl(k.lbl, state.query)}</span>
+              <span class="mini-kpi-val">${escHl(k.val, state.query)} ↗</span>
             </a>
           `;
         }
         return `
           <div class="mini-kpi">
-            <span class="mini-kpi-lbl">${esc(k.lbl)}</span>
-            <span class="mini-kpi-val">${esc(k.val)}</span>
+            <span class="mini-kpi-lbl">${escHl(k.lbl, state.query)}</span>
+            <span class="mini-kpi-val">${escHl(k.val, state.query)}</span>
           </div>
         `;
       }).join("");
 
       const actionsHtml = (m.actions || []).map(a =>
-        `<a class="hotspot" href="${esc(codeUri(a.file, a.line))}" title="Mở ${esc(a.file)}:${a.line}"><span class="hs-num">${a.hs}</span> ${esc(a.lbl)} ↗</a>`
+        `<a class="hotspot" href="${esc(codeUri(a.file, a.line))}" title="Mở ${esc(a.file)}:${a.line}"><span class="hs-num">${a.hs}</span> ${escHl(a.lbl, state.query)} ↗</a>`
       ).join("");
 
       return `
@@ -4017,8 +4231,8 @@
           <div class="mini-main">
             <div class="mini-head">
               <div>
-                <div class="mini-h1">${esc(m.title)}</div>
-                <div class="mini-sub">${esc(m.sub)}</div>
+                <div class="mini-h1">${escHl(m.title, state.query)}</div>
+                <div class="mini-sub">${escHl(m.sub, state.query)}</div>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">${actionsHtml}</div>
             </div>
@@ -4031,57 +4245,108 @@
     function render() {
       const qNorm = foldVi(state.query);
       const screen = SCREENS.find(s => s.id === state.screenId) || SCREENS[0];
-      const flow = screen.flows.find(f => f.id === state.flowId) || screen.flows[0];
+      const flowIdx = Math.max(0, screen.flows.findIndex(f => f.id === state.flowId));
+      const flow = screen.flows[flowIdx] || screen.flows[0];
       state.flowId = flow.id;
 
-      // Pills
-      document.getElementById("screenPills").innerHTML = SCREENS.map(s =>
-        `<button class="pill ${s.isTrap ? "trap" : ""} ${s.id === screen.id ? "active" : ""}" data-sid="${s.id}" type="button">${esc(s.label)}</button>`
-      ).join("");
-      document.querySelectorAll(".pill").forEach(btn => {
+      // Sidebar items
+      document.getElementById("screenPills").innerHTML = SCREENS.map(s => {
+        const hits = qNorm ? s.flows.filter(f => flowText(s, f).includes(qNorm)).length : 0;
+        const badge = qNorm
+          ? `<span class="nav-badge ${hits > 0 ? "hit" : ""}">${hits}/${s.flows.length}</span>`
+          : `<span class="nav-badge">${s.flows.length}</span>`;
+        return `<button class="nav-item ${s.isTrap ? "trap" : ""} ${s.id === screen.id ? "active" : ""}" data-sid="${s.id}" type="button" title="${esc(s.label)}"><span class="nav-item-label">${esc(s.label)}</span>${badge}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
         btn.addEventListener("click", () => {
           state.screenId = btn.dataset.sid;
           const next = SCREENS.find(x => x.id === state.screenId);
           state.flowId = next.flows[0].id;
+          document.getElementById("sidebar").classList.remove("open");
           render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         });
       });
 
-      // Flow tabs
-      document.getElementById("flowTabs").innerHTML =
-        `<span class="flow-label">Luồng nghiệp vụ:</span>` +
-        screen.flows.map(f =>
-          `<button class="flow-tab ${f.id === flow.id ? "active" : ""}" data-fid="${f.id}" type="button">${esc(f.label)}</button>`
-        ).join("");
+      // Search matches navigation
+      const matches = getAllFlowMatches(qNorm);
+      const prevBtn = document.getElementById("prevMatchBtn");
+      const nextBtn = document.getElementById("nextMatchBtn");
+      if (qNorm) {
+        const curPos = matches.findIndex(m => m.screenId === screen.id && m.flowId === flow.id);
+        if (curPos >= 0) state.matchIdx = curPos;
+        document.getElementById("searchMeta").textContent = matches.length
+          ? `${curPos >= 0 ? curPos + 1 : 0}/${matches.length} luồng khớp`
+          : "0 kết quả";
+        prevBtn.style.display = matches.length > 1 ? "inline-flex" : "none";
+        nextBtn.style.display = matches.length > 1 ? "inline-flex" : "none";
+      } else {
+        document.getElementById("searchMeta").textContent = "15 màn · 36 luồng + 10 bẫy";
+        prevBtn.style.display = "none";
+        nextBtn.style.display = "none";
+      }
+
+      // Screen Header + Flow Tabs
+      const allCollapsed = ["l1", "l2", "l3", "l4", "l5"].every(id => state.collapsedLanes.has(id));
+      const flowTabsHtml = screen.flows.map(f => {
+        const hit = qNorm && flowText(screen, f).includes(qNorm);
+        return `<button class="flow-tab ${f.id === flow.id ? "active" : ""} ${hit ? "has-hit" : ""}" data-fid="${f.id}" type="button">${esc(f.label)}</button>`;
+      }).join("");
+
+      document.getElementById("screenHeader").innerHTML = `
+        <div class="screen-header-top">
+          <h1 class="screen-title">
+            ${esc(screen.label)}
+            <span class="route-pill">${esc(screen.route)}</span>
+          </h1>
+          <div class="header-controls">
+            <button class="nav-mini-btn" id="prevFlowBtn" type="button" ${flowIdx <= 0 ? "disabled" : ""}>← Luồng trước</button>
+            <button class="nav-mini-btn" id="nextFlowBtn" type="button" ${flowIdx >= screen.flows.length - 1 ? "disabled" : ""}>Luồng sau →</button>
+            <button class="nav-mini-btn" id="toggleAllLanesBtn" type="button">${allCollapsed ? "Mở tất cả tầng" : "Thu gọn tất cả"}</button>
+          </div>
+        </div>
+        <div class="flow-tabs">${flowTabsHtml}</div>
+      `;
+
       document.querySelectorAll(".flow-tab").forEach(btn => {
         btn.addEventListener("click", () => {
           state.flowId = btn.dataset.fid;
           render();
         });
       });
+      document.getElementById("prevFlowBtn")?.addEventListener("click", () => {
+        if (flowIdx > 0) { state.flowId = screen.flows[flowIdx - 1].id; render(); }
+      });
+      document.getElementById("nextFlowBtn")?.addEventListener("click", () => {
+        if (flowIdx < screen.flows.length - 1) { state.flowId = screen.flows[flowIdx + 1].id; render(); }
+      });
+      document.getElementById("toggleAllLanesBtn")?.addEventListener("click", () => {
+        if (allCollapsed) state.collapsedLanes.clear();
+        else ["l1", "l2", "l3", "l4", "l5"].forEach(id => state.collapsedLanes.add(id));
+        render();
+      });
 
-      // Count search matches across all flows
-      if (qNorm) {
-        let count = 0;
-        SCREENS.forEach(s => s.flows.forEach(f => { if (flowText(s, f).includes(qNorm)) count++; }));
-        document.getElementById("searchMeta").textContent = `${count} luồng khớp`;
-      } else {
-        document.getElementById("searchMeta").textContent = "15 màn · 36 luồng + 10 bẫy";
-      }
+      const laneOpenIcon = id => state.collapsedLanes.has(id) ? "▸ Mở" : "▾ Thu gọn";
 
       // Lane 1: Frontend
       const liveUrl = `http://localhost:5173${screen.route}`;
       const feView = renderMiniScreen(screen, flow);
-
       const feLane = `
-        <section class="lane l1">
-          <div class="lane-label">01 · Frontend<small>Màn thu nhỏ</small></div>
+        <section class="lane l1 ${state.collapsedLanes.has("l1") ? "collapsed" : ""}">
+          <div class="lane-head" data-lane="l1">
+            <div class="lane-head-left">
+              <span class="lane-tag">01 · Frontend</span>
+              <span class="lane-sub">Giao diện & Điểm tương tác</span>
+            </div>
+            <span class="lane-count">${laneOpenIcon("l1")}</span>
+          </div>
           <div class="lane-body">
             <div class="fe-toolbar">
               <div class="fe-meta">
                 <span>${esc(screen.feFile)}:${screen.feLine}</span>
-                <a class="code-btn" href="${esc(codeUri(screen.feFile, screen.feLine))}">↗ Code</a>
-                <button class="copy-btn" type="button" data-copy="${esc(screen.feFile + ":" + screen.feLine)}">Copy</button>
+                <a class="code-btn" href="${esc(codeUri(screen.feFile, screen.feLine))}">↗ Mở Code</a>
+                <button class="copy-btn" type="button" data-copy="${esc(screen.feFile + ":" + screen.feLine)}">Copy path</button>
               </div>
               <a class="code-btn" href="${esc(liveUrl)}" target="_blank" rel="noopener">Mở Live App :5173 ↗</a>
             </div>
@@ -4096,11 +4361,14 @@
         return `
           <div class="node-card ${hit ? "match" : ""}">
             <div class="card-top">
-              <span class="http-badge">${esc(c.method)} ${esc(c.path)}</span>
-              <a class="code-btn" href="${esc(codeUri(c.file, c.line))}">↗ Code</a>
+              <span class="http-badge">${esc(c.method)} ${escHl(c.path, state.query)}</span>
+              <span class="card-actions">
+                <button class="copy-btn" type="button" data-copy="${esc(c.method + " " + c.path)}">Copy API</button>
+                <a class="code-btn" href="${esc(codeUri(c.file, c.line))}">↗ Code</a>
+              </span>
             </div>
-            <div class="card-title">${esc(c.call)}</div>
-            <p class="card-desc">${esc(c.desc)}</p>
+            <div class="card-title">${escHl(c.call, state.query)}</div>
+            <p class="card-desc">${escHl(c.desc, state.query)}</p>
           </div>
         `;
       }).join("");
@@ -4108,18 +4376,20 @@
       // Lane 3: Service & Logic
       const svcCards = flow.services.map((s, idx) => {
         const hit = cardMatches(`${s.call} ${s.desc} ${s.formula || ""} ${s.real || ""}`, qNorm);
-        const arrow = idx < flow.services.length - 1 ? `<div class="step-arrow">→</div>` : "";
         return `
           <div class="node-card ${hit ? "match" : ""}">
             <div class="card-top">
               <span class="step-badge">Bước ${idx + 1}</span>
-              <a class="code-btn" href="${esc(codeUri(s.file, s.line))}">↗ Code</a>
+              <span class="card-actions">
+                ${s.formula ? `<button class="copy-btn" type="button" data-copy="${esc(s.formula)}">Copy công thức</button>` : ""}
+                <a class="code-btn" href="${esc(codeUri(s.file, s.line))}">↗ Code</a>
+              </span>
             </div>
-            <div class="card-title">${esc(s.call)}</div>
-            <p class="card-desc">${esc(s.desc)}</p>
-            ${s.formula ? `<div class="formula-box">${esc(s.formula)}</div>` : ""}
-            ${s.real ? `<div class="real-box"><strong>Số thật:</strong> ${esc(s.real)}</div>` : ""}
-          </div>${arrow}
+            <div class="card-title">${escHl(s.call, state.query)}</div>
+            <p class="card-desc">${escHl(s.desc, state.query)}</p>
+            ${s.formula ? `<div class="formula-box">${escHl(s.formula, state.query)}</div>` : ""}
+            ${s.real ? `<div class="real-box"><strong>Số thật:</strong> ${escHl(s.real, state.query)}</div>` : ""}
+          </div>
         `;
       }).join("");
 
@@ -4129,7 +4399,7 @@
         return `
           <div class="node-card ${hit ? "match" : ""}">
             <div class="card-top">
-              <span class="card-title" style="font-family:Consolas,monospace;font-size:12.5px;">${esc(r.call)}</span>
+              <span class="card-title" style="font-family:Consolas,monospace;font-size:13px;">${escHl(r.call, state.query)}</span>
               <a class="code-btn" href="${esc(codeUri(r.file, r.line))}">↗ Code</a>
             </div>
           </div>
@@ -4141,7 +4411,7 @@
         const hit = cardMatches(`${d.name} ${d.mode}`, qNorm);
         return `
           <div class="db-chip ${hit ? "match" : ""}">
-            <span>${esc(d.name)}</span>
+            <span>${escHl(d.name, state.query)}</span>
             <span class="rw-badge ${d.mode === "WRITE" ? "rw-write" : "rw-read"}">${d.mode}</span>
           </div>
         `;
@@ -4149,55 +4419,129 @@
 
       document.getElementById("diagram").innerHTML = `
         ${feLane}
-        <div class="lane-arrow">↓</div>
-        <section class="lane l2">
-          <div class="lane-label">02 · Controller<small>REST API</small></div>
-          <div class="lane-body"><div class="cards-wrap">${ctrlCards}</div></div>
+        <section class="lane l2 ${state.collapsedLanes.has("l2") ? "collapsed" : ""}">
+          <div class="lane-head" data-lane="l2">
+            <div class="lane-head-left">
+              <span class="lane-tag">02 · Controller</span>
+              <span class="lane-sub">REST API (${flow.controllers.length})</span>
+            </div>
+            <span class="lane-count">${laneOpenIcon("l2")}</span>
+          </div>
+          <div class="lane-body"><div class="cards-grid">${ctrlCards}</div></div>
         </section>
-        <div class="lane-arrow">↓</div>
-        <section class="lane l3">
-          <div class="lane-label">03 · Service<small>Logic & Công thức</small></div>
-          <div class="lane-body"><div class="cards-wrap">${svcCards}</div></div>
+        <section class="lane l3 ${state.collapsedLanes.has("l3") ? "collapsed" : ""}">
+          <div class="lane-head" data-lane="l3">
+            <div class="lane-head-left">
+              <span class="lane-tag">03 · Service</span>
+              <span class="lane-sub">Logic & Công thức (${flow.services.length} bước)</span>
+            </div>
+            <span class="lane-count">${laneOpenIcon("l3")}</span>
+          </div>
+          <div class="lane-body"><div class="cards-grid">${svcCards}</div></div>
         </section>
-        <div class="lane-arrow">↓</div>
-        <section class="lane l4">
-          <div class="lane-label">04 · Repository<small>JPA / JDBC</small></div>
+        <section class="lane l4 ${state.collapsedLanes.has("l4") ? "collapsed" : ""}">
+          <div class="lane-head" data-lane="l4">
+            <div class="lane-head-left">
+              <span class="lane-tag">04 · Repository</span>
+              <span class="lane-sub">JPA / JDBC (${flow.repos.length})</span>
+            </div>
+            <span class="lane-count">${laneOpenIcon("l4")}</span>
+          </div>
           <div class="lane-body"><div class="cards-wrap">${repoCards}</div></div>
         </section>
-        <div class="lane-arrow">↓</div>
-        <section class="lane l5">
-          <div class="lane-label">05 · Database<small>PostgreSQL 16</small></div>
+        <section class="lane l5 ${state.collapsedLanes.has("l5") ? "collapsed" : ""}">
+          <div class="lane-head" data-lane="l5">
+            <div class="lane-head-left">
+              <span class="lane-tag">05 · Database</span>
+              <span class="lane-sub">PostgreSQL 16 (${flow.dbs.length} bảng)</span>
+            </div>
+            <span class="lane-count">${laneOpenIcon("l5")}</span>
+          </div>
           <div class="lane-body"><div class="cards-wrap">${dbChips}</div></div>
         </section>
       `;
 
+      document.querySelectorAll(".lane-head").forEach(head => {
+        head.addEventListener("click", () => {
+          const id = head.dataset.lane;
+          if (state.collapsedLanes.has(id)) state.collapsedLanes.delete(id);
+          else state.collapsedLanes.add(id);
+          render();
+        });
+      });
+
       document.querySelectorAll(".copy-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
+          const orig = btn.textContent;
           try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (_) {}
-          btn.textContent = "Đã copy";
-          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+          btn.textContent = "Đã copy ✓";
+          setTimeout(() => { btn.textContent = orig; }, 1200);
         });
       });
     }
+
+    function jumpMatch(delta) {
+      const matches = getAllFlowMatches(foldVi(state.query));
+      if (!matches.length) return;
+      state.matchIdx = (state.matchIdx + delta + matches.length) % matches.length;
+      state.screenId = matches[state.matchIdx].screenId;
+      state.flowId = matches[state.matchIdx].flowId;
+      render();
+    }
+
+    document.getElementById("prevMatchBtn").addEventListener("click", () => jumpMatch(-1));
+    document.getElementById("nextMatchBtn").addEventListener("click", () => jumpMatch(1));
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    const GUIDE_STORAGE_KEY = "farmshift_defense_guide_hidden";
+    const guidePanel = document.getElementById("guidePanel");
+    const guideToggleBtn = document.getElementById("guideToggleBtn");
+    function setGuideVisible(visible) {
+      guidePanel.classList.toggle("hidden", !visible);
+      guideToggleBtn.classList.toggle("active", visible);
+      try { localStorage.setItem(GUIDE_STORAGE_KEY, visible ? "0" : "1"); } catch (_) {}
+    }
+    try {
+      setGuideVisible(localStorage.getItem(GUIDE_STORAGE_KEY) !== "1");
+    } catch (_) {
+      setGuideVisible(true);
+    }
+    guideToggleBtn.addEventListener("click", () => {
+      setGuideVisible(guidePanel.classList.contains("hidden"));
+    });
+    document.getElementById("guideDismissBtn").addEventListener("click", () => {
+      setGuideVisible(false);
+    });
 
     document.getElementById("searchInput").addEventListener("input", e => {
       state.query = e.target.value;
       const qNorm = foldVi(state.query);
       if (qNorm) {
-        const curS = SCREENS.find(s => s.id === state.screenId);
-        const curF = curS?.flows.find(f => f.id === state.flowId);
-        if (!curS || !curF || !flowText(curS, curF).includes(qNorm)) {
-          for (const s of SCREENS) {
-            const found = s.flows.find(f => flowText(s, f).includes(qNorm));
-            if (found) {
-              state.screenId = s.id;
-              state.flowId = found.id;
-              break;
-            }
-          }
+        const matches = getAllFlowMatches(qNorm);
+        const curOk = matches.some(m => m.screenId === state.screenId && m.flowId === state.flowId);
+        if (!curOk && matches.length > 0) {
+          state.matchIdx = 0;
+          state.screenId = matches[0].screenId;
+          state.flowId = matches[0].flowId;
         }
       }
       render();
+    });
+
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const inp = document.getElementById("searchInput");
+        inp.focus();
+        inp.select();
+      } else if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+      } else if (e.key === "Escape") {
+        document.getElementById("sidebar").classList.remove("open");
+      }
     });
 
     render();

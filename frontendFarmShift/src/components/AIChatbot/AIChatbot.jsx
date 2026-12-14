@@ -664,6 +664,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
   const sendQueryRef = useRef(null);
   const utteranceRef = useRef(null);
   const isVoiceDraftRef = useRef(false);
+  const voiceReqSeqRef = useRef(0);
 
   useEffect(() => {
     handsFreeModeRef.current = handsFreeMode;
@@ -1099,10 +1100,12 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
     }
 
     utterance.onend = () => {
+      if (utteranceRef.current !== utterance) return;
       utteranceRef.current = null;
       setSpeakingMsgId(null);
     };
     utterance.onerror = () => {
+      if (utteranceRef.current !== utterance) return;
       utteranceRef.current = null;
       setSpeakingMsgId(null);
     };
@@ -1147,9 +1150,15 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
     const requestOwnerScope = ownerScopeRef.current;
     const requestEpoch = sessionEpochRef.current;
 
-    // Dừng thu âm nếu đang bật
-    if (isListening) {
-      stopListening();
+    // Hủy thu âm/chờ STT nếu người dùng đã chủ động gửi câu lệnh
+    voiceReqSeqRef.current += 1;
+    if (isListening || voiceRecorderRef.current) {
+      cancelListening();
+    } else {
+      setIsTranscribing(false);
+      setVoiceNotice('');
+      setVoiceConfidence(null);
+      setVoiceCorrections([]);
     }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -1417,6 +1426,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
     if (!can('ai.voice', true)) return;
     const voiceOwnerScope = ownerScopeRef.current;
     const voiceEpoch = sessionEpochRef.current;
+    const voiceSeq = ++voiceReqSeqRef.current;
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
       setSpeakingMsgId(null);
@@ -1449,6 +1459,10 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
           setIsTranscribing(false);
           setVoiceRms(0);
           setRecordingSeconds(0);
+          if (interimTranscriptRef.current) {
+            interimTranscriptRef.current = '';
+            setInput('');
+          }
           setVoiceNotice(hint || NO_SPEECH_HINT);
         },
         onError: () => {
@@ -1468,18 +1482,39 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
           setVoiceRms(0);
           setRecordingSeconds(0);
 
-          if (!mountedRef.current || ownerScopeRef.current !== voiceOwnerScope || sessionEpochRef.current !== voiceEpoch) {
+          if (!mountedRef.current || ownerScopeRef.current !== voiceOwnerScope || sessionEpochRef.current !== voiceEpoch || voiceReqSeqRef.current !== voiceSeq) {
             return;
           }
 
           const fallbackText = normalizeWebSpeechText(interimTranscriptRef.current);
+
+          const deliverTranscript = (text, { confidence = 1.0, corrections = [], autoSubmitEligible = false } = {}) => {
+            if (autoSubmitEligible && handsFreeModeRef.current) {
+              setVoiceNotice('');
+              setVoiceCorrections([]);
+              setVoiceConfidence(null);
+              interimTranscriptRef.current = '';
+              (sendQueryRef.current || sendQuery)(text, { fromVoice: true });
+            } else {
+              isVoiceDraftRef.current = true;
+              interimTranscriptRef.current = '';
+              setInput(text);
+              setVoiceConfidence(confidence);
+              setVoiceCorrections(Array.isArray(corrections) ? corrections : []);
+              setVoiceNotice(
+                confidence < 0.82
+                  ? `📝 Độ tự tin nhận diện (${Math.round(confidence * 100)}%) — kiểm tra nhanh rồi bấm Gửi.`
+                  : '📝 Đã điền câu lệnh — kiểm tra nhanh rồi bấm Gửi.'
+              );
+            }
+          };
 
           if (blob && blob.size > 0) {
             setIsTranscribing(true);
             setVoiceNotice('⚡ Đang chuyển giọng nói thành văn bản...');
             try {
               const sttResult = await transcribeAudio(blob, filename);
-              if (!mountedRef.current || ownerScopeRef.current !== voiceOwnerScope || sessionEpochRef.current !== voiceEpoch) {
+              if (!mountedRef.current || ownerScopeRef.current !== voiceOwnerScope || sessionEpochRef.current !== voiceEpoch || voiceReqSeqRef.current !== voiceSeq) {
                 return;
               }
               setIsTranscribing(false);
@@ -1488,6 +1523,10 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
                 const rejectMsg = sttResult.rejectedReason === 'SECURITY_BLOCKED'
                   ? '⛔ Nội dung giọng nói vi phạm chính sách bảo mật và đã bị chặn.'
                   : NO_SPEECH_HINT;
+                if (interimTranscriptRef.current) {
+                  interimTranscriptRef.current = '';
+                  setInput('');
+                }
                 setVoiceNotice(rejectMsg);
                 setVoiceCorrections([]);
                 setVoiceConfidence(null);
@@ -1500,32 +1539,25 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
               ).trim();
 
               if (!finalText) {
-                setVoiceNotice(fallbackText ? '' : NO_SPEECH_HINT);
                 if (fallbackText) {
-                  (sendQueryRef.current || sendQuery)(fallbackText, { fromVoice: true });
+                  deliverTranscript(fallbackText, {
+                    confidence: 1.0,
+                    corrections: [],
+                    autoSubmitEligible: true,
+                  });
+                } else {
+                  setVoiceNotice(NO_SPEECH_HINT);
                 }
                 return;
               }
 
               const confidence = typeof sttResult?.confidence === 'number' ? sttResult.confidence : 1.0;
               const autoSubmitEligible = sttResult?.autoSubmitEligible !== false && confidence >= 0.82;
-
-              if (autoSubmitEligible && handsFreeModeRef.current) {
-                setVoiceNotice('');
-                setVoiceCorrections([]);
-                setVoiceConfidence(null);
-                (sendQueryRef.current || sendQuery)(finalText, { fromVoice: true });
-              } else {
-                isVoiceDraftRef.current = true;
-                setInput(finalText);
-                setVoiceConfidence(confidence);
-                setVoiceCorrections(Array.isArray(sttResult?.corrections) ? sttResult.corrections : []);
-                setVoiceNotice(
-                  confidence < 0.82
-                    ? `📝 Độ tự tin nhận diện (${Math.round(confidence * 100)}%) — kiểm tra nhanh rồi bấm Gửi.`
-                    : '📝 Đã điền câu lệnh — kiểm tra nhanh rồi bấm Gửi.'
-                );
-              }
+              deliverTranscript(finalText, {
+                confidence,
+                corrections: sttResult?.corrections,
+                autoSubmitEligible,
+              });
               return;
             } catch (sttErr) {
               console.warn('Groq Whisper STT thất bại, dùng văn bản Web Speech API:', sttErr);
@@ -1534,9 +1566,14 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
           }
 
           setIsTranscribing(false);
-          setVoiceNotice('');
           if (fallbackText && fallbackText.trim()) {
-            (sendQueryRef.current || sendQuery)(fallbackText.trim(), { fromVoice: true });
+            deliverTranscript(fallbackText.trim(), {
+              confidence: 1.0,
+              corrections: [],
+              autoSubmitEligible: true,
+            });
+          } else {
+            setVoiceNotice('');
           }
         }
       });
@@ -1547,6 +1584,8 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
       }
       if (stopRequestedBeforeReadyRef.current) {
         recorderHandle.cancel();
+        setIsListening(false);
+        setVoiceNotice('');
         return;
       }
       voiceRecorderRef.current = recorderHandle;
@@ -1568,7 +1607,7 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
 
         recognition.onresult = (event) => {
           let transcript = '';
-          for (let i = event.resultIndex; i < event.results.length; ++i) {
+          for (let i = 0; i < event.results.length; ++i) {
             transcript += event.results[i][0].transcript;
           }
           if (transcript) {
@@ -1586,8 +1625,8 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
         };
 
         recognition.onend = () => {
-          if (voiceRecorderRef.current && !handsFreeModeRef.current) {
-            voiceRecorderRef.current.stop('manual');
+          if (recognitionRef.current === recognition) {
+            recognitionRef.current = null;
           }
         };
 
@@ -1614,6 +1653,26 @@ export const AIChatbot = ({ userRole: propRole, role: legacyRole, userScope: pro
     if (!hasActiveRecorder && !isTranscribing) {
       setVoiceNotice('');
     }
+  };
+
+  const cancelListening = () => {
+    stopRequestedBeforeReadyRef.current = true;
+    if (voiceRecorderRef.current) {
+      try { voiceRecorderRef.current.cancel(); } catch (_e) { /* ignore */ }
+      voiceRecorderRef.current = null;
+    }
+    if (recognitionRef.current) {
+      try { recognitionRef.current.abort(); } catch (_e) { /* ignore */ }
+      recognitionRef.current = null;
+    }
+    interimTranscriptRef.current = '';
+    setIsListening(false);
+    setIsTranscribing(false);
+    setVoiceRms(0);
+    setRecordingSeconds(0);
+    setVoiceNotice('');
+    setVoiceConfidence(null);
+    setVoiceCorrections([]);
   };
 
   const toggleListening = () => {
