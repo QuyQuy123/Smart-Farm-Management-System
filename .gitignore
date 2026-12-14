@@ -48,9 +48,7 @@ FarmShift_MienBinh_Full.html
 scratch/
 /.md
 .md/
-/.agents
 .playwright-mcp/
-AGENTS.md
 _tmp_*
 
 # AI Microservice (Python / FastAPI)
@@ -67,3 +65,4 @@ aiServiceFarmShift/.pytest_cache/
 /_study
 /scripts
 /.clinerules
+/.agents/tmp
