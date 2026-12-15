@@ -7,23 +7,23 @@
 
 | Khóa | Số lượng |
 | :--- | ---: |
-| `controllers` | 40 |
+| `controllers` | 41 |
 | `service_java_files` | 83 |
-| `repository_interfaces` | 46 |
+| `repository_interfaces` | 48 |
 | `config_java_files` | 31 |
 | `application_runners` | 21 |
-| `backend_test_classes_files` | 124 |
-| `frontend_services` | 36 |
-| `frontend_utils` | 17 |
-| `frontend_tests` | 67 |
+| `backend_test_classes_files` | 125 |
+| `frontend_services` | 38 |
+| `frontend_utils` | 19 |
+| `frontend_tests` | 72 |
 | `ai_services` | 9 |
-| `ai_test_files` | 10 |
-| `entities` | 46 |
+| `ai_test_files` | 11 |
+| `entities` | 48 |
 | `collection_tables` | 2 |
 | `join_tables` | 5 |
 | `jdbc_tables` | 2 |
-| `physical_tables` | 55 |
-| `ai_test_methods` | 80 |
+| `physical_tables` | 57 |
+| `ai_test_methods` | 82 |
 | `frontend_component_directories` | 17 |
 
 `service_java_files` gồm cả interface, helper và handler; không đồng nghĩa số @Service bean.
@@ -70,6 +70,8 @@
 | `purchase_payments` | [PurchasePayment](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/PurchasePayment.java) |
 | `purchase_tags` | [PurchaseTag](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/PurchaseTag.java) |
 | `push_subscriptions` | [PushSubscription](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/PushSubscription.java) |
+| `role_permission_audits` | [RolePermissionAudit](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/RolePermissionAudit.java) |
+| `role_permission_policies` | [RolePermissionPolicy](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/RolePermissionPolicy.java) |
 | `roles` | [Role](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/Role.java) |
 | `sales_invoice_numbers` | [SalesInvoiceNumber](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/SalesInvoiceNumber.java) |
 | `sales_orders` | [SalesOrder](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/SalesOrder.java) |
@@ -126,6 +128,7 @@
 - [PurchaseTagController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/PurchaseTagController.java) — `/api/purchase-tags`
 - [PushNotificationController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/PushNotificationController.java) — `/api/push`
 - [ReportController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/ReportController.java) — `/api/reports`
+- [RolePermissionController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/RolePermissionController.java) — `/api/role-permissions`
 - [SalesCustomerController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesCustomerController.java) — `/api/sales/customers`
 - [SalesOrderController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesOrderController.java) — `/api/sales/orders`
 - [SpecificationController.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SpecificationController.java) — `/api/specifications`
@@ -260,6 +263,8 @@
 - [PurchasePaymentRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchasePaymentRepository.java)
 - [PurchaseTagRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchaseTagRepository.java)
 - [PushSubscriptionRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PushSubscriptionRepository.java)
+- [RolePermissionAuditRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/RolePermissionAuditRepository.java)
+- [RolePermissionPolicyRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/RolePermissionPolicyRepository.java)
 - [RoleRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/RoleRepository.java)
 - [SalesInvoiceNumberRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/SalesInvoiceNumberRepository.java)
 - [SalesOrderRepository.java](../../backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/SalesOrderRepository.java)
@@ -375,6 +380,7 @@
 - [PurchaseIntegrationTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/PurchaseIntegrationTest.java)
 - [PurchaseOcrServiceTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/PurchaseOcrServiceTest.java)
 - [ReportIntegrationTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/ReportIntegrationTest.java)
+- [RolePermissionIntegrationTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/RolePermissionIntegrationTest.java)
 - [SalesInvoiceIntegrationTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/SalesInvoiceIntegrationTest.java)
 - [SalesOrderServiceTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/SalesOrderServiceTest.java)
 - [SalesWeightSlipIntegrationTest.java](../../backendFarmShift/src/test/java/com/farmshift/backendFarmShift/SalesWeightSlipIntegrationTest.java)
@@ -461,6 +467,7 @@
 - [aiAssistantService.js](../../frontendFarmShift/src/services/aiAssistantService.js)
 - [authService.js](../../frontendFarmShift/src/services/authService.js)
 - [brandService.js](../../frontendFarmShift/src/services/brandService.js)
+- [cachePolicy.js](../../frontendFarmShift/src/services/cachePolicy.js)
 - [customerContactService.js](../../frontendFarmShift/src/services/customerContactService.js)
 - [cycleDiseaseService.js](../../frontendFarmShift/src/services/cycleDiseaseService.js)
 - [cycleService.js](../../frontendFarmShift/src/services/cycleService.js)
@@ -484,6 +491,7 @@
 - [purchaseService.js](../../frontendFarmShift/src/services/purchaseService.js)
 - [realtimeSocket.js](../../frontendFarmShift/src/services/realtimeSocket.js)
 - [reportService.js](../../frontendFarmShift/src/services/reportService.js)
+- [rolePermissionService.js](../../frontendFarmShift/src/services/rolePermissionService.js)
 - [salesCustomerService.js](../../frontendFarmShift/src/services/salesCustomerService.js)
 - [specificationService.js](../../frontendFarmShift/src/services/specificationService.js)
 - [supplierService.js](../../frontendFarmShift/src/services/supplierService.js)
@@ -506,6 +514,8 @@
 - [cycleHistoryGroups.js](../../frontendFarmShift/src/utils/cycleHistoryGroups.js)
 - [inventoryEvents.js](../../frontendFarmShift/src/utils/inventoryEvents.js)
 - [inventoryGroups.js](../../frontendFarmShift/src/utils/inventoryGroups.js)
+- [permissionDefaults.js](../../frontendFarmShift/src/utils/permissionDefaults.js)
+- [permissionRoutes.js](../../frontendFarmShift/src/utils/permissionRoutes.js)
 - [salesLines.js](../../frontendFarmShift/src/utils/salesLines.js)
 - [salesOcr.js](../../frontendFarmShift/src/utils/salesOcr.js)
 - [selectFormatters.js](../../frontendFarmShift/src/utils/selectFormatters.js)
@@ -526,6 +536,7 @@
 - [barnJournal.test.jsx](../../frontendFarmShift/src/__tests__/barnJournal.test.jsx)
 - [barnResponsibilities.test.jsx](../../frontendFarmShift/src/__tests__/barnResponsibilities.test.jsx)
 - [brands.test.jsx](../../frontendFarmShift/src/__tests__/brands.test.jsx)
+- [cacheConsistency.test.js](../../frontendFarmShift/src/__tests__/cacheConsistency.test.js)
 - [contactPhone.test.js](../../frontendFarmShift/src/__tests__/contactPhone.test.js)
 - [customerContacts.test.jsx](../../frontendFarmShift/src/__tests__/customerContacts.test.jsx)
 - [cycleHistory.test.jsx](../../frontendFarmShift/src/__tests__/cycleHistory.test.jsx)
@@ -539,6 +550,7 @@
 - [farmAreas.test.jsx](../../frontendFarmShift/src/__tests__/farmAreas.test.jsx)
 - [farmingPrograms.test.jsx](../../frontendFarmShift/src/__tests__/farmingPrograms.test.jsx)
 - [farmSettings.test.jsx](../../frontendFarmShift/src/__tests__/farmSettings.test.jsx)
+- [fcrComparison.test.jsx](../../frontendFarmShift/src/__tests__/fcrComparison.test.jsx)
 - [flockImportSupplier.test.jsx](../../frontendFarmShift/src/__tests__/flockImportSupplier.test.jsx)
 - [fullSystemSweep.test.jsx](../../frontendFarmShift/src/__tests__/fullSystemSweep.test.jsx)
 - [internalStock.test.jsx](../../frontendFarmShift/src/__tests__/internalStock.test.jsx)
@@ -548,6 +560,7 @@
 - [invoiceImagePreview.test.jsx](../../frontendFarmShift/src/__tests__/invoiceImagePreview.test.jsx)
 - [iot.test.jsx](../../frontendFarmShift/src/__tests__/iot.test.jsx)
 - [iotSession.test.js](../../frontendFarmShift/src/__tests__/iotSession.test.js)
+- [legacyDashboardPermissions.test.jsx](../../frontendFarmShift/src/__tests__/legacyDashboardPermissions.test.jsx)
 - [localPagination.test.jsx](../../frontendFarmShift/src/__tests__/localPagination.test.jsx)
 - [localSalesStorage.test.js](../../frontendFarmShift/src/__tests__/localSalesStorage.test.js)
 - [mealSchedule.test.jsx](../../frontendFarmShift/src/__tests__/mealSchedule.test.jsx)
@@ -564,12 +577,14 @@
 - [responsiveDataTable.test.jsx](../../frontendFarmShift/src/__tests__/responsiveDataTable.test.jsx)
 - [responsiveShell.test.jsx](../../frontendFarmShift/src/__tests__/responsiveShell.test.jsx)
 - [roleBasedNavigation.test.jsx](../../frontendFarmShift/src/__tests__/roleBasedNavigation.test.jsx)
+- [rolePermissionsEditor.test.jsx](../../frontendFarmShift/src/__tests__/rolePermissionsEditor.test.jsx)
 - [salesCreatePage.test.jsx](../../frontendFarmShift/src/__tests__/salesCreatePage.test.jsx)
 - [salesInvoiceTemplate.test.jsx](../../frontendFarmShift/src/__tests__/salesInvoiceTemplate.test.jsx)
 - [salesOcr.test.js](../../frontendFarmShift/src/__tests__/salesOcr.test.js)
 - [sidebarScroll.test.jsx](../../frontendFarmShift/src/__tests__/sidebarScroll.test.jsx)
 - [stockPlanning.test.jsx](../../frontendFarmShift/src/__tests__/stockPlanning.test.jsx)
 - [suppliers.test.jsx](../../frontendFarmShift/src/__tests__/suppliers.test.jsx)
+- [tabCacheIntegration.test.jsx](../../frontendFarmShift/src/__tests__/tabCacheIntegration.test.jsx)
 - [todayTasks.test.jsx](../../frontendFarmShift/src/__tests__/todayTasks.test.jsx)
 - [transferCategories.test.jsx](../../frontendFarmShift/src/__tests__/transferCategories.test.jsx)
 - [userMessages.test.jsx](../../frontendFarmShift/src/__tests__/userMessages.test.jsx)
@@ -605,6 +620,7 @@
 - [test_invoice_model_compatibility.py](../../aiServiceFarmShift/tests/test_invoice_model_compatibility.py)
 - [test_invoice_ocr.py](../../aiServiceFarmShift/tests/test_invoice_ocr.py)
 - [test_invoice_total_reconciliation.py](../../aiServiceFarmShift/tests/test_invoice_total_reconciliation.py)
+- [test_sales_ocr_model_payload.py](../../aiServiceFarmShift/tests/test_sales_ocr_model_payload.py)
 - [test_sales_template_v2.py](../../aiServiceFarmShift/tests/test_sales_template_v2.py)
 - [test_training_pipeline.py](../../aiServiceFarmShift/tests/test_training_pipeline.py)
 - [test_voice_stt_pipeline.py](../../aiServiceFarmShift/tests/test_voice_stt_pipeline.py)
