@@ -1,0 +1,66 @@
+[
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:07:11.101585+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4k7bDkYP43fHK53sHAFdqKx610V",
+      "object": "chat.completion",
+      "created": 1797271635,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isSalesDocument\": true,\n  \"hasGenderColumns\": true,\n  \"maleQuantity\": 0,\n  \"femaleQuantity\": 85,\n  \"totalCages\": 14,\n  \"documentKind\": \"WEIGHT_SLIP\",\n  \"customer\": \"Nhà hàng Quê Hương\",\n  \"phone\": \"0968241753\",\n  \"address\": \"Sóc Sơn, Hà Nội\",\n  \"taxCode\": null,\n  \"date\": \"2026-12-21\",\n  \"referenceCode\": \"BH00032\",\n  \"areaName\": \"Khu Gà Hồ\",\n  \"barnName\": \"Hồ 1\",\n  \"cycleCode\": null,\n  \"quantity\": 85,\n  \"totalWeight\": 243.5,\n  \"totalGrossWeight\": 292.5,\n  \"totalTareWeight\": 49,\n  \"unitPrice\": 84000,\n  \"totalAmount\": 20454000,\n  \"totalAmountInWords\": \"Hai mươi triệu bốn trăm năm mươi tư nghìn đồng chẵn\",\n  \"paymentMethod\": null,\n  \"status\": null,\n  \"paidAmount\": null,\n  \"note\": \"\",\n  \"warnings\": [],\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\":\"1\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"2\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"3\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"4\",\"quantity\":7,\"cages\":1,\"grossWeight\":23.5,\"tareWeight\":3.5,\"netWeight\":20,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"5\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":3.5,\"netWeight\":17.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"6\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"7\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":3.5,\"netWeight\":17.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"8\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"9\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"10\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":3.5,\"netWeight\":17.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"11\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"12\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"13\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":3.5,\"netWeight\":17.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"14\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":3.5,\"netWeight\":17.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 16814,
+        "completion_tokens": 1010,
+        "total_tokens": 17824,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16811,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 16.472
+  },
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:07:27.587802+07:00",
+    "transport_error": "CancelledError",
+    "elapsed_seconds": 12.01
+  }
+]

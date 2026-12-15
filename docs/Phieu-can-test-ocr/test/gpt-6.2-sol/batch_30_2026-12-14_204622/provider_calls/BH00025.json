@@ -1,0 +1,66 @@
+[
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:05:16.726800+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4iGy9L4DCIxjDREgZ79uI8nxG6G",
+      "object": "chat.completion",
+      "created": 1797271520,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isSalesDocument\": true,\n  \"hasGenderColumns\": true,\n  \"maleQuantity\": 0,\n  \"femaleQuantity\": 100,\n  \"totalCages\": 15,\n  \"documentKind\": \"WEIGHT_SLIP\",\n  \"customer\": \"Nhà hàng Quê Hương\",\n  \"phone\": \"0988241753\",\n  \"address\": \"Sóc Sơn Hà Nội\",\n  \"taxCode\": null,\n  \"date\": \"2026-11-26\",\n  \"referenceCode\": \"BH00025\",\n  \"areaName\": \"Khu Gà Mía\",\n  \"barnName\": \"Mía 2\",\n  \"cycleCode\": null,\n  \"quantity\": 100,\n  \"totalWeight\": 290,\n  \"totalGrossWeight\": 342.5,\n  \"totalTareWeight\": 52.5,\n  \"unitPrice\": 85000,\n  \"totalAmount\": 24650000,\n  \"totalAmountInWords\": \"Hai mươi tư triệu sáu trăm năm mươi nghìn đồng chẵn\",\n  \"paymentMethod\": null,\n  \"status\": null,\n  \"paidAmount\": null,\n  \"note\": \"\",\n  \"warnings\": [\n    \"Đối chiếu tổng số lồng: phần tổng kết ghi 15 lồng, nhưng cộng các dòng cân chỉ được 14 lồng.\",\n    \"Kiểm tra trọng lượng bì và cân thực tế ở mã cân 5: 49 kg trừ 3,5 kg là 45,5 kg, không phải 42 kg như đã ghi.\",\n    \"Đối chiếu tổng trọng lượng bì: cộng các dòng cân được 49 kg, nhưng phần tổng kết ghi 52,5 kg.\"\n  ],\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\":\"1\",\"quantity\":6,\"cages\":1,\"grossWeight\":21.5,\"tareWeight\":3.5,\"netWeight\":18,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"2\",\"quantity\":6,\"cages\":1,\"grossWeight\":21.5,\"tareWeight\":3.5,\"netWeight\":18,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"3\",\"quantity\":6,\"cages\":1,\"grossWeight\":21.5,\"tareWeight\":3.5,\"netWeight\":18,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"4\",\"quantity\":7,\"cages\":1,\"grossWeight\":24.5,\"tareWeight\":3.5,\"netWeight\":21,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"5\",\"quantity\":14,\"cages\":1,\"grossWeight\":49,\"tareWeight\":3.5,\"netWeight\":42,\"maleQuantity\":0,\"femaleQuantity\":14,\"reviewFields\":[],\"note\":\"Cân cả lồng trừ bì không khớp với cân thực tế ghi trên phiếu.\"},\n    {\"code\":\"6\",\"quantity\":6,\"cages\":1,\"grossWeight\":21.5,\"tareWeight\":3.5,\"netWeight\":18,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"7\",\"quantity\":7,\"cages\":1,\"grossWeight\":23.5,\"tareWeight\":3.5,\"netWeight\":20,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"8\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"9\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":3.5,\"netWeight\":19.5,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"10\",\"quantity\":7,\"cages\":1,\"grossWeight\":23.5,\"tareWeight\":3.5,\"netWeight\":20,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"11\",\"quantity\":9,\"cages\":1,\"grossWeight\":28.5,\"tareWeight\":3.5,\"netWeight\":25,\"maleQuantity\":0,\"femaleQuantity\":9,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"12\",\"quantity\":7,\"cages\":1,\"grossWeight\":23,\"tareWeight\":3.5,\"netWeight\":19.5,\"maleQuantity\":0,\"femaleQuantity\":7,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"13\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"14\",\"quantity\":6,\"cages\":1,\"grossWeight\":20.5,\"tareWeight\":3.5,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 16814,
+        "completion_tokens": 1222,
+        "total_tokens": 18036,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16811,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 76,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 18.41
+  },
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:05:35.149241+07:00",
+    "transport_error": "CancelledError",
+    "elapsed_seconds": 12.018
+  }
+]

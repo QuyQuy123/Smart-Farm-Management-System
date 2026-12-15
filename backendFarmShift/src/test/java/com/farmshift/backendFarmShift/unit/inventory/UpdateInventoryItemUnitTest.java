@@ -1,5 +1,7 @@
 package com.farmshift.backendFarmShift.unit.inventory;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import com.farmshift.backendFarmShift.dto.request.InventoryItemRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
@@ -12,6 +14,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet updateInventoryItem. Each UTCID is local to this sheet. */
+@DisplayName("updateInventoryItem")
 class UpdateInventoryItemUnitTest {
     private static final String VALID_REQUEST = "{\"warehouseId\":1,\"name\":\"Cám gà úm\",\"unitId\":1,\"price\":450000,\"brandId\":null}";
 
@@ -32,5 +35,11 @@ class UpdateInventoryItemUnitTest {
                 Arguments.of("UTCID08", "Gía tiền (char)", BINDING_ERROR, "price", "{\"price\":\"abc\"}"),
                 Arguments.of("UTCID09", "Gía tiền", VIOLATION, "price", "{\"price\":null}")
         );
+    }
+
+    @Test
+    @DisplayName("updateInventoryItem / UTCID04 — backend name accepts 150 characters and rejects 255")
+    void nameLengthBoundary() throws Exception {
+        RequestContract.assertTextLimit(InventoryItemRequest.class, VALID_REQUEST, "name", 150, 255);
     }
 }

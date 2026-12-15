@@ -1,0 +1,938 @@
+{
+  "source_sha256": "b351fbd7c773a11096872ba1fd663d1bff9e72155c71121f2898eb32370b2634",
+  "records": [
+    {
+      "id": "BH00004",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "115",
+          "totalWeight": "348",
+          "unitPrice": "88000",
+          "maleQuantity": "115",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00005",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "100",
+          "totalWeight": "283",
+          "unitPrice": "82000",
+          "maleQuantity": "0",
+          "femaleQuantity": "100",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00006",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "40",
+          "totalWeight": "",
+          "unitPrice": "85000",
+          "maleQuantity": "40",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "40",
+          "totalWeight": "",
+          "unitPrice": "85000",
+          "maleQuantity": "0",
+          "femaleQuantity": "40",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        }
+      ]
+    },
+    {
+      "id": "BH00007",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "115",
+          "totalWeight": "353",
+          "unitPrice": "89000",
+          "maleQuantity": "115",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00008",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "115",
+          "totalWeight": "329",
+          "unitPrice": "83000",
+          "maleQuantity": "0",
+          "femaleQuantity": "115",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00009",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "90",
+          "totalWeight": "281",
+          "unitPrice": "83000",
+          "maleQuantity": "90",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00010",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "105",
+          "totalWeight": "307",
+          "unitPrice": "83000",
+          "maleQuantity": "0",
+          "femaleQuantity": "105",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00011",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "35",
+          "totalWeight": "111",
+          "unitPrice": "86000",
+          "maleQuantity": "35",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "ocrNeedsWeight": false
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "35",
+          "totalWeight": "103",
+          "unitPrice": "86000",
+          "maleQuantity": "0",
+          "femaleQuantity": "35",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00012",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "80",
+          "totalWeight": "219",
+          "unitPrice": "87000",
+          "maleQuantity": "80",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00013",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "90",
+          "totalWeight": "231",
+          "unitPrice": "81000",
+          "maleQuantity": "0",
+          "femaleQuantity": "90",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00014",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "40",
+          "totalWeight": "113.5",
+          "unitPrice": "84000",
+          "maleQuantity": "40",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "ocrNeedsWeight": false
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "40",
+          "totalWeight": "104.5",
+          "unitPrice": "84000",
+          "maleQuantity": "0",
+          "femaleQuantity": "40",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00015",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "65",
+          "totalWeight": "165.5",
+          "unitPrice": "82000",
+          "maleQuantity": "0",
+          "femaleQuantity": "65",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00016",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "85",
+          "totalWeight": "242.5",
+          "unitPrice": "88000",
+          "maleQuantity": "85",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00017",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "100",
+          "totalWeight": "269.5",
+          "unitPrice": "82000",
+          "maleQuantity": "0",
+          "femaleQuantity": "100",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00018",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "105",
+          "totalWeight": "293.5",
+          "unitPrice": "88000",
+          "maleQuantity": "105",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00019",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "45",
+          "totalWeight": "",
+          "unitPrice": "85000",
+          "maleQuantity": "45",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "40",
+          "totalWeight": "",
+          "unitPrice": "85000",
+          "maleQuantity": "0",
+          "femaleQuantity": "40",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        }
+      ]
+    },
+    {
+      "id": "BH00020",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "35",
+          "totalWeight": "",
+          "unitPrice": "85000",
+          "maleQuantity": "35",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "45",
+          "totalWeight": "",
+          "unitPrice": "85000",
+          "maleQuantity": "0",
+          "femaleQuantity": "45",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        }
+      ]
+    },
+    {
+      "id": "BH00021",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "",
+          "quantity": "",
+          "totalWeight": "251.5",
+          "unitPrice": "89000",
+          "maleQuantity": "",
+          "femaleQuantity": "",
+          "ocrGender": null,
+          "ocrCodes": []
+        }
+      ]
+    },
+    {
+      "id": "BH00022",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "75",
+          "totalWeight": "204",
+          "unitPrice": "83000",
+          "maleQuantity": "0",
+          "femaleQuantity": "75",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00023",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "110",
+          "totalWeight": "308.5",
+          "unitPrice": "",
+          "maleQuantity": "0",
+          "femaleQuantity": "110",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00024",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "85",
+          "totalWeight": "241.5",
+          "unitPrice": "85000",
+          "maleQuantity": "85",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00025",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "100",
+          "totalWeight": "290",
+          "unitPrice": "85000",
+          "maleQuantity": "0",
+          "femaleQuantity": "100",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00026",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "80",
+          "totalWeight": "242",
+          "unitPrice": "90000",
+          "maleQuantity": "80",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00027",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "115",
+          "totalWeight": "344",
+          "unitPrice": "89000",
+          "maleQuantity": "115",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00028",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "",
+          "quantity": "",
+          "totalWeight": "263.5",
+          "unitPrice": "84000",
+          "maleQuantity": "",
+          "femaleQuantity": "",
+          "ocrGender": null,
+          "ocrCodes": []
+        }
+      ]
+    },
+    {
+      "id": "BH00029",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "90",
+          "totalWeight": "254",
+          "unitPrice": "83000",
+          "maleQuantity": "0",
+          "femaleQuantity": "90",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00030",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "50",
+          "totalWeight": "",
+          "unitPrice": "86000",
+          "maleQuantity": "50",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "40",
+          "totalWeight": "",
+          "unitPrice": "86000",
+          "maleQuantity": "0",
+          "femaleQuantity": "40",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [],
+          "ocrNeedsWeight": true
+        }
+      ]
+    },
+    {
+      "id": "BH00031",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "90",
+          "totalWeight": "274.5",
+          "unitPrice": "90000",
+          "maleQuantity": "90",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00032",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "85",
+          "totalWeight": "243.5",
+          "unitPrice": "84000",
+          "maleQuantity": "0",
+          "femaleQuantity": "85",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    },
+    {
+      "id": "BH00033",
+      "success": true,
+      "lines": [
+        {
+          "flockId": "",
+          "gender": "MALE",
+          "quantity": "40",
+          "totalWeight": "125",
+          "unitPrice": "87000",
+          "maleQuantity": "40",
+          "femaleQuantity": "0",
+          "ocrGender": "MALE",
+          "ocrCodes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "ocrNeedsWeight": false
+        },
+        {
+          "flockId": "",
+          "gender": "FEMALE",
+          "quantity": "55",
+          "totalWeight": "159",
+          "unitPrice": "87000",
+          "maleQuantity": "0",
+          "femaleQuantity": "55",
+          "ocrGender": "FEMALE",
+          "ocrCodes": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ocrNeedsWeight": false
+        }
+      ]
+    }
+  ]
+}

@@ -106,6 +106,7 @@ class PurchaseBusinessRulesUnitTest {
     void createsFullyPaidStockReceipt() {
         var warehouse = new WarehouseCategory();
         warehouse.setId(1L);
+        when(warehouses.findByIdAndDeletedFalse(1L)).thenReturn(Optional.of(warehouse));
         var product = new ProductCategory();
         product.setId(2L);
         product.setName("cám gà");
@@ -159,6 +160,22 @@ class PurchaseBusinessRulesUnitTest {
         assertEquals(0L, result.paidAmount());
         assertEquals(tagIds, result.tagIds());
         assertEquals(1, result.items().size());
+        verifyNoInteractions(payments);
+    }
+
+    @ParameterizedTest(name = "updatePurchaseInvoice / {0} — backend persists the edit and recalculates debt")
+    @CsvSource({"UTCID09,,12345,0,2000", "UTCID13,,,2001,0", "UTCID16,hd@01,,0,2000"})
+    void editsInvoiceUsingBackendRules(String id, String reference, String note, long discount, long total) {
+        var request = new PurchaseInvoiceEditRequest(4L, date, reference, note,
+                List.of(), List.of(item()), discount, 0L);
+
+        var result = purchases.update(2L, request);
+
+        assertEquals(reference, result.referenceCode());
+        assertEquals(note, result.note());
+        assertEquals(total, result.totalAmount());
+        assertEquals(total, result.debtAmount());
+        assertEquals(0L, result.paidAmount());
         verifyNoInteractions(payments);
     }
 

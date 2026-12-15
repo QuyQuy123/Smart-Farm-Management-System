@@ -3,6 +3,7 @@ package com.farmshift.backendFarmShift.unit.farmingoperations;
 import com.farmshift.backendFarmShift.dto.request.FlockTransferRequest;
 import com.farmshift.backendFarmShift.unit.RequestContract;
 import com.farmshift.backendFarmShift.unit.RequestContract.Outcome;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 import static com.farmshift.backendFarmShift.unit.RequestContract.Outcome.*;
 
 /** Report 5.1, sheet transferFlock. Each UTCID is local to this sheet. */
+@DisplayName("transferFlock")
 class TransferFlockUnitTest {
     private static final String VALID_REQUEST = "{\"targetBarnId\":2,\"quantity\":1,\"transferDate\":\"2026-11-20\",\"name\":\"GÀ TA LẠC THỦY C2\",\"avgWeight\":null,\"note\":null}";
 

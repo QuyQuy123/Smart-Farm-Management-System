@@ -1,0 +1,102 @@
+[
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:01:24.842940+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4eXrnbgUyXxJoAR8PPOA6C1UJKV",
+      "object": "chat.completion",
+      "created": 1797271289,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"isSalesDocument\": true,\n  \"hasGenderColumns\": true,\n  \"maleQuantity\": 0,\n  \"femaleQuantity\": 115,\n  \"totalCages\": 16,\n  \"documentKind\": \"WEIGHT_SLIP\",\n  \"customer\": \"Nguyễn Văn Hải\",\n  \"phone\": \"0987652431\",\n  \"address\": \"Tân Thịnh, Thái Nguyên\",\n  \"taxCode\": null,\n  \"date\": \"2026-10-08\",\n  \"referenceCode\": \"BH00008\",\n  \"areaName\": \"Khu Gà Mía\",\n  \"barnName\": \"Mía 1\",\n  \"cycleCode\": null,\n  \"quantity\": 115,\n  \"totalWeight\": 329,\n  \"totalGrossWeight\": 393,\n  \"totalTareWeight\": 64,\n  \"unitPrice\": 83000,\n  \"totalAmount\": 27307000,\n  \"totalAmountInWords\": \"Hai mươi bảy triệu ba trăm lẻ bảy nghìn đồng chẵn\",\n  \"paymentMethod\": null,\n  \"status\": null,\n  \"paidAmount\": null,\n  \"note\": \"\",\n  \"warnings\": [],\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\":\"1\",\"quantity\":14,\"cages\":2,\"grossWeight\":48.5,\"tareWeight\":8,\"netWeight\":40.5,\"maleQuantity\":0,\"femaleQuantity\":14,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"2\",\"quantity\":15,\"cages\":2,\"grossWeight\":51,\"tareWeight\":8,\"netWeight\":43,\"maleQuantity\":0,\"femaleQuantity\":15,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"3\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":4,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"4\",\"quantity\":8,\"cages\":1,\"grossWeight\":27,\"tareWeight\":4,\"netWeight\":23,\"maleQuantity\":0,\"femaleQuantity\":8,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"5\",\"quantity\":9,\"cages\":1,\"grossWeight\":29.5,\"tareWeight\":4,\"netWeight\":25.5,\"maleQuantity\":0,\"femaleQuantity\":9,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"6\",\"quantity\":15,\"cages\":2,\"grossWeight\":50.5,\"tareWeight\":8,\"netWeight\":42.5,\"maleQuantity\":0,\"femaleQuantity\":15,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"7\",\"quantity\":15,\"cages\":2,\"grossWeight\":51.5,\"tareWeight\":8,\"netWeight\":43.5,\"maleQuantity\":0,\"femaleQuantity\":15,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"8\",\"quantity\":15,\"cages\":2,\"grossWeight\":50.5,\"tareWeight\":8,\"netWeight\":42.5,\"maleQuantity\":0,\"femaleQuantity\":15,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"9\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":4,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"10\",\"quantity\":6,\"cages\":1,\"grossWeight\":21,\"tareWeight\":4,\"netWeight\":17,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"},\n    {\"code\":\"11\",\"quantity\":6,\"cages\":1,\"grossWeight\":21.5,\"tareWeight\":4,\"netWeight\":17.5,\"maleQuantity\":0,\"femaleQuantity\":6,\"reviewFields\":[],\"note\":\"\"}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 16814,
+        "completion_tokens": 832,
+        "total_tokens": 17646,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16811,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 15.207
+  },
+  {
+    "attempt": 1,
+    "request_options": {
+      "model": "gpt-6.2-sol",
+      "response_format": {
+        "type": "json_object"
+      },
+      "max_completion_tokens": 8192,
+      "reasoning_effort": "low"
+    },
+    "started_at": "2026-12-15T01:01:40.110007+07:00",
+    "http_status": 200,
+    "response": {
+      "id": "chatcmpl-Ev4el8vRnwz0NP2dIGckO9nnDatno",
+      "object": "chat.completion",
+      "created": 1797271303,
+      "model": "gpt-6.2-sol",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"customer\": \"Nguyễn Văn Hải\",\n  \"phone\": \"0987652431\",\n  \"date\": \"2026-10-08\",\n  \"referenceCode\": \"BH00008\",\n  \"areaName\": \"Khu Gà Mía\",\n  \"barnName\": \"Mía 1\",\n  \"cycleCode\": null,\n  \"quantity\": 115,\n  \"totalWeight\": 329,\n  \"unitPrice\": 83000,\n  \"totalAmount\": 27307000,\n  \"maleQuantity\": 0,\n  \"femaleQuantity\": 115,\n  \"totalCages\": 16,\n  \"reviewFields\": [],\n  \"weighings\": [\n    {\"code\": \"1\", \"quantity\": 14, \"netWeight\": 40.5, \"maleQuantity\": 0, \"femaleQuantity\": 14, \"reviewFields\": []},\n    {\"code\": \"2\", \"quantity\": 15, \"netWeight\": 43, \"maleQuantity\": 0, \"femaleQuantity\": 15, \"reviewFields\": []},\n    {\"code\": \"3\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 0, \"femaleQuantity\": 6, \"reviewFields\": []},\n    {\"code\": \"4\", \"quantity\": 8, \"netWeight\": 23, \"maleQuantity\": 0, \"femaleQuantity\": 8, \"reviewFields\": []},\n    {\"code\": \"5\", \"quantity\": 9, \"netWeight\": 25.5, \"maleQuantity\": 0, \"femaleQuantity\": 9, \"reviewFields\": []},\n    {\"code\": \"6\", \"quantity\": 15, \"netWeight\": 42.5, \"maleQuantity\": 0, \"femaleQuantity\": 15, \"reviewFields\": []},\n    {\"code\": \"7\", \"quantity\": 15, \"netWeight\": 43.5, \"maleQuantity\": 0, \"femaleQuantity\": 15, \"reviewFields\": []},\n    {\"code\": \"8\", \"quantity\": 15, \"netWeight\": 42.5, \"maleQuantity\": 0, \"femaleQuantity\": 15, \"reviewFields\": []},\n    {\"code\": \"9\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 0, \"femaleQuantity\": 6, \"reviewFields\": []},\n    {\"code\": \"10\", \"quantity\": 6, \"netWeight\": 17, \"maleQuantity\": 0, \"femaleQuantity\": 6, \"reviewFields\": []},\n    {\"code\": \"11\", \"quantity\": 6, \"netWeight\": 17.5, \"maleQuantity\": 0, \"femaleQuantity\": 6, \"reviewFields\": []}\n  ]\n}",
+            "refusal": null,
+            "annotations": []
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 12053,
+        "completion_tokens": 607,
+        "total_tokens": 12660,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 12050,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "service_tier": "default",
+      "system_fingerprint": null
+    },
+    "elapsed_seconds": 11.398
+  }
+]

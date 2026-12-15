@@ -7,6 +7,7 @@ import com.farmshift.backendFarmShift.repository.CustomerRepository;
 import com.farmshift.backendFarmShift.service.impl.UserServiceImpl;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,13 +21,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("changePassword")
 class ChangePasswordUnitTest {
     @Mock AccountRepository accountRepository;
     @Mock CustomerRepository customerRepository;
     @Mock PasswordEncoder passwordEncoder;
     @InjectMocks UserServiceImpl service;
 
-    @Test void UTC037_changePasswordWithCorrectCurrentPasswordSucceeds() {
+    @Test
+    @DisplayName("changePassword / UTCID01 — change password with correct current password succeeds")
+    void changePasswordWithCorrectCurrentPasswordSucceeds() {
         Account account = account();
         when(accountRepository.findByEmail(account.getEmail())).thenReturn(Optional.of(account));
         when(passwordEncoder.matches("123456", "old-hash")).thenReturn(true);
@@ -36,7 +40,9 @@ class ChangePasswordUnitTest {
         assertEquals("new-hash", account.getPassword()); verify(accountRepository).save(account);
     }
 
-    @Test void UTC038_changePasswordWithWrongCurrentPasswordIsRejected() {
+    @Test
+    @DisplayName("changePassword / UTCID03 — change password with wrong current password is rejected")
+    void changePasswordWithWrongCurrentPasswordIsRejected() {
         Account account = account(); when(accountRepository.findByEmail(account.getEmail())).thenReturn(Optional.of(account));
         when(passwordEncoder.matches("123456789", "old-hash")).thenReturn(false);
         var error = assertThrows(com.farmshift.backendFarmShift.exception.BadRequestException.class,
@@ -45,29 +51,38 @@ class ChangePasswordUnitTest {
         verify(accountRepository, never()).save(any());
     }
 
-    @Test void UTC039_blankCurrentPasswordIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("changePassword / UTCID02 — blank current password is rejected by bean validation")
+    void blankCurrentPasswordIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("", "NewPass123")).isEmpty());
     }
 
-    @Test void UTC040_newPasswordShorterThanEightCharactersIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("changePassword / UTCID05 — new password shorter than eight characters is rejected by bean validation")
+    void newPasswordShorterThanEightCharactersIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("123456", "NewPass")).isEmpty());
     }
 
-    @Test void UTC042_blankNewPasswordIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("changePassword / UTCID04 — blank new password is rejected by bean validation")
+    void blankNewPasswordIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("123456", "")).isEmpty());
     }
 
-    // UTC041 and UTC043 are frontend-only confirmation checks; ChangePasswordRequest has no confirmation field.
-    @Test void UTC044_passwordContainingWhitespaceIsRejectedByValidation() {
+    @Test
+    @DisplayName("changePassword / UTCID06 — password containing whitespace is rejected by validation")
+    void passwordContainingWhitespaceIsRejectedByValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("123456", "   NewPass123   ")).isEmpty(),
                 "Passwords containing whitespace must be rejected.");
     }
 
-    @Test void UTC045_passwordLength255IsRejectedByValidation() {
+    @Test
+    @DisplayName("changePassword / UTCID07 — rejects a password above the API length limit")
+    void rejectsOverlengthPassword() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("123456", "P".repeat(255))).isEmpty(),
                 "Password length must not exceed the documented maximum.");

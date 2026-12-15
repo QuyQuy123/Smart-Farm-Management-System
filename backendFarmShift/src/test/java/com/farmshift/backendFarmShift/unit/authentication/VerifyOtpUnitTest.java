@@ -10,6 +10,7 @@ import com.farmshift.backendFarmShift.service.EmailService;
 import com.farmshift.backendFarmShift.service.impl.AuthServiceImpl;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("verifyOtp (supplementary)")
 class VerifyOtpUnitTest {
     @Mock AuthenticationManager authenticationManager;
     @Mock JwtProvider jwtProvider;
@@ -34,31 +36,41 @@ class VerifyOtpUnitTest {
     @Mock EmailService emailService;
     @InjectMocks AuthServiceImpl service;
 
-    @Test void UTC015_verifyCurrentSixDigitOtpSucceedsWithoutConsumingIt() {
+    @Test
+    @DisplayName("verifyOtp / supplementary — verify current six digit otp succeeds without consuming it")
+    void verifyCurrentSixDigitOtpSucceedsWithoutConsumingIt() {
         OtpToken token = otp("623368"); stubToken("dg.hungdung@gmail.com", token);
         assertDoesNotThrow(() -> service.verifyOtp(request("dg.hungdung@gmail.com", "623368")));
         assertFalse(token.isUsed());
         verify(otpTokenRepository, never()).save(any());
     }
 
-    @Test void UTC016_verifyIncorrectOtpIsRejected() {
+    @Test
+    @DisplayName("verifyOtp / supplementary — verify incorrect otp is rejected")
+    void verifyIncorrectOtpIsRejected() {
         stubToken("dg.hungdung@gmail.com", otp("623368"));
         BadRequestException error = assertThrows(BadRequestException.class,
                 () -> service.verifyOtp(request("dg.hungdung@gmail.com", "000000")));
         assertEquals("Mã xác thực không hợp lệ. Vui lòng thử lại.", error.getMessage());
     }
 
-    @Test void UTC017_fiveDigitOtpIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("verifyOtp / supplementary — five digit otp is rejected by bean validation")
+    void fiveDigitOtpIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("dg.hungdung@gmail.com", "12345")).isEmpty());
     }
 
-    @Test void UTC020_nondigitOtpIsRejectedByBeanValidation() {
+    @Test
+    @DisplayName("verifyOtp / supplementary — nondigit otp is rejected by bean validation")
+    void nondigitOtpIsRejectedByBeanValidation() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertFalse(validator.validate(request("dg.hungdung@gmail.com", "12A456")).isEmpty());
     }
 
-    @Test void UTC018_inactiveAccountCannotVerifyOtp() {
+    @Test
+    @DisplayName("verifyOtp / supplementary — inactive account cannot verify otp")
+    void inactiveAccountCannotVerifyOtp() {
         stubToken("hung@smartfarm.com", otp("623368"));
         com.farmshift.backendFarmShift.entity.Account inactive = new com.farmshift.backendFarmShift.entity.Account();
         inactive.setEmail("hung@smartfarm.com"); inactive.setIsActive(false);
@@ -70,7 +82,9 @@ class VerifyOtpUnitTest {
         assertEquals("Tài khoản đang bị vô hiệu hóa.", error.getMessage());
     }
 
-    @Test void UTC019_expiredOtpIsNotReturnedByValidTokenLookup() {
+    @Test
+    @DisplayName("verifyOtp / supplementary — expired otp is not returned by valid token lookup")
+    void expiredOtpIsNotReturnedByValidTokenLookup() {
         when(otpTokenRepository.findTopByEmailAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(eq("dg.hungdung@gmail.com"), any()))
                 .thenReturn(Optional.empty());
         assertThrows(BadRequestException.class, () -> service.verifyOtp(request("dg.hungdung@gmail.com", "623368")));

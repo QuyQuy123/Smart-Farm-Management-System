@@ -1,0 +1,814 @@
+{
+  "summary": {
+    "all_row_sums_match": 25,
+    "has_numeric_reviews": 22,
+    "verification_interrupted_documents": 18,
+    "transport_retried_documents": 0,
+    "form_numbers_match": 20,
+    "form_numbers_and_phone_match": 14
+  },
+  "invoices": [
+    {
+      "id": "BH00004",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00005",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00006",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": false,
+        "totalAmount": false
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00007",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00008",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00009",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": false
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00010",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00011",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00012",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone"
+      ],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00013",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00014",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00015",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00016",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone"
+      ],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00017",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00018",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00019",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": false,
+        "totalAmount": false
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00020",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": false,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": false,
+        "totalAmount": false
+      },
+      "numeric_reviews": [
+        "totalWeight"
+      ],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00021",
+      "row_sums_match": {
+        "quantity": false,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": false
+      },
+      "form_checks": {
+        "quantity": false,
+        "maleQuantity": false,
+        "femaleQuantity": false,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00022",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00023",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": false
+      },
+      "numeric_reviews": [
+        "unitPrice"
+      ],
+      "verification_interruptions": 0
+    },
+    {
+      "id": "BH00024",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": false,
+        "femaleQuantity": false,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": false,
+        "femaleQuantity": false,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00025",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": false,
+        "femaleQuantity": false,
+        "cages": false,
+        "grossWeight": true,
+        "tareWeight": false,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": false,
+        "femaleQuantity": false,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00026",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00027",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00028",
+      "row_sums_match": {
+        "quantity": false,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": false,
+        "maleQuantity": false,
+        "femaleQuantity": false,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00029",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00030",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": false,
+        "totalAmount": false
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00031",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00032",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    },
+    {
+      "id": "BH00033",
+      "row_sums_match": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "cages": true,
+        "grossWeight": true,
+        "tareWeight": true,
+        "netWeight": true
+      },
+      "form_checks": {
+        "quantity": true,
+        "maleQuantity": true,
+        "femaleQuantity": true,
+        "totalWeight": true,
+        "totalAmount": true
+      },
+      "numeric_reviews": [
+        "phone",
+        "quantity",
+        "maleQuantity",
+        "femaleQuantity",
+        "totalCages",
+        "totalWeight",
+        "unitPrice",
+        "totalAmount"
+      ],
+      "verification_interruptions": 1
+    }
+  ],
+  "source_and_previous_results_unchanged": true,
+  "golden_summary_arithmetic_consistent": true
+}

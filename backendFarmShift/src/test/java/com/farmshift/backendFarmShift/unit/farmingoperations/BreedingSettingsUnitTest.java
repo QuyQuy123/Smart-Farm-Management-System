@@ -13,6 +13,9 @@ import com.farmshift.backendFarmShift.repository.FlockRepository;
 import com.farmshift.backendFarmShift.repository.InventoryItemRepository;
 import com.farmshift.backendFarmShift.service.FarmingProgramService;
 import com.farmshift.backendFarmShift.unit.RequestContract;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -45,16 +48,96 @@ class BreedingSettingsUnitTest {
         });
     }
 
-    @ParameterizedTest(name = "{0} / {1} — saves {2}")
-    @CsvSource({
-        "createFarmingProgram,UTCID01,STANDARD", "createFarmingProgram,UTCID02,MAXIMUM",
-        "createFarmingProgram,UTCID19,DRINKING_ONLY", "createFarmingProgram,UTCID20,CARE_ONLY",
-        "updateFarmingProgram,UTCID01,STANDARD", "updateFarmingProgram,UTCID02,RENAME",
-        "updateFarmingProgram,UTCID04,NAME_LIMIT", "updateFarmingProgram,UTCID07,DURATION_LIMIT",
-        "updateFarmingProgram,UTCID12,MEAL_LIMIT", "updateFarmingProgram,UTCID17,INJECT",
-        "updateFarmingProgram,UTCID20,ADD_DRINKING", "updateFarmingProgram,UTCID21,ADD_CARE"
-    })
-    void savesProgram(String sheet, String id, Variant variant) {
+    @Nested
+    @DisplayName("createFarmingProgram")
+    class CreateFarmingProgram {
+        @ParameterizedTest(name = "createFarmingProgram / {0} — saves {1}")
+        @CsvSource({"UTCID01,STANDARD",
+                "UTCID02,MAXIMUM",
+                "UTCID19,DRINKING_ONLY",
+                "UTCID20,CARE_ONLY"})
+        void savesProgram(String id, Variant variant) {
+            assertSavesProgram("createFarmingProgram", variant);
+        }
+
+        @ParameterizedTest(name = "createFarmingProgram / {0} — validates {1}")
+        @CsvSource({"UTCID04,name,NO_NAME",
+                "UTCID05,breed,NO_BREED",
+                "UTCID06,breed,BREED_TOO_LONG",
+                "UTCID07,durationDays,NEGATIVE_DURATION",
+                "UTCID08,durationDays,TOO_LONG",
+                "UTCID11,steps[0].dayFrom,NEGATIVE_DAY",
+                "UTCID12,steps[0].name,NO_FEED_NAME",
+                "UTCID13,steps[0].mealsPerDay,NEGATIVE_MEAL",
+                "UTCID14,steps[1].name,NO_VACCINE_NAME",
+                "UTCID17,steps[3].name,NO_CARE_NAME"})
+        void rejectsInvalidFields(String id, String property, Variant variant) {
+            assertRejectsInvalidFields(property, variant);
+        }
+
+        @ParameterizedTest(name = "createFarmingProgram / {0} — rejects {1}")
+        @CsvSource({"UTCID09,WEIGHT_RANGE,PROGRAM_WEIGHT_RANGE",
+                "UTCID10,REVERSED_STEP_CREATE,PROGRAM_STEP_RANGE",
+                "UTCID15,NO_MEDICINE_DOSE,PROGRAM_MEDICINE_DOSE",
+                "UTCID16,NO_DRINKING_UNIT,PROGRAM_MEDICINE_DOSE",
+                "UTCID18,REMOVE_FEED,PROGRAM_FEED_REQUIRED"})
+        void rejectsInvalidProgram(String id, Variant variant, String errorCode) {
+            assertRejectsInvalidProgram("createFarmingProgram", variant, errorCode);
+        }
+
+        @Test
+        @DisplayName("createFarmingProgram / UTCID03 — rejects an existing program name")
+        void rejectsDuplicateName() {
+            assertDuplicateName("createFarmingProgram");
+        }
+    }
+
+    @Nested
+    @DisplayName("updateFarmingProgram")
+    class UpdateFarmingProgram {
+        @ParameterizedTest(name = "updateFarmingProgram / {0} — saves {1}")
+        @CsvSource({"UTCID01,STANDARD",
+                "UTCID02,RENAME",
+                "UTCID04,NAME_LIMIT",
+                "UTCID07,DURATION_LIMIT",
+                "UTCID12,MEAL_LIMIT",
+                "UTCID17,INJECT",
+                "UTCID20,ADD_DRINKING",
+                "UTCID21,ADD_CARE"})
+        void savesProgram(String id, Variant variant) {
+            assertSavesProgram("updateFarmingProgram", variant);
+        }
+
+        @ParameterizedTest(name = "updateFarmingProgram / {0} — validates {1}")
+        @CsvSource({"UTCID03,name,NO_NAME",
+                "UTCID06,durationDays,TOO_LONG",
+                "UTCID11,steps[0].mealsPerDay,TOO_MANY_MEALS",
+                "UTCID19,steps[3].name,NO_CARE_NAME"})
+        void rejectsInvalidFields(String id, String property, Variant variant) {
+            assertRejectsInvalidFields(property, variant);
+        }
+
+        @ParameterizedTest(name = "updateFarmingProgram / {0} — rejects {1}")
+        @CsvSource({"UTCID08,WEIGHT_RANGE_UPDATE,PROGRAM_WEIGHT_RANGE",
+                "UTCID09,REVERSED_STEP,PROGRAM_STEP_RANGE",
+                "UTCID10,STEP_EXCEEDS_DURATION,PROGRAM_STEP_OUT_OF_DURATION",
+                "UTCID13,REMOVE_FEED,PROGRAM_FEED_REQUIRED",
+                "UTCID14,ZERO_FEED,PROGRAM_FEED_INCOMPLETE",
+                "UTCID15,OVERLAP,PROGRAM_FEED_OVERLAP",
+                "UTCID16,NO_DRINKING_DOSE,PROGRAM_MEDICINE_DOSE",
+                "UTCID18,NO_MEDICINE_DOSE,PROGRAM_MEDICINE_DOSE"})
+        void rejectsInvalidProgram(String id, Variant variant, String errorCode) {
+            assertRejectsInvalidProgram("updateFarmingProgram", variant, errorCode);
+        }
+
+        @Test
+        @DisplayName("updateFarmingProgram / UTCID05 — rejects an existing program name")
+        void rejectsDuplicateName() {
+            assertDuplicateName("updateFarmingProgram");
+        }
+    }
+
+    private void assertSavesProgram(String sheet, Variant variant) {
         var request = request(variant);
         RequestContract.assertValid(request);
 
@@ -73,41 +156,11 @@ class BreedingSettingsUnitTest {
                                 .map(step -> step.method()).toList()));
     }
 
-    @ParameterizedTest(name = "{0} / {1} — validates {2}")
-    @CsvSource({
-        "createFarmingProgram,UTCID04,name,NO_NAME", "createFarmingProgram,UTCID05,breed,NO_BREED",
-        "createFarmingProgram,UTCID07,durationDays,NEGATIVE_DURATION",
-        "createFarmingProgram,UTCID08,durationDays,TOO_LONG",
-        "createFarmingProgram,UTCID11,steps[0].dayFrom,NEGATIVE_DAY",
-        "createFarmingProgram,UTCID12,steps[0].name,NO_FEED_NAME",
-        "createFarmingProgram,UTCID13,steps[0].mealsPerDay,NEGATIVE_MEAL",
-        "createFarmingProgram,UTCID14,steps[1].name,NO_VACCINE_NAME",
-        "createFarmingProgram,UTCID17,steps[3].name,NO_CARE_NAME",
-        "updateFarmingProgram,UTCID03,name,NO_NAME", "updateFarmingProgram,UTCID06,durationDays,TOO_LONG",
-        "updateFarmingProgram,UTCID11,steps[0].mealsPerDay,TOO_MANY_MEALS",
-        "updateFarmingProgram,UTCID19,steps[3].name,NO_CARE_NAME"
-    })
-    void rejectsInvalidFields(String sheet, String id, String property, Variant variant) {
+    private void assertRejectsInvalidFields(String property, Variant variant) {
         RequestContract.assertViolation(request(variant), property);
     }
 
-    @ParameterizedTest(name = "{0} / {1} — rejects {2}")
-    @CsvSource({
-        "createFarmingProgram,UTCID09,WEIGHT_RANGE,PROGRAM_WEIGHT_RANGE",
-        "createFarmingProgram,UTCID10,REVERSED_STEP_CREATE,PROGRAM_STEP_RANGE",
-        "createFarmingProgram,UTCID15,NO_MEDICINE_DOSE,PROGRAM_MEDICINE_DOSE",
-        "createFarmingProgram,UTCID16,NO_DRINKING_UNIT,PROGRAM_MEDICINE_DOSE",
-        "createFarmingProgram,UTCID18,REMOVE_FEED,PROGRAM_FEED_REQUIRED",
-        "updateFarmingProgram,UTCID08,WEIGHT_RANGE_UPDATE,PROGRAM_WEIGHT_RANGE",
-        "updateFarmingProgram,UTCID09,REVERSED_STEP,PROGRAM_STEP_RANGE",
-        "updateFarmingProgram,UTCID10,STEP_EXCEEDS_DURATION,PROGRAM_STEP_OUT_OF_DURATION",
-        "updateFarmingProgram,UTCID13,REMOVE_FEED,PROGRAM_FEED_REQUIRED",
-        "updateFarmingProgram,UTCID14,ZERO_FEED,PROGRAM_FEED_INCOMPLETE",
-        "updateFarmingProgram,UTCID15,OVERLAP,PROGRAM_FEED_OVERLAP",
-        "updateFarmingProgram,UTCID16,NO_DRINKING_DOSE,PROGRAM_MEDICINE_DOSE",
-        "updateFarmingProgram,UTCID18,NO_MEDICINE_DOSE,PROGRAM_MEDICINE_DOSE"
-    })
-    void rejectsInvalidProgram(String sheet, String id, Variant variant, String errorCode) {
+    private void assertRejectsInvalidProgram(String sheet, Variant variant, String errorCode) {
         var request = request(variant);
         RequestContract.assertValid(request);
 
@@ -117,9 +170,7 @@ class BreedingSettingsUnitTest {
         verify(programs, never()).saveAndFlush(any());
     }
 
-    @ParameterizedTest(name = "{0} / {1} — rejects an existing program name")
-    @CsvSource({"createFarmingProgram,UTCID03", "updateFarmingProgram,UTCID05"})
-    void rejectsDuplicateName(String sheet, String id) {
+    private void assertDuplicateName(String sheet) {
         var request = request(Variant.DUPLICATE);
         when(programs.existsByNameKey("gà mía thương phẩm")).thenReturn(true);
         when(programs.existsByNameKeyAndIdNot("gà mía thương phẩm", 21L)).thenReturn(true);
@@ -136,7 +187,7 @@ class BreedingSettingsUnitTest {
 
     private enum Variant {
         STANDARD, MAXIMUM, DRINKING_ONLY, CARE_ONLY, RENAME, NAME_LIMIT, DURATION_LIMIT,
-        MEAL_LIMIT, INJECT, ADD_DRINKING, ADD_CARE, NO_NAME, NO_BREED, NEGATIVE_DURATION,
+        MEAL_LIMIT, INJECT, ADD_DRINKING, ADD_CARE, NO_NAME, NO_BREED, BREED_TOO_LONG, NEGATIVE_DURATION,
         TOO_LONG, NEGATIVE_DAY, NO_FEED_NAME, NEGATIVE_MEAL, NO_VACCINE_NAME, NO_CARE_NAME,
         TOO_MANY_MEALS, WEIGHT_RANGE, WEIGHT_RANGE_UPDATE, REVERSED_STEP_CREATE, REVERSED_STEP,
         NO_MEDICINE_DOSE, NO_DRINKING_UNIT, REMOVE_FEED, STEP_EXCEEDS_DURATION,
@@ -162,6 +213,7 @@ class BreedingSettingsUnitTest {
             case DURATION_LIMIT -> duration = 365;
             case NO_NAME -> name = null;
             case NO_BREED -> breed = null;
+            case BREED_TOO_LONG -> breed = "B".repeat(101);
             case NEGATIVE_DURATION -> duration = -1;
             case TOO_LONG -> duration = 366;
             case WEIGHT_RANGE -> maxWeight = new BigDecimal("1.6");
