@@ -4142,6 +4142,475 @@
         ]
       }
     ]
+  },
+  {
+    "id": "doc-reconciliation",
+    "label": "Đối soát Doc 3 ↔ Doc 4 ↔ Code",
+    "feFile": "docs/defense-guide/index.html",
+    "isTrap": true,
+    "flows": [
+      {
+        "id": "rec-db-diff",
+        "label": "1. DB: Report 4 (46 bảng) vs Code (57 bảng)",
+        "mini": {
+          "title": "Chênh lệch số lượng bảng DB",
+          "sub": "Report 4 chốt 46 bảng cốt lõi · Code thực tế 57 bảng vật lý (+11 bảng mở rộng)",
+          "kpis": [
+            {
+              "lbl": "Report 4 (Mục 3)",
+              "val": "46 bảng (đều có trong Code)",
+              "hs": 1,
+              "file": ".agents/references/source-inventory.md",
+              "line": 25
+            },
+            {
+              "lbl": "11 bảng chỉ có ở Code",
+              "val": "Cám lẻ, Bệnh án, RBAC động, AI/IoT/Push",
+              "hs": 2,
+              "file": ".agents/references/source-inventory.md",
+              "line": 46
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET",
+            "path": "/api/cycles/{cycleId}/diseases | /api/barns/{barnId}/camera",
+            "call": "CycleDiseaseController & BarnCameraController",
+            "desc": "Các endpoint nghiệp vụ mở rộng phát sinh sau bản chốt ERD Report 4.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleDiseaseController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "Cách trả lời hội đồng (46 vs 57 bảng)",
+            "desc": "46 bảng trong Report 4 đều tồn tại 100% trong Code. 11 bảng tăng thêm ở pha hoàn thiện gồm: cycle_opened_feeds, cycle_diseases, disease_treatment_logs, disease_treatment_stock_allocations, barn_routine_task_checks, ai_interaction_logs, push_subscriptions, role_permission_policies, role_permission_audits, barn_cameras (JDBC), iot_activation_events (JDBC).",
+            "file": ".agents/references/source-inventory.md",
+            "line": 35
+          }
+        ],
+        "repos": [
+          {
+            "call": "CycleDiseaseRepository & CycleOpenedFeedRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleDiseaseRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          { "name": "cycle_opened_feeds", "mode": "READ" },
+          { "name": "cycle_diseases", "mode": "READ" },
+          { "name": "disease_treatment_logs", "mode": "READ" },
+          { "name": "role_permission_policies", "mode": "READ" },
+          { "name": "barn_cameras / iot_activation_events", "mode": "READ" }
+        ]
+      },
+      {
+        "id": "rec-sales-jsonb",
+        "label": "2. Sales (UC-68/69): Đơn 1 dòng vs Đa dòng JSONB",
+        "mini": {
+          "title": "Lệch thiết kế SalesOrder (Doc 3/4 vs Code)",
+          "sub": "Doc 3 (11.5) & Doc 4 (3.10.2) mô tả đơn 1 dòng · Code nâng cấp đa dòng JSONB",
+          "kpis": [
+            {
+              "lbl": "Report 4 (3.10.2)",
+              "val": "numeric(38,2), 1-1 movement_id, thiếu payment_method",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/SalesOrder.java",
+              "line": 19
+            },
+            {
+              "lbl": "Code thực tế",
+              "val": "items JSONB (1–100 dòng), NUMERIC(19,3), 1-N sales_order_id",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/FlockMovement.java",
+              "line": 30
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/sales/orders | /api/sales/orders/weight-slip",
+            "call": "SalesOrderController.create() & confirmWeightSlip()",
+            "desc": "Hỗ trợ cả đơn 1 dòng cũ và đơn nhiều dòng items + tách Trống/Mái.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesOrderController.java",
+            "line": 29
+          }
+        ],
+        "services": [
+          {
+            "call": "SalesOrderService.createWithWeightSlip() & save()",
+            "desc": "Doc 3/4 phản ánh thiết kế đơn 1 dòng ban đầu. Khi triển khai phiếu cân thực tế (nhiều đàn/giới tính trên 1 phiếu), Code bổ sung SalesOrder.items (JSONB), flock_id, male_quantity, female_quantity, payment_method, total_weight NUMERIC(19,3) và flock_movements.sales_order_id (1-N); OCR phiếu cân bắt buộc chọn rõ đàn/trống-mái (MSG07).",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/SalesOrderService.java",
+            "line": 53
+          }
+        ],
+        "repos": [
+          {
+            "call": "SalesOrderRepository & FlockMovementRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/SalesOrderRepository.java",
+            "line": 9
+          }
+        ],
+        "dbs": [
+          { "name": "sales_orders (items jsonb)", "mode": "WRITE" },
+          { "name": "flock_movements (sales_order_id)", "mode": "WRITE" }
+        ]
+      },
+      {
+        "id": "rec-close-cycle",
+        "label": "3. Đóng lứa (UC-24): 'Skip' ở Doc 3 vs Bắt buộc ở GB-16/Code",
+        "mini": {
+          "title": "Lệch nội bộ Doc 3 (4.5 vs GB-16) & Doc 4",
+          "sub": "4.5 ghi có thể bỏ qua vật tư · GB-16 & Code bắt buộc chốt cám mở bao + khỏi bệnh",
+          "kpis": [
+            {
+              "lbl": "Cám mở bao còn dư",
+              "val": "Bắt buộc 1 trong 3 phương án (CYCLE_HAS_OPENED_FEED)",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+              "line": 582
+            },
+            {
+              "lbl": "Ca bệnh ACTIVE",
+              "val": "Tự chuyển RECOVERED khi đóng lứa",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+              "line": 558
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/cycles/{id}/close",
+            "call": "CycleController.close()",
+            "desc": "Đóng lứa nuôi và xử lý cám mở bao + bệnh án.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleController.java",
+            "line": 85
+          }
+        ],
+        "services": [
+          {
+            "call": "CycleService.close() & CloseCycleDialog.jsx",
+            "desc": "Cách trả lời hội đồng: Mục 4.5 (Doc 3) mô tả ngắn gọn bước xem vật tư còn lại, nhưng Business Rule GB-16 (cùng Doc 3) và Code bắt buộc xử lý cám mở bao (Chuyển chuồng / Hoàn kho / Hao hụt) để không thất thoát chi phí. Ngoài ra Code kiểm tra thêm ngày bệnh/điều trị vào lastActivity và tự chuyển CycleDisease ACTIVE -> RECOVERED.",
+            "file": "frontendFarmShift/src/features/farmshift/CloseCycleDialog.jsx",
+            "line": 73
+          }
+        ],
+        "repos": [
+          {
+            "call": "CycleOpenedFeedRepository & CycleDiseaseRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+            "line": 558
+          }
+        ],
+        "dbs": [
+          { "name": "farming_cycles", "mode": "WRITE" },
+          { "name": "cycle_opened_feeds", "mode": "WRITE" },
+          { "name": "cycle_diseases", "mode": "WRITE" }
+        ]
+      },
+      {
+        "id": "rec-cashbook",
+        "label": "4. Cash Book: Có trong Report 4 (Mục 12) nhưng đã bỏ ở Code",
+        "mini": {
+          "title": "Tinh gọn bỏ Cash Book độc lập",
+          "sub": "Report 4 Mục 12 vẫn nhắc Cash Book · Code không có module CashBook",
+          "kpis": [
+            {
+              "lbl": "Theo dõi thu chi thực tế",
+              "val": "Gắn thẳng Hóa đơn mua & Đơn bán",
+              "hs": 1,
+              "file": "frontendFarmShift/src/features/farmshift/reports/TradeAndDebtTab.jsx",
+              "line": 1
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET",
+            "path": "/api/debts/suppliers | /api/reports/summary",
+            "call": "DebtController & ReportController",
+            "desc": "Tổng hợp thanh toán & công nợ trực tiếp từ chứng từ mua/bán.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DebtController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "Cách trả lời hội đồng (Cash Book)",
+            "desc": "Report 4 còn giữ tên mục Cash Book từ thiết kế ban đầu. Khi triển khai thực tế, nhóm bỏ sổ quỹ tách rời để tránh người dùng phải nhập liệu 2 lần; toàn bộ tiền vào/ra và công nợ được ghi nhận tự động qua purchase_payments và sales_orders.paid_amount, tổng hợp tại Tab Thương mại & Công nợ.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/PurchaseService.java",
+            "line": 1
+          }
+        ],
+        "repos": [
+          {
+            "call": "PurchasePaymentRepository & SalesOrderRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchasePaymentRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          { "name": "purchase_payments", "mode": "READ" },
+          { "name": "sales_orders", "mode": "READ" }
+        ]
+      },
+      {
+        "id": "rec-warehouse",
+        "label": "5. Kho tổng & Phiếu kho nội bộ (IMPORT bị bỏ, thiếu cột kho)",
+        "mini": {
+          "title": "Khác biệt cấu trúc Kho & Phiếu nội bộ",
+          "sub": "Report 4 còn IMPORT & thiếu is_general/sort_order/deleted",
+          "kpis": [
+            {
+              "lbl": "Phiếu kho nội bộ",
+              "val": "Chỉ còn EXPORT & TRANSFER (bỏ IMPORT)",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/config/InternalStockSeedRunner.java",
+              "line": 23
+            },
+            {
+              "lbl": "Kho tổng & Xóa kho",
+              "val": "is_general, sort_order, deleted",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/WarehouseCategory.java",
+              "line": 40
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/internal-stock/vouchers",
+            "call": "InternalStockController",
+            "desc": "Xuất hủy / Chuyển kho nội bộ.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/InternalStockController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "InternalStockSeedRunner & WarehouseCategoryService",
+            "desc": "Cách trả lời hội đồng: 1) Bỏ phiếu IMPORT nội bộ để mọi lô hàng nhập mới đều phải có hóa đơn mua (hoặc hoàn cám lẻ), đảm bảo truy xuất nguồn gốc & giá vốn FIFO. 2) Bổ sung is_general/sort_order/deleted trên warehouse_categories để quản lý Kho tổng và chuyển nguyên lô khi xóa kho phụ.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/WarehouseCategoryService.java",
+            "line": 1
+          }
+        ],
+        "repos": [
+          {
+            "call": "WarehouseCategoryRepository & InternalStockVoucherRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/WarehouseCategoryRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          { "name": "warehouse_categories", "mode": "WRITE" },
+          { "name": "internal_stock_vouchers", "mode": "WRITE" }
+        ]
+      },
+      {
+        "id": "rec-ai-close",
+        "label": "6. Đóng lứa qua AI Assistant khi còn cám mở bao",
+        "mini": {
+          "title": "Chốt an toàn khi đóng lứa qua AI",
+          "sub": "AI không tự chọn phương án xử lý cám dư",
+          "kpis": [
+            {
+              "lbl": "Hành vi trong Code",
+              "val": "Chặn CYCLE_HAS_OPENED_FEED nếu còn cám lẻ",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java",
+              "line": 3922
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/ai/chat",
+            "call": "AiAssistantController",
+            "desc": "Thực thi lệnh đóng lứa qua xác nhận AI.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/AiAssistantController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "AiAssistantService -> CycleService.close()",
+            "desc": "AiAssistantService gọi CloseCycleRequest(today, note) với leftoverFeedAction = null. Nếu chuồng còn cám mở bao, CycleService chặn với mã CYCLE_HAS_OPENED_FEED để người dùng mở CloseCycleDialog chọn rõ phương án (chuyển chuồng / hoàn kho / hao hụt), tránh AI tự ý hạch toán sai chi phí.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java",
+            "line": 3922
+          }
+        ],
+        "repos": [
+          {
+            "call": "CycleOpenedFeedRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+            "line": 583
+          }
+        ],
+        "dbs": [
+          { "name": "cycle_opened_feeds", "mode": "READ" }
+        ]
+      },
+      {
+        "id": "rec-rbac-dynamic",
+        "label": "7. Phân quyền RBAC (UC-08/09): Quyền tĩnh vs Cấu hình động",
+        "mini": {
+          "title": "RBAC tĩnh (Doc 3/4) vs RBAC động (Code)",
+          "sub": "Doc 3/4 mô tả quyền cố định theo vai trò · Code cho phép Owner bật/tắt quyền động",
+          "kpis": [
+            {
+              "lbl": "Ma trận quyền động",
+              "val": "role_permission_policies + role_permission_audits",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/RolePermissionController.java",
+              "line": 1
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET/PUT",
+            "path": "/api/role-permissions",
+            "call": "RolePermissionController",
+            "desc": "Owner xem & cấu hình ma trận quyền cho Accountant / Worker và lưu lịch sử audit.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/RolePermissionController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "PermissionCatalog & RolePermissionService",
+            "desc": "Cách trả lời hội đồng: Doc 3 (GB-01..GB-19) nêu rõ cụm từ 'By default, only the Farm Owner... The Farm Owner can grant this permission to other roles'. Code hiện thực hóa đúng quy tắc này bằng bảng role_permission_policies và role_permission_audits (2 bảng mở rộng chưa liệt kê trong Report 4).",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/security/PermissionCatalog.java",
+            "line": 19
+          }
+        ],
+        "repos": [
+          {
+            "call": "RolePermissionPolicyRepository & RolePermissionAuditRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/RolePermissionPolicyRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          { "name": "role_permission_policies", "mode": "WRITE" },
+          { "name": "role_permission_audits", "mode": "WRITE" }
+        ]
+      },
+      {
+        "id": "rec-transfer-rules",
+        "label": "8. Chuyển đàn (UC-38 / GB-21): Kiểm tra cùng giống & chênh lệch tuổi",
+        "mini": {
+          "title": "Giới hạn kiểm tra khi chuyển đàn",
+          "sub": "GB-21 nêu kiểm tra cùng giống & 3–4 ngày tuổi nhưng chưa siết ở luồng transfer",
+          "kpis": [
+            {
+              "lbl": "Nhập đàn (importFlock)",
+              "val": "Siết chặt MAX_IMPORT_SPREAD_DAYS = 3",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FlockService.java",
+              "line": 417
+            },
+            {
+              "lbl": "Chuyển đàn (transfer)",
+              "val": "Kiểm tra khác chuồng + sức chứa + giữ chương trình nuôi",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FlockService.java",
+              "line": 224
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/flocks/{id}/transfer",
+            "call": "FlockController.transfer()",
+            "desc": "Chuyển đàn sang chuồng khác, giữ nguyên ngày tuổi & chương trình nuôi.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FlockController.java",
+            "line": 42
+          }
+        ],
+        "services": [
+          {
+            "call": "FlockService.transfer()",
+            "desc": "Cách trả lời hội đồng: Bản thân Doc 3 (GB-21) đã ghi chú minh bạch rằng kiểm tra cùng giống và chênh lệch 3–4 ngày tuổi chưa ép buộc trong luồng chuyển đàn hiện tại; Code tập trung khóa chuồng theo thứ tự ID chống deadlock, kiểm tra sức chứa, tính lại carried_feed/carried_gain/carried_expenses và giữ nguyên chương trình nuôi của đàn.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FlockService.java",
+            "line": 224
+          }
+        ],
+        "repos": [
+          {
+            "call": "FlockRepository & FlockMovementRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FlockRepository.java",
+            "line": 12
+          }
+        ],
+        "dbs": [
+          { "name": "flocks", "mode": "WRITE" },
+          { "name": "flock_movements", "mode": "WRITE" },
+          { "name": "farming_cycles", "mode": "WRITE" }
+        ]
+      },
+      {
+        "id": "rec-iot-push-camera",
+        "label": "9. IoT, Web Push & Camera (UC-74..80): Telemetry RAM vs JDBC",
+        "mini": {
+          "title": "IoT Telemetry, Push VAPID & Camera chuồng",
+          "sub": "Telemetry lưu RAM · Lịch sử bật thiết bị, Push & Camera lưu DB ngoài Report 4",
+          "kpis": [
+            {
+              "lbl": "Telemetry nhiệt/ẩm (RAM)",
+              "val": "IotTelemetryController (không lưu bảng)",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotTelemetryController.java",
+              "line": 23
+            },
+            {
+              "lbl": "Bảng JDBC & Push",
+              "val": "iot_activation_events, barn_cameras, push_subscriptions",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotEventController.java",
+              "line": 1
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET/POST",
+            "path": "/api/iot/telemetry | /api/iot/events | /api/push | /api/barns/{barnId}/camera",
+            "call": "IotTelemetryController, IotEventController, PushNotificationController, BarnCameraController",
+            "desc": "Nhận telemetry thời gian thực, lưu sự kiện bật/tắt thiết bị, đăng ký Web Push và cấu hình camera chuồng.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/BarnCameraController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "Cách trả lời hội đồng (IoT, Push & Camera)",
+            "desc": "1) Nhiệt độ/độ ẩm tức thời giữ trên RAM + STOMP WebSocket (không ghi DB mỗi 5–30s để tránh phình bảng). 2) Lịch sử bật/tắt thiết bị (iot_activation_events) và camera chuồng (barn_cameras) dùng JDBC thuần, còn Web Push (UC-77) dùng push_subscriptions — các bảng hạ tầng này chưa đưa vào ERD Report 4.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/PushNotificationController.java",
+            "line": 1
+          }
+        ],
+        "repos": [
+          {
+            "call": "JdbcTemplate (iot_activation_events, barn_cameras) & PushSubscriptionRepository",
+            "file": ".agents/references/source-inventory.md",
+            "line": 94
+          }
+        ],
+        "dbs": [
+          { "name": "iot_activation_events (JDBC)", "mode": "WRITE" },
+          { "name": "barn_cameras (JDBC)", "mode": "WRITE" },
+          { "name": "push_subscriptions", "mode": "WRITE" }
+        ]
+      }
+    ]
   }
 ];
 
