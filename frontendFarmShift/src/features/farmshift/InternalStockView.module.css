@@ -584,7 +584,20 @@
   font-size: 13.5px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
+  .formBody {
+    padding: 18px 20px;
+    gap: 18px;
+  }
+
+  .itemsTableContainer {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .itemsTable {
+    min-width: 720px;
+  }
+
   .tabsNav {
     overflow-x: auto;
     white-space: nowrap;

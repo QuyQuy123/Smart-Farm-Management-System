@@ -1571,8 +1571,8 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
   }
 }
 
-/* ── 3. Tablets Landscape (max-width: 1024px) ──────────────────── */
-@media (max-width: 1024px) {
+/* ── 3. Tablets Portrait & Landscape (max-width: 1200px) ────────── */
+@media (max-width: 1200px) {
 
   .farmshift-header,
   .farmgo-header {
@@ -1581,7 +1581,19 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
 
   .farmshift-main,
   .farmgo-main {
-    padding: 20px 20px 80px 20px;
+    padding: 18px 20px 96px 20px;
+  }
+
+  .farmshift-table th,
+  .farmgo-table th {
+    padding: 11px 12px;
+    font-size: 13.5px;
+  }
+
+  .farmshift-table td,
+  .farmgo-table td {
+    padding: 11px 12px;
+    font-size: 14px;
   }
 
   .farmshift-shortcuts,
@@ -1611,16 +1623,6 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
   }
 
-  /* Anti-iOS Safari auto-zoom on form fields (< 1025px) */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-  select,
-  textarea,
-  .farmshift-form-control,
-  .farmshift-select,
-  .farmshift-search-box input {
-    font-size: 16px !important;
-  }
-
   /* Horizontal scrollable pills for long tab bars on Tablet & Mobile */
   .farmshift-tabs,
   .farmgo-tabs {
@@ -1645,6 +1647,18 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
     white-space: nowrap;
     min-height: 44px;
     scroll-snap-align: start;
+  }
+}
+
+/* Anti-iOS Safari auto-zoom on touch form fields */
+@media (max-width: 1200px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea,
+  .farmshift-form-control,
+  .farmshift-select,
+  .farmshift-search-box input {
+    font-size: 16px !important;
   }
 }
 
@@ -2714,7 +2728,7 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
   background: #94a3b8;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .farmshift-split-body {
     grid-template-columns: 1fr;
     overflow-y: auto;

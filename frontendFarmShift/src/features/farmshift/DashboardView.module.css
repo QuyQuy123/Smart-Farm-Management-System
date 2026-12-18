@@ -171,9 +171,12 @@ a.alertMain:hover { background: #f8fbfa; }
 @media (max-width: 1380px) {
   :global(:root.farmshift-ai-drawer-open) .columns { grid-template-columns: 1fr; }
 }
-@media (max-width: 1024px) {
-  .columns { grid-template-columns: 1fr; }
+@media (max-width: 1200px) {
+  .columns { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 767px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
