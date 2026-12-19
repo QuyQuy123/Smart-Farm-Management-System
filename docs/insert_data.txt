@@ -266,7 +266,7 @@ INSERT INTO purchase_invoices (id, code, supplier_id, invoice_date, imported_dat
   (41, 'NH000041', 2, DATE '2026-12-14', DATE '2026-12-14', 0, 0, 8000000, 0, 'Trả sau', 'Đã nhập chuồng', 'HD-20261214-0041', 'Hóa đơn nhập con giống vào chuồng', NULL, 8, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00'),
   (42, 'NH000042', 1, DATE '2026-12-14', NULL, 0, 0, 3400000, 0, 'Trả sau', 'Chưa nhập kho', 'HD-20261214-0042', 'Nháp chưa nhập kho', NULL, NULL, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00');
 
--- purchase_invoice_items: 43 rows
+-- purchase_invoice_items: 42 rows
 INSERT INTO purchase_invoice_items (id, invoice_id, product_category_id, warehouse_id, product_name, quantity, unit, unit_price, vat_rate, amount) VALUES
   (1, 1, NULL, NULL, 'Hồ 2 — Trống', 500, 'Con', 60000, 0, 30000000),
   (2, 2, NULL, NULL, 'Hồ 2 — Mái', 500, 'Con', 60000, 0, 30000000),
@@ -311,7 +311,7 @@ INSERT INTO purchase_invoice_items (id, invoice_id, product_category_id, warehou
   (41, 41, NULL, NULL, 'Hồ 1 — Mái', 500, 'Con', 16000, 0, 8000000),
   (42, 42, 1, 1, 'Cám mảnh giai đoạn 1', 10, 'Bao 25 kg', 340000, 0, 3400000);
 
--- purchase_invoice_tag_mappings: 43 rows
+-- purchase_invoice_tag_mappings: 42 rows
 INSERT INTO purchase_invoice_tag_mappings (invoice_id, tag_id) VALUES
   (1, 2),
   (2, 2),
@@ -354,8 +354,7 @@ INSERT INTO purchase_invoice_tag_mappings (invoice_id, tag_id) VALUES
   (39, 1),
   (40, 2),
   (41, 2),
-  (42, 1),
-  (43, 1);
+  (42, 1);
 
 -- purchase_payments: 32 rows
 INSERT INTO purchase_payments (id, invoice_id, supplier_id, amount, payment_date, payment_method, note, created_by, created_at) VALUES
