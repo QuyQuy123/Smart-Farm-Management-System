@@ -335,12 +335,17 @@
 }
 .salesLines { min-width: 0; border-top: 1px solid var(--color-border, #e2e5e8); padding-top: 20px; }
 .salesLinesHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.salesEditWarning { margin: 0 0 16px; color: var(--color-danger, #c82a3b); font-size: 12px; font-style: italic; line-height: 1.5; }
 .salesLine { padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--color-border, #e2e5e8); }
-.salesLineGrid { display: grid; grid-template-columns: minmax(190px, 1.75fr) minmax(115px, 0.9fr) minmax(155px, 1.15fr) minmax(135px, 1fr) minmax(115px, 0.95fr) 32px; gap: 10px; align-items: end; }
+.salesLineGrid { display: grid; grid-template-columns: minmax(190px, 1.75fr) minmax(180px, 1fr) minmax(155px, 1.15fr) minmax(135px, 1fr) minmax(115px, 0.95fr) 32px; gap: 10px; align-items: start; }
 .salesLineGrid > *, .salesLineGenders > * { min-width: 0; }
-.salesLineGrid :global(.farmshift-form-label) { white-space: nowrap; font-size: 13px; }
-.salesLineAmount { display: flex; align-items: center; justify-content: flex-end; padding: 12px; min-height: 46px; border: 1px solid var(--color-border, #e2e5e8); border-radius: var(--rounded-sm, 6px); background: var(--color-bg, #f7f9fa); font-weight: 600; }
-.removeSalesLine { display: flex; align-items: center; justify-content: center; align-self: end; margin-top: 0; height: 42px; min-height: 42px; border: 0; background: transparent; color: var(--color-danger, #c82a3b); cursor: pointer; }
+.salesLineGrid > :global(.farmshift-form-group) { margin-bottom: 0; }
+.salesLineGrid :global(.farmshift-form-label) { white-space: nowrap; font-size: 13px; line-height: 20px; min-height: 20px; margin-bottom: 8px; }
+.salesLineGrid :global(.farmshift-form-control) { height: 44px; min-height: 44px; }
+.salesLineQuantity > div:first-child { flex-wrap: wrap; }
+.salesLineQuantity > div:first-child > div:first-child { flex-basis: 120px; }
+.salesLineAmount { display: flex; align-items: center; justify-content: flex-end; box-sizing: border-box; padding: 0 12px; height: 44px; min-height: 44px; border: 1px solid var(--color-border, #e2e5e8); border-radius: var(--rounded-sm, 6px); background: var(--color-bg, #f7f9fa); font-weight: 600; }
+.removeSalesLine { display: flex; align-items: center; justify-content: center; align-self: start; margin-top: 28px; height: 44px; min-height: 44px; border: 0; background: transparent; color: var(--color-danger, #c82a3b); cursor: pointer; }
 .removeSalesLine:disabled { opacity: .35; cursor: default; }
 .salesLineGenders { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 12px; margin-top: 12px; }
 @media (max-width: 1200px) {

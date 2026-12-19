@@ -822,7 +822,7 @@ export const SalesView = () => {
                   <select
                     className="farmshift-form-control"
                     required
-                    disabled={cyclesLoading || !!cyclesError}
+                    disabled={Boolean(editingSale) || cyclesLoading || !!cyclesError}
                     value={newSale.flock}
                     onChange={event => { setNewSale(previous => ({ ...previous, flock: event.target.value, flockId: '', ...(!ocrDraft ? { gender: '', maleQuantity: '', femaleQuantity: '', ocrGender: null } : {}) })); setExtraLines(previous => previous.map(line => ({ ...line, flockId: '', ...(!ocrDraft ? { gender: '', maleQuantity: '', femaleQuantity: '', ocrGender: null } : {}) }))); setSaveError(''); }}
                   >
@@ -836,6 +836,7 @@ export const SalesView = () => {
                 {flocksLoading && <p className={`${styles.hint} ${styles.fullField}`}>Đang tải đàn...</p>}
                 {flocksError && <p role="alert" className={`${styles.error} ${styles.fullField}`}>{flocksError} <button type="button" onClick={() => setFlockRevision(value => value + 1)}>Thử lại</button></p>}
                 <SalesDetailLines lines={detailLines} flocks={editableFlocks} totalStock={flockDetails?.metrics?.currentQuantity ?? cycleOptions.find(option => option.id === newSale.flock)?.headcount}
+                  lockSelection={Boolean(editingSale)}
                   stockKnown={Boolean(flockDetails?.flocks?.length) || (flockDetails?.metrics?.currentQuantity ?? cycleOptions.find(option => option.id === newSale.flock)?.headcount) != null}
                   disabled={saving || ocrBusy || flocksLoading || Boolean(flocksError)}
                   showGender={Boolean(ocrDraft || editingSale?.weightSlipUrl || editingSale?.maleQuantity != null || editingSale?.items?.some(line => line.maleQuantity != null) || detailLines.some(line => line.maleQuantity !== '' && line.maleQuantity != null))}
