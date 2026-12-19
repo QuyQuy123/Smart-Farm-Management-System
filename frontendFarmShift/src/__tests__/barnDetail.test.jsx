@@ -437,9 +437,9 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     const manyExpenses = Array.from({ length: 12 }, (_, i) => ({
       id: i + 1,
       date: iso(-i),
-      category: 'MEDICINE',
+      category: 'OTHER',
       amount: 50000 + i * 1000,
-      note: `Thuốc đợt ${i + 1}`,
+      note: `Chi phí khác đợt ${i + 1}`,
       createdBy: 'owner@farm.test',
     }));
     cycles.getCycle.mockResolvedValue({ ...detail(), feedRecords: manyFeeds, expenses: manyExpenses });
@@ -473,8 +473,10 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: /Khoản chi bổ sung/ }));
     expect(screen.getByText('Hiển thị 1–10 / 12 bản ghi')).toBeInTheDocument();
-    expect(screen.getByText('Thuốc đợt 1')).toBeInTheDocument();
-    expect(screen.queryByText('Thuốc đợt 11')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Chi phí khác' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Thuốc & vắc-xin' })).not.toBeInTheDocument();
+    expect(screen.getByText('Chi phí khác đợt 1')).toBeInTheDocument();
+    expect(screen.queryByText('Chi phí khác đợt 11')).not.toBeInTheDocument();
   });
 
   it('routes staff with farm read access back to the barn list on error', async () => {
