@@ -16,6 +16,8 @@ const SECTIONS = [
 ];
 const MEASURED = ['FEED', 'VACCINE', 'MEDICINE', 'DRINKING_MEDICINE'];
 const money = value => `${Number(value || 0).toLocaleString('vi-VN')}đ`;
+const estimatedMoney = value => `${Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}đ`;
+const formatFeedAmount = value => value == null || value === '' ? '—' : Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
 const time = value => (value ? new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '');
 const sameEmail = (a, b) => Boolean(a && b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase());
 
@@ -25,26 +27,23 @@ const title = task => (task.category === 'FEED' && task.meal ? `Cữ ${task.meal
 const amountText = (task, roundFeed = false) => {
   const quantity = task.plannedQuantity;
   if (quantity == null) return null;
-  const mainQuantity = roundFeed ? Number(quantity).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) : formatAmount(quantity);
+  const mainQuantity = task.category === 'FEED' ? formatFeedAmount(quantity) : formatAmount(quantity);
   const main = `${mainQuantity} ${task.unit || ''}`.trim();
   if (task.category === 'FEED' && task.stockUnit && task.bagsToOpen != null) {
     const opened = Number(task.openedFeedKg || 0);
     if (task.bagsToOpen === 0) {
-      return `${main} · dùng cám đã mở tại chuồng (0 ${task.stockUnit})`;
+      return `${main} · dùng cám đã mở tại chuồng`;
     }
-    if (opened > 0) {
-      return `${main} · dùng ${formatAmount(opened)} kg đã mở + xuất ${formatAmount(task.bagsToOpen)} ${task.stockUnit}`;
-    }
-    return `${main} = xuất ${formatAmount(task.bagsToOpen)} ${task.stockUnit}`;
+    return `${main} · xuất ${formatAmount(task.bagsToOpen)} bao mới · hiện còn dư ${formatFeedAmount(opened)} kg cám đã mở`;
   }
   const stockQuantity = roundFeed && /^bao\b/i.test(task.stockUnit || '')
-    ? Number(task.plannedStock).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : formatAmount(task.plannedStock);
+    ? formatFeedAmount(task.plannedStock) : formatAmount(task.plannedStock);
   return task.plannedStock != null && task.stockUnit ? `${main} = ${stockQuantity} ${task.stockUnit}` : main;
 };
 
-const doneActualText = (done, task, roundFeed = false) => {
+const doneActualText = (done, task) => {
   const quantity = done.actualQuantity;
-  const mainQuantity = roundFeed ? Number(quantity).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) : formatAmount(quantity);
+  const mainQuantity = task.category === 'FEED' ? formatFeedAmount(quantity) : formatAmount(quantity);
   const main = `${mainQuantity} ${task.unit || ''}`.trim();
   if (task.category === 'FEED' && done.stockQuantity != null) {
     if (Number(done.stockQuantity) === 0) return `${main} (dùng cám đã mở tại chuồng)`;
@@ -142,8 +141,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
         {!compact && <small>
           {[task.method && labelOf(METHODS, task.method), task.doseText, task.note].filter(Boolean).join(' · ')}
         </small>}
-        {task.plannedCost != null && <small className={styles.planned}>Dự kiến {money(task.plannedCost)}
-          {task.averagePrice != null && task.stockUnit && ` · giá TB ${money(task.averagePrice)}/${task.stockUnit}`}</small>}
+        {task.plannedCost != null && <small className={styles.planned}>Dự kiến {estimatedMoney(task.plannedCost)}</small>}
         {task.stockEnough === false && !done && <small className={styles.short}>Kho không đủ: còn {formatAmount(task.stockOnHand)} {task.stockUnit}</small>}
         {!done && task.stockSources?.length === 1 && <small>Xuất từ: {task.stockSources[0].warehouseName}</small>}
         {!done && task.stockSources?.length > 1 && <label>Xuất từ
@@ -165,7 +163,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
           <Check size={13} />Xong lúc {time(done.doneAt)}{!compact && <>
           {` · ${done.doneByName || done.doneBy}`}
           {done.actualQuantity != null && (done.deviated || task.plannedQuantity == null || Number(done.actualQuantity) !== Number(task.plannedQuantity) || task.category === 'FEED')
-            && ` · thực tế ${doneActualText(done, task, roundFeed)}`}
+            && ` · thực tế ${doneActualText(done, task)}`}
           {done.cost != null && Number(done.cost) > 0 && ` · ${money(done.cost)}`}
           {done.note && ` · ${done.note}`}</>}
         </small>}
@@ -292,7 +290,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
       <strong>Cám đang mở bao tại chuồng:</strong>
       {plan.openedFeeds.map(feed => (
         <span key={feed.productId || feed.id} className={styles.openedFeedChip}>
-          {feed.feedName}: <strong>{formatAmount(feed.remainingKg)} kg</strong>
+          {feed.feedName}: <strong>{formatFeedAmount(feed.remainingKg)} kg</strong>
         </span>
       ))}
     </div>}

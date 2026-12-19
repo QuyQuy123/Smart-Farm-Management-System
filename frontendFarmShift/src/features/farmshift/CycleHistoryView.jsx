@@ -273,7 +273,7 @@ export function CycleHistoryView() {
         <div className={styles.filterField}>
           <label htmlFor="hist-program">Chương trình / Giống</label>
           <select id="hist-program" className="farmshift-form-control" value={filters.programId} onChange={e => setFilter('programId', e.target.value)}>
-            <option value="">Tất cả chương trình</option>
+            <option value="">Tất cả</option>
             {programs.map(p => <option key={p.id} value={p.id}>{p.name} ({p.breed})</option>)}
           </select>
         </div>

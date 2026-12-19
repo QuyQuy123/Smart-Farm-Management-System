@@ -21,15 +21,20 @@ const plan = {
 };
 
 describe('DailyPlanCard', () => {
-  it('rounds feed display in barn details without changing the confirmation amount', async () => {
-    const feed = { ...plan.tasks[0], plannedQuantity: 56.955, plannedStock: 2.2782, stockUnit: 'Bao' };
+  it.each([
+    [56.955, '56,96'],
+    [6.25, '6,25'],
+    [10.64, '10,64'],
+    [10.65, '10,65'],
+  ])('displays feed amount %s with at most two decimals in barn details without changing confirmation', async (quantity, displayed) => {
+    const feed = { ...plan.tasks[0], plannedQuantity: quantity, plannedStock: 2.2782, stockUnit: 'Bao' };
     const current = { ...plan, tasks: [feed] };
     const onConfirm = vi.fn().mockResolvedValue(null);
     render(<DailyPlanCard compact plan={current} role="ROLE_FARM_OWNER" busyKey={null} onConfirm={onConfirm} onUndo={vi.fn()} />);
-    expect(screen.getByText('57 kg = 2,3 Bao')).toBeInTheDocument();
+    expect(screen.getByText(`${displayed} kg = 2,28 Bao`)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Xong Cữ 1/3 · Higro 02' }));
     await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(current, feed, {}));
-    expect(feed.plannedQuantity).toBe(56.955);
+    expect(feed.plannedQuantity).toBe(quantity);
   });
   it('sends the chosen warehouse source when more than one is available', async () => {
     const onConfirm = vi.fn().mockResolvedValue(null);
@@ -149,8 +154,8 @@ describe('DailyPlanCard', () => {
     );
 
     expect(screen.getByTestId('opened-feed-strip')).toHaveTextContent('Cám đang mở bao tại chuồng:Higro 02: 18 kg');
-    expect(screen.getByText('40 kg · dùng 18 kg đã mở + xuất 1 Bao 25kg')).toBeInTheDocument();
-    expect(screen.getByText('7 kg · dùng cám đã mở tại chuồng (0 Bao 25kg)')).toBeInTheDocument();
+    expect(screen.getByText('40 kg · xuất 1 bao mới · hiện còn dư 18 kg cám đã mở')).toBeInTheDocument();
+    expect(screen.getByText('7 kg · dùng cám đã mở tại chuồng')).toBeInTheDocument();
   });
 
   it('renders routine tasks inside the all-day unscheduled slot and calls onToggleRoutine on click', async () => {
