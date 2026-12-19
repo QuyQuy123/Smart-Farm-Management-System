@@ -6,24 +6,36 @@
 -- ACTIVE: Mía 1=90 ngày, Mía 2=4 ngày, Hồ 1=1 ngày; mỗi lứa nhập 1.000 con.
 -- Hồ 2 trống: nhập gà 31 ngày tuổi 01/09, đã xuất hết khi 90 ngày tuổi (30/10).
 -- Hồ 3 chưa có lứa.
--- Tài khoản: admin@farmshift.com, ketoan@farmshift.com, tuannguyen@farmshift.com, binhle@farmshift.com, huongpham@farmshift.com
+-- Tài khoản: mienbinh@farmshift.com, ketoan@farmshift.com, tuannguyen@farmshift.com, binhle@farmshift.com, huongpham@farmshift.com
 -- 5 tài khoản: 1 chủ trại, 1 kế toán, 3 công nhân; lịch sử ghi nhận luân phiên đúng phân công.
 -- Mật khẩu mặc định: FarmShift@123 (BCrypt 12).
--- Chạy sau khi schema hiện hành tồn tại; 55 bảng, không DROP/CREATE/ALTER schema ở đây.
--- Chỉ reset dữ liệu FarmShift trong danh sách sau, không quét xóa toàn schema.
+-- Chạy sau khi schema hiện hành tồn tại; không DROP/CREATE/ALTER schema ở đây.
+-- Quét và reset dữ liệu toàn bộ bảng trong schema hiện tại.
 BEGIN;
 SET LOCAL TIME ZONE 'Asia/Bangkok';
-TRUNCATE TABLE roles, accounts, customers, otp_tokens, push_subscriptions, farms, product_types, measurement_units, brands, specifications, farm_areas, warehouse_categories, farm_area_warehouses, farm_area_workers, warehouse_workers, product_categories, suppliers, purchase_tags, supplier_tag_mappings, customer_contacts, farming_programs, barns, barn_workers, barn_cameras, farming_cycles, flocks, cycle_carried_expenses, purchase_invoices, purchase_invoice_items, purchase_invoice_tag_mappings, purchase_payments, inventory_items, farming_program_steps, flock_movements, feed_records, weight_samples, cycle_expenses, cycle_diseases, disease_treatment_logs, disease_treatment_stock_allocations, daily_task_logs, daily_stock_allocations, cycle_opened_feeds, work_tasks, work_task_checks, barn_routine_task_checks, internal_stock_categories, transfer_categories, internal_stock_vouchers, internal_stock_voucher_items, internal_stock_voucher_numbers, sales_orders, sales_invoice_numbers, ai_interaction_logs, iot_activation_events RESTART IDENTITY CASCADE;
+DO $$
+DECLARE
+  tables_sql text;
+BEGIN
+  SELECT string_agg(format('%I.%I', schemaname, tablename), ', ')
+  INTO tables_sql
+  FROM pg_tables
+  WHERE schemaname = current_schema();
+
+  IF tables_sql IS NOT NULL THEN
+    EXECUTE 'TRUNCATE TABLE ' || tables_sql || ' RESTART IDENTITY CASCADE';
+  END IF;
+END $$;
 
 -- roles: 3 rows
 INSERT INTO roles (id, name, description) VALUES
-  (1, 'ROLE_FARM_OWNER', 'Vai trò hệ thống FarmShift'),
-  (2, 'ROLE_ACCOUNTANT', 'Vai trò hệ thống FarmShift'),
-  (3, 'ROLE_FARM_WORKER', 'Vai trò hệ thống FarmShift');
+  (1, 'ROLE_FARM_OWNER', 'Vai trò hệ thống FarmShift - Chủ trang trại'),
+  (2, 'ROLE_ACCOUNTANT', 'Vai trò hệ thống FarmShift - Kế toán'),
+  (3, 'ROLE_FARM_WORKER', 'Vai trò hệ thống FarmShift - Công nhân');
 
 -- accounts: 5 rows
 INSERT INTO accounts (id, email, password, role_id, full_name, avatar_url, is_active, notify_in_app, notify_iot_alert, notify_task_vaccine, notify_debt_overdue, created_at) VALUES
-  (1, 'admin@farmshift.com', '$2a$12$xC0zaHdd66PKg9kmtqC.5eA0CI7NSn0pSXcY34LxElPGL24og0eqO', 1, 'Miền Bính', NULL, TRUE, TRUE, TRUE, TRUE, TRUE, TIMESTAMP '2026-09-01 06:00:00'),
+  (1, 'mienbinh@farmshift.com', '$2a$12$xC0zaHdd66PKg9kmtqC.5eA0CI7NSn0pSXcY34LxElPGL24og0eqO', 1, 'Miền Bính', NULL, TRUE, TRUE, TRUE, TRUE, TRUE, TIMESTAMP '2026-09-01 06:00:00'),
   (2, 'ketoan@farmshift.com', '$2a$12$xC0zaHdd66PKg9kmtqC.5eA0CI7NSn0pSXcY34LxElPGL24og0eqO', 2, 'Trần Thị Lan', NULL, TRUE, TRUE, TRUE, TRUE, TRUE, TIMESTAMP '2026-09-01 06:00:00'),
   (3, 'tuannguyen@farmshift.com', '$2a$12$xC0zaHdd66PKg9kmtqC.5eA0CI7NSn0pSXcY34LxElPGL24og0eqO', 3, 'Nguyễn Văn Tuấn', NULL, TRUE, TRUE, TRUE, TRUE, FALSE, TIMESTAMP '2026-09-01 06:00:00'),
   (4, 'binhle@farmshift.com', '$2a$12$xC0zaHdd66PKg9kmtqC.5eA0CI7NSn0pSXcY34LxElPGL24og0eqO', 3, 'Lê Văn Bình', NULL, TRUE, TRUE, TRUE, TRUE, FALSE, TIMESTAMP '2026-09-01 06:00:00'),
@@ -147,10 +159,10 @@ INSERT INTO suppliers (id, code, name, name_key, representative, phone, product_
 
 -- purchase_tags: 5 rows
 INSERT INTO purchase_tags (id, name, name_key, color, description, created_at, updated_at) VALUES
-  (1, 'Thức ăn chăn nuôi', 'thức ăn chăn nuôi', '#019788', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (2, 'Con giống', 'con giống', '#019788', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (3, 'Thuốc và dinh dưỡng', 'thuốc và dinh dưỡng', '#019788', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
-  (4, 'Vắc-xin', 'vắc-xin', '#019788', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (1, 'Thức ăn chăn nuôi', 'thức ăn chăn nuôi', '#00f06c', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (2, 'Con giống', 'con giống', '#b40000', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (3, 'Thuốc và dinh dưỡng', 'thuốc và dinh dưỡng', '#a3b505', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
+  (4, 'Vắc-xin', 'vắc-xin', '#6b0047', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
   (5, 'Vật tư chuồng trại', 'vật tư chuồng trại', '#019788', 'Phân loại nhà cung cấp và hóa đơn', TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00');
 
 -- supplier_tag_mappings: 5 rows
