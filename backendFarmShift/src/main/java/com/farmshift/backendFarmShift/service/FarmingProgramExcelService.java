@@ -261,6 +261,18 @@ public class FarmingProgramExcelService {
                 return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
             }
 
+            Map<String, List<String>> sheetHeaders = new LinkedHashMap<>();
+            sheetHeaders.put(SHEET_INFO, INFO_HEADERS);
+            sheetHeaders.put(SHEET_FEED, FEED_HEADERS);
+            sheetHeaders.put(SHEET_DRINKING, DRINKING_HEADERS);
+            sheetHeaders.put(SHEET_VACCINE, VACCINE_HEADERS);
+            sheetHeaders.put(SHEET_MEDICINE, MEDICINE_HEADERS);
+            if (careSheet != null) sheetHeaders.put(SHEET_CARE, VACCINE_HEADERS);
+            for (var entry : sheetHeaders.entrySet()) {
+                validateCells(wb.getSheet(entry.getKey()), entry.getValue(), formatter, evaluator, errors);
+            }
+            if (!errors.isEmpty()) return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
+
             // --- Layer 2: Business content validation ---
             Row infoRow = findFirstDataRow(infoSheet, formatter, evaluator);
             String name = null, breed = null, description = "";
@@ -331,7 +343,7 @@ public class FarmingProgramExcelService {
                 return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
             }
         } catch (Exception e) {
-            errors.add(new CellError("File", null, "file", "File Excel bị lỗi cấu trúc hoặc không thể đọc được: " + e.getMessage()));
+            errors.add(new CellError("File", null, "file", "File Excel bị lỗi cấu trúc hoặc không thể đọc được. Vui lòng kiểm tra lại file và sử dụng đúng file mẫu."));
             return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
         }
 
@@ -391,7 +403,7 @@ public class FarmingProgramExcelService {
                 rowOk = false;
             }
             if (FarmingProgramService.FEED_MODE_BAGS.equals(feedMode)) {
-                if (bagWeight != null && bagWeight.signum() <= 0) {
+                if (bagWeight != null && bagWeight.setScale(3, RoundingMode.HALF_UP).signum() <= 0) {
                     errors.add(new CellError(SHEET_FEED, r, "TrongLuongBaoKg", "Trọng lượng 1 bao cám phải lớn hơn 0."));
                     rowOk = false;
                 } else if (bagWeight != null && bagWeight.setScale(3, RoundingMode.HALF_UP).compareTo(FarmingProgramService.MAX_BAG_WEIGHT_KG) > 0) {
@@ -476,6 +488,10 @@ public class FarmingProgramExcelService {
                         "Phương thức uống thuốc phải là HAND_DRINKER (Bình xách tay), AUTO_DRINKER (Hệ thống uống tự động) hoặc MIX_WATER."));
                 rowOk = false;
             }
+            if (qty != null && qty.signum() > 0 && qty.setScale(3, RoundingMode.HALF_UP).signum() == 0) {
+                errors.add(new CellError(sheet.getSheetName(), r, "LieuLuong", "Liều lượng quá nhỏ, bị làm tròn thành 0. Vui lòng kiểm tra lại liều lượng và đơn vị."));
+                rowOk = false;
+            }
             if (qty == null || qty.signum() <= 0) {
                 if (qty != null) errors.add(new CellError(SHEET_DRINKING, r, "LieuLuong", "Liều lượng phải lớn hơn 0."));
                 rowOk = false;
@@ -552,6 +568,10 @@ public class FarmingProgramExcelService {
                 }
             }
 
+            if (qty != null && qty.signum() > 0 && qty.setScale(3, RoundingMode.HALF_UP).signum() == 0) {
+                errors.add(new CellError(sheet.getSheetName(), r, "LieuLuong", "Liều lượng quá nhỏ, bị làm tròn thành 0. Vui lòng kiểm tra lại liều lượng và đơn vị."));
+                rowOk = false;
+            }
             if (qty != null && qty.signum() <= 0) {
                 errors.add(new CellError(sheet.getSheetName(), r, "LieuLuong", "Liều lượng (nếu nhập) phải lớn hơn 0."));
                 rowOk = false;
@@ -604,6 +624,10 @@ public class FarmingProgramExcelService {
             AdministrationMethod method = resolveMedicineMethod(rawMethod);
             if (method == null) {
                 errors.add(new CellError(SHEET_MEDICINE, r, "CachDung", "Cách dùng thuốc trộn phải là MIX_FEED (Trộn cám) hoặc MIX_WATER (Pha nước uống)."));
+                rowOk = false;
+            }
+            if (qty != null && qty.signum() > 0 && qty.setScale(3, RoundingMode.HALF_UP).signum() == 0) {
+                errors.add(new CellError(sheet.getSheetName(), r, "LieuLuong", "Liều lượng quá nhỏ, bị làm tròn thành 0. Vui lòng kiểm tra lại liều lượng và đơn vị."));
                 rowOk = false;
             }
             if (qty == null || qty.signum() <= 0) {
@@ -663,7 +687,13 @@ public class FarmingProgramExcelService {
         }
         for (int col = 0; col < expectedHeaders.size(); col++) {
             String expected = expectedHeaders.get(col);
-            String actual = readString(headerRow, col, formatter, evaluator);
+            String actual;
+            try {
+                actual = readString(headerRow, col, formatter, evaluator);
+            } catch (RuntimeException exception) {
+                errors.add(new CellError(sheetName, 1, expected, "Không đọc được tiêu đề cột. Vui lòng dùng đúng tiêu đề trong file mẫu."));
+                continue;
+            }
             if (!expected.equalsIgnoreCase(actual)) {
                 errors.add(new CellError(sheetName, 1, expected,
                         "Cột thứ " + (col + 1) + " phải có tiêu đề \"" + expected + "\" (đang là \"" + actual + "\")."));
@@ -759,6 +789,72 @@ public class FarmingProgramExcelService {
 
     private static String normalizeKey(String value) {
         return Normalizer.normalize(value.strip().replaceAll("\\s+", " "), Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+    }
+
+    /** Kiểm tra ô trước khi đọc nghiệp vụ để không bỏ qua dữ liệu lỗi hoặc sai cột. */
+    private static void validateCells(Sheet sheet, List<String> headers, DataFormatter formatter,
+                                      FormulaEvaluator evaluator, List<CellError> errors) {
+        int infoRows = 0;
+        for (Row row : sheet) {
+            if (row.getRowNum() > 0 && SHEET_INFO.equals(sheet.getSheetName())
+                    && rowHasData(row) && ++infoRows > 1) {
+                errors.add(new CellError(sheet.getSheetName(), row.getRowNum() + 1, "TenChuongTrinh",
+                        "Thông tin chung chỉ được có một dòng chương trình. Vui lòng tách mỗi chương trình thành một file."));
+            }
+            for (Cell cell : row) {
+                int col = cell.getColumnIndex();
+                String column = col < headers.size() ? headers.get(col)
+                        : org.apache.poi.ss.util.CellReference.convertNumToColString(col);
+                try {
+                    CellType type = cell.getCellType();
+                    if (type == CellType.FORMULA) {
+                        CellValue value = evaluator.evaluate(cell);
+                        type = value == null ? CellType.BLANK : value.getCellType();
+                    }
+                    String message = null;
+                    if (type == CellType.ERROR) message = "Ô dữ liệu hoặc công thức bị lỗi. Vui lòng kiểm tra và sửa lại ô này.";
+                    else if (col >= headers.size() && !formatter.formatCellValue(cell, evaluator).isBlank())
+                        message = "Có dữ liệu ngoài các cột của file mẫu. Vui lòng kiểm tra lại vị trí cột.";
+                    else if (row.getRowNum() > 0 && isNumericColumn(sheet.getSheetName(), col)) {
+                        if (type == CellType.BOOLEAN) message = "Trường này phải là số, không nhận giá trị đúng/sai.";
+                        else if (type == CellType.NUMERIC && DateUtil.isADateFormat(cell.getCellStyle().getDataFormat(), cell.getCellStyle().getDataFormatString()))
+                            message = "Trường này phải là số ngày tuổi hoặc số lượng, không phải ngày tháng.";
+                        else if (type == CellType.STRING) {
+                            String text = formatter.formatCellValue(cell, evaluator).strip();
+                            try {
+                                BigDecimal number = new BigDecimal(text.replace(',', '.'));
+                                if (Math.abs((long) number.scale()) > 100 || number.precision() > 100)
+                                    message = "Giá trị số có độ lớn hoặc độ chính xác vượt giới hạn. Vui lòng kiểm tra lại số và dấu thập phân.";
+                            } catch (NumberFormatException ignored) {
+                                // Các bộ đọc trường bên dưới sẽ báo lỗi kiểu số đúng theo cột.
+                            }
+                        }
+                    }
+                    if (message != null) errors.add(new CellError(sheet.getSheetName(), row.getRowNum() + 1, column, message));
+                } catch (RuntimeException exception) {
+                    errors.add(new CellError(sheet.getSheetName(), row.getRowNum() + 1, column,
+                            "Không thể đọc hoặc tính công thức tại ô này. Vui lòng kiểm tra lại dữ liệu."));
+                }
+            }
+        }
+    }
+
+    private static boolean rowHasData(Row row) {
+        for (Cell cell : row) {
+            if (cell.getCellType() != CellType.BLANK
+                    && (cell.getCellType() != CellType.STRING || !cell.getStringCellValue().isBlank())) return true;
+        }
+        return false;
+    }
+
+    private static boolean isNumericColumn(String sheet, int col) {
+        return switch (sheet) {
+            case SHEET_INFO -> col >= 2 && col <= 4;
+            case SHEET_FEED -> col == 0 || col == 1 || col == 4 || col == 5 || col == 6;
+            case SHEET_DRINKING, SHEET_MEDICINE -> col == 0 || col == 1 || col == 4;
+            case SHEET_VACCINE, SHEET_CARE -> col == 0 || col == 1 || col == 5;
+            default -> false;
+        };
     }
 
     private static Row findFirstDataRow(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator) {
@@ -916,13 +1012,89 @@ public class FarmingProgramExcelService {
     }
 
     private static void autosize(Workbook wb) {
+        Font bodyFont = wb.createFont();
+        bodyFont.setFontName("Calibri");
+        bodyFont.setFontHeightInPoints((short) 11);
+        CellStyle[] textStyles = new CellStyle[2];
+        CellStyle[] numberStyles = new CellStyle[2];
+        for (int band = 0; band < 2; band++) {
+            CellStyle text = wb.createCellStyle();
+            text.setFont(bodyFont);
+            text.setWrapText(true);
+            text.setVerticalAlignment(VerticalAlignment.CENTER);
+            text.setBorderBottom(BorderStyle.THIN);
+            text.setBottomBorderColor(IndexedColors.GREY_25_PERCENT.getIndex());
+            if (band == 1) {
+                text.setFillForegroundColor(IndexedColors.LIGHT_TURQUOISE.getIndex());
+                text.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            }
+            textStyles[band] = text;
+            CellStyle number = wb.createCellStyle();
+            number.cloneStyleFrom(text);
+            number.setAlignment(HorizontalAlignment.RIGHT);
+            number.setDataFormat(wb.createDataFormat().getFormat("0.###"));
+            numberStyles[band] = number;
+        }
+        DataFormatter formatter = new DataFormatter(Locale.US);
         for (int s = 0; s < wb.getNumberOfSheets(); s++) {
             Sheet sheet = wb.getSheetAt(s);
             Row header = sheet.getRow(0);
             if (header == null) continue;
-            for (int c = 0; c < header.getLastCellNum(); c++) {
-                sheet.setColumnWidth(c, Math.min(42 * 256, Math.max(16 * 256, header.getCell(c).getStringCellValue().length() * 320)));
+            int columns = header.getLastCellNum();
+            for (int c = 0; c < columns; c++) {
+                String heading = header.getCell(c).getStringCellValue();
+                boolean longText = heading.equals("GhiChu") || heading.equals("MoTa");
+                double width = Math.max(16, displayWidth(heading) + 4);
+                for (Row row : sheet) {
+                    Cell cell = row.getCell(c);
+                    if (cell != null) {
+                        for (String line : formatter.formatCellValue(cell).split("\\R")) {
+                            width = Math.max(width, displayWidth(line) + 4);
+                        }
+                    }
+                }
+                sheet.setColumnWidth(c, (int) (Math.min(longText ? 60 : 48, width) * 256));
             }
+            header.setHeightInPoints(34);
+            for (Cell cell : header) {
+                cell.getCellStyle().setWrapText(true);
+                cell.getCellStyle().setVerticalAlignment(VerticalAlignment.CENTER);
+                cell.getCellStyle().setAlignment(HorizontalAlignment.LEFT);
+            }
+            for (Row row : sheet) {
+                if (row.getRowNum() == 0) continue;
+                int lines = 1;
+                for (int c = 0; c < columns; c++) {
+                    Cell cell = row.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
+                    cell.setCellStyle(cell.getCellType() == CellType.NUMERIC
+                            ? numberStyles[(row.getRowNum() - 1) % 2] : textStyles[(row.getRowNum() - 1) % 2]);
+                    int cellLines = 0;
+                    double capacity = Math.max(1, sheet.getColumnWidth(c) / 256.0 - 4);
+                    for (String line : formatter.formatCellValue(cell).split("\\R", -1)) {
+                        cellLines += Math.max(1, (int) Math.ceil(displayWidth(line) / capacity));
+                    }
+                    lines = Math.max(lines, cellLines);
+                }
+                row.setHeightInPoints(Math.min(409, Math.max(28, lines * 16 + 12)));
+            }
+            sheet.createFreezePane(0, 1);
+            sheet.setDisplayGridlines(false);
+            sheet.setZoom(90);
+            sheet.setRepeatingRows(new org.apache.poi.ss.util.CellRangeAddress(0, 0, -1, -1));
+            sheet.setAutoFilter(new org.apache.poi.ss.util.CellRangeAddress(0, sheet.getLastRowNum(), 0, columns - 1));
+            sheet.getPrintSetup().setPaperSize(PrintSetup.A4_PAPERSIZE);
+            sheet.getPrintSetup().setLandscape(true);
+            sheet.getPrintSetup().setFitWidth((short) 1);
+            sheet.getPrintSetup().setFitHeight((short) 0);
+            sheet.setFitToPage(true);
+            sheet.setHorizontallyCenter(true);
+            sheet.setMargin(Sheet.LeftMargin, 0.25);
+            sheet.setMargin(Sheet.RightMargin, 0.25);
+            sheet.getFooter().setRight("Trang &P / &N");
         }
+    }
+
+    private static double displayWidth(String value) {
+        return value.codePoints().mapToDouble(code -> Character.isIdeographic(code) ? 2.0 : 1.15).sum();
     }
 }

@@ -40,6 +40,75 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockUser(username = "owner@farm.test", authorities = "ROLE_FARM_OWNER")
 class FarmingProgramExcelIntegrationTest {
 
+    @Test
+    void rejectsInvalidCellsWithExactLocationsInBothPreviewAndCommitWithoutSaving() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        long before = programRepository.count();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            wb.getSheet(FarmingProgramExcelService.SHEET_INFO).createRow(2).createCell(0).setCellValue("Chương trình bị bỏ sót");
+            var feed = wb.getSheet(FarmingProgramExcelService.SHEET_FEED);
+            feed.getRow(1).getCell(4).setCellFormula("1/0");
+            feed.getRow(2).getCell(6).setCellValue(true);
+            var dateStyle = wb.createCellStyle();
+            dateStyle.setDataFormat(wb.createDataFormat().getFormat("dd/mm/yyyy"));
+            feed.getRow(3).getCell(0).setCellStyle(dateStyle);
+            wb.getSheet(FarmingProgramExcelService.SHEET_MEDICINE).getRow(1).createCell(9).setCellValue("Sai vị trí cột");
+            wb.getSheet(FarmingProgramExcelService.SHEET_DRINKING).getRow(1).getCell(2).setCellErrorValue(org.apache.poi.ss.usermodel.FormulaError.VALUE.getCode());
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            for (String mode : List.of("preview", "commit")) {
+                var file = new MockMultipartFile("file", "invalid.xlsx", XLSX_MIME, out.toByteArray());
+                mvc.perform(multipart(API + "/import-excel").file(file).param("mode", mode))
+                        .andExpect(status().isUnprocessableEntity())
+                        .andExpect(jsonPath("$.data.valid").value(false))
+                        .andExpect(jsonPath("$.data.errors[?(@.sheet == 'ThongTinChung' && @.row == 3)].column").value(org.hamcrest.Matchers.contains("TenChuongTrinh")))
+                        .andExpect(jsonPath("$.data.errors[?(@.sheet == 'CamDinhMuc' && @.row == 2)].column").value(org.hamcrest.Matchers.contains("DinhMuc")))
+                        .andExpect(jsonPath("$.data.errors[?(@.sheet == 'CamDinhMuc' && @.row == 3)].column").value(org.hamcrest.Matchers.contains("SoCuMoiNgay")))
+                        .andExpect(jsonPath("$.data.errors[?(@.sheet == 'CamDinhMuc' && @.row == 4)].column").value(org.hamcrest.Matchers.contains("TuNgay")))
+                        .andExpect(jsonPath("$.data.errors[?(@.sheet == 'ThuocTron' && @.row == 2)].column").value(org.hamcrest.Matchers.contains("J")));
+                assertThat(programRepository.count()).isEqualTo(before);
+            }
+        }
+    }
+
+    @Test
+    void reportsDosesRoundedToZeroAtTheirOwnCellsAndDoesNotSave() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        long before = programRepository.count();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            wb.getSheet(FarmingProgramExcelService.SHEET_DRINKING).getRow(1).getCell(4).setCellValue(0.0001);
+            wb.getSheet(FarmingProgramExcelService.SHEET_MEDICINE).getRow(1).getCell(4).setCellValue(0.0001);
+            wb.getSheet(FarmingProgramExcelService.SHEET_VACCINE).getRow(1).getCell(5).setCellValue(0.0001);
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "small.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "commit"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.data.errors[?(@.column == 'LieuLuong')]").value(org.hamcrest.Matchers.hasSize(3)));
+            assertThat(programRepository.count()).isEqualTo(before);
+        }
+    }
+
+    @Test
+    void rejectsTinyBagWeightsAndExtremeNumericTextAtTheCorrectField() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            var feed = wb.getSheet(FarmingProgramExcelService.SHEET_FEED);
+            feed.getRow(1).getCell(5).setCellValue(0.0001);
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "tiny.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "preview"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.data.errors[?(@.row == 2)].column").value(org.hamcrest.Matchers.contains("TrongLuongBaoKg")));
+            feed.getRow(1).getCell(5).setCellValue(25);
+            feed.getRow(1).getCell(4).setCellValue("1E+1000000");
+            out.reset();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "large.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "commit"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.data.errors[?(@.row == 2)].column").value(org.hamcrest.Matchers.contains("DinhMuc")));
+        }
+    }
+
     private static final String API = "/api/farming-programs";
     private static final String XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -113,6 +182,12 @@ class FarmingProgramExcelIntegrationTest {
             assertThat(wb.getSheet(FarmingProgramExcelService.SHEET_VACCINE).getLastRowNum()).isEqualTo(8);
             Sheet feedSheet = wb.getSheet(FarmingProgramExcelService.SHEET_FEED);
             assertThat(feedSheet).isNotNull();
+            assertThat(feedSheet.getPaneInformation().isFreezePane()).isTrue();
+            assertThat(feedSheet.isDisplayGridlines()).isFalse();
+            assertThat(feedSheet.getRow(0).getHeightInPoints()).isEqualTo(34);
+            assertThat(feedSheet.getRow(1).getCell(2).getCellStyle().getWrapText()).isTrue();
+            assertThat(feedSheet.getColumnWidth(2)).isGreaterThanOrEqualTo(16 * 256);
+            assertThat(feedSheet.getPrintSetup().getFitWidth()).isEqualTo((short) 1);
             assertThat(feedSheet.getRow(1).getCell(3).getStringCellValue()).isEqualTo("BAO_1000_CON");
             assertThat(feedSheet.getRow(1).getCell(4).getNumericCellValue()).isEqualTo(30.0);
             assertThat(feedSheet.getRow(2).getCell(4).getNumericCellValue()).isEqualTo(100.0);

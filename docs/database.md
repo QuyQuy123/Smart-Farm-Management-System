@@ -910,6 +910,8 @@ Entity: `FarmingProgram` & `FarmingProgramStep`. Quản lý quy trình chăm só
 
 File xuất chương trình gồm 6 sheet: `ThongTinChung`, `CamDinhMuc`, `LichUongThuoc`, `LichVacXin`, `ThuocTron`, `ThuThuatChamSoc`. Sheet thủ thuật riêng dùng cùng cấu trúc cột với lịch vắc-xin, nhưng chứa các dòng `CARE_PROCEDURE`. Import vẫn nhận file mẫu 5 sheet cũ (thủ thuật gộp trong `LichVacXin`); sheet `ThuThuatChamSoc` là tùy chọn và được kiểm tra nếu có. Xuất nhiều chương trình dùng truy vấn batch có EntityGraph; không thay đổi dữ liệu chương trình.
 
+Import kiểm tra lại cả khi preview và commit, trả danh sách lỗi theo sheet/dòng/trường và không lưu từng phần khi có lỗi. Ngoài trường bắt buộc, giới hạn số, ngày tuổi, đơn vị và khoảng ngày cám, hệ thống chặn nhiều dòng thông tin chung, dữ liệu ngoài cột mẫu, ô/công thức Excel lỗi, giá trị boolean hoặc định dạng ngày trong trường số, số dạng văn bản có độ lớn/độ chính xác vượt giới hạn và liều lượng/trọng lượng bao quá nhỏ bị làm tròn thành 0. Liều chưa xác định vẫn được để trống tại trường tùy chọn; không tự suy đoán giá trị. UI yêu cầu sửa các ô được chỉ rõ rồi chọn lại file và chỉ báo thành công khi API trả chương trình đã lưu hợp lệ.
+
 ### 6.10 Bảng `daily_task_logs` & `daily_stock_allocations` — Phiếu việc hằng ngày đã xác nhận và phân bổ tồn kho
 
 Entity: `DailyTaskLog` & `DailyStockAllocation`. Màn **Việc hôm nay** (`/today-tasks`), **Ghi nhật ký** (`/journal`) và khối **Việc hôm nay** trong trang chuồng.

@@ -134,6 +134,25 @@ describe('Farming programs by breed', () => {
     ]);
   });
 
+  it('rejects empty Excel uploads and never reports an invalid commit as successful', async () => {
+    render(<FarmingProgramsPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Nhập từ Excel' }));
+    const dialog = await screen.findByRole('dialog');
+    const input = dialog.querySelector('#program-excel-file');
+    fireEvent.change(input, { target: { files: [new File([], 'empty.xlsx')] } });
+    expect(await within(dialog).findByText('File Excel rỗng. Vui lòng kiểm tra lại file trước khi nhập.')).toBeInTheDocument();
+    expect(service.importProgramExcel).not.toHaveBeenCalled();
+    service.importProgramExcel.mockResolvedValueOnce({ valid: true, preview: { name: 'Kiểm tra nhập', breed: 'Gà Mía', durationDays: 90, steps: [] } })
+      .mockResolvedValueOnce({ valid: false, errors: [{ sheet: 'LichUongThuoc', row: 3, column: 'LieuLuong', message: 'Liều lượng phải lớn hơn 0.' }] });
+    fireEvent.change(input, { target: { files: [new File(['xlsx'], 'invalid-commit.xlsx')] } });
+    await within(dialog).findByText('Kiểm tra nhập');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận lưu' }));
+    expect(await within(dialog).findByText('Liều lượng phải lớn hơn 0.')).toBeInTheDocument();
+    expect(within(within(dialog).getByRole('table', { name: 'Danh sách lỗi file Excel' })).getByText('LichUongThuoc')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Xác nhận lưu' })).toBeDisabled();
+    expect(mocks.showToast).not.toHaveBeenCalledWith(expect.anything(), 'success');
+  });
+
   it('validates Excel import errors by sheet/row/column and commits valid preview', async () => {
     render(<FarmingProgramsPanel />);
     fireEvent.click(await screen.findByRole('button', { name: 'Nhập từ Excel' }));
