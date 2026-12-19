@@ -37,6 +37,15 @@ public final class RequestContract {
         }
     }
 
+    /** Checks both the API limit and the overlong input from an input-control scenario. */
+    public static <T> void assertTextLimit(Class<T> requestType, String baseline, String property,
+                                           int limit, int overlongLength) throws JsonProcessingException {
+        var valid = MAPPER.createObjectNode().put(property, "a".repeat(limit));
+        var invalid = MAPPER.createObjectNode().put(property, "a".repeat(overlongLength));
+        check(requestType, baseline, valid.toString(), Outcome.ACCEPTED, property);
+        check(requestType, baseline, invalid.toString(), Outcome.VIOLATION, property);
+    }
+
     public static <T> void accepts(Class<T> requestType, String json) throws JsonProcessingException {
         assertValid(MAPPER.readValue(json, requestType));
     }

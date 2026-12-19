@@ -1,12 +1,12 @@
 // src/hooks/useViewport.js
 // Responsive viewport breakpoint hook aligned with mobile_tablet_ux_spec.md
-// Mobile: < 768px | Tablet: 768px - 1024px | Desktop: >= 1025px
+// Mobile: < 768px | Tablet: 768px - 1200px | Desktop: >= 1201px
 import { useState, useEffect } from 'react';
 
 export const BREAKPOINTS = {
   MOBILE_MAX: 767,
-  TABLET_MAX: 1024,
-  DESKTOP_MIN: 1025,
+  TABLET_MAX: 1200,
+  DESKTOP_MIN: 1201,
 };
 
 const getWindowWidth = () => {

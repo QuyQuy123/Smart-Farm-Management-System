@@ -25,6 +25,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@DisplayName("assignWorkersToArea")
 class AreaWorkerAssignmentUnitTest {
     private final BarnRepository barns = mock(BarnRepository.class);
     private final FarmAreaRepository areas = mock(FarmAreaRepository.class);

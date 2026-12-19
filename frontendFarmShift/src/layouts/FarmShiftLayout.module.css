@@ -600,8 +600,8 @@
   -webkit-box-orient: vertical;
 }
 
-/* ── Tablet App Shell (768px – 1024px): 64px Mini Icon Rail + Overlay Drawer ── */
-@media (min-width: 768px) and (max-width: 1024px) {
+/* ── Tablet App Shell (768px – 1200px): 64px Mini Icon Rail + Overlay Drawer ── */
+@media (min-width: 768px) and (max-width: 1200px) {
   :global(.farmshift-sidebar.tablet-rail),
   :global(.farmshift-sidebar.collapsed:not(.mobile-open)) {
     top: var(--fs-header-height);

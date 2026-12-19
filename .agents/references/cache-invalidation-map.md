@@ -31,10 +31,10 @@
 | `/product-types` | `/product-types`, `/product-categories`, `/suppliers`, `/purchases` |
 | `/measurement-units` | `/measurement-units`, `/inventory-items`, `/purchases` |
 | `/brands` | `/brands`, `/inventory-items`, `/purchases` |
-| `/barns` | `/barn-responsibilities`, `/warehouse-responsibilities`, `/work-assignments`, `/daily-plan`, `/barns`, `/farm-areas`, `/areas`, `/cycles`, `/flocks`, `/journal`, `/today-tasks`, `/daily-plans`, `/dashboard`, `/reports`, `/ai/suggestions` |
+| `/barns` | `/purchases`, `/suppliers`, `/debts`, `/sales`, `/customer-contacts`, `/barn-responsibilities`, `/warehouse-responsibilities`, `/work-assignments`, `/daily-plan`, `/barns`, `/farm-areas`, `/areas`, `/cycles`, `/flocks`, `/journal`, `/today-tasks`, `/daily-plans`, `/dashboard`, `/reports`, `/ai/suggestions` |
 | `/farm-areas` | `/farm-areas`, `/areas`, `/barns`, `/warehouse-categories`, `/warehouses`, `/warehouse-responsibilities`, `/inventory-items`, `/inventory`, `/today-tasks`, `/daily-plans`, `/daily-plan`, `/barn-responsibilities`, `/work-assignments`, `/reports`, `/dashboard`, `/ai/suggestions` |
 | `/areas` | `/farm-areas`, `/areas`, `/barns`, `/warehouse-categories`, `/warehouses`, `/warehouse-responsibilities`, `/inventory-items`, `/inventory`, `/today-tasks`, `/daily-plans`, `/daily-plan`, `/barn-responsibilities`, `/work-assignments`, `/reports`, `/dashboard`, `/ai/suggestions` |
-| `/cycles` | `/daily-plan`, `/inventory-items`, `/inventory`, `/cycles`, `/cycles/history`, `/barns`, `/flocks`, `/journal`, `/today-tasks`, `/daily-plans`, `/dashboard`, `/reports`, `/ai/suggestions` |
+| `/cycles` | `/purchases`, `/suppliers`, `/debts`, `/sales`, `/customer-contacts`, `/daily-plan`, `/inventory-items`, `/inventory`, `/cycles`, `/cycles/history`, `/barns`, `/flocks`, `/journal`, `/today-tasks`, `/daily-plans`, `/dashboard`, `/reports`, `/ai/suggestions` |
 | `/diseases` | `/cycles`, `/cycles/history`, `/inventory-items`, `/inventory`, `/reports`, `/dashboard`, `/ai/suggestions` |
 | `/flocks` | `/flocks`, `/purchases`, `/debts`, `/suppliers`, `/cycles`, `/barns`, `/journal`, `/today-tasks`, `/daily-plans`, `/daily-plan`, `/dashboard`, `/reports`, `/ai/suggestions` |
 | `/journal` | `/journal`, `/today-tasks`, `/daily-plans`, `/inventory-items`, `/inventory`, `/barns`, `/cycles`, `/reports`, `/dashboard`, `/ai/suggestions` |

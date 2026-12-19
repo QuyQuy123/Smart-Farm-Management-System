@@ -19,6 +19,10 @@
 .controls button { min-height: 36px; padding: 6px 12px; }
 .controls > span { white-space: nowrap; }
 
+@media (max-width: 1200px) {
+  .table { min-width: 760px; }
+}
+
 @media (max-width: 767px) {
   .pagination { justify-content: center; padding: 14px 12px; }
   .controls button { min-height: 44px; }

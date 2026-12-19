@@ -22,33 +22,42 @@ Surefire ghi kết quả vào `target/surefire-reports`. Các test gọi DTO ho�
 
 Sheet `createInternalTransferCategory` mô tả việc lập phiếu **chuyển kho**. Các case của sheet này gọi `InternalStockService.create` với loại `TRANSFER`. Sheet `addNewReason` kiểm tra việc tạo lý do xuất hoặc chuyển kho.
 
-## Các case không chạy trong bộ JUnit này
+## Đối chiếu với Report 5.1
 
-Trong bảng dưới, `04` là `UTCID04`. Mỗi lý do áp dụng cho các sheet và mã được ghi cùng dòng.
+Report 5.1 có **563 mã** ở **55 sheet chức năng**. JUnit kiểm tra backend và có test gắn với **519 mã**. Các dòng dưới đây dùng `08` để chỉ `UTCID08`. Bảng đối chiếu áp dụng cho mã nguồn ở `95e8e93` cùng bộ test trong thư mục này.
+
+### 44 mã chưa có JUnit backend tương ứng
 
 | Sheet | Mã case | Lý do |
 | --- | --- | --- |
-| `changePassword` | 08–10 | Xác nhận mật khẩu và kiểm tra trùng được xử lý ở form tài khoản. |
-| `updateProfile` | 04, 06, 08, 14, 17, 20 | Giới hạn của ô nhập, quy tắc bắt buộc theo vai trò hoặc giới hạn tuổi nằm ở form. Case 20 có dữ liệu backend giống case 01. |
-| `createEmployee`, `updateEmployee` | 02. Riêng update còn 04, 07 | Xử lý khoảng trắng và giới hạn ô nhập. Với giá trị dài đúng 255 ký tự, DTO update áp dụng giới hạn tối đa 255. |
-| `updateCurrentFarm` | 07, 08 | Excel dùng chuỗi rút gọn và mô tả kết quả lưu qua form. DTO hiện giới hạn tên cơ sở 200 và người đại diện 100 ký tự. |
-| `createBarn`, `updateBarn` | 10, 14, 17–21 | Diện tích có thể để trống ở backend. Số lẻ được xử lý ở ô số nguyên. Mục tiêu cân nặng không thuộc `BarnRequest`. |
-| `importFlock` | 08, 12 | Số ngày tuổi lẻ là case ô nhập. Backend cho phép không có nhà cung cấp để hỗ trợ luồng nhập đàn không gắn hóa đơn mua. |
-| `transferFlock`, `recordFlockLoss`, `harvestFlock`, `addWeightSample` | Lần lượt 06, 05, 04, 05 | Kiểm tra ô số nguyên tại form. DTO nhận kiểu số nguyên và cách Jackson ép số lẻ khác kỳ vọng của form. |
-| `createFarmingProgram` | 06 | Form chặn ở 100 ký tự giống gà. Backend cũng giới hạn 100 ký tự. |
-| `createWorkTask`, `updateWorkTask` | 07 | Backend chấp nhận ngày bắt đầu đã qua nếu công việc vẫn còn hiệu lực và khoảng ngày hợp lệ. |
-| `updatePurchaseInvoice` | 07–09, 13, 15, 16 | DTO sửa hóa đơn không có trường thanh toán. Các ràng buộc nội dung ghi chú, ký tự chứng từ và giá trị chiết khấu khi sửa khác với luồng tạo. |
-| `createPurchaseTag`, `updatePurchaseTag` | 05, 09 | Mẫu kiểm tra độ dài tối thiểu và màu theo form. DTO chỉ yêu cầu tên và màu khác rỗng, có giới hạn tối đa. |
-| `createSalesOrder`, `updateSalesOrder` | 08. Riêng update còn 22 | Ô số lượng nguyên được xử lý ở form. Case 22 chỉ ghi lỗi validation, chưa nêu trường hoặc input khác case chuẩn. |
-| `createCustomerContact`, `updateCustomerContact` | 04 | Kết quả lưu qua ô giới hạn tên. DTO giới hạn tên 200 ký tự. |
-| `createInventoryItem`, `updateInventoryItem` | 04 | Case nhập quá dài rồi lưu sau khi ô nhập giới hạn tên. DTO giới hạn tên 150 ký tự. |
-| `createMeasurementUnit`, `updateMeasurementUnit` | 14 | Mẫu kỳ vọng lỗi tại đúng 1.000 ký tự. DTO cho phép tối đa 1.000 ký tự mô tả. |
-| `createBrand`, `updateBrand` | 04, 06 | Loại hàng có thể để trống ở backend. DTO cho phép tối đa 1.000 ký tự ghi chú. |
-| `createProductType`, `updateProductType`, `createWarehouseCategory`, `updateWarehouseCategory` | 06 | Mẫu kỳ vọng lỗi tại đúng 1.000 ký tự. DTO cho phép tối đa 1.000 ký tự mô tả. |
-| `createProductCategory`, `updateProductCategory` | 05–07, 09 | Đơn vị, nhãn hiệu và loại hàng là tùy chọn trong DTO. Độ dài 1.000 ký tự mô tả vẫn hợp lệ. |
-| `addNewReason` | 10, 11 | Mẫu lưu thành công qua form. Payload thô 151 ký tự tên hoặc 1.001 ký tự mô tả vượt giới hạn backend. |
-| `addDevice`, `updateDevice` | 01–09 ở mỗi sheet | Thêm và sửa cấu hình relay trên trình duyệt qua `IotView.jsx`. |
+| `changePassword` | 08–10 | Xác nhận mật khẩu và kiểm tra trùng nằm ở form tài khoản. |
+| `createBarn`, `updateBarn` | 14, 17–21 mỗi sheet | Ô sức chứa từ chối số lẻ ở giao diện. Mục tiêu cân nặng không thuộc `BarnRequest`. |
+| `importFlock`, `transferFlock`, `recordFlockLoss`, `harvestFlock`, `addWeightSample` | Lần lượt 08, 06, 05, 04, 05 | Giao diện kiểm tra số lẻ trong các ô số nguyên. Kiểu dữ liệu backend là số nguyên và Jackson có thể ép kiểu. |
+| `updatePurchaseInvoice` | 07, 08, 15 | Trạng thái thanh toán và số tiền trả trước không có trong payload sửa hóa đơn. |
+| `createSalesOrder`, `updateSalesOrder` | 08 mỗi sheet | Case từ chối số lẻ thuộc ô nhập số lượng trên giao diện. |
+| `updateSalesOrder` | 22 | Workbook chỉ ghi lỗi validation. Dữ liệu mô tả chưa phân biệt được với case hợp lệ. |
+| `addDevice`, `updateDevice` | 01–09 mỗi sheet | Quản lý cấu hình thiết bị được triển khai trong `IotView.jsx` ở frontend. API Java tiếp nhận dữ liệu thiết bị có mục đích khác. |
 
-Riêng `updateProfile / UTCID09`, workbook ghi cập nhật thành công với số điện thoại của tài khoản khác. Backend hiện trả xung đột ở trường `phone`. Test mang mã này kiểm tra quy tắc hiện tại của backend.
+### Những mã kiểm tra quy tắc thực tế của backend
 
-Bộ JUnit này kiểm tra từng tầng. Một case có thể xuất hiện ở cả test validate request và test service. Số lượt JUnit có thể lớn hơn số mã case duy nhất.
+| Sheet | Mã case | Hành vi được kiểm tra |
+| --- | --- | --- |
+| `createEmployee` | 02 | Service chuẩn hóa khoảng trắng ở hai đầu tên trước khi lưu. |
+| `updateEmployee` | 02, 04, 07 | DTO cho phép khoảng trắng quanh tên và chấp nhận tên, email ở đúng biên 255 ký tự. |
+| `updateProfile` | 04, 06, 08, 09, 14, 17, 20 | Kiểm tra dữ liệu thô theo giới hạn DTO, khả năng bỏ qua email, ngày sinh quá khứ và xung đột điện thoại. Case 20 cập nhật hồ sơ đã có và giữ lại số điện thoại của chính tài khoản. |
+| `updateCurrentFarm` | 07, 08 | Kiểm tra biên 200 ký tự của tên cơ sở và 100 ký tự của người đại diện. |
+| `createBarn`, `updateBarn` | 10 mỗi sheet | DTO cho phép diện tích để trống. |
+| `importFlock` | 12 | Có thể nhập đàn khi bỏ trống nhà cung cấp. Service lưu số lượng và không tạo hóa đơn mua. |
+| `createFarmingProgram` | 06 | DTO từ chối tên giống 101 ký tự. |
+| `createWorkTask`, `updateWorkTask` | 07 mỗi sheet | Service từ chối khoảng lặp kết thúc trước ngày hiện tại. |
+| `updatePurchaseInvoice` | 09, 13, 16 | Service giữ ghi chú dạng số, giữ mã chứng từ có ký tự `@` và tính tổng tiền tối thiểu 0 khi chiết khấu vượt tiền hàng. |
+| `createPurchaseTag`, `updatePurchaseTag` | 05, 09 mỗi sheet | DTO nhận tên một ký tự và giá trị màu khác rỗng trong giới hạn độ dài. |
+| `createCustomerContact`, `updateCustomerContact` | 04 mỗi sheet | Tên chấp nhận tối đa 200 ký tự. |
+| `createInventoryItem`, `updateInventoryItem` | 04 mỗi sheet | Tên chấp nhận tối đa 150 ký tự. |
+| `createMeasurementUnit`, `updateMeasurementUnit` | 14 mỗi sheet | Mô tả chấp nhận đúng 1.000 ký tự và từ chối 1.001. |
+| `createBrand`, `updateBrand` | 04, 06 mỗi sheet | Loại hàng có thể để trống. Ghi chú chấp nhận tối đa 1.000 ký tự. |
+| `createProductType`, `updateProductType`, `createWarehouseCategory`, `updateWarehouseCategory` | 06 mỗi sheet | Mô tả chấp nhận tối đa 1.000 ký tự. |
+| `createProductCategory`, `updateProductCategory` | 05–07, 09 mỗi sheet | Các thuộc tính quy cách, nhãn hiệu và loại hàng có thể để trống. Mô tả chấp nhận tối đa 1.000 ký tự. |
+| `addNewReason` | 10, 11 | Tên chấp nhận tối đa 150 ký tự và mô tả tối đa 1.000 ký tự. |
+
+Một mã có thể được chạy ở cả tầng DTO và tầng service. Các test xác minh OTP và hoàn tất đặt lại mật khẩu được giữ lại như kiểm thử bổ sung. Toàn bộ dữ liệu chuẩn bị trong bộ unit là fixture trong bộ nhớ.

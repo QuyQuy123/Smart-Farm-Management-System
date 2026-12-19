@@ -227,14 +227,16 @@
 
     .l1 .lane-head { background: #f2f7f4; }
     .l1 .lane-tag { background: var(--forest); color: #fff; }
-    .l2 .lane-head { background: var(--l2-bg); }
-    .l2 .lane-tag { background: var(--l2); color: #fff; }
-    .l3 .lane-head { background: var(--l3-bg); }
-    .l3 .lane-tag { background: var(--teal-dark); color: #fff; }
-    .l4 .lane-head { background: var(--l4-bg); }
-    .l4 .lane-tag { background: #b45309; color: #fff; }
-    .l5 .lane-head { background: #f1f5f9; }
-    .l5 .lane-tag { background: var(--ink); color: #fff; }
+    .l2 .lane-head { background: #f5f3ff; }
+    .l2 .lane-tag { background: #5b21b6; color: #fff; }
+    .l3 .lane-head { background: var(--l2-bg); }
+    .l3 .lane-tag { background: var(--l2); color: #fff; }
+    .l4 .lane-head { background: var(--l3-bg); }
+    .l4 .lane-tag { background: var(--teal-dark); color: #fff; }
+    .l5 .lane-head { background: var(--l4-bg); }
+    .l5 .lane-tag { background: #b45309; color: #fff; }
+    .l6 .lane-head { background: #f1f5f9; }
+    .l6 .lane-tag { background: var(--ink); color: #fff; }
 
     .lane-body {
       padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
@@ -338,9 +340,10 @@
       border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.3);
       background: #fffdf5;
     }
-    .l2 .node-card { background: var(--l2-bg); border-color: var(--l2-bd); }
-    .l3 .node-card { background: var(--surface); border-color: var(--l3-bd); }
-    .l4 .node-card { background: var(--l4-bg); border-color: var(--l4-bd); }
+    .l2 .node-card { background: #faf8ff; border-color: #ddd6fe; }
+    .l3 .node-card { background: var(--l2-bg); border-color: var(--l2-bd); }
+    .l4 .node-card { background: var(--surface); border-color: var(--l3-bd); }
+    .l5 .node-card { background: var(--l4-bg); border-color: var(--l4-bd); }
 
     .card-top {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -425,6 +428,211 @@
     }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 
+    /* ── Mode Switch (Đọc nhanh vs Chi tiết Code) ──────────────────────── */
+    .mode-switch {
+      display: inline-flex; align-items: center;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 9999px; padding: 2px; gap: 2px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.12s;
+    }
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.15);
+    }
+
+    /* ── Sidebar Groups ─────────────────────────────────────────────────── */
+    .nav-group-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
+      padding: 10px 10px 4px; margin-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-group-label:first-child { border-top: none; margin-top: 0; padding-top: 4px; }
+
+    /* ── Flow Pipeline Strip & TL;DR Summary ────────────────────────────── */
+    .pipeline-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 10px 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    .pipe-node {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+      color: var(--ink); cursor: pointer; transition: all 0.12s;
+    }
+    .pipe-node:hover { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-dark); }
+    .pipe-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .pipe-arrow { color: var(--muted); font-size: 13px; font-weight: 700; user-select: none; }
+    .flow-kind-badge {
+      margin-left: auto; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 9999px; white-space: nowrap;
+    }
+    .flow-kind-read { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .flow-kind-write { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .tldr-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #f3fbfa 100%);
+      border: 1px solid var(--l3-bd); border-left: 4px solid var(--teal);
+      border-radius: 10px; padding: 12px 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .tldr-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tldr-title {
+      font-size: 13px; font-weight: 700; color: var(--teal-dark);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .tldr-sub { font-size: 12.5px; color: var(--muted); }
+    .tldr-steps {
+      margin: 0; padding-left: 18px;
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 13px; color: var(--ink); line-height: 1.5;
+    }
+    .tldr-steps li strong { color: var(--teal-dark); }
+
+    /* ── Vertical Flow Connector between Lanes ──────────────────────────── */
+    .lane-connector {
+      display: flex; align-items: center; justify-content: center;
+      height: 18px; margin: -6px 0; position: relative; z-index: 2;
+      pointer-events: none;
+    }
+    .lane-connector span {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--teal-dark); font-size: 11px; font-weight: 700;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: inline-grid; place-items: center;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+    }
+
+    /* ── Service Stepper (Sequential Vertical Flow) ─────────────────────── */
+    .svc-timeline {
+      display: flex; flex-direction: column; gap: 12px;
+      position: relative; padding-left: 20px;
+    }
+    .svc-timeline::before {
+      content: ""; position: absolute; left: 7px; top: 14px; bottom: 14px;
+      width: 2px; background: var(--l3-bd); border-radius: 2px;
+    }
+    .svc-step {
+      position: relative;
+    }
+    .svc-step::before {
+      content: ""; position: absolute; left: -17px; top: 16px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--teal); border: 2px solid var(--surface);
+      box-shadow: 0 0 0 2px var(--l3-bd);
+    }
+    .code-symbol-pill {
+      display: inline-block; font-family: Consolas, monospace;
+      font-size: 12px; font-weight: 600; color: var(--teal-dark);
+      background: var(--teal-soft); border: 1px solid var(--l3-bd);
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .mini-hint {
+      font-size: 11.5px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── 2-Column Workspace (65% Left Code Spine + 35% Right Sticky) ──── */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .code-spine {
+      display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .context-rail {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .context-rail .mini-side { display: none; }
+    .context-rail .mini-shell { min-height: 0; }
+    .context-rail .mini-grid { grid-template-columns: 1fr; gap: 7px; }
+    .context-rail .mini-main { padding: 10px 12px; gap: 8px; }
+    .context-rail .mini-kpi { padding: 7px 10px; }
+
+    /* Compact Left Spine so all 6 layers fit nearly on 1 screen */
+    .code-spine .lane { border-radius: 10px; }
+    .code-spine .lane-head { padding: 5px 11px; }
+    .code-spine .lane-tag { font-size: 10.5px; padding: 2px 8px; }
+    .code-spine .lane-sub { font-size: 12px; }
+    .code-spine .lane-body { padding: 7px 10px; gap: 6px; }
+    .code-spine .lane-connector { height: 10px; margin: -3px 0; }
+    .code-spine .lane-connector span { width: 17px; height: 17px; font-size: 10px; }
+    .code-spine .cards-grid { grid-template-columns: 1fr; gap: 6px; }
+    .code-spine .cards-wrap { gap: 6px; }
+    .code-spine .node-card { padding: 6px 9px; gap: 4px; border-radius: 8px; }
+    .code-spine .card-title { font-size: 12.5px; }
+    .code-spine .card-desc { font-size: 12.5px; line-height: 1.4; }
+    .code-spine .formula-box { padding: 5px 8px; font-size: 11.5px; line-height: 1.38; }
+    .code-spine .real-box { padding: 5px 8px; font-size: 12px; line-height: 1.38; }
+    .code-spine .db-chip { padding: 3px 8px; font-size: 11.5px; border-radius: 6px; }
+    .code-spine .svc-timeline { gap: 6px; padding-left: 16px; }
+    .code-spine .svc-timeline::before { left: 5px; top: 10px; bottom: 10px; }
+    .code-spine .svc-step::before { left: -15px; top: 11px; width: 8px; height: 8px; }
+    .code-spine .code-btn { font-size: 11px; padding: 3px 8px; }
+    .code-spine .copy-btn { font-size: 11px; padding: 2px 8px; }
+    .code-spine .http-badge { font-size: 11px; padding: 2px 7px; }
+    .code-spine .step-badge { font-size: 11px; padding: 1px 8px; }
+    .code-spine .code-symbol-pill { font-size: 11.5px; padding: 1px 7px; }
+
+    .fe-api-badge {
+      font-size: 11px; font-weight: 700; background: #5b21b6; color: #fff;
+      padding: 2px 7px; border-radius: 6px; font-family: Consolas, monospace;
+      word-break: break-all;
+    }
+    .repo-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--l4-bg); border: 1px solid var(--l4-bd); border-radius: 7px;
+      padding: 4px 8px; font-family: Consolas, monospace; font-size: 11.5px; font-weight: 600;
+      color: var(--ink);
+    }
+    .repo-chip.match { border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.3); }
+
+    /* Right-rail 15s Summary (3 bullets: Đầu vào, Xử lý lõi, Ghi DB) */
+    .tldr-list {
+      margin: 0; padding: 0; list-style: none;
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12.5px; line-height: 1.45; color: var(--ink);
+    }
+    .tldr-list li {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 9px;
+    }
+    .tldr-lbl {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--teal-dark); margin-right: 5px;
+    }
+    .rail-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .rail-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+    }
+
+    @media (max-width: 1180px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .context-rail { position: static; max-height: none; order: -1; }
+    }
+
     @media (max-width: 960px) {
       .menu-toggle { display: inline-flex; }
       .sidebar {
@@ -437,6 +645,7 @@
       .cards-grid { grid-template-columns: 1fr; }
       .mini-side { display: none; }
       .kbd-hint { display: none; }
+      .mode-switch { display: none; }
     }
   </style>
 </head>
@@ -454,6 +663,10 @@
       <span id="searchMeta" class="search-meta"></span>
       <button class="nav-mini-btn" id="prevMatchBtn" type="button" title="Kết quả trước" style="display:none;">← Trước</button>
       <button class="nav-mini-btn" id="nextMatchBtn" type="button" title="Kết quả tiếp theo" style="display:none;">Sau →</button>
+      <div class="mode-switch" role="group" aria-label="Chế độ hiển thị">
+        <button class="mode-btn active" id="modeSimpleBtn" type="button" title="Ưu tiên giải thích tiếng Việt, tóm tắt nhanh & ẩn bớt tầng kỹ thuật">Đọc nhanh</button>
+        <button class="mode-btn" id="modeDeepBtn" type="button" title="Mở đủ 6 tầng kèm tên hàm Java, Repository & DB">Chi tiết Code</button>
+      </div>
       <button class="guide-btn" id="guideToggleBtn" type="button" title="Xem hướng dẫn cách đọc & tra cứu">? Hướng dẫn</button>
     </div>
   </header>
@@ -480,8 +693,8 @@
             <span>Mỗi màn hình có 1–4 luồng xử lý cụ thể (ví dụ: tính cám, chốt cữ, hoàn tác FIFO...). Bấm <strong>← / →</strong> để chuyển nhanh.</span>
           </div>
           <div class="guide-step">
-            <strong>3. Đọc từ trên xuống dưới (01 → 05)</strong>
-            <span>Theo dõi đường đi của dữ liệu từ <strong>Giao diện → Controller API → Service (công thức + số thật) → Repository → Bảng DB</strong>.</span>
+            <strong>3. Đọc trục dọc 6 tầng (01 → 06) bên trái</strong>
+            <span><strong>FE View → FE API → Controller → Service → Repository → Database</strong>; cột phải ghim sẵn <strong>Tóm tắt 15 giây</strong> &amp; <strong>Mini-UI</strong>.</span>
           </div>
           <div class="guide-step">
             <strong>4. Tìm nhanh bằng Ctrl+K (hoặc /)</strong>
@@ -646,6 +859,15 @@
             "name": "purchase_invoices",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "dashboardService.getDashboard()",
+            "method": "GET",
+            "path": "/dashboard",
+            "file": "frontendFarmShift/src/services/dashboardService.js",
+            "line": 5
+          }
         ]
       },
       {
@@ -706,6 +928,22 @@
           {
             "name": "push_notification_logs",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "realtimeSocket.connect()",
+            "method": "STOMP",
+            "path": "/topic/farm-updates",
+            "file": "frontendFarmShift/src/services/realtimeSocket.js",
+            "line": 189
+          },
+          {
+            "call": "webPushClient.subscribeUserToPush()",
+            "method": "POST",
+            "path": "/push/subscribe",
+            "file": "frontendFarmShift/src/services/webPushClient.js",
+            "line": 202
           }
         ]
       }
@@ -811,6 +1049,15 @@
           {
             "name": "barns",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "farmAreaService.createFarmArea() / updateFarmArea() / deleteFarmArea()",
+            "method": "POST/PUT/DELETE",
+            "path": "/farm-areas",
+            "file": "frontendFarmShift/src/services/farmAreaService.js",
+            "line": 16
           }
         ]
       },
@@ -935,6 +1182,29 @@
             "name": "purchase_invoices",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "farmAreaService.createBarn()",
+            "method": "POST",
+            "path": "/barns",
+            "file": "frontendFarmShift/src/services/farmAreaService.js",
+            "line": 21
+          },
+          {
+            "call": "cycleService.startCycle()",
+            "method": "POST",
+            "path": "/barns/{barnId}/cycles",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 19
+          },
+          {
+            "call": "cycleService.recordLoss()",
+            "method": "POST",
+            "path": "/flocks/{flockId}/losses",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 30
+          }
         ]
       },
       {
@@ -1022,6 +1292,15 @@
           {
             "name": "barns",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "cycleService.transferFlock()",
+            "method": "POST",
+            "path": "/flocks/{flockId}/transfer",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 27
           }
         ]
       },
@@ -1127,6 +1406,22 @@
           {
             "name": "inventory_items",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "cycleService.listClosedCycleHistory()",
+            "method": "GET",
+            "path": "/cycles/history",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 18
+          },
+          {
+            "call": "cycleService.getCloseCyclePreview() / closeCycle()",
+            "method": "GET/POST",
+            "path": "/cycles/{id}/close-preview | /close",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 21
           }
         ]
       }
@@ -1250,6 +1545,15 @@
             "name": "cycle_opened_feeds",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "dailyPlanService.getBarnDailyPlan()",
+            "method": "GET",
+            "path": "/cycles/{cycleId}/daily-plan",
+            "file": "frontendFarmShift/src/services/dailyPlanService.js",
+            "line": 12
+          }
         ]
       },
       {
@@ -1353,6 +1657,15 @@
             "name": "daily_task_logs",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "dailyPlanService.confirmDailyTask()",
+            "method": "POST",
+            "path": "/cycles/{cycleId}/daily-plan/tasks",
+            "file": "frontendFarmShift/src/services/dailyPlanService.js",
+            "line": 19
+          }
         ]
       },
       {
@@ -1437,6 +1750,15 @@
           {
             "name": "daily_task_logs",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "dailyPlanService.undoDailyTask()",
+            "method": "DELETE",
+            "path": "/cycles/{cycleId}/daily-plan/tasks",
+            "file": "frontendFarmShift/src/services/dailyPlanService.js",
+            "line": 20
           }
         ]
       },
@@ -1547,6 +1869,22 @@
             "name": "barn_routine_task_checks",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "workAssignmentService.getWorkBoard() / setBarnWorkers() / setAreaWorkers()",
+            "method": "GET/PUT",
+            "path": "/work-assignments | /barns/{id}/workers",
+            "file": "frontendFarmShift/src/services/workAssignmentService.js",
+            "line": 6
+          },
+          {
+            "call": "warehouseResponsibilityService.setWarehouseWorkers()",
+            "method": "PUT",
+            "path": "/warehouse-categories/{id}/workers",
+            "file": "frontendFarmShift/src/services/warehouseResponsibilityService.js",
+            "line": 4
+          }
         ]
       }
     ]
@@ -1639,6 +1977,15 @@
             "name": "cycle_expenses",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "cycleService.addWeightSample()",
+            "method": "POST",
+            "path": "/cycles/{cycleId}/weight-samples",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 35
+          }
         ]
       },
       {
@@ -1727,6 +2074,15 @@
             "name": "cycle_expenses",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "cycleDiseaseService.createCycleDisease() / addDiseaseTreatment()",
+            "method": "POST",
+            "path": "/cycles/{cycleId}/diseases/{diseaseId}/treatments",
+            "file": "frontendFarmShift/src/services/cycleDiseaseService.js",
+            "line": 7
+          }
         ]
       },
       {
@@ -1787,6 +2143,22 @@
           {
             "name": "flock_movements",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "fileService.uploadFile()",
+            "method": "POST",
+            "path": "/files/upload",
+            "file": "frontendFarmShift/src/services/fileService.js",
+            "line": 26
+          },
+          {
+            "call": "PhoneCamera.jsx publishFrame()",
+            "method": "PUT",
+            "path": "/phone-camera/publish/{token}",
+            "file": "frontendFarmShift/src/features/farmshift/PhoneCamera.jsx",
+            "line": 210
           }
         ]
       }
@@ -1867,6 +2239,15 @@
             "name": "product_categories",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "inventoryItemService.listInventoryItems()",
+            "method": "GET",
+            "path": "/inventory-items",
+            "file": "frontendFarmShift/src/services/inventoryItemService.js",
+            "line": 3
+          }
         ]
       },
       {
@@ -1920,6 +2301,15 @@
           {
             "name": "inventory_items",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "inventoryItemService.createInventoryItem() / updateInventoryItem() / deleteInventoryItem()",
+            "method": "POST/PUT/DELETE",
+            "path": "/inventory-items",
+            "file": "frontendFarmShift/src/services/inventoryItemService.js",
+            "line": 6
           }
         ]
       }
@@ -2014,6 +2404,15 @@
             "name": "cycle_expenses",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "internalStockService.createInternalStockVoucher()",
+            "method": "POST",
+            "path": "/internal-stock/vouchers",
+            "file": "frontendFarmShift/src/services/internalStockService.js",
+            "line": 58
+          }
         ]
       },
       {
@@ -2079,6 +2478,15 @@
           {
             "name": "cycle_expenses",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "internalStockService.cancelInternalStockVoucher()",
+            "method": "POST",
+            "path": "/internal-stock/vouchers/{id}/cancel",
+            "file": "frontendFarmShift/src/services/internalStockService.js",
+            "line": 63
           }
         ]
       }
@@ -2190,6 +2598,22 @@
             "name": "warehouse_categories",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "purchaseService.createPurchase()",
+            "method": "POST",
+            "path": "/purchases",
+            "file": "frontendFarmShift/src/services/purchaseService.js",
+            "line": 20
+          },
+          {
+            "call": "purchaseService.importStock() / cancelPurchase()",
+            "method": "POST",
+            "path": "/purchases/{id}/import-stock | /cancel",
+            "file": "frontendFarmShift/src/services/purchaseService.js",
+            "line": 25
+          }
         ]
       },
       {
@@ -2273,6 +2697,22 @@
             "name": "suppliers",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "purchaseService.payPurchase()",
+            "method": "POST",
+            "path": "/purchases/{id}/pay",
+            "file": "frontendFarmShift/src/services/purchaseService.js",
+            "line": 35
+          },
+          {
+            "call": "debtService.getDebtSummary()",
+            "method": "GET",
+            "path": "/debts/summary",
+            "file": "frontendFarmShift/src/services/debtService.js",
+            "line": 3
+          }
         ]
       },
       {
@@ -2332,6 +2772,15 @@
           {
             "name": "purchase_invoices",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "purchaseService.ocrPurchase()",
+            "method": "POST",
+            "path": "/purchases/ocr",
+            "file": "frontendFarmShift/src/services/purchaseService.js",
+            "line": 45
           }
         ]
       }
@@ -2438,6 +2887,15 @@
             "name": "customer_contacts",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "salesCustomerService.createSalesOrder() / updateSalesOrder()",
+            "method": "POST/PUT",
+            "path": "/sales/orders",
+            "file": "frontendFarmShift/src/services/salesCustomerService.js",
+            "line": 6
+          }
         ]
       },
       {
@@ -2508,6 +2966,22 @@
           {
             "name": "customer_contacts",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "salesCustomerService.paySalesOrders()",
+            "method": "POST",
+            "path": "/sales/orders/payments",
+            "file": "frontendFarmShift/src/services/salesCustomerService.js",
+            "line": 7
+          },
+          {
+            "call": "customerContactService.listCustomerContacts()",
+            "method": "GET",
+            "path": "/customer-contacts",
+            "file": "frontendFarmShift/src/services/customerContactService.js",
+            "line": 3
           }
         ]
       },
@@ -2588,6 +3062,22 @@
           {
             "name": "sales_orders",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "weightSlipService.extractWeightSlip()",
+            "method": "POST",
+            "path": "/sales/orders/ocr",
+            "file": "frontendFarmShift/src/services/weightSlipService.js",
+            "line": 2
+          },
+          {
+            "call": "weightSlipService.confirmWeightSlip()",
+            "method": "POST",
+            "path": "/sales/orders/weight-slip",
+            "file": "frontendFarmShift/src/services/weightSlipService.js",
+            "line": 6
           }
         ]
       }
@@ -2678,6 +3168,22 @@
             "name": "otp_tokens",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "authService.login() / resetPassword()",
+            "method": "POST",
+            "path": "/auth/login | /auth/reset-password",
+            "file": "frontendFarmShift/src/services/authService.js",
+            "line": 6
+          },
+          {
+            "call": "userService.getAllUsers()",
+            "method": "GET",
+            "path": "/user/all",
+            "file": "frontendFarmShift/src/services/userService.js",
+            "line": 23
+          }
         ]
       },
       {
@@ -2751,6 +3257,22 @@
           {
             "name": "farm_area_workers",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "employeeService.createEmployee() / updateEmployee()",
+            "method": "POST/PUT",
+            "path": "/employees",
+            "file": "frontendFarmShift/src/services/employeeService.js",
+            "line": 60
+          },
+          {
+            "call": "rolePermissionService.saveRolePermissions()",
+            "method": "PUT",
+            "path": "/role-permissions/{role}",
+            "file": "frontendFarmShift/src/services/rolePermissionService.js",
+            "line": 4
           }
         ]
       }
@@ -2840,6 +3362,22 @@
             "name": "iot_activation_events",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "esp32MqttService.connectEsp32() / syncIotTelemetrySnapshot()",
+            "method": "MQTT/POST",
+            "path": "/iot/telemetry",
+            "file": "frontendFarmShift/src/services/esp32MqttService.js",
+            "line": 18
+          },
+          {
+            "call": "IotView.jsx logIotEvent()",
+            "method": "POST",
+            "path": "/barns/{id}/iot-events",
+            "file": "frontendFarmShift/src/features/farmshift/IotView.jsx",
+            "line": 150
+          }
         ]
       },
       {
@@ -2892,6 +3430,15 @@
           {
             "name": "barn_cameras",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "MediaCamera.jsx getCamera() / updateCamera()",
+            "method": "GET/PUT",
+            "path": "/barns/{barnId}/camera",
+            "file": "frontendFarmShift/src/features/farmshift/MediaCamera.jsx",
+            "line": 25
           }
         ]
       }
@@ -3003,6 +3550,15 @@
             "name": "flock_movements",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "reportService.getReportSummary()",
+            "method": "GET",
+            "path": "/reports/summary",
+            "file": "frontendFarmShift/src/services/reportService.js",
+            "line": 11
+          }
         ]
       },
       {
@@ -3079,6 +3635,15 @@
             "name": "customer_contacts",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "debtService.getDebtSummary() / getSupplierDebtHistory()",
+            "method": "GET",
+            "path": "/debts/summary | /debts/suppliers/{id}",
+            "file": "frontendFarmShift/src/services/debtService.js",
+            "line": 3
+          }
         ]
       }
     ]
@@ -3152,6 +3717,15 @@
           {
             "name": "inventory_items",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "warehouseCategoryService.createWarehouseCategory() / deleteWarehouseCategory() / updateWarehouseOrder()",
+            "method": "POST/DELETE/PUT",
+            "path": "/warehouse-categories",
+            "file": "frontendFarmShift/src/services/warehouseCategoryService.js",
+            "line": 9
           }
         ]
       },
@@ -3245,6 +3819,22 @@
             "name": "transfer_categories",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "productCategoryService.listProductCategories()",
+            "method": "GET/POST",
+            "path": "/product-categories",
+            "file": "frontendFarmShift/src/services/productCategoryService.js",
+            "line": 3
+          },
+          {
+            "call": "brandService.listBrands() / supplierService.listSuppliers() / transferCategoryService.listTransferCategories()",
+            "method": "GET/POST",
+            "path": "/brands | /suppliers | /transfer-categories",
+            "file": "frontendFarmShift/src/services/brandService.js",
+            "line": 3
+          }
         ]
       }
     ]
@@ -3328,6 +3918,15 @@
             "name": "farming_program_steps",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "farmingProgramService.createProgram() / exportProgramExcel() / importProgramExcel()",
+            "method": "POST/GET",
+            "path": "/farming-programs | /import-excel",
+            "file": "frontendFarmShift/src/services/farmingProgramService.js",
+            "line": 7
+          }
         ]
       }
     ]
@@ -3392,6 +3991,15 @@
           {
             "name": "farms",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "farmService.getFarm() / updateFarm() / updateMealSchedule()",
+            "method": "GET/PUT",
+            "path": "/farm | /farm/meal-schedule",
+            "file": "frontendFarmShift/src/services/farmService.js",
+            "line": 3
           }
         ]
       }
@@ -3478,6 +4086,15 @@
             "name": "accounts",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "aiAssistantService.sendAssistantMessage()",
+            "method": "POST",
+            "path": "/ai/assistant",
+            "file": "frontendFarmShift/src/services/aiAssistantService.js",
+            "line": 100
+          }
         ]
       },
       {
@@ -3531,6 +4148,15 @@
           {
             "name": "accounts",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "aiAssistantService.transcribeAudio()",
+            "method": "POST",
+            "path": "/ai/voice/transcribe",
+            "file": "frontendFarmShift/src/services/aiAssistantService.js",
+            "line": 38
           }
         ]
       },
@@ -3598,6 +4224,15 @@
           {
             "name": "warehouse_categories",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "aiAssistantService.sendAssistantMessage() (kèm pendingAction)",
+            "method": "POST",
+            "path": "/ai/assistant",
+            "file": "frontendFarmShift/src/services/aiAssistantService.js",
+            "line": 100
           }
         ]
       }
@@ -3669,6 +4304,22 @@
             "name": "accounts",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "api.interceptors.request (Bearer JWT)",
+            "method": "INTERCEPTOR",
+            "path": "Authorization: Bearer <token>",
+            "file": "frontendFarmShift/src/utils/api.js",
+            "line": 18
+          },
+          {
+            "call": "aiAssistantService.sendAssistantMessage()",
+            "method": "POST",
+            "path": "/ai/assistant",
+            "file": "frontendFarmShift/src/services/aiAssistantService.js",
+            "line": 100
+          }
         ]
       },
       {
@@ -3721,6 +4372,15 @@
           {
             "name": "feed_records",
             "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "dailyPlanService.confirmDailyTask()",
+            "method": "POST",
+            "path": "/cycles/{cycleId}/daily-plan/tasks",
+            "file": "frontendFarmShift/src/services/dailyPlanService.js",
+            "line": 19
           }
         ]
       },
@@ -3775,6 +4435,15 @@
           {
             "name": "flocks",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "reportService.getReportSummary()",
+            "method": "GET",
+            "path": "/reports/summary",
+            "file": "frontendFarmShift/src/services/reportService.js",
+            "line": 11
           }
         ]
       },
@@ -3833,6 +4502,15 @@
             "name": "flock_movements",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "cycleService.transferFlock()",
+            "method": "POST",
+            "path": "/flocks/{flockId}/transfer",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 27
+          }
         ]
       },
       {
@@ -3886,6 +4564,15 @@
             "name": "weight_samples",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "reportService.getReportSummary()",
+            "method": "GET",
+            "path": "/reports/summary",
+            "file": "frontendFarmShift/src/services/reportService.js",
+            "line": 11
+          }
         ]
       },
       {
@@ -3937,6 +4624,15 @@
           {
             "name": "warehouse_categories",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "purchaseService.deletePurchase()",
+            "method": "DELETE",
+            "path": "/purchases/{id}",
+            "file": "frontendFarmShift/src/services/purchaseService.js",
+            "line": 82
           }
         ]
       },
@@ -3994,6 +4690,15 @@
             "name": "cycle_opened_feeds",
             "mode": "WRITE"
           }
+        ],
+        "feApis": [
+          {
+            "call": "dailyPlanService.undoDailyTask()",
+            "method": "DELETE",
+            "path": "/cycles/{cycleId}/daily-plan/tasks",
+            "file": "frontendFarmShift/src/services/dailyPlanService.js",
+            "line": 20
+          }
         ]
       },
       {
@@ -4042,6 +4747,15 @@
             "name": "flocks",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "salesCustomerService.createSalesOrder()",
+            "method": "POST",
+            "path": "/sales/orders",
+            "file": "frontendFarmShift/src/services/salesCustomerService.js",
+            "line": 6
+          }
         ]
       },
       {
@@ -4089,6 +4803,22 @@
           {
             "name": "sales_orders",
             "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "weightSlipService.extractWeightSlip()",
+            "method": "POST",
+            "path": "/sales/orders/ocr",
+            "file": "frontendFarmShift/src/services/weightSlipService.js",
+            "line": 2
+          },
+          {
+            "call": "purchaseService.ocrPurchase()",
+            "method": "POST",
+            "path": "/purchases/ocr",
+            "file": "frontendFarmShift/src/services/purchaseService.js",
+            "line": 45
           }
         ]
       },
@@ -4139,19 +4869,701 @@
             "name": "cycle_expenses",
             "mode": "READ"
           }
+        ],
+        "feApis": [
+          {
+            "call": "reportService.getReportSummary()",
+            "method": "GET",
+            "path": "/reports/summary",
+            "file": "frontendFarmShift/src/services/reportService.js",
+            "line": 11
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doc-reconciliation",
+    "label": "Đối soát Doc 3 ↔ Doc 4 ↔ Code",
+    "feFile": "docs/defense-guide/index.html",
+    "isTrap": true,
+    "flows": [
+      {
+        "id": "rec-db-diff",
+        "label": "1. DB: Report 4 (46 bảng) vs Code (57 bảng)",
+        "mini": {
+          "title": "Chênh lệch số lượng bảng DB",
+          "sub": "Report 4 chốt 46 bảng cốt lõi · Code thực tế 57 bảng vật lý (+11 bảng mở rộng)",
+          "kpis": [
+            {
+              "lbl": "Report 4 (Mục 3)",
+              "val": "46 bảng (đều có trong Code)",
+              "hs": 1,
+              "file": ".agents/references/source-inventory.md",
+              "line": 25
+            },
+            {
+              "lbl": "11 bảng chỉ có ở Code",
+              "val": "Cám lẻ, Bệnh án, RBAC động, AI/IoT/Push",
+              "hs": 2,
+              "file": ".agents/references/source-inventory.md",
+              "line": 46
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET",
+            "path": "/api/cycles/{cycleId}/diseases | /api/barns/{barnId}/camera",
+            "call": "CycleDiseaseController & BarnCameraController",
+            "desc": "Các endpoint nghiệp vụ mở rộng phát sinh sau bản chốt ERD Report 4.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleDiseaseController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "Cách trả lời hội đồng (46 vs 57 bảng)",
+            "desc": "46 bảng trong Report 4 đều tồn tại 100% trong Code. 11 bảng tăng thêm ở pha hoàn thiện gồm: cycle_opened_feeds, cycle_diseases, disease_treatment_logs, disease_treatment_stock_allocations, barn_routine_task_checks, ai_interaction_logs, push_subscriptions, role_permission_policies, role_permission_audits, barn_cameras (JDBC), iot_activation_events (JDBC).",
+            "file": ".agents/references/source-inventory.md",
+            "line": 35
+          }
+        ],
+        "repos": [
+          {
+            "call": "CycleDiseaseRepository & CycleOpenedFeedRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/CycleDiseaseRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          {
+            "name": "cycle_opened_feeds",
+            "mode": "READ"
+          },
+          {
+            "name": "cycle_diseases",
+            "mode": "READ"
+          },
+          {
+            "name": "disease_treatment_logs",
+            "mode": "READ"
+          },
+          {
+            "name": "role_permission_policies",
+            "mode": "READ"
+          },
+          {
+            "name": "barn_cameras / iot_activation_events",
+            "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "cycleDiseaseService.listCycleDiseases()",
+            "method": "GET",
+            "path": "/cycles/{cycleId}/diseases",
+            "file": "frontendFarmShift/src/services/cycleDiseaseService.js",
+            "line": 5
+          },
+          {
+            "call": "MediaCamera.jsx getCamera()",
+            "method": "GET",
+            "path": "/barns/{barnId}/camera",
+            "file": "frontendFarmShift/src/features/farmshift/MediaCamera.jsx",
+            "line": 25
+          }
+        ]
+      },
+      {
+        "id": "rec-sales-jsonb",
+        "label": "2. Sales (UC-68/69): Đơn 1 dòng vs Đa dòng JSONB",
+        "mini": {
+          "title": "Lệch thiết kế SalesOrder (Doc 3/4 vs Code)",
+          "sub": "Doc 3 (11.5) & Doc 4 (3.10.2) mô tả đơn 1 dòng · Code nâng cấp đa dòng JSONB",
+          "kpis": [
+            {
+              "lbl": "Report 4 (3.10.2)",
+              "val": "numeric(38,2), 1-1 movement_id, thiếu payment_method",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/SalesOrder.java",
+              "line": 19
+            },
+            {
+              "lbl": "Code thực tế",
+              "val": "items JSONB (1–100 dòng), NUMERIC(19,3), 1-N sales_order_id",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/FlockMovement.java",
+              "line": 30
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/sales/orders | /api/sales/orders/weight-slip",
+            "call": "SalesOrderController.create() & confirmWeightSlip()",
+            "desc": "Hỗ trợ cả đơn 1 dòng cũ và đơn nhiều dòng items + tách Trống/Mái.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/SalesOrderController.java",
+            "line": 29
+          }
+        ],
+        "services": [
+          {
+            "call": "SalesOrderService.createWithWeightSlip() & save()",
+            "desc": "Doc 3/4 phản ánh thiết kế đơn 1 dòng ban đầu. Khi triển khai phiếu cân thực tế (nhiều đàn/giới tính trên 1 phiếu), Code bổ sung SalesOrder.items (JSONB), flock_id, male_quantity, female_quantity, payment_method, total_weight NUMERIC(19,3) và flock_movements.sales_order_id (1-N); OCR phiếu cân bắt buộc chọn rõ đàn/trống-mái (MSG07).",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/SalesOrderService.java",
+            "line": 53
+          }
+        ],
+        "repos": [
+          {
+            "call": "SalesOrderRepository & FlockMovementRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/SalesOrderRepository.java",
+            "line": 9
+          }
+        ],
+        "dbs": [
+          {
+            "name": "sales_orders (items jsonb)",
+            "mode": "WRITE"
+          },
+          {
+            "name": "flock_movements (sales_order_id)",
+            "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "salesCustomerService.createSalesOrder()",
+            "method": "POST",
+            "path": "/sales/orders",
+            "file": "frontendFarmShift/src/services/salesCustomerService.js",
+            "line": 6
+          },
+          {
+            "call": "weightSlipService.confirmWeightSlip()",
+            "method": "POST",
+            "path": "/sales/orders/weight-slip",
+            "file": "frontendFarmShift/src/services/weightSlipService.js",
+            "line": 6
+          }
+        ]
+      },
+      {
+        "id": "rec-close-cycle",
+        "label": "3. Đóng lứa (UC-24): 'Skip' ở Doc 3 vs Bắt buộc ở GB-16/Code",
+        "mini": {
+          "title": "Lệch nội bộ Doc 3 (4.5 vs GB-16) & Doc 4",
+          "sub": "4.5 ghi có thể bỏ qua vật tư · GB-16 & Code bắt buộc chốt cám mở bao + khỏi bệnh",
+          "kpis": [
+            {
+              "lbl": "Cám mở bao còn dư",
+              "val": "Bắt buộc 1 trong 3 phương án (CYCLE_HAS_OPENED_FEED)",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+              "line": 582
+            },
+            {
+              "lbl": "Ca bệnh ACTIVE",
+              "val": "Tự chuyển RECOVERED khi đóng lứa",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+              "line": 558
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/cycles/{id}/close",
+            "call": "CycleController.close()",
+            "desc": "Đóng lứa nuôi và xử lý cám mở bao + bệnh án.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/CycleController.java",
+            "line": 85
+          }
+        ],
+        "services": [
+          {
+            "call": "CycleService.close() & CloseCycleDialog.jsx",
+            "desc": "Cách trả lời hội đồng: Mục 4.5 (Doc 3) mô tả ngắn gọn bước xem vật tư còn lại, nhưng Business Rule GB-16 (cùng Doc 3) và Code bắt buộc xử lý cám mở bao (Chuyển chuồng / Hoàn kho / Hao hụt) để không thất thoát chi phí. Ngoài ra Code kiểm tra thêm ngày bệnh/điều trị vào lastActivity và tự chuyển CycleDisease ACTIVE -> RECOVERED.",
+            "file": "frontendFarmShift/src/features/farmshift/CloseCycleDialog.jsx",
+            "line": 73
+          }
+        ],
+        "repos": [
+          {
+            "call": "CycleOpenedFeedRepository & CycleDiseaseRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+            "line": 558
+          }
+        ],
+        "dbs": [
+          {
+            "name": "farming_cycles",
+            "mode": "WRITE"
+          },
+          {
+            "name": "cycle_opened_feeds",
+            "mode": "WRITE"
+          },
+          {
+            "name": "cycle_diseases",
+            "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "cycleService.closeCycle()",
+            "method": "POST",
+            "path": "/cycles/{id}/close",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 22
+          }
+        ]
+      },
+      {
+        "id": "rec-cashbook",
+        "label": "4. Cash Book: Có trong Report 4 (Mục 12) nhưng đã bỏ ở Code",
+        "mini": {
+          "title": "Tinh gọn bỏ Cash Book độc lập",
+          "sub": "Report 4 Mục 12 vẫn nhắc Cash Book · Code không có module CashBook",
+          "kpis": [
+            {
+              "lbl": "Theo dõi thu chi thực tế",
+              "val": "Gắn thẳng Hóa đơn mua & Đơn bán",
+              "hs": 1,
+              "file": "frontendFarmShift/src/features/farmshift/reports/TradeAndDebtTab.jsx",
+              "line": 1
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET",
+            "path": "/api/debts/suppliers | /api/reports/summary",
+            "call": "DebtController & ReportController",
+            "desc": "Tổng hợp thanh toán & công nợ trực tiếp từ chứng từ mua/bán.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/DebtController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "Cách trả lời hội đồng (Cash Book)",
+            "desc": "Report 4 còn giữ tên mục Cash Book từ thiết kế ban đầu. Khi triển khai thực tế, nhóm bỏ sổ quỹ tách rời để tránh người dùng phải nhập liệu 2 lần; toàn bộ tiền vào/ra và công nợ được ghi nhận tự động qua purchase_payments và sales_orders.paid_amount, tổng hợp tại Tab Thương mại & Công nợ.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/PurchaseService.java",
+            "line": 1
+          }
+        ],
+        "repos": [
+          {
+            "call": "PurchasePaymentRepository & SalesOrderRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/PurchasePaymentRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          {
+            "name": "purchase_payments",
+            "mode": "READ"
+          },
+          {
+            "name": "sales_orders",
+            "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "debtService.getDebtSummary()",
+            "method": "GET",
+            "path": "/debts/summary",
+            "file": "frontendFarmShift/src/services/debtService.js",
+            "line": 3
+          },
+          {
+            "call": "reportService.getReportSummary()",
+            "method": "GET",
+            "path": "/reports/summary",
+            "file": "frontendFarmShift/src/services/reportService.js",
+            "line": 11
+          }
+        ]
+      },
+      {
+        "id": "rec-warehouse",
+        "label": "5. Kho tổng & Phiếu kho nội bộ (IMPORT bị bỏ, thiếu cột kho)",
+        "mini": {
+          "title": "Khác biệt cấu trúc Kho & Phiếu nội bộ",
+          "sub": "Report 4 còn IMPORT & thiếu is_general/sort_order/deleted",
+          "kpis": [
+            {
+              "lbl": "Phiếu kho nội bộ",
+              "val": "Chỉ còn EXPORT & TRANSFER (bỏ IMPORT)",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/config/InternalStockSeedRunner.java",
+              "line": 23
+            },
+            {
+              "lbl": "Kho tổng & Xóa kho",
+              "val": "is_general, sort_order, deleted",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/entity/WarehouseCategory.java",
+              "line": 40
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/internal-stock/vouchers",
+            "call": "InternalStockController",
+            "desc": "Xuất hủy / Chuyển kho nội bộ.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/InternalStockController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "InternalStockSeedRunner & WarehouseCategoryService",
+            "desc": "Cách trả lời hội đồng: 1) Bỏ phiếu IMPORT nội bộ để mọi lô hàng nhập mới đều phải có hóa đơn mua (hoặc hoàn cám lẻ), đảm bảo truy xuất nguồn gốc & giá vốn FIFO. 2) Bổ sung is_general/sort_order/deleted trên warehouse_categories để quản lý Kho tổng và chuyển nguyên lô khi xóa kho phụ.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/WarehouseCategoryService.java",
+            "line": 1
+          }
+        ],
+        "repos": [
+          {
+            "call": "WarehouseCategoryRepository & InternalStockVoucherRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/WarehouseCategoryRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          {
+            "name": "warehouse_categories",
+            "mode": "WRITE"
+          },
+          {
+            "name": "internal_stock_vouchers",
+            "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "internalStockService.createInternalStockVoucher()",
+            "method": "POST",
+            "path": "/internal-stock/vouchers",
+            "file": "frontendFarmShift/src/services/internalStockService.js",
+            "line": 58
+          }
+        ]
+      },
+      {
+        "id": "rec-ai-close",
+        "label": "6. Đóng lứa qua AI Assistant khi còn cám mở bao",
+        "mini": {
+          "title": "Chốt an toàn khi đóng lứa qua AI",
+          "sub": "AI không tự chọn phương án xử lý cám dư",
+          "kpis": [
+            {
+              "lbl": "Hành vi trong Code",
+              "val": "Chặn CYCLE_HAS_OPENED_FEED nếu còn cám lẻ",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java",
+              "line": 3922
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/ai/chat",
+            "call": "AiAssistantController",
+            "desc": "Thực thi lệnh đóng lứa qua xác nhận AI.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/AiAssistantController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "AiAssistantService -> CycleService.close()",
+            "desc": "AiAssistantService gọi CloseCycleRequest(today, note) với leftoverFeedAction = null. Nếu chuồng còn cám mở bao, CycleService chặn với mã CYCLE_HAS_OPENED_FEED để người dùng mở CloseCycleDialog chọn rõ phương án (chuyển chuồng / hoàn kho / hao hụt), tránh AI tự ý hạch toán sai chi phí.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/AiAssistantService.java",
+            "line": 3922
+          }
+        ],
+        "repos": [
+          {
+            "call": "CycleOpenedFeedRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/CycleService.java",
+            "line": 583
+          }
+        ],
+        "dbs": [
+          {
+            "name": "cycle_opened_feeds",
+            "mode": "READ"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "aiAssistantService.sendAssistantMessage()",
+            "method": "POST",
+            "path": "/ai/assistant",
+            "file": "frontendFarmShift/src/services/aiAssistantService.js",
+            "line": 100
+          }
+        ]
+      },
+      {
+        "id": "rec-rbac-dynamic",
+        "label": "7. Phân quyền RBAC (UC-08/09): Quyền tĩnh vs Cấu hình động",
+        "mini": {
+          "title": "RBAC tĩnh (Doc 3/4) vs RBAC động (Code)",
+          "sub": "Doc 3/4 mô tả quyền cố định theo vai trò · Code cho phép Owner bật/tắt quyền động",
+          "kpis": [
+            {
+              "lbl": "Ma trận quyền động",
+              "val": "role_permission_policies + role_permission_audits",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/RolePermissionController.java",
+              "line": 1
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET/PUT",
+            "path": "/api/role-permissions",
+            "call": "RolePermissionController",
+            "desc": "Owner xem & cấu hình ma trận quyền cho Accountant / Worker và lưu lịch sử audit.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/RolePermissionController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "PermissionCatalog & RolePermissionService",
+            "desc": "Cách trả lời hội đồng: Doc 3 (GB-01..GB-19) nêu rõ cụm từ 'By default, only the Farm Owner... The Farm Owner can grant this permission to other roles'. Code hiện thực hóa đúng quy tắc này bằng bảng role_permission_policies và role_permission_audits (2 bảng mở rộng chưa liệt kê trong Report 4).",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/security/PermissionCatalog.java",
+            "line": 19
+          }
+        ],
+        "repos": [
+          {
+            "call": "RolePermissionPolicyRepository & RolePermissionAuditRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/RolePermissionPolicyRepository.java",
+            "line": 1
+          }
+        ],
+        "dbs": [
+          {
+            "name": "role_permission_policies",
+            "mode": "WRITE"
+          },
+          {
+            "name": "role_permission_audits",
+            "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "rolePermissionService.getRolePermissions() / saveRolePermissions()",
+            "method": "GET/PUT",
+            "path": "/role-permissions",
+            "file": "frontendFarmShift/src/services/rolePermissionService.js",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "id": "rec-transfer-rules",
+        "label": "8. Chuyển đàn (UC-38 / GB-21): Kiểm tra cùng giống & chênh lệch tuổi",
+        "mini": {
+          "title": "Giới hạn kiểm tra khi chuyển đàn",
+          "sub": "GB-21 nêu kiểm tra cùng giống & 3–4 ngày tuổi nhưng chưa siết ở luồng transfer",
+          "kpis": [
+            {
+              "lbl": "Nhập đàn (importFlock)",
+              "val": "Siết chặt MAX_IMPORT_SPREAD_DAYS = 3",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FlockService.java",
+              "line": 417
+            },
+            {
+              "lbl": "Chuyển đàn (transfer)",
+              "val": "Kiểm tra khác chuồng + sức chứa + giữ chương trình nuôi",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FlockService.java",
+              "line": 224
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "POST",
+            "path": "/api/flocks/{id}/transfer",
+            "call": "FlockController.transfer()",
+            "desc": "Chuyển đàn sang chuồng khác, giữ nguyên ngày tuổi & chương trình nuôi.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/FlockController.java",
+            "line": 42
+          }
+        ],
+        "services": [
+          {
+            "call": "FlockService.transfer()",
+            "desc": "Cách trả lời hội đồng: Bản thân Doc 3 (GB-21) đã ghi chú minh bạch rằng kiểm tra cùng giống và chênh lệch 3–4 ngày tuổi chưa ép buộc trong luồng chuyển đàn hiện tại; Code tập trung khóa chuồng theo thứ tự ID chống deadlock, kiểm tra sức chứa, tính lại carried_feed/carried_gain/carried_expenses và giữ nguyên chương trình nuôi của đàn.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/service/FlockService.java",
+            "line": 224
+          }
+        ],
+        "repos": [
+          {
+            "call": "FlockRepository & FlockMovementRepository",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/repository/FlockRepository.java",
+            "line": 12
+          }
+        ],
+        "dbs": [
+          {
+            "name": "flocks",
+            "mode": "WRITE"
+          },
+          {
+            "name": "flock_movements",
+            "mode": "WRITE"
+          },
+          {
+            "name": "farming_cycles",
+            "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "cycleService.transferFlock()",
+            "method": "POST",
+            "path": "/flocks/{flockId}/transfer",
+            "file": "frontendFarmShift/src/services/cycleService.js",
+            "line": 27
+          }
+        ]
+      },
+      {
+        "id": "rec-iot-push-camera",
+        "label": "9. IoT, Web Push & Camera (UC-74..80): Telemetry RAM vs JDBC",
+        "mini": {
+          "title": "IoT Telemetry, Push VAPID & Camera chuồng",
+          "sub": "Telemetry lưu RAM · Lịch sử bật thiết bị, Push & Camera lưu DB ngoài Report 4",
+          "kpis": [
+            {
+              "lbl": "Telemetry nhiệt/ẩm (RAM)",
+              "val": "IotTelemetryController (không lưu bảng)",
+              "hs": 1,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotTelemetryController.java",
+              "line": 23
+            },
+            {
+              "lbl": "Bảng JDBC & Push",
+              "val": "iot_activation_events, barn_cameras, push_subscriptions",
+              "hs": 2,
+              "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/IotEventController.java",
+              "line": 1
+            }
+          ]
+        },
+        "controllers": [
+          {
+            "method": "GET/POST",
+            "path": "/api/iot/telemetry | /api/iot/events | /api/push | /api/barns/{barnId}/camera",
+            "call": "IotTelemetryController, IotEventController, PushNotificationController, BarnCameraController",
+            "desc": "Nhận telemetry thời gian thực, lưu sự kiện bật/tắt thiết bị, đăng ký Web Push và cấu hình camera chuồng.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/BarnCameraController.java",
+            "line": 1
+          }
+        ],
+        "services": [
+          {
+            "call": "Cách trả lời hội đồng (IoT, Push & Camera)",
+            "desc": "1) Nhiệt độ/độ ẩm tức thời giữ trên RAM + STOMP WebSocket (không ghi DB mỗi 5–30s để tránh phình bảng). 2) Lịch sử bật/tắt thiết bị (iot_activation_events) và camera chuồng (barn_cameras) dùng JDBC thuần, còn Web Push (UC-77) dùng push_subscriptions — các bảng hạ tầng này chưa đưa vào ERD Report 4.",
+            "file": "backendFarmShift/src/main/java/com/farmshift/backendFarmShift/controller/PushNotificationController.java",
+            "line": 1
+          }
+        ],
+        "repos": [
+          {
+            "call": "JdbcTemplate (iot_activation_events, barn_cameras) & PushSubscriptionRepository",
+            "file": ".agents/references/source-inventory.md",
+            "line": 94
+          }
+        ],
+        "dbs": [
+          {
+            "name": "iot_activation_events (JDBC)",
+            "mode": "WRITE"
+          },
+          {
+            "name": "barn_cameras (JDBC)",
+            "mode": "WRITE"
+          },
+          {
+            "name": "push_subscriptions",
+            "mode": "WRITE"
+          }
+        ],
+        "feApis": [
+          {
+            "call": "esp32MqttService.syncIotTelemetrySnapshot()",
+            "method": "POST",
+            "path": "/iot/telemetry",
+            "file": "frontendFarmShift/src/services/esp32MqttService.js",
+            "line": 78
+          },
+          {
+            "call": "webPushClient.subscribeUserToPush()",
+            "method": "POST",
+            "path": "/push/subscribe",
+            "file": "frontendFarmShift/src/services/webPushClient.js",
+            "line": 202
+          },
+          {
+            "call": "MediaCamera.jsx getCamera()",
+            "method": "GET",
+            "path": "/barns/{barnId}/camera",
+            "file": "frontendFarmShift/src/features/farmshift/MediaCamera.jsx",
+            "line": 25
+          }
         ]
       }
     ]
   }
 ];
 
+    const MODE_STORAGE_KEY = "farmshift_defense_mode";
+    const savedMode = (() => {
+      try { return localStorage.getItem(MODE_STORAGE_KEY) === "deep" ? "deep" : "simple"; } catch (_) { return "simple"; }
+    })();
+
     const state = {
       screenId: "today-tasks",
       flowId: "td-ration",
       query: "",
+      mode: savedMode,
       collapsedLanes: new Set(),
       matchIdx: 0
     };
+
+    function setMode(nextMode) {
+      state.mode = nextMode;
+      try { localStorage.setItem(MODE_STORAGE_KEY, nextMode); } catch (_) {}
+      state.collapsedLanes.clear();
+      document.getElementById("modeSimpleBtn")?.classList.toggle("active", nextMode === "simple");
+      document.getElementById("modeDeepBtn")?.classList.toggle("active", nextMode === "deep");
+      render();
+    }
+
+    function prettyArrows(s) {
+      return (s || "").replace(/\s*->\s*/g, " → ");
+    }
 
     function foldVi(s) {
       return (s || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
@@ -4175,6 +5587,7 @@
       return foldVi([
         screen.label, screen.feFile, flow.label, flow.mini.title, flow.mini.sub,
         ...(flow.mini.kpis || []).map(k => `${k.lbl} ${k.val}`),
+        ...(flow.feApis || []).map(a => `${a.method} ${a.path} ${a.call} ${a.file}`),
         ...(flow.controllers || []).map(c => `${c.method} ${c.path} ${c.call} ${c.desc}`),
         ...(flow.services || []).map(s => `${s.call} ${s.desc} ${s.formula || ""} ${s.real || ""}`),
         ...(flow.repos || []).map(r => r.call),
@@ -4249,13 +5662,25 @@
       const flow = screen.flows[flowIdx] || screen.flows[0];
       state.flowId = flow.id;
 
-      // Sidebar items
-      document.getElementById("screenPills").innerHTML = SCREENS.map(s => {
-        const hits = qNorm ? s.flows.filter(f => flowText(s, f).includes(qNorm)).length : 0;
-        const badge = qNorm
-          ? `<span class="nav-badge ${hits > 0 ? "hit" : ""}">${hits}/${s.flows.length}</span>`
-          : `<span class="nav-badge">${s.flows.length}</span>`;
-        return `<button class="nav-item ${s.isTrap ? "trap" : ""} ${s.id === screen.id ? "active" : ""}" data-sid="${s.id}" type="button" title="${esc(s.label)}"><span class="nav-item-label">${esc(s.label)}</span>${badge}</button>`;
+      // Sync mode buttons
+      document.getElementById("modeSimpleBtn")?.classList.toggle("active", state.mode === "simple");
+      document.getElementById("modeDeepBtn")?.classList.toggle("active", state.mode === "deep");
+
+      // Sidebar items (grouped for faster scanning)
+      const groups = [
+        { title: "Nghiệp vụ chính", items: SCREENS.slice(0, 8) },
+        { title: "Quản trị, IoT & AI", items: SCREENS.slice(8, 15) },
+        { title: "Bảo vệ & Đối soát", items: SCREENS.slice(15) }
+      ];
+      document.getElementById("screenPills").innerHTML = groups.map(g => {
+        const btns = g.items.map(s => {
+          const hits = qNorm ? s.flows.filter(f => flowText(s, f).includes(qNorm)).length : 0;
+          const badge = qNorm
+            ? `<span class="nav-badge ${hits > 0 ? "hit" : ""}">${hits}/${s.flows.length}</span>`
+            : `<span class="nav-badge">${s.flows.length}</span>`;
+          return `<button class="nav-item ${s.isTrap ? "trap" : ""} ${s.id === screen.id ? "active" : ""}" data-sid="${s.id}" type="button" title="${esc(s.label)}"><span class="nav-item-label">${esc(s.label)}</span>${badge}</button>`;
+        }).join("");
+        return `<div class="nav-group-label">${g.title}</div>${btns}`;
       }).join("");
 
       document.querySelectorAll(".nav-item").forEach(btn => {
@@ -4287,18 +5712,41 @@
         nextBtn.style.display = "none";
       }
 
-      // Screen Header + Flow Tabs
-      const allCollapsed = ["l1", "l2", "l3", "l4", "l5"].every(id => state.collapsedLanes.has(id));
+      // Screen Header + Flow Tabs + 6-Layer Pipeline Strip
+      const allCollapsed = ["l1", "l2", "l3", "l4", "l5", "l6"].every(id => state.collapsedLanes.has(id));
       const flowTabsHtml = screen.flows.map(f => {
         const hit = qNorm && flowText(screen, f).includes(qNorm);
         return `<button class="flow-tab ${f.id === flow.id ? "active" : ""} ${hit ? "has-hit" : ""}" data-fid="${f.id}" type="button">${esc(f.label)}</button>`;
       }).join("");
 
+      const hasWrite = (flow.dbs || []).some(d => d.mode === "WRITE");
+      const writeTables = (flow.dbs || []).filter(d => d.mode === "WRITE").map(d => d.name);
+      const feApis = flow.feApis || [];
+      const firstCtrl = (flow.controllers || [])[0];
+      const apiShort = firstCtrl ? `${firstCtrl.method} ${firstCtrl.path.split(" | ")[0]}` : "API";
+
+      const pipelineHtml = `
+        <div class="pipeline-strip" aria-label="Đường đi dữ liệu 6 tầng">
+          <button class="pipe-node" type="button" data-jump-lane="l1"><span class="pipe-dot" style="background:var(--forest);"></span>01 FE View</button>
+          <span class="pipe-arrow">→</span>
+          <button class="pipe-node" type="button" data-jump-lane="l2"><span class="pipe-dot" style="background:#5b21b6;"></span>02 FE API (${feApis.length})</button>
+          <span class="pipe-arrow">→</span>
+          <button class="pipe-node" type="button" data-jump-lane="l3"><span class="pipe-dot" style="background:var(--l2);"></span>03 ${esc(apiShort)}</button>
+          <span class="pipe-arrow">→</span>
+          <button class="pipe-node" type="button" data-jump-lane="l4"><span class="pipe-dot" style="background:var(--teal-dark);"></span>04 Service (${flow.services.length})</button>
+          <span class="pipe-arrow">→</span>
+          <button class="pipe-node" type="button" data-jump-lane="l5"><span class="pipe-dot" style="background:#b45309;"></span>05 Repo (${flow.repos.length})</button>
+          <span class="pipe-arrow">→</span>
+          <button class="pipe-node" type="button" data-jump-lane="l6"><span class="pipe-dot" style="background:var(--ink);"></span>06 DB (${flow.dbs.length})</button>
+          <span class="flow-kind-badge ${hasWrite ? "flow-kind-write" : "flow-kind-read"}">${hasWrite ? `CÓ GHI DB (${writeTables.length} bảng)` : "CHỈ ĐỌC (READ)"}</span>
+        </div>
+      `;
+
       document.getElementById("screenHeader").innerHTML = `
         <div class="screen-header-top">
           <h1 class="screen-title">
             ${esc(screen.label)}
-            <span class="route-pill">${esc(screen.route)}</span>
+            ${screen.route ? `<span class="route-pill">${esc(screen.route)}</span>` : ""}
           </h1>
           <div class="header-controls">
             <button class="nav-mini-btn" id="prevFlowBtn" type="button" ${flowIdx <= 0 ? "disabled" : ""}>← Luồng trước</button>
@@ -4307,12 +5755,22 @@
           </div>
         </div>
         <div class="flow-tabs">${flowTabsHtml}</div>
+        ${pipelineHtml}
       `;
 
       document.querySelectorAll(".flow-tab").forEach(btn => {
         btn.addEventListener("click", () => {
           state.flowId = btn.dataset.fid;
           render();
+        });
+      });
+      document.querySelectorAll("[data-jump-lane]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const laneId = btn.dataset.jumpLane;
+          state.collapsedLanes.delete(laneId);
+          render();
+          const target = document.querySelector(`.lane.${laneId}`);
+          target?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
       document.getElementById("prevFlowBtn")?.addEventListener("click", () => {
@@ -4323,39 +5781,64 @@
       });
       document.getElementById("toggleAllLanesBtn")?.addEventListener("click", () => {
         if (allCollapsed) state.collapsedLanes.clear();
-        else ["l1", "l2", "l3", "l4", "l5"].forEach(id => state.collapsedLanes.add(id));
+        else ["l1", "l2", "l3", "l4", "l5", "l6"].forEach(id => state.collapsedLanes.add(id));
         render();
       });
 
       const laneOpenIcon = id => state.collapsedLanes.has(id) ? "▸ Mở" : "▾ Thu gọn";
+      const isSimple = state.mode === "simple";
+      const liveUrl = screen.route && !screen.isTrap ? `http://localhost:5173${screen.route}` : "";
 
-      // Lane 1: Frontend
-      const liveUrl = `http://localhost:5173${screen.route}`;
-      const feView = renderMiniScreen(screen, flow);
-      const feLane = `
+      // 01 · FE View (compact code pointer)
+      const hotspotLinks = [
+        ...(flow.mini.kpis || []).filter(k => k.hs && k.file),
+        ...(flow.mini.actions || []).filter(a => a.hs && a.file)
+      ].map(h =>
+        `<a class="repo-chip" style="background:var(--teal-soft);border-color:var(--l3-bd);text-decoration:none;" href="${esc(codeUri(h.file, h.line))}" title="${esc(h.file)}:${h.line}"><span class="hs-num" style="width:15px;height:15px;font-size:10px;">${h.hs}</span> ${esc(h.file.split("/").pop())}:${h.line} ↗</a>`
+      ).join("");
+
+      const feViewLane = `
         <section class="lane l1 ${state.collapsedLanes.has("l1") ? "collapsed" : ""}">
           <div class="lane-head" data-lane="l1">
             <div class="lane-head-left">
-              <span class="lane-tag">01 · Frontend</span>
-              <span class="lane-sub">Giao diện & Điểm tương tác</span>
+              <span class="lane-tag">01 · FE View</span>
+              <span class="lane-sub">${esc(screen.feFile.split("/").pop())}${screen.feLine ? ":" + screen.feLine : ""}</span>
             </div>
             <span class="lane-count">${laneOpenIcon("l1")}</span>
           </div>
           <div class="lane-body">
-            <div class="fe-toolbar">
-              <div class="fe-meta">
-                <span>${esc(screen.feFile)}:${screen.feLine}</span>
-                <a class="code-btn" href="${esc(codeUri(screen.feFile, screen.feLine))}">↗ Mở Code</a>
-                <button class="copy-btn" type="button" data-copy="${esc(screen.feFile + ":" + screen.feLine)}">Copy path</button>
+            <div class="node-card" style="background:#f6fbf8;border-color:#c6e6d5;">
+              <div class="card-top">
+                <span class="card-title" style="font-family:Consolas,monospace;">${escHl(screen.feFile + (screen.feLine ? ":" + screen.feLine : ""), state.query)}</span>
+                <span class="card-actions">
+                  <button class="copy-btn" type="button" data-copy="${esc(screen.feFile + (screen.feLine ? ":" + screen.feLine : ""))}">Copy</button>
+                  <a class="code-btn" href="${esc(codeUri(screen.feFile, screen.feLine || 1))}">↗ Code</a>
+                </span>
               </div>
-              <a class="code-btn" href="${esc(liveUrl)}" target="_blank" rel="noopener">Mở Live App :5173 ↗</a>
+              ${hotspotLinks ? `<div class="cards-wrap">${hotspotLinks}</div>` : ""}
             </div>
-            ${feView}
           </div>
         </section>
       `;
 
-      // Lane 2: Controller
+      // 02 · FE API (axios / fetch / STOMP service calls)
+      const feApiCards = feApis.map(a => {
+        const hit = cardMatches(`${a.method} ${a.path} ${a.call} ${a.file}`, qNorm);
+        return `
+          <div class="node-card ${hit ? "match" : ""}">
+            <div class="card-top">
+              <span class="fe-api-badge">${esc(a.method)} ${escHl(a.path, state.query)}</span>
+              <span class="card-actions">
+                <span style="font-family:Consolas,monospace;font-size:11px;color:var(--muted);">${esc(a.file.split("/").pop())}:${a.line}</span>
+                <a class="code-btn" href="${esc(codeUri(a.file, a.line))}">↗ Code</a>
+              </span>
+            </div>
+            <div class="card-title" style="font-family:Consolas,monospace;">${escHl(a.call, state.query)}</div>
+          </div>
+        `;
+      }).join("");
+
+      // 03 · Controller
       const ctrlCards = flow.controllers.map(c => {
         const hit = cardMatches(`${c.method} ${c.path} ${c.call} ${c.desc}`, qNorm);
         return `
@@ -4367,46 +5850,44 @@
                 <a class="code-btn" href="${esc(codeUri(c.file, c.line))}">↗ Code</a>
               </span>
             </div>
-            <div class="card-title">${escHl(c.call, state.query)}</div>
-            <p class="card-desc">${escHl(c.desc, state.query)}</p>
+            <div class="card-title" style="font-family:Consolas,monospace;">${escHl(c.call, state.query)}</div>
+            ${!isSimple ? `<p class="card-desc">${escHl(prettyArrows(c.desc), state.query)}</p>` : ""}
           </div>
         `;
       }).join("");
 
-      // Lane 3: Service & Logic
+      // 04 · Service & Logic (Sequential Vertical Timeline)
       const svcCards = flow.services.map((s, idx) => {
         const hit = cardMatches(`${s.call} ${s.desc} ${s.formula || ""} ${s.real || ""}`, qNorm);
         return `
-          <div class="node-card ${hit ? "match" : ""}">
+          <div class="node-card svc-step ${hit ? "match" : ""}">
             <div class="card-top">
               <span class="step-badge">Bước ${idx + 1}</span>
-              <span class="card-actions">
-                ${s.formula ? `<button class="copy-btn" type="button" data-copy="${esc(s.formula)}">Copy công thức</button>` : ""}
+              <span class="code-symbol-pill">${escHl(s.call, state.query)}</span>
+              <span class="card-actions" style="margin-left:auto;">
+                ${!isSimple && s.formula ? `<button class="copy-btn" type="button" data-copy="${esc(s.formula)}">Copy công thức</button>` : ""}
                 <a class="code-btn" href="${esc(codeUri(s.file, s.line))}">↗ Code</a>
               </span>
             </div>
-            <div class="card-title">${escHl(s.call, state.query)}</div>
-            <p class="card-desc">${escHl(s.desc, state.query)}</p>
+            <p class="card-desc">${escHl(prettyArrows(s.desc), state.query)}</p>
             ${s.formula ? `<div class="formula-box">${escHl(s.formula, state.query)}</div>` : ""}
-            ${s.real ? `<div class="real-box"><strong>Số thật:</strong> ${escHl(s.real, state.query)}</div>` : ""}
+            ${s.real ? `<div class="real-box"><strong>Số thật:</strong> ${escHl(prettyArrows(s.real), state.query)}</div>` : ""}
           </div>
         `;
       }).join("");
 
-      // Lane 4: Repository
-      const repoCards = flow.repos.map(r => {
+      // 05 · Repository (compact inline chips)
+      const repoChips = flow.repos.map(r => {
         const hit = cardMatches(r.call, qNorm);
         return `
-          <div class="node-card ${hit ? "match" : ""}">
-            <div class="card-top">
-              <span class="card-title" style="font-family:Consolas,monospace;font-size:13px;">${escHl(r.call, state.query)}</span>
-              <a class="code-btn" href="${esc(codeUri(r.file, r.line))}">↗ Code</a>
-            </div>
+          <div class="repo-chip ${hit ? "match" : ""}">
+            <span>${escHl(r.call, state.query)}</span>
+            <a class="code-btn" href="${esc(codeUri(r.file, r.line))}">↗ Code</a>
           </div>
         `;
       }).join("");
 
-      // Lane 5: Database
+      // 06 · Database (compact inline chips)
       const dbChips = flow.dbs.map(d => {
         const hit = cardMatches(`${d.name} ${d.mode}`, qNorm);
         return `
@@ -4417,48 +5898,102 @@
         `;
       }).join("");
 
+      // Right Sticky Column: 15s Summary (3 bullets: Đầu vào, Xử lý lõi, Ghi DB) + Mini-UI
+      const inputSummary = `${flow.mini.title || screen.label} (${apiShort})`;
+      const coreSummary = (flow.services || []).map(s => {
+        const firstSentence = prettyArrows(s.desc || "").split(/(?<=\.)\s+/)[0];
+        return firstSentence.replace(/\.$/, "");
+      }).join(" → ");
+      const dbSummary = hasWrite
+        ? `Ghi vào ${writeTables.map(t => `<code>${esc(t)}</code>`).join(", ")}`
+        : `Chỉ đọc (${(flow.dbs || []).length} bảng), không thay đổi DB`;
+
+      const rightRailHtml = `
+        <aside class="context-rail">
+          <section class="rail-card" style="background:linear-gradient(135deg,#f8fafc 0%,#f3fbfa 100%);border-color:var(--l3-bd);border-left:4px solid var(--teal);">
+            <div class="rail-card-head">
+              <span>💡 Tóm tắt 15 giây</span>
+              <span class="flow-kind-badge ${hasWrite ? "flow-kind-write" : "flow-kind-read"}" style="margin-left:0;">${hasWrite ? "WRITE" : "READ"}</span>
+            </div>
+            <ul class="tldr-list">
+              <li><span class="tldr-lbl">Đầu vào:</span>${escHl(inputSummary, state.query)}</li>
+              <li><span class="tldr-lbl">Xử lý lõi:</span>${escHl(coreSummary, state.query)}</li>
+              <li><span class="tldr-lbl">Ghi DB:</span>${dbSummary}</li>
+            </ul>
+          </section>
+          <section class="rail-card">
+            <div class="rail-card-head">
+              <span>🖥️ Mini-UI &amp; Điểm bấm Code</span>
+              ${liveUrl ? `<a class="code-btn" href="${esc(liveUrl)}" target="_blank" rel="noopener">Live :5173 ↗</a>` : ""}
+            </div>
+            ${renderMiniScreen(screen, flow)}
+            <div class="mini-hint">Bấm ô <span class="hs-num" style="width:15px;height:15px;font-size:10px;">1</span> <span class="hs-num" style="width:15px;height:15px;font-size:10px;">2</span> để nhảy thẳng tới code.</div>
+          </section>
+        </aside>
+      `;
+
       document.getElementById("diagram").innerHTML = `
-        ${feLane}
-        <section class="lane l2 ${state.collapsedLanes.has("l2") ? "collapsed" : ""}">
-          <div class="lane-head" data-lane="l2">
-            <div class="lane-head-left">
-              <span class="lane-tag">02 · Controller</span>
-              <span class="lane-sub">REST API (${flow.controllers.length})</span>
-            </div>
-            <span class="lane-count">${laneOpenIcon("l2")}</span>
+        <div class="workspace-grid">
+          <div class="code-spine">
+            ${feViewLane}
+            <div class="lane-connector"><span>↓</span></div>
+            <section class="lane l2 ${state.collapsedLanes.has("l2") ? "collapsed" : ""}">
+              <div class="lane-head" data-lane="l2">
+                <div class="lane-head-left">
+                  <span class="lane-tag">02 · FE API</span>
+                  <span class="lane-sub">Axios / Fetch / STOMP (${feApis.length})</span>
+                </div>
+                <span class="lane-count">${laneOpenIcon("l2")}</span>
+              </div>
+              <div class="lane-body"><div class="cards-grid">${feApiCards}</div></div>
+            </section>
+            <div class="lane-connector"><span>↓</span></div>
+            <section class="lane l3 ${state.collapsedLanes.has("l3") ? "collapsed" : ""}">
+              <div class="lane-head" data-lane="l3">
+                <div class="lane-head-left">
+                  <span class="lane-tag">03 · Controller</span>
+                  <span class="lane-sub">REST API (${flow.controllers.length})</span>
+                </div>
+                <span class="lane-count">${laneOpenIcon("l3")}</span>
+              </div>
+              <div class="lane-body"><div class="cards-grid">${ctrlCards}</div></div>
+            </section>
+            <div class="lane-connector"><span>↓</span></div>
+            <section class="lane l4 ${state.collapsedLanes.has("l4") ? "collapsed" : ""}">
+              <div class="lane-head" data-lane="l4">
+                <div class="lane-head-left">
+                  <span class="lane-tag">04 · Service</span>
+                  <span class="lane-sub">Logic &amp; Công thức (${flow.services.length} bước)</span>
+                </div>
+                <span class="lane-count">${laneOpenIcon("l4")}</span>
+              </div>
+              <div class="lane-body"><div class="svc-timeline">${svcCards}</div></div>
+            </section>
+            <div class="lane-connector"><span>↓</span></div>
+            <section class="lane l5 ${state.collapsedLanes.has("l5") ? "collapsed" : ""}">
+              <div class="lane-head" data-lane="l5">
+                <div class="lane-head-left">
+                  <span class="lane-tag">05 · Repository</span>
+                  <span class="lane-sub">JPA / JDBC (${flow.repos.length})</span>
+                </div>
+                <span class="lane-count">${laneOpenIcon("l5")}</span>
+              </div>
+              <div class="lane-body"><div class="cards-wrap">${repoChips}</div></div>
+            </section>
+            <div class="lane-connector"><span>↓</span></div>
+            <section class="lane l6 ${state.collapsedLanes.has("l6") ? "collapsed" : ""}">
+              <div class="lane-head" data-lane="l6">
+                <div class="lane-head-left">
+                  <span class="lane-tag">06 · Database</span>
+                  <span class="lane-sub">PostgreSQL 16 (${flow.dbs.length} bảng · ${hasWrite ? "có ghi" : "chỉ đọc"})</span>
+                </div>
+                <span class="lane-count">${laneOpenIcon("l6")}</span>
+              </div>
+              <div class="lane-body"><div class="cards-wrap">${dbChips}</div></div>
+            </section>
           </div>
-          <div class="lane-body"><div class="cards-grid">${ctrlCards}</div></div>
-        </section>
-        <section class="lane l3 ${state.collapsedLanes.has("l3") ? "collapsed" : ""}">
-          <div class="lane-head" data-lane="l3">
-            <div class="lane-head-left">
-              <span class="lane-tag">03 · Service</span>
-              <span class="lane-sub">Logic & Công thức (${flow.services.length} bước)</span>
-            </div>
-            <span class="lane-count">${laneOpenIcon("l3")}</span>
-          </div>
-          <div class="lane-body"><div class="cards-grid">${svcCards}</div></div>
-        </section>
-        <section class="lane l4 ${state.collapsedLanes.has("l4") ? "collapsed" : ""}">
-          <div class="lane-head" data-lane="l4">
-            <div class="lane-head-left">
-              <span class="lane-tag">04 · Repository</span>
-              <span class="lane-sub">JPA / JDBC (${flow.repos.length})</span>
-            </div>
-            <span class="lane-count">${laneOpenIcon("l4")}</span>
-          </div>
-          <div class="lane-body"><div class="cards-wrap">${repoCards}</div></div>
-        </section>
-        <section class="lane l5 ${state.collapsedLanes.has("l5") ? "collapsed" : ""}">
-          <div class="lane-head" data-lane="l5">
-            <div class="lane-head-left">
-              <span class="lane-tag">05 · Database</span>
-              <span class="lane-sub">PostgreSQL 16 (${flow.dbs.length} bảng)</span>
-            </div>
-            <span class="lane-count">${laneOpenIcon("l5")}</span>
-          </div>
-          <div class="lane-body"><div class="cards-wrap">${dbChips}</div></div>
-        </section>
+          ${rightRailHtml}
+        </div>
       `;
 
       document.querySelectorAll(".lane-head").forEach(head => {
@@ -4530,15 +6065,23 @@
       render();
     });
 
+    document.getElementById("modeSimpleBtn")?.addEventListener("click", () => setMode("simple"));
+    document.getElementById("modeDeepBtn")?.addEventListener("click", () => setMode("deep"));
+
     document.addEventListener("keydown", e => {
+      const inInput = document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA";
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         const inp = document.getElementById("searchInput");
         inp.focus();
         inp.select();
-      } else if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
+      } else if (e.key === "/" && !inInput) {
         e.preventDefault();
         document.getElementById("searchInput").focus();
+      } else if (e.key === "ArrowLeft" && !inInput) {
+        document.getElementById("prevFlowBtn")?.click();
+      } else if (e.key === "ArrowRight" && !inInput) {
+        document.getElementById("nextFlowBtn")?.click();
       } else if (e.key === "Escape") {
         document.getElementById("sidebar").classList.remove("open");
       }

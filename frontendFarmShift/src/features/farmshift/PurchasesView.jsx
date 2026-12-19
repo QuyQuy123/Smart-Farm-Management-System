@@ -1505,9 +1505,9 @@ export const PurchasesView = () => {
                           <td>
                             <strong>{p.supplier}</strong>
                           </td>
-                          <td>{p.paymentStatus}</td>
+                          <td style={{ whiteSpace: 'nowrap' }}>{p.paymentStatus}</td>
                           <td>{p.stockStatus}</td>
-                          <td>
+                          <td style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                             <strong style={{ fontSize: '14.5px', color: 'var(--color-ink)' }}>
                               {Math.round(Number(p.totalAmount || 0)).toLocaleString('vi-VN')} đ
                             </strong>
@@ -1617,10 +1617,10 @@ export const PurchasesView = () => {
                           </div>
                         )}
                       </td>
-                      <td>{sup.phone}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{sup.phone}</td>
                       <td>{sup.address || '—'}</td>
-                      <td><strong>{Number(sup.totalPurchased || 0).toLocaleString('vi-VN')} đ</strong></td>
-                      <td>
+                      <td style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}><strong>{Number(sup.totalPurchased || 0).toLocaleString('vi-VN')} đ</strong></td>
+                      <td style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         <span>
                           {Number(sup.debt || 0) > 0 ? `Nợ: ${Number(sup.debt).toLocaleString('vi-VN')} đ` : 'Hết nợ'}
                         </span>

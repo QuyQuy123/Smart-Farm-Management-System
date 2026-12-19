@@ -5,9 +5,13 @@ import com.farmshift.backendFarmShift.entity.*;
 import com.farmshift.backendFarmShift.exception.BadRequestException;
 import com.farmshift.backendFarmShift.repository.*;
 import com.farmshift.backendFarmShift.service.*;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,6 +52,7 @@ class FlockBusinessRulesUnitTest {
 
     @BeforeEach
     void activeSourceFlock() {
+        ReflectionTestUtils.setField(service, "entityManager", mock(EntityManager.class));
         area.setName("Khu Gà Mía");
         flock.setId(7L);
         flock.setCycle(sourceCycle);
@@ -225,6 +230,23 @@ class FlockBusinessRulesUnitTest {
         verify(procurement).createForFlock(any(Flock.class), eq(supplier), eq(paymentStatus));
     }
 
+    @Test
+    @DisplayName("importFlock / UTCID12 — backend records flock intake without a supplier invoice")
+    void importsFlockWithoutSupplier() {
+        sourceBarn.setCurrentQuantity(0);
+        sourceBarn.setCapacity(4000);
+        program(75);
+        var request = new FlockImportRequest("MÍA-DABACO TRỐNG", 3L, FlockGender.MALE, today, 3, 4000,
+                new BigDecimal("0.4"), BigDecimal.valueOf(2000), null, null, null, "Trả sau");
+
+        var result = service.importFlock(10L, request, ACTOR);
+
+        assertEquals(4000, result.quantity());
+        assertEquals(4000, sourceBarn.getCurrentQuantity());
+        assertNull(result.purchaseInvoiceId());
+        verifyNoInteractions(procurement, suppliers);
+    }
+
     @ParameterizedTest(name = "importFlock / {0} — prevents receipt outside date or capacity limits")
     @CsvSource({"UTCID04,1,4000,CYCLE_DATE_OUT_OF_RANGE", "UTCID05,-1,4000,CYCLE_DATE_OUT_OF_RANGE",
             "UTCID10,0,4001,FLOCK_OVER_CAPACITY"})
@@ -254,18 +276,33 @@ class FlockBusinessRulesUnitTest {
         verifyNoInteractions(movements, procurement);
     }
 
-    @ParameterizedTest(name = "{0} / {1} — checks flock age against program duration")
-    @CsvSource({"assignProgramToFlock,UTCID01,87,90,true,true",
-            "assignProgramToFlock,UTCID02,17,90,false,true",
-            "assignProgramToFlock,UTCID03,50,90,false,true",
-            "assignProgramToFlock,UTCID04,87,80,true,false",
-            "assignProgramToBatch,UTCID01,10,15,true,true",
-            "assignProgramToBatch,UTCID02,42,15,true,false",
-            "assignProgramToBatch,UTCID03,42,90,true,true"})
-    void assignsProgram(String sheet, String id, int age, int duration, boolean all, boolean accepted) {
+    @Nested
+    @DisplayName("assignProgramToFlock")
+    class AssignProgramToFlock {
+        @ParameterizedTest(name = "assignProgramToFlock / {0} — checks flock age against program duration")
+        @CsvSource({"UTCID01,87,90,true,true", "UTCID02,17,90,false,true",
+                "UTCID03,50,90,false,true", "UTCID04,87,80,true,false"})
+        void checksProgramDuration(String id, int age, int duration, boolean applyToBatch, boolean accepted) {
+            assertProgramAssignment(age, duration, applyToBatch, accepted);
+        }
+    }
+
+    @Nested
+    @DisplayName("assignProgramToBatch")
+    class AssignProgramToBatch {
+        @ParameterizedTest(name = "assignProgramToBatch / {0} — checks flock age against program duration")
+        @CsvSource({"UTCID01,10,15,true", "UTCID02,42,15,false", "UTCID03,42,90,true"})
+        void checksProgramDuration(String id, int age, int duration, boolean accepted) {
+            assertProgramAssignment(age, duration, true, accepted);
+        }
+    }
+
+    private void assertProgramAssignment(int age, int duration, boolean all, boolean accepted) {
         flock.setAgeAtImport(age - 6);
         var program = program(duration);
-        when(flocks.findAllByCycleIdOrderByImportDateAscIdAsc(10L)).thenReturn(List.of(flock));
+        if (all) {
+            when(flocks.findAllByCycleIdForUpdate(10L)).thenReturn(List.of(flock));
+        }
         var request = new FlockProgramRequest(3L);
 
         Runnable assign = all ? () -> service.assignProgramToCycle(10L, request)

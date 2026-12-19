@@ -170,6 +170,17 @@
   flex-wrap: wrap;
 }
 
+@media (min-width: 768px) and (max-width: 1200px) {
+  .metricsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ordersFilterGroup {
+    flex: 1 1 auto;
+  }
+}
+
 @media (max-width: 767px) {
   .headerActions {
     display: grid;
