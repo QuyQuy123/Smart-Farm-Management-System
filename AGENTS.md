@@ -14,10 +14,10 @@ Generator [scripts/generate_seed_data.py](scripts/generate_seed_data.py) dùng D
 | Tầng | Nguồn chuẩn | Công nghệ và quy mô kiểm kê |
 | :--- | :--- | :--- |
 | Gateway | [nginx.conf](nginx/nginx.conf), [compose](docker-compose.yml) | Nginx 1.27 Alpine, cổng public 5173, rate limit auth/api/asset, SPA micro-cache 2s, STOMP upgrade |
-| Frontend | [package.json](frontendFarmShift/package.json), [AppRouter](frontendFarmShift/src/router/AppRouter.jsx) | React 19.2.8, Vite 8.3.0, Router 7.18.4; 36 file service JS, 17 utils JS, 17 thư mục component; 67 file Vitest |
-| Backend | [pom.xml](backendFarmShift/pom.xml) | Java target 21, Spring Boot 3.4.1; 40 REST controllers, 83 file Java trong service (gồm helper/interface/handler), 46 interface JpaRepository, 31 file config, 21 ApplicationRunner; 124 file có annotation test |
-| AI | [main.py](aiServiceFarmShift/main.py), [config.py](aiServiceFarmShift/app/core/config.py) | FastAPI, 2 router OCR/voice; 9 module service Python; 10 file unittest/80 test methods. Model qua settings, không lấy model trong .env làm mặc định chung |
-| Database | Entity + runner + [database.md](docs/database.md) | PostgreSQL 16; **55 bảng vật lý = 46 entity + 2 collection + 5 N-N + 2 JDBC**. JDBC: `iot_activation_events`, `barn_cameras`. `SalesOrderLine` là record JSONB, không phải bảng |
+| Frontend | [package.json](frontendFarmShift/package.json), [AppRouter](frontendFarmShift/src/router/AppRouter.jsx) | React 19.2.8, Vite 8.3.0, Router 7.18.4; 38 file service JS, 19 utils JS, 17 thư mục component; 72 file Vitest |
+| Backend | [pom.xml](backendFarmShift/pom.xml) | Java target 21, Spring Boot 3.4.1; 41 REST controllers, 83 file Java trong service (gồm helper/interface/handler), 48 interface JpaRepository, 31 file config, 21 ApplicationRunner; 125 file có annotation test |
+| AI | [main.py](aiServiceFarmShift/main.py), [config.py](aiServiceFarmShift/app/core/config.py) | FastAPI, 2 router OCR/voice; 9 module service Python; 11 file unittest/82 test methods. Model qua settings, không lấy model trong .env làm mặc định chung |
+| Database | Entity + runner + [database.md](docs/database.md) | PostgreSQL 16; **57 bảng vật lý = 48 entity + 2 collection + 5 N-N + 2 JDBC**. JDBC: `iot_activation_events`, `barn_cameras`. `SalesOrderLine` là record JSONB, không phải bảng |
 
 [Kiểm kê chi tiết sinh từ nguồn](.agents/references/source-inventory.md) liệt kê đủ bảng, controller/base mapping, runner và file theo module.
 

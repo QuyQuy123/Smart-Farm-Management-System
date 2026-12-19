@@ -309,10 +309,14 @@ class FarmingProgramExcelIntegrationTest {
         assertThat(expenses.getFirst().getCategory()).isEqualTo(ExpenseCategory.MEDICINE);
         assertThat(expenses.getFirst().getAmount()).isEqualByComparingTo("50000");
 
-        // Undo -> restores stock to 10.000000 and removes CycleExpense
-        dailyPlanService.undo(cycle.getId(), today, drinkTask.key(), "owner@farm.test", true, true);
-        assertThat(inventoryRepository.findById(lot.getId()).orElseThrow().getStock()).isEqualByComparingTo("10.000000");
-        assertThat(expenseRepository.findAllByCycleIdOrderByExpenseDateDescIdDesc(cycle.getId())).isEmpty();
+        // Completed work cannot be undone; stock and booked expense remain unchanged.
+        Long completedCycleId = cycle.getId();
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.farmshift.backendFarmShift.exception.ConflictException.class,
+                () -> dailyPlanService.undo(completedCycleId, today, drinkTask.key(), "owner@farm.test", true, true));
+        assertThat(inventoryRepository.findById(lot.getId()).orElseThrow().getStock()).isEqualByComparingTo("9.000000");
+        assertThat(expenseRepository.findAllByCycleIdOrderByExpenseDateDescIdDesc(cycle.getId())).hasSize(1);
+
     }
 
     @Test

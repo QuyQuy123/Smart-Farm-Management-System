@@ -160,6 +160,26 @@ describe('Responsive App Shell (Bước 1 — Mobile, Tablet & Desktop)', () => 
     expect(screen.queryByTestId('ai-chat-window')).not.toBeInTheDocument();
   });
 
+  it('activates Tablet Mini Icon Rail on iPad Pro 13" Portrait (1032px) and iPad Air Landscape (1180px)', () => {
+    mocks.user = { email: 'owner@farm.local', role: 'ROLE_FARM_OWNER', name: 'Chủ Trại' };
+
+    for (const width of [1032, 1180]) {
+      setViewportWidth(width);
+      const { container, unmount } = render(
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <FarmShiftLayout pageTitle="Bảng tin">
+            <div>Tablet {width}</div>
+          </FarmShiftLayout>
+        </MemoryRouter>
+      );
+
+      expect(screen.queryByTestId('mobile-bottom-nav')).not.toBeInTheDocument();
+      const sidebar = container.querySelector('#farmshift-primary-navigation');
+      expect(sidebar.className).toContain('tablet-rail');
+      unmount();
+    }
+  });
+
   it('renders Mobile Bottom Nav (< 768px), compact header with back link, and full-screen AI Sheet', () => {
     setViewportWidth(390);
     mocks.user = { email: 'owner@farm.local', role: 'ROLE_FARM_OWNER', name: 'Chủ Trại' };

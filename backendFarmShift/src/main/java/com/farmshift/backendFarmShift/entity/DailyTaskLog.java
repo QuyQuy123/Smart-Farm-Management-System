@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * kiểm tra nhiệt độ hoặc công việc). Việc được nhận diện bằng task_key ổn định theo hàng hóa / tên và cữ, không theo id bước
  * chương trình, để sửa chương trình nuôi không làm mất lịch sử.
  * Khi xác nhận cám / thuốc / vắc-xin có gắn hàng hóa: trừ tồn kho (stock_quantity) và ghi chi phí vào lứa
- * qua feed_record (cám) hoặc cycle_expense (thuốc, vắc-xin). Hoàn tác thì hoàn lại tồn kho và xóa hai dòng đó.
+ * qua feed_record (cám) hoặc cycle_expense (thuốc, vắc-xin). Việc đã xác nhận được giữ nguyên; không cho phép hoàn tác.
  */
 @Entity
 @Table(name = "daily_task_logs",

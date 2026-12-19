@@ -949,7 +949,7 @@ Phiếu việc không lưu sẵn mà được tính mỗi lần xem: **định m
 **Quy tắc:**
 - **Nguồn kho tự động theo Khu nuôi (`DailyStockSources`)**: Khi công nhân được phân công vào Khu/Chuồng thực hiện nhiệm vụ, hệ thống tự động tìm và trừ tồn kho từ các kho liên kết với Khu nuôi của chuồng đó (qua `farm_area_warehouses` và `warehouse_categories.area_id`), hỗ trợ cả kho chuyên biệt (`FEED` / `MEDICINE`) và kho dùng chung (`kind IS NULL`).
 - Xác nhận cám / thuốc / vắc-xin có hàng hóa: trừ tồn kho bằng câu `UPDATE ... WHERE stock >= lượng cần` (không thể âm kho khi hai người bấm cùng lúc); kho không đủ thì báo `STOCK_NOT_ENOUGH`.
-- Hoàn tác: hoàn lại tồn kho chính xác theo `daily_stock_allocations`, xóa nhật ký cám / khoản chi đã sinh. Chủ trại hoàn tác mọi việc; công nhân chỉ hoàn tác việc của mình trong hôm nay.
+- Công việc đã xác nhận giữ nguyên kế hoạch, lượng thực tế, số lượng kho và chi phí trong `daily_task_logs`; UI hiển thị lượng thực tế và chi phí đã ghi. Chỉ việc chưa hoàn thành tính lại theo số con hiện tại. Các endpoint hoàn tác công việc theo chương trình, việc thường ngày và việc được giao trả lỗi xung đột, không hoàn kho hoặc xóa lịch sử.
 - Nhật ký cám / khoản chi sinh từ phiếu việc không xóa được ở nhật ký lứa (`RECORD_FROM_DAILY_PLAN`), phải hoàn tác ở phiếu việc.
 - Hàng hóa đang gắn vào chương trình nuôi hoặc phiếu việc không xóa được (`INVENTORY_IN_USE`).
 
@@ -1329,4 +1329,4 @@ python scripts/generate_seed_data.py --as-of 2026-11-29 --check
 
 Nạp file vào database demo có schema hiện hành bằng `psql -v ON_ERROR_STOP=1 -f docs/insert_data.txt`; file BEGIN/COMMIT, timezone Asia/Bangkok, TRUNCATE danh sách rõ ràng rồi INSERT/reset sequence. Không chạy trên database có dữ liệu cần giữ. File không bootstrap/migrate schema.
 
-SeedDataIntegrityIntegrationTest dùng H2 database riêng, nạp đúng INSERT từ file, kiểm tra cấu trúc/tuổi/quyền, đối soát kho/đàn/công nợ/cám mở, gọi DailyPlanService/ReportService/DebtService/CycleService, undo/confirm cám và sửa giá đơn nhiều dòng qua service thật. Literal timestamp dùng TIMESTAMP WITH TIME ZONE thay cho TIMESTAMPTZ; JSON literal cho items không bọc thành chuỗi JSON hai lần. Kiểm tra PostgreSQL thật cần thêm lần nạp toàn file/reset sequence và chạy lại lần hai trên database test cô lập.
+SeedDataIntegrityIntegrationTest dùng H2 database riêng, nạp đúng INSERT từ file, kiểm tra cấu trúc/tuổi/quyền, đối soát kho/đàn/công nợ/cám mở, gọi DailyPlanService/ReportService/DebtService/CycleService, kiểm tra từ chối hoàn tác cám đã xác nhận và sửa giá đơn nhiều dòng qua service thật. Literal timestamp dùng TIMESTAMP WITH TIME ZONE thay cho TIMESTAMPTZ; JSON literal cho items không bọc thành chuỗi JSON hai lần. Kiểm tra PostgreSQL thật cần thêm lần nạp toàn file/reset sequence và chạy lại lần hai trên database test cô lập.

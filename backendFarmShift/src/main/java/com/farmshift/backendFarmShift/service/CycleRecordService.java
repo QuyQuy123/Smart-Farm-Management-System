@@ -43,10 +43,10 @@ public class CycleRecordService {
         this.taskLogRepository = taskLogRepository;
     }
 
-    /** Dữ liệu sinh ra khi xác nhận phiếu việc phải hoàn tác ở phiếu việc để tồn kho được hoàn lại cùng lúc. */
+    /** Giữ nguyên lịch sử đã ghi từ công việc hoàn thành. */
     private static ConflictException fromDailyPlan(String label) {
-        return new ConflictException(label + " này được ghi tự động từ phiếu việc hằng ngày. Hãy hoàn tác việc đó ở mục Việc hôm nay "
-                + "để tồn kho được hoàn lại.", "RECORD_FROM_DAILY_PLAN", null);
+        return new ConflictException(label + " này được ghi tự động từ công việc đã hoàn thành và không thể xóa.",
+                "RECORD_FROM_DAILY_PLAN", null);
     }
 
     @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.write') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")

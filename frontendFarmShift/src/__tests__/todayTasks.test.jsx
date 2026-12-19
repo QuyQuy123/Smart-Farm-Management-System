@@ -92,11 +92,12 @@ describe('Việc hôm nay: workers follow the plan and only tick tasks', () => {
 
     const first = await openBarn('Chuồng 1');
     expect(screen.queryByRole('region', { name: 'Phiếu việc Chuồng 2' })).not.toBeInTheDocument();
-    expect(within(first).getAllByText('100 kg = 4 Bao 25kg')).toHaveLength(2);
+    expect(within(first).getByText('100 kg = 4 Bao 25kg')).toBeInTheDocument();
+    expect(within(first).getByText('100 kg · xuất kho 4 Bao 25kg')).toBeInTheDocument();
     expect(within(first).getByText(/Xong lúc 06:00 · worker@farm.test/)).toBeInTheDocument();
     expect(screen.queryByText(/Chi phí đã ghi/)).not.toBeInTheDocument();
-    // A worker can undo only what they ticked themselves today.
-    expect(within(first).getByRole('button', { name: 'Hoàn tác Cữ 1/2 · Higro 02' })).toBeInTheDocument();
+    // Completed tasks cannot be undone, including the worker's own tasks.
+    expect(within(first).queryByRole('button', { name: 'Hoàn tác Cữ 1/2 · Higro 02' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Ẩn việc đã xong'));
     expect(within(first).queryByText(/Xong lúc/)).not.toBeInTheDocument();
@@ -139,7 +140,7 @@ describe('Việc hôm nay: workers follow the plan and only tick tasks', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Xong Rửa máng uống' }));
     await waitFor(() => expect(workService.checkWorkTask).toHaveBeenCalledWith(31, today));
     expect(await within(card).findByText(/Xong lúc 07:40 · worker@farm.test/)).toBeInTheDocument();
-    expect(within(card).getByRole('button', { name: 'Hoàn tác Rửa máng uống' })).toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: 'Hoàn tác Rửa máng uống' })).not.toBeInTheDocument();
   });
 
   it('gives the owner a Phân công tab inside Việc hôm nay, and workers do not see it', async () => {

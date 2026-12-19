@@ -163,17 +163,17 @@ class SeedDataIntegrityIntegrationTest {
     }
 
     @Test
-    void seedFeedCanBeUndoneAndConfirmedWithExactStockAndOpenedValueRestored() {
+    void completedSeedFeedRejectsUndoAndPreservesStockAndOpenedValue() {
         var before = daily.barn(3L,snapshot,true);
         var task = before.tasks().stream().filter(t -> t.category()==ProgramStepCategory.FEED && t.meal()==1).findFirst().orElseThrow();
         Map<String,BigDecimal> stock = stockSnapshot();
         BigDecimal kg = decimal("SELECT remaining_kg FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1");
         BigDecimal value = decimal("SELECT remaining_value FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1");
         BigDecimal cost = task.done().cost();
-        daily.undo(3L,snapshot,task.key(),OWNER,true,true);
-        assertEquals(0, count("SELECT COUNT(*) FROM feed_records WHERE cycle_id=3"));
-        assertEquals(0, decimal("SELECT remaining_kg FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1").signum());
-        daily.confirm(3L,new DailyTaskConfirmRequest(snapshot,task.key(),null,"Xác nhận lại sau đối soát seed"),OWNER,true);
+        var error = org.junit.jupiter.api.Assertions.assertThrows(
+                com.farmshift.backendFarmShift.exception.ConflictException.class,
+                () -> daily.undo(3L,snapshot,task.key(),OWNER,true,true));
+        assertTrue(error.getMessage().contains("không thể hoàn tác"));
         assertEquals(stock,stockSnapshot());
         assertEquals(0,kg.compareTo(decimal("SELECT remaining_kg FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1")));
         assertEquals(0,value.compareTo(decimal("SELECT remaining_value FROM cycle_opened_feeds WHERE cycle_id=3 AND product_id=1")));

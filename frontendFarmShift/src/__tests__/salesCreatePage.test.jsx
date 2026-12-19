@@ -472,8 +472,13 @@ it('restores grouped quantities including depleted flocks when editing', async (
   render(<MemoryRouter initialEntries={['/sales?tab=orders']}><SalesView /></MemoryRouter>);
   fireEvent.click(await screen.findByRole('button',{name:`Sửa hóa đơn ${saved.code}`}));
   const dialog=await screen.findByRole('dialog');
-  await within(dialog).findByRole('option',{name:'Trống (Còn 623 con)'});
-  fireEvent.click(within(dialog).getByRole('button',{name:'Tất cả'}));
+  await waitFor(() => expect(within(dialog).getByLabelText('Đàn xuất bán')).toHaveValue('Trống'));
+  expect(within(dialog).getByLabelText('Đàn xuất bán')).toHaveAttribute('readonly');
+  expect(within(dialog).queryByRole('button',{name:'Tất cả'})).not.toBeInTheDocument();
+  expect(within(dialog).queryByRole('button',{name:'Thêm dòng xuất bán'})).not.toBeInTheDocument();
+  expect(within(dialog).queryByRole('button',{name:/Xóa dòng xuất bán/})).not.toBeInTheDocument();
+  expect(within(dialog).getByPlaceholderText('VD: 1000')).toHaveValue(500);
+  fireEvent.change(within(dialog).getByPlaceholderText('VD: 1000'), {target:{value:'623'}});
   expect(within(dialog).getByPlaceholderText('VD: 1000')).toHaveValue(623);
   fireEvent.click(within(dialog).getByRole('button',{name:'Lưu thay đổi'}));
   await waitFor(()=>expect(updateSalesOrder).toHaveBeenCalledWith(saved.id,expect.objectContaining({

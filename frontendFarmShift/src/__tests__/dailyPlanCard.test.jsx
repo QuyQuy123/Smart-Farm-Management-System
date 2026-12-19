@@ -21,15 +21,32 @@ const plan = {
 };
 
 describe('DailyPlanCard', () => {
-  it('rounds feed display in barn details without changing the confirmation amount', async () => {
-    const feed = { ...plan.tasks[0], plannedQuantity: 56.955, plannedStock: 2.2782, stockUnit: 'Bao' };
+  it('keeps completed actual feed and booked cost visible after the live plan changes', () => {
+    const done = { id: 10, doneBy: 'owner@farm.test', doneAt: `${todayIso()}T07:05:00`, actualQuantity: 6.25, stockQuantity: 1, cost: 85000 };
+    const feed = { ...plan.tasks[0], plannedQuantity: 6.25, done };
+    const props = { compact: true, role: 'ROLE_FARM_OWNER', busyKey: null, onConfirm: vi.fn() };
+    const { rerender } = render(<DailyPlanCard {...props} plan={{ ...plan, tasks: [feed] }} />);
+    rerender(<DailyPlanCard {...props} plan={{ ...plan, tasks: [{ ...feed, plannedQuantity: 6.125, plannedCost: 83300, openedFeedKg: 1 }] }} />);
+    expect(screen.getByText('6,25 kg · xuất kho 1 Bao 25kg')).toBeInTheDocument();
+    expect(screen.getByText('Đã ghi 85.000đ')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Hoàn tác/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Khác kế hoạch/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Xong / })).not.toBeInTheDocument();
+  });
+  it.each([
+    [56.955, '56,96'],
+    [6.25, '6,25'],
+    [10.64, '10,64'],
+    [10.65, '10,65'],
+  ])('displays feed amount %s with at most two decimals in barn details without changing confirmation', async (quantity, displayed) => {
+    const feed = { ...plan.tasks[0], plannedQuantity: quantity, plannedStock: 2.2782, stockUnit: 'Bao' };
     const current = { ...plan, tasks: [feed] };
     const onConfirm = vi.fn().mockResolvedValue(null);
     render(<DailyPlanCard compact plan={current} role="ROLE_FARM_OWNER" busyKey={null} onConfirm={onConfirm} onUndo={vi.fn()} />);
-    expect(screen.getByText('57 kg = 2,3 Bao')).toBeInTheDocument();
+    expect(screen.getByText(`${displayed} kg = 2,28 Bao`)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Xong Cữ 1/3 · Higro 02' }));
     await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(current, feed, {}));
-    expect(feed.plannedQuantity).toBe(56.955);
+    expect(feed.plannedQuantity).toBe(quantity);
   });
   it('sends the chosen warehouse source when more than one is available', async () => {
     const onConfirm = vi.fn().mockResolvedValue(null);
@@ -83,7 +100,7 @@ describe('DailyPlanCard', () => {
     expect(screen.getByText('Giao cho Nông Thị Hằng')).toBeInTheDocument();
   });
 
-  it('matches worker email case-insensitively for task undo and assigned task actions', () => {
+  it('keeps completed tasks locked while matching pending assignee emails case-insensitively', () => {
     const today = todayIso();
     const doneFeed = {
       ...plan.tasks[0],
@@ -111,7 +128,7 @@ describe('DailyPlanCard', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Hoàn tác Cữ 1/3 · Higro 02' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hoàn tác Cữ 1/3 · Higro 02' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xong Kiểm tra bạt che' })).toBeInTheDocument();
   });
 
@@ -149,8 +166,8 @@ describe('DailyPlanCard', () => {
     );
 
     expect(screen.getByTestId('opened-feed-strip')).toHaveTextContent('Cám đang mở bao tại chuồng:Higro 02: 18 kg');
-    expect(screen.getByText('40 kg · dùng 18 kg đã mở + xuất 1 Bao 25kg')).toBeInTheDocument();
-    expect(screen.getByText('7 kg · dùng cám đã mở tại chuồng (0 Bao 25kg)')).toBeInTheDocument();
+    expect(screen.getByText('40 kg · xuất 1 bao mới · hiện còn dư 18 kg cám đã mở')).toBeInTheDocument();
+    expect(screen.getByText('7 kg · dùng cám đã mở tại chuồng')).toBeInTheDocument();
   });
 
   it('renders routine tasks inside the all-day unscheduled slot and calls onToggleRoutine on click', async () => {
@@ -182,8 +199,8 @@ describe('DailyPlanCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xong Thay trấu' }));
     await waitFor(() => expect(onToggleRoutine).toHaveBeenCalledWith(current, routineTasks[0]));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác Vệ sinh máng' }));
-    await waitFor(() => expect(onToggleRoutine).toHaveBeenCalledWith(current, routineTasks[1]));
+    expect(screen.queryByRole('button', { name: 'Hoàn tác Vệ sinh máng' })).not.toBeInTheDocument();
+    expect(onToggleRoutine).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Cài đặt việc hằng ngày của chuồng' })).not.toBeInTheDocument();
   });
 
@@ -208,7 +225,7 @@ describe('DailyPlanCard', () => {
     expect(onConfigureRoutine).toHaveBeenCalledWith(current);
   });
 
-  it('displays doneByName instead of raw email on completed tasks while keeping doneBy for undo', () => {
+  it('displays completion names and never offers undo for completed tasks', () => {
     const today = todayIso();
     const doneFeed = {
       ...plan.tasks[0],
@@ -244,10 +261,10 @@ describe('DailyPlanCard', () => {
     expect(screen.getByText(/Admin/)).toBeInTheDocument();
     expect(screen.queryByText(/tuan@smartfarm\.com/)).not.toBeInTheDocument();
     expect(screen.queryByText(/hiepgacute1989@gmail\.com/)).not.toBeInTheDocument();
-    // canUndo still matches raw doneBy email for worker's own tasks
-    expect(screen.getByRole('button', { name: 'Hoàn tác Cữ 1/3 · Higro 02' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hoàn tác Kiểm tra bạt che' })).toBeInTheDocument();
-    // Cannot undo someone else's routine task
+    // Completed tasks stay locked, including the worker's own tasks.
+    expect(screen.queryByRole('button', { name: 'Hoàn tác Cữ 1/3 · Higro 02' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hoàn tác Kiểm tra bạt che' })).not.toBeInTheDocument();
+    // Routine tasks are also locked.
     expect(screen.queryByRole('button', { name: 'Hoàn tác Vệ sinh máng' })).not.toBeInTheDocument();
   });
 });

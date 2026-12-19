@@ -31,7 +31,8 @@ describe('Phiếu việc hiện chi phí dự kiến theo giá trung bình', () 
 
   it('shows the planned cost of a task and of the day to the owner', () => {
     render(<DailyPlanCard plan={plan} role="ROLE_FARM_OWNER" onConfirm={vi.fn()} onUndo={vi.fn()} />);
-    expect(screen.getByText(/Dự kiến 700\.000đ/)).toHaveTextContent('giá TB 350.000đ/Bao 25kg');
+    expect(screen.getByText('Dự kiến 700.000đ')).toBeInTheDocument();
+    expect(screen.queryByText(/giá TB/)).not.toBeInTheDocument();
     expect(screen.getByText('Dự kiến cả ngày: 700.000đ')).toBeInTheDocument();
   });
 

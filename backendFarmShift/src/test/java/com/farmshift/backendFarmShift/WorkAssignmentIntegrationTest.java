@@ -174,7 +174,7 @@ class WorkAssignmentIntegrationTest {
     }
 
     @Test
-    void theAssigneeTicksTheirTaskAndOnlyTheyOrTheOwnerCanUndoIt() throws Exception {
+    void theAssigneeTicksTheirTaskButNobodyCanUndoIt() throws Exception {
         assign(barn1, workerA, workerB);
         long task = giveTask(barn1, workerA, "Kiểm tra đèn sưởi");
 
@@ -188,10 +188,11 @@ class WorkAssignmentIntegrationTest {
         mvc.perform(delete("/api/work-tasks/" + task + "/checks").with(asB).param("date", TODAY.toString()))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("WORK_TASK_UNDO_FORBIDDEN"));
         mvc.perform(delete("/api/work-tasks/" + task + "/checks").with(asA).param("date", TODAY.toString()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.data.done").doesNotExist());
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("WORK_TASK_UNDO_FORBIDDEN"));
 
         // A task with a done day keeps its worker; the owner gives a new task instead.
-        check(task, asA, TODAY).andExpect(status().isOk());
+        mvc.perform(delete("/api/work-tasks/" + task + "/checks").param("date", TODAY.toString()))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("WORK_TASK_UNDO_FORBIDDEN"));
         send(put("/api/work-tasks/" + task), task(barn1, workerB, "Kiểm tra đèn sưởi", TODAY, null))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("WORK_TASK_HAS_CHECKS"));
         send(put("/api/work-tasks/" + task), task(barn1, workerA, "Kiểm tra đèn sưởi và quạt", TODAY, TODAY.plusDays(1)))
