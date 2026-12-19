@@ -1,4 +1,4 @@
--- FarmShift — Dữ liệu khởi tạo chuẩn (không phải migration)
+-- FarmShift — Dữ liệu khởi tạo chuẩn
 -- START=2026-09-01
 -- AS_OF=2026-12-14
 -- Timezone Asia/Bangkok; giao dịch từ 01/09 đến 14/12/2026.
