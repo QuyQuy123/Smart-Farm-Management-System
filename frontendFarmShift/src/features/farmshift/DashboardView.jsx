@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, CheckCircle2, ChevronRight, ClipboardList, Coins, Droplets, HeartCrack, Info, ListChecks, Scissors, Syringe, Truck,
-  Users, Wheat, Pill, Flag, RefreshCw, Map as MapIcon, PackageOpen, Sparkles,
+  Users, Wheat, Pill, Flag, Map as MapIcon, PackageOpen, Sparkles,
 } from 'lucide-react';
 import { FarmShiftLayout } from '../../layouts/FarmShiftLayout';
 import { listBarns } from '../../services/farmAreaService';
@@ -45,6 +45,7 @@ const restockText = item => Number(item.stock) <= 0 ? 'Hết hàng' : item.daysL
 const buildAlertAiPrompt = alert => {
   const title = String(alert?.title || '').trim();
   const detail = String(alert?.detail || '').trim();
+
   if (alert?.type === 'DEBT') return `Kiểm tra chi tiết công nợ nhà cung cấp: ${title}${detail ? ` (${detail})` : ''}`;
   if (alert?.type === 'OVERDUE') return `Hướng dẫn và hỗ trợ xử lý cảnh báo: ${title}${detail ? ` (${detail})` : ''}`;
   if (alert?.type === 'LOSS') return `Phân tích nguyên nhân và hướng xử lý sự cố: ${title}${detail ? ` (${detail})` : ''}`;
@@ -105,8 +106,6 @@ export const DashboardView = () => {
       </div>
       <div className={styles.headActions}>
         {!isAccountant && <Link to="/today-tasks" className="farmshift-btn farmshift-btn-mint"><ListChecks size={16} />Việc hôm nay</Link>}
-        <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setRevision(value => value + 1)} disabled={loading}
-          aria-label="Tải lại bảng tin"><RefreshCw size={15} /></button>
       </div>
     </div>
 

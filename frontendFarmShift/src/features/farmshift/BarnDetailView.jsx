@@ -191,7 +191,7 @@ export const BarnDetailView = () => {
   const [journalSearch, setJournalSearch] = useState('');
   const [journalPage, setJournalPage] = useState(1);
   const [journalPageSize, setJournalPageSize] = useState(10);
-  const [expenseTab, setExpenseTab] = useState('MEDICINE');
+  const [expenseTab, setExpenseTab] = useState('OTHER');
   const [expenseSearch, setExpenseSearch] = useState('');
   const [expensePage, setExpensePage] = useState(1);
   const [expensePageSize, setExpensePageSize] = useState(10);
@@ -571,7 +571,7 @@ export const BarnDetailView = () => {
     title: 'Ghi khoản chi bổ sung',
     initial: { expenseDate: today, category: expenseTab, amount: '', note: '' },
     fields: [
-      { key: 'category', label: 'Khoản chi', type: 'select', required: true, options: EXPENSE_CATEGORIES },
+      { key: 'category', label: 'Khoản chi', type: 'select', required: true, options: EXPENSE_CATEGORIES.filter(item => item.value === 'OTHER') },
       { key: 'expenseDate', label: 'Ngày chi', type: 'date', required: true, max: today },
       { key: 'amount', label: 'Số tiền (đ)', type: 'number', required: true, min: 1, step: 1 },
       { key: 'note', label: 'Ghi chú', type: 'textarea', full: true },
@@ -699,7 +699,7 @@ export const BarnDetailView = () => {
     const effectiveDetailTab = !canFinance && (detailTab === 'EXPENSE' || detailTab === 'REVENUE') ? 'JOURNAL' : detailTab;
     const currentDiseaseSummary = diseaseSummary && diseaseSummary.cycleId === cycle.id ? diseaseSummary : null;
     const journalTotalCount = detail.feedRecords.length + detail.weightSamples.length + losses.length;
-    const expenseTotalCount = (detail.expenses || []).length;
+    const expenseTotalCount = expenses.length;
 
     const journalNeedle = journalSearch.trim().toLowerCase();
     const matchesText = (...parts) => !journalNeedle || parts.some(part => part != null && String(part).toLowerCase().includes(journalNeedle));
@@ -1061,7 +1061,7 @@ export const BarnDetailView = () => {
             <Tabs
               value={expenseTab}
               onChange={tab => { setExpenseTab(tab); setExpensePage(1); }}
-              tabs={EXPENSE_CATEGORIES}
+              tabs={EXPENSE_CATEGORIES.filter(item => item.value === 'OTHER')}
             />
             <div className={styles.searchBox}>
               <Search size={15} className={styles.searchIcon} />
