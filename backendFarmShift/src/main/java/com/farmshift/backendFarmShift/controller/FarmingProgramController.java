@@ -67,6 +67,15 @@ public class FarmingProgramController {
         return excelResponse(content, "chuong-trinh-nuoi-mau-90-ngay.xlsx");
     }
 
+    @GetMapping("/export-excel")
+    @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
+    public ResponseEntity<byte[]> exportPrograms(@RequestParam List<Long> ids) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/zip"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chuong-trinh-nuoi.zip")
+                .body(excelService.exportPrograms(ids));
+    }
+
     @GetMapping("/{id}/export-excel")
     @PreAuthorize("hasAnyAuthority('ROLE_FARM_OWNER', 'ROLE_ACCOUNTANT', 'ROLE_FARM_WORKER')")
     public ResponseEntity<byte[]> exportExcel(@PathVariable Long id) {

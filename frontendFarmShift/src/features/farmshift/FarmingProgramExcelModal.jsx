@@ -95,7 +95,7 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
         <input id="program-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           disabled={busy} onChange={handleFileChange} className={styles.excelInput} />
         <p className={styles.itemHint}>
-          File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>.
+          File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>. File xuất có thêm sheet <strong>ThuThuatChamSoc</strong> cho thủ thuật chăm sóc; vẫn hỗ trợ file mẫu cũ gộp thủ thuật trong lịch vắc-xin.
         </p>
       </div>
 

@@ -1,6 +1,8 @@
 package com.farmshift.backendFarmShift.service;
 
 import com.farmshift.backendFarmShift.dto.request.FarmingProgramRequest;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import com.farmshift.backendFarmShift.dto.response.FarmingProgramExcelImportResponse;
 import com.farmshift.backendFarmShift.dto.response.FarmingProgramExcelImportResponse.CellError;
 import com.farmshift.backendFarmShift.dto.response.FarmingProgramResponse;
@@ -26,7 +28,7 @@ import java.util.*;
 
 /**
  * Xuất file mẫu, xuất chương trình nuôi hiện có và nhập chương trình nuôi từ Excel (.xlsx)
- * với kiểm tra 2 tầng: định dạng file (đuôi, MIME, magic bytes PK\x03\x04, dung lượng <= 5MB, cấu trúc 5 sheet)
+ * với kiểm tra 2 tầng: định dạng file (đuôi, MIME, magic bytes PK\x03\x04, dung lượng <= 5MB, cấu trúc 5 sheet cũ hoặc 6 sheet có tab thủ thuật riêng)
  * và kiểm tra nội dung nghiệp vụ trả lỗi chi tiết theo {sheet, row, column, message}.
  */
 @Service
@@ -34,6 +36,7 @@ import java.util.*;
 public class FarmingProgramExcelService {
     public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024; // 5 MB
 
+    public static final String SHEET_CARE = "ThuThuatChamSoc";
     public static final String SHEET_INFO = "ThongTinChung";
     public static final String SHEET_FEED = "CamDinhMuc";
     public static final String SHEET_DRINKING = "LichUongThuoc";
@@ -115,10 +118,37 @@ public class FarmingProgramExcelService {
         }
     }
 
-    /** Xuất chương trình nuôi hiện có ra file .xlsx đúng 5 sheet chuẩn để có thể sửa và import lại. */
+    /** Xuất một chương trình với thông tin chung và 5 tab nghiệp vụ riêng biệt. */
     @Transactional(readOnly = true)
     public byte[] exportProgram(Long id) {
-        FarmingProgramResponse program = programService.get(id);
+        return writeProgram(programService.get(id));
+    }
+
+    /** Nạp batch chương trình và đóng gói từng workbook độc lập vào ZIP. */
+    @Transactional(readOnly = true)
+    public byte[] exportPrograms(List<Long> ids) {
+        if (ids == null || ids.isEmpty() || ids.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new com.farmshift.backendFarmShift.exception.BadRequestException("Vui lòng chọn ít nhất một chương trình nuôi hợp lệ.");
+        }
+        var selected = new LinkedHashSet<>(ids);
+        var programs = programRepository.findAllWithStepsByIdIn(selected);
+        if (programs.size() != selected.size()) {
+            throw new com.farmshift.backendFarmShift.exception.BadRequestException("Danh sách chương trình đã thay đổi. Vui lòng tải lại và chọn lại.");
+        }
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream(); ZipOutputStream zip = new ZipOutputStream(out)) {
+            for (var program : programs) {
+                zip.putNextEntry(new ZipEntry("chuong-trinh-nuoi-CT" + String.format(Locale.ROOT, "%04d", program.getId()) + ".xlsx"));
+                zip.write(writeProgram(FarmingProgramService.response(program, 0, null)));
+                zip.closeEntry();
+            }
+            zip.finish();
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Không thể xuất các chương trình nuôi.", e);
+        }
+    }
+
+    private byte[] writeProgram(FarmingProgramResponse program) {
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             CellStyle headerStyle = headerStyle(wb);
 
@@ -130,8 +160,9 @@ public class FarmingProgramExcelService {
             Sheet drinking = createSheet(wb, SHEET_DRINKING, DRINKING_HEADERS, headerStyle);
             Sheet vaccine = createSheet(wb, SHEET_VACCINE, VACCINE_HEADERS, headerStyle);
             Sheet med = createSheet(wb, SHEET_MEDICINE, MEDICINE_HEADERS, headerStyle);
+            Sheet care = createSheet(wb, SHEET_CARE, VACCINE_HEADERS, headerStyle);
 
-            int feedRow = 1, drinkRow = 1, vacRow = 1, medRow = 1;
+            int feedRow = 1, drinkRow = 1, vacRow = 1, medRow = 1, careRow = 1;
             for (ProgramStepResponse step : program.steps()) {
                 switch (step.category()) {
                     case FEED -> {
@@ -147,7 +178,8 @@ public class FarmingProgramExcelService {
                     case DRINKING_MEDICINE -> writeRow(drinking, drinkRow++, step.dayFrom(), step.dayTo(), step.name(),
                             step.method() == null ? "" : step.method().name(), step.quantity(),
                             step.unit() == null ? "" : step.unit(), step.note() == null ? "" : step.note());
-                    case VACCINE, CARE_PROCEDURE -> writeRow(vaccine, vacRow++, step.dayFrom(), step.dayTo(), step.category().name(),
+                    case VACCINE, CARE_PROCEDURE -> writeRow(step.category() == ProgramStepCategory.CARE_PROCEDURE ? care : vaccine,
+                            step.category() == ProgramStepCategory.CARE_PROCEDURE ? careRow++ : vacRow++, step.dayFrom(), step.dayTo(), step.category().name(),
                             step.name(), step.method() == null ? "" : step.method().name(),
                             step.quantity() == null ? "" : step.quantity(),
                             step.unit() == null ? "" : step.unit(), step.note() == null ? "" : step.note());
@@ -155,7 +187,7 @@ public class FarmingProgramExcelService {
                             step.method() == null ? "" : step.method().name(), step.quantity(),
                             step.unit() == null ? "" : step.unit(), step.note() == null ? "" : step.note());
                     default -> {
-                        // Legacy TEMPERATURE / WORK steps are omitted from the new 5-sheet Excel export.
+                        // Legacy TEMPERATURE / WORK steps are omitted from the Excel export.
                     }
                 }
             }
@@ -222,6 +254,8 @@ public class FarmingProgramExcelService {
             Sheet drinkingSheet = validateSheetAndHeaders(wb, SHEET_DRINKING, DRINKING_HEADERS, formatter, evaluator, errors);
             Sheet vaccineSheet = validateSheetAndHeaders(wb, SHEET_VACCINE, VACCINE_HEADERS, formatter, evaluator, errors);
             Sheet medicineSheet = validateSheetAndHeaders(wb, SHEET_MEDICINE, MEDICINE_HEADERS, formatter, evaluator, errors);
+            Sheet careSheet = wb.getSheet(SHEET_CARE) == null ? null
+                    : validateSheetAndHeaders(wb, SHEET_CARE, VACCINE_HEADERS, formatter, evaluator, errors);
 
             if (!errors.isEmpty()) {
                 return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
@@ -281,6 +315,7 @@ public class FarmingProgramExcelService {
             parseFeedSheet(feedSheet, formatter, evaluator, durationDays, parsedSteps, errors);
             parseDrinkingSheet(drinkingSheet, formatter, evaluator, durationDays, parsedSteps, errors);
             parseVaccineSheet(vaccineSheet, formatter, evaluator, durationDays, parsedSteps, errors);
+            if (careSheet != null) parseVaccineSheet(careSheet, formatter, evaluator, durationDays, parsedSteps, errors);
             parseMedicineSheet(medicineSheet, formatter, evaluator, durationDays, parsedSteps, errors);
 
             if (!errors.isEmpty()) {
@@ -474,26 +509,26 @@ public class FarmingProgramExcelService {
             if (isRowBlank(row, VACCINE_HEADERS.size(), formatter, evaluator)) continue;
             int r = i + 1;
 
-            Integer dayFrom = readInteger(row, 0, formatter, evaluator, SHEET_VACCINE, "TuNgay", true, errors);
-            Integer dayTo = readInteger(row, 1, formatter, evaluator, SHEET_VACCINE, "DenNgay", true, errors);
+            Integer dayFrom = readInteger(row, 0, formatter, evaluator, sheet.getSheetName(), "TuNgay", true, errors);
+            Integer dayTo = readInteger(row, 1, formatter, evaluator, sheet.getSheetName(), "DenNgay", true, errors);
             String rawType = readString(row, 2, formatter, evaluator);
             String name = readString(row, 3, formatter, evaluator);
             String rawMethod = readString(row, 4, formatter, evaluator);
-            BigDecimal qty = readDecimal(row, 5, formatter, evaluator, SHEET_VACCINE, "LieuLuong", false, errors);
+            BigDecimal qty = readDecimal(row, 5, formatter, evaluator, sheet.getSheetName(), "LieuLuong", false, errors);
             String unit = readString(row, 6, formatter, evaluator);
             String note = readString(row, 7, formatter, evaluator);
 
-            boolean rowOk = validateDayRange(SHEET_VACCINE, r, dayFrom, dayTo, durationDays, errors);
+            boolean rowOk = validateDayRange(sheet.getSheetName(), r, dayFrom, dayTo, durationDays, errors);
             ProgramStepCategory category = resolveVaccineRowCategory(rawType);
-            if (category == null) {
-                errors.add(new CellError(SHEET_VACCINE, r, "Loai", "Loại phải là VACCINE hoặc CARE_PROCEDURE (Thủ thuật)."));
+            if (category == null || (SHEET_CARE.equals(sheet.getSheetName()) && category != ProgramStepCategory.CARE_PROCEDURE)) {
+                errors.add(new CellError(sheet.getSheetName(), r, "Loai", "Loại phải là VACCINE hoặc CARE_PROCEDURE (Thủ thuật)."));
                 rowOk = false;
             }
             if (name.isBlank()) {
-                errors.add(new CellError(SHEET_VACCINE, r, "TenNoiDung", "Tên vắc-xin / thủ thuật không được để trống."));
+                errors.add(new CellError(sheet.getSheetName(), r, "TenNoiDung", "Tên vắc-xin / thủ thuật không được để trống."));
                 rowOk = false;
             } else if (name.length() > 200) {
-                errors.add(new CellError(SHEET_VACCINE, r, "TenNoiDung", "Tên vắc-xin / thủ thuật không quá 200 ký tự."));
+                errors.add(new CellError(sheet.getSheetName(), r, "TenNoiDung", "Tên vắc-xin / thủ thuật không quá 200 ký tự."));
                 rowOk = false;
             }
 
@@ -501,7 +536,7 @@ public class FarmingProgramExcelService {
             if (category == ProgramStepCategory.VACCINE) {
                 method = resolveVaccineMethod(rawMethod);
                 if (method == null) {
-                    errors.add(new CellError(SHEET_VACCINE, r, "CachDung",
+                    errors.add(new CellError(sheet.getSheetName(), r, "CachDung",
                             "Cách dùng vắc-xin phải thuộc: EYE_NOSE, MOUTH, DRINKING_WATER, INJECTION, WING_WEB."));
                     rowOk = false;
                 }
@@ -511,25 +546,25 @@ public class FarmingProgramExcelService {
                 } else {
                     method = resolveProcedureMethod(rawMethod);
                     if (method == null) {
-                        errors.add(new CellError(SHEET_VACCINE, r, "CachDung", "Cách dùng thủ thuật phải là PROCEDURE (Thủ thuật)."));
+                        errors.add(new CellError(sheet.getSheetName(), r, "CachDung", "Cách dùng thủ thuật phải là PROCEDURE (Thủ thuật)."));
                         rowOk = false;
                     }
                 }
             }
 
             if (qty != null && qty.signum() <= 0) {
-                errors.add(new CellError(SHEET_VACCINE, r, "LieuLuong", "Liều lượng (nếu nhập) phải lớn hơn 0."));
+                errors.add(new CellError(sheet.getSheetName(), r, "LieuLuong", "Liều lượng (nếu nhập) phải lớn hơn 0."));
                 rowOk = false;
             } else if (qty != null && qty.setScale(3, RoundingMode.HALF_UP).compareTo(FarmingProgramService.MAX_STEP_QUANTITY) > 0) {
-                errors.add(new CellError(SHEET_VACCINE, r, "LieuLuong", "Liều lượng vượt quá giới hạn tối đa cho phép."));
+                errors.add(new CellError(sheet.getSheetName(), r, "LieuLuong", "Liều lượng vượt quá giới hạn tối đa cho phép."));
                 rowOk = false;
             }
             if (unit.length() > 50) {
-                errors.add(new CellError(SHEET_VACCINE, r, "DonVi", "Đơn vị không quá 50 ký tự."));
+                errors.add(new CellError(sheet.getSheetName(), r, "DonVi", "Đơn vị không quá 50 ký tự."));
                 rowOk = false;
             }
             if (note.length() > 1000) {
-                errors.add(new CellError(SHEET_VACCINE, r, "GhiChu", "Ghi chú không quá 1000 ký tự."));
+                errors.add(new CellError(sheet.getSheetName(), r, "GhiChu", "Ghi chú không quá 1000 ký tự."));
                 rowOk = false;
             }
 

@@ -108,6 +108,9 @@ class FarmingProgramExcelIntegrationTest {
                 .andReturn().getResponse().getContentAsByteArray();
 
         try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(exportedBytes))) {
+            assertThat(wb.getNumberOfSheets()).isEqualTo(6);
+            assertThat(wb.getSheet(FarmingProgramExcelService.SHEET_CARE).getLastRowNum()).isEqualTo(2);
+            assertThat(wb.getSheet(FarmingProgramExcelService.SHEET_VACCINE).getLastRowNum()).isEqualTo(8);
             Sheet feedSheet = wb.getSheet(FarmingProgramExcelService.SHEET_FEED);
             assertThat(feedSheet).isNotNull();
             assertThat(feedSheet.getRow(1).getCell(3).getStringCellValue()).isEqualTo("BAO_1000_CON");
@@ -122,8 +125,28 @@ class FarmingProgramExcelIntegrationTest {
             MockMultipartFile reimport = new MockMultipartFile("file", "reimport.xlsx", XLSX_MIME, baos.toByteArray());
             mvc.perform(multipart(API + "/import-excel").file(reimport).param("mode", "commit"))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.data.savedProgram.name").value("Gà ta 90 ngày bản sao"));
+                    .andExpect(jsonPath("$.data.savedProgram.name").value("Gà ta 90 ngày bản sao"))
+                    .andExpect(jsonPath("$.data.savedProgram.steps[?(@.category == 'CARE_PROCEDURE')]", org.hamcrest.Matchers.hasSize(2)));
         }
+        var programIds = programRepository.findAll().stream().map(FarmingProgram::getId).toList();
+        assertThat(programIds).hasSize(2);
+        byte[] archive = mvc.perform(get(API + "/export-excel").param("ids", programIds.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","))))
+                .andExpect(status().isOk()).andExpect(header().string("Content-Type", "application/zip"))
+                .andReturn().getResponse().getContentAsByteArray();
+        int count = 0;
+        try (var zip = new java.util.zip.ZipInputStream(new ByteArrayInputStream(archive))) {
+            for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                assertThat(entry.getName()).endsWith(".xlsx");
+                try (var workbook = new XSSFWorkbook(new ByteArrayInputStream(zip.readAllBytes()))) {
+                    assertThat(workbook.getNumberOfSheets()).isEqualTo(6);
+                    assertThat(workbook.getSheet(FarmingProgramExcelService.SHEET_CARE).getLastRowNum()).isEqualTo(2);
+                }
+                count++;
+            }
+        }
+        assertThat(count).isEqualTo(2);
+        mvc.perform(get(API + "/export-excel").param("ids", "-1")).andExpect(status().isBadRequest());
+        mvc.perform(get(API + "/export-excel").param("ids", "999999999")).andExpect(status().isBadRequest());
     }
 
     @Test

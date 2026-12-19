@@ -906,7 +906,9 @@ Entity: `FarmingProgram` & `FarmingProgramStep`. Quản lý quy trình chăm só
 | `note` | VARCHAR(1000) | Hướng dẫn thực hiện chi tiết cho công nhân. |
 | `inventory_item_id` | BIGINT | FOREIGN KEY → `inventory_items.id`, có thể NULL. Hàng hóa kho dùng cho bước cám / thuốc uống / thuốc trộn / vắc-xin để trừ kho và tính chi phí khi xác nhận phiếu việc (`g/...`, `ml/...`, `gói/...`, `liều/...` theo `kg cám`, `lít nước`, `con` hoặc `1000 con`). |
 
-**API:** `GET /api/farming-programs`, `GET /api/farming-programs/{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/excel-template` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/{id}/export-excel` (`ALL_ROLES`), `POST /api/farming-programs/import-excel?mode=preview|commit` (`ROLE_FARM_OWNER`).
+**API:** `GET /api/farming-programs`, `GET /api/farming-programs/{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/excel-template` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/{id}/export-excel` (`ALL_ROLES`), `GET /api/farming-programs/export-excel?ids=1,2` (`ALL_ROLES`, ZIP chứa mỗi chương trình trong một file XLSX riêng), `POST /api/farming-programs/import-excel?mode=preview|commit` (`ROLE_FARM_OWNER`).
+
+File xuất chương trình gồm 6 sheet: `ThongTinChung`, `CamDinhMuc`, `LichUongThuoc`, `LichVacXin`, `ThuocTron`, `ThuThuatChamSoc`. Sheet thủ thuật riêng dùng cùng cấu trúc cột với lịch vắc-xin, nhưng chứa các dòng `CARE_PROCEDURE`. Import vẫn nhận file mẫu 5 sheet cũ (thủ thuật gộp trong `LichVacXin`); sheet `ThuThuatChamSoc` là tùy chọn và được kiểm tra nếu có. Xuất nhiều chương trình dùng truy vấn batch có EntityGraph; không thay đổi dữ liệu chương trình.
 
 ### 6.10 Bảng `daily_task_logs` & `daily_stock_allocations` — Phiếu việc hằng ngày đã xác nhận và phân bổ tồn kho
 

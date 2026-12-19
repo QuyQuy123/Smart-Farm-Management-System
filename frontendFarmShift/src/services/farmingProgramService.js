@@ -18,6 +18,13 @@ export const exportProgramExcel = async id => {
   return response.data;
 };
 
+export const exportProgramsExcel = async ids => {
+  const response = await api.get('/farming-programs/export-excel', {
+    params: { ids: ids.join(',') }, responseType: 'blob',
+  });
+  return response.data;
+};
+
 export const importProgramExcel = async (file, mode = 'preview') => {
   const formData = new FormData();
   formData.append('file', file);
