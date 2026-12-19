@@ -2,9 +2,10 @@ import { usePermissions } from '../../hooks/usePermissions';
 // src/features/farmshift/InternalStockView.jsx
 // Xuất nhập nội bộ & Luân chuyển kho - Chuẩn Editorial SaaS & DESIGN.md
 import React, { useEffect, useState, useId } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeftRight, Plus, Search, FileText, CheckCircle,
-  AlertCircle, Printer, X, Trash2, Eye, Ban, RefreshCw,
+  AlertCircle, Printer, X, Trash2, Eye, RefreshCw,
   Warehouse, Calendar, Tag, ChevronLeft, ChevronRight, Layers, Pencil
 } from 'lucide-react';
 import { FarmShiftLayout } from '../../layouts/FarmShiftLayout';
@@ -1017,9 +1018,6 @@ export const InternalStockView = () => {
                         <span className={`${styles.badge} ${v.movementType === 'IMPORT' ? styles.badgeImport : v.movementType === 'EXPORT' ? styles.badgeExport : styles.badgeTransfer}`}>
                           {INTERNAL_STOCK_TYPES[v.movementType] || v.movementType}
                         </span>
-                        <span className={`${styles.badge} ${v.status === 'COMPLETED' ? styles.badgeCompleted : styles.badgeCancelled}`}>
-                          {INTERNAL_STOCK_STATUS[v.status] || v.status}
-                        </span>
                       </div>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, padding: 10, background: '#f8fafc', borderRadius: 10 }}>
@@ -1048,9 +1046,6 @@ export const InternalStockView = () => {
                       <span style={{ fontSize: 12.5, color: '#64748b' }}>{v.createdBy || '—'}</span>
                       <div className={styles.actions}>
                         <button type="button" className={`${styles.iconBtn} ${styles.iconBtnPrimary}`} style={{ minWidth: 44, minHeight: 44 }} onClick={() => setSelectedVoucher(v)} aria-label={`Xem chi tiết ${v.code}`}><Eye size={16} /></button>
-                        {can('stock.cancel') && v.status === 'COMPLETED' && (
-                          <button type="button" className={`${styles.iconBtn} ${styles.iconBtnDanger}`} style={{ minWidth: 44, minHeight: 44 }} onClick={() => setVoucherToCancel(v)} aria-label={`Hủy phiếu ${v.code}`}><Ban size={16} /></button>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -1068,20 +1063,19 @@ export const InternalStockView = () => {
                     <th>Tổng giá trị</th>
                     <th>Người lập</th>
                     <th>Ngày lập</th>
-                    <th>Trạng thái</th>
                     <th style={{ textAlign: 'center' }}>Thao tác</th>
                   </tr>
                 </thead>
                 <tbody>
                   {vouchersLoading ? (
                     <tr>
-                      <td colSpan={9} className={styles.emptyState}>
+                      <td colSpan={8} className={styles.emptyState}>
                         Đang tải danh sách phiếu...
                       </td>
                     </tr>
                   ) : vouchers.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className={styles.emptyState}>
+                      <td colSpan={8} className={styles.emptyState}>
                         Chưa có phiếu xuất nhập nội bộ.
                       </td>
                     </tr>
@@ -1123,17 +1117,6 @@ export const InternalStockView = () => {
                           {v.movementDate || v.date}
                         </td>
                         <td>
-                          <span
-                            className={`${styles.badge} ${
-                              v.status === 'COMPLETED'
-                                ? styles.badgeCompleted
-                                : styles.badgeCancelled
-                            }`}
-                          >
-                            {INTERNAL_STOCK_STATUS[v.status] || v.status}
-                          </span>
-                        </td>
-                        <td>
                           <div className={styles.actions} style={{ justifyContent: 'center' }}>
                             {/* Xem chi tiết */}
                             <button
@@ -1146,18 +1129,6 @@ export const InternalStockView = () => {
                               <Eye size={15} />
                             </button>
 
-                            {/* Hủy phiếu */}
-                            {can('stock.cancel') && v.status === 'COMPLETED' && (
-                              <button
-                                type="button"
-                                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                                onClick={() => setVoucherToCancel(v)}
-                                title="Hủy phiếu (Hoàn lại tồn kho)"
-                                aria-label={`Hủy phiếu ${v.code}`}
-                              >
-                                <Ban size={15} />
-                              </button>
-                            )}
                           </div>
                         </td>
                       </tr>
@@ -1313,8 +1284,10 @@ export const InternalStockView = () => {
         )}
 
         {/* ── Modal: Chi tiết phiếu xuất nhập ── */}
-        {selectedVoucher && (
-          <dialog className={styles.dialog} open>
+        {selectedVoucher && createPortal(
+          <dialog className={styles.dialog} open onClick={event => {
+            if (event.target === event.currentTarget) setSelectedVoucher(null);
+          }}>
             <div className={styles.modal} role="dialog" aria-labelledby="voucher-detail-title">
               <header className={styles.modalHeader}>
                 <h2 id="voucher-detail-title">
@@ -1457,7 +1430,8 @@ export const InternalStockView = () => {
                 </button>
               </footer>
             </div>
-          </dialog>
+          </dialog>,
+          document.body
         )}
 
         {/* ── Modal: Hủy phiếu xác nhận ── */}
