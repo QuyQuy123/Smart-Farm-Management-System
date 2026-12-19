@@ -151,19 +151,11 @@ public class WorkAssignmentService {
         return response(task, saved, namesByEmail(List.of(saved.getDoneBy())));
     }
 
-    /** Hoàn tác: chủ trại hoàn tác mọi việc; công nhân chỉ hoàn tác việc của mình trong hôm nay. */
+    /** Công việc được giao đã hoàn thành không được hoàn tác. */
     @Transactional
     @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check')")
     public WorkBoard.AssignedTask uncheck(Long id, LocalDate date, String user, boolean owner) {
-        WorkTask task = findTask(id);
-        WorkTaskCheck check = checkRepository.findByTaskIdAndCheckDate(id, date)
-                .orElseThrow(() -> new ResourceNotFoundException("Việc này chưa được xác nhận."));
-        if (!owner && (!check.getDoneBy().equalsIgnoreCase(user) || !date.equals(today()))) {
-            throw new ConflictException("Công nhân chỉ hoàn tác được việc do mình xác nhận trong hôm nay.", "WORK_TASK_UNDO_FORBIDDEN", null);
-        }
-        checkRepository.delete(check);
-        checkRepository.flush();
-        return response(task, null, Map.of());
+        throw new ConflictException("Công việc đã hoàn thành không thể hoàn tác.", "WORK_TASK_UNDO_FORBIDDEN", null);
     }
 
     // ---------------------------------------------------------------- used by the daily plan

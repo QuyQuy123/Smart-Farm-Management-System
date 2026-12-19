@@ -1,6 +1,6 @@
 import { usePermissions } from '../../hooks/usePermissions';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, ClipboardCheck, Clock, Droplets, RotateCcw, Scissors, Settings, SlidersHorizontal, Syringe, Thermometer, Utensils, Pill } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ClipboardCheck, Clock, Droplets, Scissors, Settings, SlidersHorizontal, Syringe, Thermometer, Utensils, Pill } from 'lucide-react';
 import { METHODS, formatAmount, isTaskOverdue, labelOf, todayIso } from './farmAreaOptions';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import { formatInventoryOption } from '../../utils/selectFormatters';
@@ -26,6 +26,7 @@ const title = task => (task.category === 'FEED' && task.meal ? `Cữ ${task.meal
 /** Hiển thị lượng dùng của việc kèm hướng dẫn nguyên bao / cám mở bao. */
 const amountText = (task, roundFeed = false) => {
   const quantity = task.plannedQuantity;
+  if (task.done?.actualQuantity != null) return doneActualText(task.done, task);
   if (quantity == null) return null;
   const mainQuantity = task.category === 'FEED' ? formatFeedAmount(quantity) : formatAmount(quantity);
   const main = `${mainQuantity} ${task.unit || ''}`.trim();
@@ -56,9 +57,9 @@ const doneActualText = (done, task) => {
 
 /**
  * Phiếu việc một ngày của một chuồng. Công nhân bấm "Xong" khi làm đúng kế hoạch, "Khác kế hoạch" khi lượng thực tế khác
- * (bắt buộc ghi lý do nếu lệch nhiều). onConfirm / onUndo trả về thông báo lỗi (chuỗi) hoặc null khi thành công.
+ * (bắt buộc ghi lý do nếu lệch nhiều). onConfirm trả về thông báo lỗi (chuỗi) hoặc null khi thành công.
  */
-export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUndo, onConfirmAssigned, onUndoAssigned, onToggleRoutine, onConfigureRoutine, showHeader = true, hideDone = false, compact = false }) {
+export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onConfirmAssigned, onToggleRoutine, onConfigureRoutine, showHeader = true, hideDone = false, compact = false }) {
   const { can } = usePermissions();
   const [editing, setEditing] = useState(null);
   const [errors, setErrors] = useState({});
@@ -93,8 +94,6 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
     note: editing.note.trim() || undefined,
     ...sourceExtra(task),
   }));
-  const undo = task => run(task, () => onUndo(plan, task));
-  const canUndo = done => can('journal.check', isOwner || role === 'ROLE_FARM_WORKER') && (isOwner || (sameEmail(done?.doneBy, userEmail) && plan.date === todayIso()));
   // Việc được giao dùng khóa riêng ("A<id>") để báo lỗi / trạng thái đang lưu không lẫn với việc theo chương trình.
   const assignedKey = task => `A${task.id}`;
   const runAssigned = async (task, action) => {
@@ -127,7 +126,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
   const renderTask = task => {
     const done = task.done;
     const busy = busyKey === `${plan.cycleId}:${task.key}`;
-    const isEditing = canAct && editing?.key === task.key;
+    const isEditing = canAct && !done && editing?.key === task.key;
     const roundFeed = compact && task.category === 'FEED';
     const planned = amountText(task, roundFeed);
     return <li key={task.key} className={`${styles.task} ${done ? styles.done : ''} ${done?.deviated ? styles.deviated : ''} ${overdue(task) ? styles.overdue : ''}`}>
@@ -141,7 +140,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
         {!compact && <small>
           {[task.method && labelOf(METHODS, task.method), task.doseText, task.note].filter(Boolean).join(' · ')}
         </small>}
-        {task.plannedCost != null && <small className={styles.planned}>Dự kiến {estimatedMoney(task.plannedCost)}</small>}
+        {(done ? done.cost : task.plannedCost) != null && <small className={styles.planned}>{done ? 'Đã ghi' : 'Dự kiến'} {estimatedMoney(done ? done.cost : task.plannedCost)}</small>}
         {task.stockEnough === false && !done && <small className={styles.short}>Kho không đủ: còn {formatAmount(task.stockOnHand)} {task.stockUnit}</small>}
         {!done && task.stockSources?.length === 1 && <small>Xuất từ: {task.stockSources[0].warehouseName}</small>}
         {!done && task.stockSources?.length > 1 && <label>Xuất từ
@@ -202,10 +201,8 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
           </div>
         </div>}
       </div>
-      {canAct && <div className={styles.actions}>
-        {done ? canUndo(done) && <button type="button" className={styles.undoButton} onClick={() => undo(task)} disabled={busy}
-          aria-label={`Hoàn tác ${title(task)}`}><RotateCcw size={14} />Hoàn tác</button>
-          : !isEditing && <>
+      {canAct && !done && <div className={styles.actions}>
+        {!isEditing && <>
             <button type="button" className={`farmshift-btn ${styles.doneButton}`} onClick={() => quickDone(task)} disabled={busy}
               aria-label={`Xong ${title(task)}`}><Check size={15} />{busy ? 'Đang lưu...' : 'Xong'}</button>
             <button type="button" className={styles.otherButton} disabled={busy} aria-label={`Khác kế hoạch ${title(task)}`}
@@ -234,10 +231,8 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
           {!compact && ` · ${task.done.doneByName || task.done.doneBy}`}{!compact && task.done.note && ` · ${task.done.note}`}</small>}
         {errors[assignedKey(task)] && <small role="alert" className={styles.error}>{errors[assignedKey(task)]}</small>}
       </div>
-      {canAct && mine && onConfirmAssigned && <div className={styles.actions}>
-        {task.done ? canUndo(task.done) && <button type="button" className={styles.undoButton} disabled={busy}
-          onClick={() => runAssigned(task, () => onUndoAssigned(plan, task))} aria-label={`Hoàn tác ${task.title}`}><RotateCcw size={14} />Hoàn tác</button>
-          : <button type="button" className={`farmshift-btn ${styles.doneButton}`} disabled={busy} aria-label={`Xong ${task.title}`}
+      {canAct && mine && onConfirmAssigned && !task.done && <div className={styles.actions}>
+        {<button type="button" className={`farmshift-btn ${styles.doneButton}`} disabled={busy} aria-label={`Xong ${task.title}`}
             onClick={() => runAssigned(task, () => onConfirmAssigned(plan, task))}><Check size={15} />{busy ? 'Đang lưu...' : 'Xong'}</button>}
       </div>}
     </li>;
@@ -253,10 +248,8 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onUnd
           {!compact && ` · ${item.done.doneByName || item.done.doneBy}`}{!compact && item.done.note && ` · ${item.done.note}`}</small>}
         {errors[`R:${item.code}`] && <small role="alert" className={styles.error}>{errors[`R:${item.code}`]}</small>}
       </div>
-      {canAct && onToggleRoutine && <div className={styles.actions}>
-        {item.done ? canUndo(item.done) && <button type="button" className={styles.undoButton} disabled={busy}
-          onClick={() => run({ key: `R:${item.code}` }, () => onToggleRoutine(plan, item))} aria-label={`Hoàn tác ${item.title}`}><RotateCcw size={14} />Hoàn tác</button>
-          : <button type="button" className={`farmshift-btn ${styles.doneButton}`} disabled={busy} aria-label={`Xong ${item.title}`}
+      {canAct && onToggleRoutine && !item.done && <div className={styles.actions}>
+        {<button type="button" className={`farmshift-btn ${styles.doneButton}`} disabled={busy} aria-label={`Xong ${item.title}`}
             onClick={() => run({ key: `R:${item.code}` }, () => onToggleRoutine(plan, item))}><Check size={15} />{busy ? 'Đang lưu...' : 'Xong'}</button>}
       </div>}
     </li>;

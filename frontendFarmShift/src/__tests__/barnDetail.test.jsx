@@ -360,7 +360,7 @@ describe('Barn detail: farming cycle, flocks and journal', () => {
     await waitFor(() => expect(dailyPlan.confirmDailyTask).toHaveBeenCalledWith(20, { date: iso(0), taskKey: 'FEED:I7:M1' }));
     expect(await screen.findByText(/Xong lúc 06:30/)).toBeInTheDocument();
     expect(screen.queryByText(/owner@farm.test/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hoàn tác Cữ 1/3 · Higro 02' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hoàn tác Cữ 1/3 · Higro 02' })).not.toBeInTheDocument();
     expect(mocks.showToast).toHaveBeenCalledWith('Đã xác nhận: Higro 02.', 'success');
     await waitFor(() => expect(cycles.getCycle).toHaveBeenCalledTimes(2));
 

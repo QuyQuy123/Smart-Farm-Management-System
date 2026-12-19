@@ -9,7 +9,6 @@ import com.farmshift.backendFarmShift.dto.response.WorkBoard;
 import com.farmshift.backendFarmShift.entity.*;
 import com.farmshift.backendFarmShift.exception.BadRequestException;
 import com.farmshift.backendFarmShift.exception.ConflictException;
-import com.farmshift.backendFarmShift.exception.ResourceNotFoundException;
 import com.farmshift.backendFarmShift.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -484,7 +483,7 @@ public class DailyPlanService {
         return response(cycle, day, compute(cycle, day, workerEmail), canSeeFinance, workerEmail);
     }
 
-    /** Hoàn tác xác nhận nhầm: hoàn lại tồn kho, xóa nhật ký cám / khoản chi đã sinh ra. Công nhân chỉ hoàn tác việc của mình trong hôm nay. */
+    /** Giữ endpoint tương thích; công việc đã hoàn thành không được hoàn tác. */
     @Transactional
     @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan undo(Long cycleId, LocalDate date, String taskKey, String user, boolean owner, boolean canSeeFinance) {
@@ -494,62 +493,7 @@ public class DailyPlanService {
     @Transactional
     @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan undo(Long cycleId, LocalDate date, String taskKey, String user, boolean owner, boolean canSeeFinance, String workerEmail) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
-        DailyTaskLog log = logRepository.findByCycleIdAndTaskDateAndTaskKey(cycleId, date, taskKey)
-                .orElseThrow(() -> new ResourceNotFoundException("Việc này chưa được xác nhận."));
-        if (!owner && (!log.getDoneBy().equalsIgnoreCase(user) || !date.equals(today()))) {
-            throw new ConflictException("Công nhân chỉ hoàn tác được việc do mình xác nhận trong hôm nay.", "DAILY_TASK_UNDO_FORBIDDEN", null);
-        }
-        if (log.getCategory() == ProgramStepCategory.FEED && log.getOpenedBagsKg() != null && log.getInventoryItem() != null) {
-            BigDecimal openedBagsKg = log.getOpenedBagsKg();
-            BigDecimal openedBagsCost = log.getOpenedBagsCost() != null ? log.getOpenedBagsCost() : BigDecimal.ZERO;
-            BigDecimal actualKg = log.getActualQuantity() != null ? log.getActualQuantity() : BigDecimal.ZERO;
-            BigDecimal mealCost = log.getCost() != null ? log.getCost() : BigDecimal.ZERO;
-            CycleOpenedFeed opened = openedFeedRepository
-                    .findByCycleIdAndProductId(cycleId, log.getInventoryItem().getProduct().getId())
-                    .orElse(null);
-            BigDecimal currentKg = opened != null && opened.getRemainingKg() != null ? opened.getRemainingKg() : BigDecimal.ZERO;
-            BigDecimal currentVal = opened != null && opened.getRemainingValue() != null ? opened.getRemainingValue() : BigDecimal.ZERO;
-            BigDecimal restoredKg = currentKg.subtract(openedBagsKg).add(actualKg).setScale(3, RoundingMode.HALF_UP);
-            if (restoredKg.signum() < 0) {
-                throw new ConflictException(
-                        "Cám mở bao từ cữ này đã được dùng ở cữ cho ăn sau. Hãy hoàn tác các cữ ăn sau trước khi hoàn tác cữ này.",
-                        "OPENED_FEED_ALREADY_CONSUMED", null);
-            }
-            BigDecimal restoredVal = restoredKg.signum() == 0
-                    ? BigDecimal.ZERO.setScale(2)
-                    : currentVal.subtract(openedBagsCost).add(mealCost).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-            if (opened != null || restoredKg.signum() > 0) {
-                if (opened == null) {
-                    opened = new CycleOpenedFeed();
-                    opened.setCycle(cycle);
-                    opened.setProduct(log.getInventoryItem().getProduct());
-                    opened.setWarehouse(log.getInventoryItem().getWarehouse());
-                    opened.setUnit(log.getInventoryItem().getUnit());
-                    opened.setKgPerBag(UsageMath.kgPerPack(log.getInventoryItem()));
-                }
-                opened.setRemainingKg(restoredKg);
-                opened.setRemainingValue(restoredVal);
-                opened.setUpdatedAt(LocalDateTime.now(VN_ZONE));
-                openedFeedRepository.saveAndFlush(opened);
-            }
-        }
-        if (!log.getStockAllocations().isEmpty()) {
-            for (DailyStockAllocation allocation : log.getStockAllocations()) {
-                inventoryRepository.returnStock(allocation.getItem().getId(), allocation.getQuantity());
-                entityManager.refresh(allocation.getItem());
-            }
-        } else if (log.getInventoryItem() != null && log.getStockQuantity() != null && log.getStockQuantity().signum() > 0) {
-            inventoryRepository.returnStock(log.getInventoryItem().getId(), log.getStockQuantity());
-            entityManager.refresh(log.getInventoryItem());
-        }
-        FeedRecord record = log.getFeedRecord();
-        CycleExpense expense = log.getExpense();
-        logRepository.delete(log);
-        logRepository.flush();
-        if (record != null) feedRepository.delete(record);
-        if (expense != null) expenseRepository.delete(expense);
-        return response(cycle, date, compute(cycle, date, workerEmail), canSeeFinance, workerEmail);
+        throw new ConflictException("Công việc đã hoàn thành không thể hoàn tác.", "DAILY_TASK_UNDO_FORBIDDEN", null);
     }
 
     /** Xác nhận một công việc hằng ngày mặc định của chuồng (Thay trấu, Vệ sinh máng, Xịt rửa chuồng). */
@@ -582,20 +526,11 @@ public class DailyPlanService {
         return response(cycle, day, compute(cycle, day, workerEmail), canSeeFinance, workerEmail);
     }
 
-    /** Hoàn tác xác nhận việc hằng ngày mặc định của chuồng. Công nhân chỉ hoàn tác việc của mình trong hôm nay. */
+    /** Công việc thường ngày đã hoàn thành không được hoàn tác. */
     @Transactional
     @org.springframework.security.access.prepost.PreAuthorize("@rolePermissions.internalAllowed(@rolePermissions.currentAuthentication(), 'journal.check') and @permissionScope.cycle(@rolePermissions.currentAuthentication(), #cycleId)")
     public BarnDayPlan uncheckRoutineTask(Long cycleId, LocalDate date, String taskCode, String user, boolean owner, boolean canSeeFinance, String workerEmail) {
-        FarmingCycle cycle = cycleService.requireActive(cycleId);
-        String code = taskCode == null ? "" : taskCode.strip();
-        BarnRoutineTaskCheck check = routineCheckRepository.findByCycleIdAndCheckDateAndTaskCode(cycleId, date, code)
-                .orElseThrow(() -> new ResourceNotFoundException("Việc này chưa được xác nhận."));
-        if (!owner && (!check.getDoneBy().equalsIgnoreCase(user) || !date.equals(today()))) {
-            throw new ConflictException("Công nhân chỉ hoàn tác được việc do mình xác nhận trong hôm nay.", "ROUTINE_TASK_UNDO_FORBIDDEN", null);
-        }
-        routineCheckRepository.delete(check);
-        routineCheckRepository.flush();
-        return response(cycle, date, compute(cycle, date, workerEmail), canSeeFinance, workerEmail);
+        throw new ConflictException("Công việc đã hoàn thành không thể hoàn tác.", "ROUTINE_TASK_UNDO_FORBIDDEN", null);
     }
 
     // ---------------------------------------------------------------- plan
@@ -894,7 +829,7 @@ public class DailyPlanService {
         List<CycleOpenedFeed> openedFeeds = day.equals(today()) || cycle.getStatus() == CycleStatus.ACTIVE
                 ? openedFeedRepository.findAllByCycleIdAndRemainingKgGreaterThanOrderByIdAsc(cycle.getId(), BigDecimal.ZERO)
                 : List.of();
-        List<DailyTaskLog> allLogs = logRepository.findAllByCycleIdAndTaskDate(cycle.getId(), day);
+        List<DailyTaskLog> allLogs = logRepository.findAllWithDetailsByCycleIdInAndTaskDateBetween(List.of(cycle.getId()), day, day);
         List<BarnRoutineTaskCheck> routineChecks = routineCheckRepository.findAllByCycleIdAndCheckDate(cycle.getId(), day);
         List<String> doneEmails = new ArrayList<>();
         for (DailyTaskLog log : allLogs) {
@@ -950,6 +885,13 @@ public class DailyPlanService {
         List<BarnDayPlan.Task> tasks = new ArrayList<>();
         for (Planned task : plan.tasks()) {
             DailyTaskLog log = logs.remove(task.key);
+            if (log != null) {
+                String completedTime = log.getCategory() == ProgramStepCategory.FEED && log.getMeal() != null && task.meals != null
+                        ? FarmService.mealTime(firstMeal, log.getMeal(), task.meals).toString() : null;
+                tasks.add(completedTask(log, canSeeFinance, task, completedTime, namesByEmail));
+                if (canSeeFinance && log.getCost() != null) plannedTotal = plannedTotal.add(log.getCost());
+                continue;
+            }
             BigDecimal stock = null;
             BigDecimal requiredStockForToday = null;
             BigDecimal pricedStock = null;
@@ -964,23 +906,18 @@ public class DailyPlanService {
                     BigDecimal availableOpened = remainingOpenedByProduct.getOrDefault(productId, BigDecimal.ZERO);
                     openedFeedKg = availableOpened.setScale(3, RoundingMode.HALF_UP);
                     stock = UsageMath.toStock(task.total, task.unit, task.item, false);
-                    if (log == null) {
-                        BigDecimal shortfall = task.total.subtract(availableOpened).max(BigDecimal.ZERO);
-                        int bagsInt = (shortfall.signum() > 0 && kgPerBag != null && kgPerBag.signum() > 0)
-                                ? shortfall.divide(kgPerBag, 0, RoundingMode.CEILING).intValue()
-                                : 0;
-                        bagsToOpen = bagsInt;
-                        requiredStockForToday = BigDecimal.valueOf(bagsInt).setScale(6);
-                        if (kgPerBag != null && kgPerBag.signum() > 0) {
-                            BigDecimal nextOpened = availableOpened
-                                    .add(requiredStockForToday.multiply(kgPerBag))
-                                    .subtract(task.total)
-                                    .max(BigDecimal.ZERO);
-                            remainingOpenedByProduct.put(productId, nextOpened);
-                        }
-                    } else {
-                        bagsToOpen = log.getStockQuantity() != null ? log.getStockQuantity().intValue() : 0;
-                        requiredStockForToday = log.getStockQuantity();
+                    BigDecimal shortfall = task.total.subtract(availableOpened).max(BigDecimal.ZERO);
+                    int bagsInt = (shortfall.signum() > 0 && kgPerBag != null && kgPerBag.signum() > 0)
+                            ? shortfall.divide(kgPerBag, 0, RoundingMode.CEILING).intValue()
+                            : 0;
+                    bagsToOpen = bagsInt;
+                    requiredStockForToday = BigDecimal.valueOf(bagsInt).setScale(6);
+                    if (kgPerBag != null && kgPerBag.signum() > 0) {
+                        BigDecimal nextOpened = availableOpened
+                                .add(requiredStockForToday.multiply(kgPerBag))
+                                .subtract(task.total)
+                                .max(BigDecimal.ZERO);
+                        remainingOpenedByProduct.put(productId, nextOpened);
                     }
                     pricedStock = stock;
                     averagePrice = canSeeFinance ? averagePrice(task.item, averages, preloadedInventory) : null;
@@ -997,7 +934,7 @@ public class DailyPlanService {
                 plannedCost = averagePrice != null && pricedStock != null
                         ? pricedStock.multiply(averagePrice).setScale(0, RoundingMode.HALF_UP) : null;
                 if (plannedCost != null) plannedTotal = plannedTotal.add(plannedCost);
-                if (log == null && requiredStockForToday != null && task.item != null && requiredStockForToday.signum() > 0) {
+                if (requiredStockForToday != null && task.item != null && requiredStockForToday.signum() > 0) {
                     remainingByItem.merge(task.item.getId(), requiredStockForToday, BigDecimal::add);
                     items.put(task.item.getId(), task.item);
                     available.put(task.item.getId(), sourceStock(task.lots));
@@ -1009,26 +946,22 @@ public class DailyPlanService {
                     task.total, task.unit == null ? null : task.unit.label(), stock, task.item == null ? null : stockUnit(task.item),
                     task.item == null ? null : task.item.getId(), task.item == null ? null : task.item.getProduct().getName(),
                     task.item == null ? null : sourceStock(task.lots),
-                    task.item == null || requiredStockForToday == null || log != null ? null : sourceStock(task.lots).compareTo(requiredStockForToday) >= 0,
+                    task.item == null || requiredStockForToday == null ? null : sourceStock(task.lots).compareTo(requiredStockForToday) >= 0,
                     task.tempMin, task.tempMax, task.note,
                     task.shares.entrySet().stream().map(entry -> {
                         FlockDay flockDay = flocks.get(entry.getKey());
                         return new BarnDayPlan.Share(entry.getKey(), flockCode(flockDay.flock()), flockDay.age(), flockDay.heads(),
                                 task.unknown ? null : entry.getValue());
                     }).toList(),
-                    log == null ? null : done(log, canSeeFinance, namesByEmail),
+                    null,
                     task.sources.stream().map(lots -> new BarnDayPlan.StockSource(lots.getFirst().getId(),
                             lots.getFirst().getWarehouse().getName(), stockUnit(lots.getFirst()), sourceStock(lots))).toList(),
                     averagePrice, plannedCost, openedFeedKg, bagsToOpen));
         }
-        // Việc đã xác nhận nhưng không còn trong kế hoạch (đổi chương trình, đàn đã bán hết...) vẫn hiện để xem và hoàn tác.
+        // Lịch sử đã xác nhận vẫn giữ nguyên khi đổi chương trình hoặc đàn đã hết.
         for (DailyTaskLog log : logs.values()) {
-            tasks.add(new BarnDayPlan.Task(log.getTaskKey(), log.getCategory(), log.getTaskName(), log.getMeal(), null, null, null, null,
-                    log.getPlannedQuantity(), log.getUsageUnit() == null ? null : log.getUsageUnit().label(), null,
-                    log.getInventoryItem() == null ? null : stockUnit(log.getInventoryItem()),
-                    log.getInventoryItem() == null ? null : log.getInventoryItem().getId(),
-                    log.getInventoryItem() == null ? null : log.getInventoryItem().getProduct().getName(), null, null, null, null,
-                    "Không còn trong kế hoạch hiện tại.", List.of(), done(log, canSeeFinance, namesByEmail), List.of(), null, null, null, null));
+            tasks.add(completedTask(log, canSeeFinance, null, null, namesByEmail));
+            if (canSeeFinance && log.getCost() != null) plannedTotal = plannedTotal.add(log.getCost());
         }
         if (resolveStock) {
             remainingByItem.forEach((id, need) -> {
@@ -1093,6 +1026,19 @@ public class DailyPlanService {
             return same.stream().map(InventoryItem::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add)
                     .divide(BigDecimal.valueOf(same.size()), 2, RoundingMode.HALF_UP);
         });
+    }
+
+    private static BarnDayPlan.Task completedTask(DailyTaskLog log, boolean canSeeFinance, Planned currentTask, String time, Map<String, String> namesByEmail) {
+        InventoryItem item = log.getInventoryItem();
+        return new BarnDayPlan.Task(log.getTaskKey(), log.getCategory(), log.getTaskName(), log.getMeal(), currentTask == null ? null : currentTask.meals, time,
+                currentTask == null ? null : currentTask.method, currentTask == null ? null : doseText(currentTask),
+                log.getPlannedQuantity(), log.getUsageUnit() == null ? null : log.getUsageUnit().label(),
+                log.getStockQuantity(), item == null ? null : stockUnit(item), item == null ? null : item.getId(),
+                item == null ? null : item.getProduct().getName(), null, null,
+                currentTask == null ? null : currentTask.tempMin, currentTask == null ? null : currentTask.tempMax, log.getNote(),
+                List.of(), done(log, canSeeFinance, namesByEmail), List.of(),
+                canSeeFinance ? log.getUnitPrice() : null, canSeeFinance ? log.getCost() : null,
+                null, log.getCategory() == ProgramStepCategory.FEED && log.getStockQuantity() != null ? log.getStockQuantity().intValue() : null);
     }
 
     private static BarnDayPlan.Done done(DailyTaskLog log, boolean canSeeFinance, Map<String, String> namesByEmail) {

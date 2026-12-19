@@ -141,15 +141,14 @@ class DailyPlanIntegrationTest {
     // ---------------------------------------------------------------- tests
 
     @Test
-    void undoFeedReactivatesTheDeletedOriginalLot() throws Exception {
+    void completedFeedCannotBeUndoneEvenAfterDeletingTheEmptyLot() throws Exception {
         stock(feedItem, "2");
         confirm(feedKey(1), null, null).andExpect(status().isOk());
         org.junit.jupiter.api.Assertions.assertEquals(0, stockOf(feedItem).signum());
         mvc.perform(delete("/api/inventory-items/" + feedItem)).andExpect(status().isOk());
         mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1)))
-            .andExpect(status().isOk());
-        mvc.perform(get("/api/inventory-items/" + feedItem)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.stock").value(2));
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("DAILY_TASK_UNDO_FORBIDDEN"));
+        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("0");
     }
 
     @Test
@@ -298,6 +297,8 @@ class DailyPlanIntegrationTest {
         // 2.000 birds left: 80 g x 2.000 / 4 meals = 40 kg; the meal already given keeps its 50 kg.
         mvc.perform(get(plan()))
             .andExpect(jsonPath("$.data.headcount").value(2000))
+            .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].plannedQuantity").value(50.0))
+            .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].plannedStock").value(2.0))
             .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].done.actualQuantity").value(50.0))
             .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(2) + "')].plannedQuantity").value(40.0));
         // Yesterday still counts the birds alive at the end of that day.
@@ -306,7 +307,30 @@ class DailyPlanIntegrationTest {
     }
 
     @Test
-    void undoGivesTheStockBackAndRemovesTheBookedCost() throws Exception {
+    void completedMealKeepsItsSavedPlanActualCostAndStockAfterLossAndPriceChange() throws Exception {
+        confirm(feedKey(1), 45, "Thực tế cữ 1").andExpect(status().isOk());
+        var lot = inventory.findById(feedItem).orElseThrow();
+        lot.setPrice(new BigDecimal("900000"));
+        inventory.saveAndFlush(lot);
+        send(post("/api/flocks/" + femaleFlock + "/losses"), Map.of("type", "DEATH", "movementDate", TODAY.toString(), "quantity", 500))
+                .andExpect(status().isCreated());
+        mvc.perform(get(plan())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].plannedQuantity").value(50.0))
+                .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].done.actualQuantity").value(45.0))
+                .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].plannedCost").value(603000))
+                .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(1) + "')].done.cost").value(603000))
+                .andExpect(jsonPath("$.data.tasks[?(@.key == '" + feedKey(2) + "')].plannedQuantity").value(40.0))
+                .andExpect(jsonPath("$.data.openedFeeds[0].remainingKg").value(5.0));
+        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("98");
+        mvc.perform(get("/api/cycles/" + cycleId))
+                .andExpect(jsonPath("$.data.feedRecords.length()").value(1))
+                .andExpect(jsonPath("$.data.feedRecords[0].quantity").value(45.0))
+                .andExpect(jsonPath("$.data.finance.feedCost").value(603000));
+        confirm(feedKey(1), null, null).andExpect(status().isConflict());
+    }
+
+    @Test
+    void undoIsRejectedWithoutReturningStockOrRemovingBookedCost() throws Exception {
         confirm(feedKey(1), null, null).andExpect(status().isOk());
         long recordId = mapper.readTree(mvc.perform(get("/api/cycles/" + cycleId)).andReturn().getResponse().getContentAsString())
                 .path("data").path("feedRecords").get(0).path("id").asLong();
@@ -314,15 +338,15 @@ class DailyPlanIntegrationTest {
             .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("RECORD_FROM_DAILY_PLAN"));
 
         mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1)))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.data.doneCount").value(0));
-        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("100");
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("DAILY_TASK_UNDO_FORBIDDEN"));
+        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("98");
         mvc.perform(get("/api/cycles/" + cycleId))
-            .andExpect(jsonPath("$.data.feedRecords.length()").value(0))
-            .andExpect(jsonPath("$.data.finance.feedCost").value(0));
+            .andExpect(jsonPath("$.data.feedRecords.length()").value(1))
+            .andExpect(jsonPath("$.data.finance.feedCost").value(org.hamcrest.Matchers.greaterThan(0)));
     }
 
     @Test
-    void workersConfirmWithoutSeeingMoneyAndOnlyUndoTheirOwnTasks() throws Exception {
+    void workersConfirmWithoutSeeingMoneyButCannotUndoCompletedTasks() throws Exception {
         var worker = user("worker@farm.test").authorities(() -> "ROLE_FARM_WORKER");
         var other = user("other@farm.test").authorities(() -> "ROLE_FARM_WORKER");
         var accountant = user("ketoan@farm.test").authorities(() -> "ROLE_ACCOUNTANT");
@@ -346,8 +370,8 @@ class DailyPlanIntegrationTest {
         mvc.perform(get(plan()).with(accountant)).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.tasks[?(@.key == '" + medicine + "')].done.cost").value(34000));
         mvc.perform(delete(plan() + "/tasks").with(worker).param("date", TODAY.toString()).param("taskKey", medicine))
-            .andExpect(status().isOk());
-        org.assertj.core.api.Assertions.assertThat(stockOf(medicineItem)).isEqualByComparingTo("1");
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.errorCode").value("DAILY_TASK_UNDO_FORBIDDEN"));
+        org.assertj.core.api.Assertions.assertThat(stockOf(medicineItem)).isEqualByComparingTo("0.6");
     }
 
     @Test
@@ -396,16 +420,16 @@ class DailyPlanIntegrationTest {
                 .andExpect(jsonPath("$.data.openedFeeds[0].remainingKg").value(18.0));
         // 57 kg -> open 3 whole bags (75 kg), 97 left in warehouse, 18 kg remaining opened at the barn.
         org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("97");
-        // Undo returns whole bags to the original receipt lot and clears opened balance.
+        // Undo is rejected and the opened balance remains unchanged.
         send(put("/api/warehouse-categories/" + inventory.findById(feedItem).orElseThrow().getWarehouse().getId() + "/workers"), Map.of("workerIds", List.of()))
                 .andExpect(status().isOk());
-        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", key)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.openedFeeds").isEmpty());
-        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("100");
+        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", key)).andExpect(status().isConflict());
+        mvc.perform(get(plan())).andExpect(jsonPath("$.data.openedFeeds[0].remainingKg").value(18.0));
+        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("97");
     }
 
     @Test
-    void consumesMultipleReceiptLotsAndUndoesEachOriginalLot() throws Exception {
+    void consumesMultipleReceiptLotsAndRejectsUndoWithoutReturningEitherLot() throws Exception {
         long workerId = workerAccount("lots.feed@farm.test");
         send(put("/api/barns/" + barnId + "/workers"), Map.of("workerIds", List.of(workerId))).andExpect(status().isOk());
         stock(feedItem, "1");
@@ -417,9 +441,9 @@ class DailyPlanIntegrationTest {
         confirm(feedKey(1), null, null).andExpect(status().isOk());
         org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("0");
         org.assertj.core.api.Assertions.assertThat(stockOf(secondLot)).isEqualByComparingTo("2");
-        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1))).andExpect(status().isOk());
-        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("1");
-        org.assertj.core.api.Assertions.assertThat(stockOf(secondLot)).isEqualByComparingTo("3");
+        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1))).andExpect(status().isConflict());
+        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("0");
+        org.assertj.core.api.Assertions.assertThat(stockOf(secondLot)).isEqualByComparingTo("2");
     }
 
     @Test
@@ -443,7 +467,7 @@ class DailyPlanIntegrationTest {
     }
 
     @Test
-    void usesOpenedBagBeforeOpeningWarehouseAndBlocksOutOfOrderUndo() throws Exception {
+    void usesOpenedBagBeforeOpeningWarehouseAndBlocksAllUndo() throws Exception {
         long workerId = workerAccount("opened.worker@farm.test");
         send(put("/api/barns/" + barnId + "/workers"), Map.of("workerIds", List.of(workerId))).andExpect(status().isOk());
         var worker = user("opened.worker@farm.test").authorities(() -> "ROLE_FARM_WORKER");
@@ -465,21 +489,15 @@ class DailyPlanIntegrationTest {
                 .andExpect(jsonPath("$.data.openedFeeds[0].remainingKg").value(5.0))
                 .andExpect(jsonPath("$.data.openedFeeds[0].remainingValue").doesNotExist());
 
-        // Out-of-order undo of Meal 1 is blocked while Meal 2 still consumes its opened bag.
-        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errorCode").value("OPENED_FEED_ALREADY_CONSUMED"));
-
-        // Reverse-order undo restores opened balance and whole bags cleanly.
-        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(2)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.openedFeeds[0].remainingKg").value(10.0));
+        // Both undo orders are forbidden and cannot change persisted balances.
+        for (int meal : List.of(1, 2)) {
+            mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(meal)))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.errorCode").value("DAILY_TASK_UNDO_FORBIDDEN"));
+        }
         org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("98");
-
-        mvc.perform(delete(plan() + "/tasks").param("date", TODAY.toString()).param("taskKey", feedKey(1)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.openedFeeds").isEmpty());
-        org.assertj.core.api.Assertions.assertThat(stockOf(feedItem)).isEqualByComparingTo("100");
+        mvc.perform(get(plan())).andExpect(jsonPath("$.data.openedFeeds[0].remainingKg").value(5.0))
+                .andExpect(jsonPath("$.data.doneCount").value(2));
     }
 
     @Test
@@ -550,7 +568,7 @@ class DailyPlanIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[?(@.cycleId == " + emptyCycle + ")].routineTasks.length()").value(3));
 
-        // 1-click check and undo on a routine task
+        // Routine task confirmation is permanent.
         send(post("/api/cycles/" + emptyCycle + "/routine-tasks"), Map.of("date", TODAY.toString(), "taskCode", "CHANGE_LITTER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.routineTasks[?(@.code == 'CHANGE_LITTER')].done.doneBy").isNotEmpty());
@@ -558,8 +576,10 @@ class DailyPlanIntegrationTest {
         mvc.perform(delete("/api/cycles/" + emptyCycle + "/routine-tasks")
                         .param("date", TODAY.toString())
                         .param("taskCode", "CHANGE_LITTER"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.routineTasks[0].done").doesNotExist());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("ROUTINE_TASK_UNDO_FORBIDDEN"));
+        mvc.perform(get("/api/cycles/" + emptyCycle + "/daily-plan"))
+                .andExpect(jsonPath("$.data.routineTasks[0].done").exists());
 
         // Owner configures barn routine presets (disable WASH_BARN) -> reflected in work board & daily plan
         send(put("/api/barns/" + emptyBarn + "/routine-tasks"), Map.of("taskCodes", List.of("CHANGE_LITTER", "CLEAN_FEEDERS")))
@@ -589,7 +609,7 @@ class DailyPlanIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("ROUTINE_TASK_INVALID"));
 
-        // Custom routine tag can be checked and unchecked identically to built-in presets
+        // Custom routine task confirmation is also permanent.
         send(post("/api/cycles/" + emptyCycle + "/routine-tasks"),
                 Map.of("date", TODAY.toString(), "taskCode", "CUSTOM:Kiểm tra nguồn nước uống"))
                 .andExpect(status().isOk())
@@ -599,8 +619,8 @@ class DailyPlanIntegrationTest {
         mvc.perform(delete("/api/cycles/" + emptyCycle + "/routine-tasks")
                         .param("date", TODAY.toString())
                         .param("taskCode", "CUSTOM:Kiểm tra nguồn nước uống"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.routineTasks[3].done").doesNotExist());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("ROUTINE_TASK_UNDO_FORBIDDEN"));
     }
 
 }
