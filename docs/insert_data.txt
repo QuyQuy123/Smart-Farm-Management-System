@@ -209,7 +209,7 @@ INSERT INTO flocks (id, cycle_id, name, gender, source_type, source_note, suppli
 -- cycle_carried_expenses: 0 rows
 -- Intentionally empty; still covered by reset/sequence handling.
 
--- purchase_invoices: 43 rows
+-- purchase_invoices: 42 rows
 INSERT INTO purchase_invoices (id, code, supplier_id, invoice_date, imported_date, discount_amount, other_cost, total_amount, paid_amount, payment_status, stock_status, reference_code, note, attachment_url, flock_id, created_at, updated_at) VALUES
   (1, 'NH000001', 2, DATE '2026-09-01', DATE '2026-09-01', 0, 0, 30000000, 30000000, 'Thanh toán hoàn tất', 'Đã nhập chuồng', 'HD-20260901-0001', 'Hóa đơn nhập con giống vào chuồng', NULL, 1, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
   (2, 'NH000002', 2, DATE '2026-09-01', DATE '2026-09-01', 0, 0, 30000000, 30000000, 'Thanh toán hoàn tất', 'Đã nhập chuồng', 'HD-20260901-0002', 'Hóa đơn nhập con giống vào chuồng', NULL, 2, TIMESTAMP '2026-09-01 06:00:00', TIMESTAMP '2026-09-01 06:00:00'),
@@ -252,8 +252,7 @@ INSERT INTO purchase_invoices (id, code, supplier_id, invoice_date, imported_dat
   (39, 'NH000039', 1, DATE '2026-12-11', DATE '2026-12-11', 0, 0, 9424500, 0, 'Trả sau', 'Đã nhập kho', 'HD-20261211-0039', 'Mua hàng theo kế hoạch chăn nuôi', NULL, NULL, TIMESTAMP '2026-12-11 06:00:00', TIMESTAMP '2026-12-11 06:00:00'),
   (40, 'NH000040', 2, DATE '2026-12-14', DATE '2026-12-14', 0, 0, 8000000, 0, 'Trả sau', 'Đã nhập chuồng', 'HD-20261214-0040', 'Hóa đơn nhập con giống vào chuồng', NULL, 7, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00'),
   (41, 'NH000041', 2, DATE '2026-12-14', DATE '2026-12-14', 0, 0, 8000000, 0, 'Trả sau', 'Đã nhập chuồng', 'HD-20261214-0041', 'Hóa đơn nhập con giống vào chuồng', NULL, 8, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00'),
-  (42, 'NH000042', 1, DATE '2026-12-14', NULL, 0, 0, 3400000, 0, 'Trả sau', 'Chưa nhập kho', 'HD-20261214-0042', 'Nháp chưa nhập kho', NULL, NULL, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00'),
-  (43, 'NH000043', 1, DATE '2026-12-14', NULL, 0, 0, 3400000, 0, 'Đã hủy', 'Đã hủy', 'HD-20261214-0043', 'Hủy trước nhập kho, không thay tồn', NULL, NULL, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00');
+  (42, 'NH000042', 1, DATE '2026-12-14', NULL, 0, 0, 3400000, 0, 'Trả sau', 'Chưa nhập kho', 'HD-20261214-0042', 'Nháp chưa nhập kho', NULL, NULL, TIMESTAMP '2026-12-14 06:00:00', TIMESTAMP '2026-12-14 06:00:00');
 
 -- purchase_invoice_items: 43 rows
 INSERT INTO purchase_invoice_items (id, invoice_id, product_category_id, warehouse_id, product_name, quantity, unit, unit_price, vat_rate, amount) VALUES
@@ -298,8 +297,7 @@ INSERT INTO purchase_invoice_items (id, invoice_id, product_category_id, warehou
   (39, 39, 3, 1, 'Cám vỗ béo giai đoạn 3', 30, 'Bao 25 kg', 314150, 0, 9424500),
   (40, 40, NULL, NULL, 'Hồ 1 — Trống', 500, 'Con', 16000, 0, 8000000),
   (41, 41, NULL, NULL, 'Hồ 1 — Mái', 500, 'Con', 16000, 0, 8000000),
-  (42, 42, 1, 1, 'Cám mảnh giai đoạn 1', 10, 'Bao 25 kg', 340000, 0, 3400000),
-  (43, 43, 1, 1, 'Cám mảnh giai đoạn 1', 10, 'Bao 25 kg', 340000, 0, 3400000);
+  (42, 42, 1, 1, 'Cám mảnh giai đoạn 1', 10, 'Bao 25 kg', 340000, 0, 3400000);
 
 -- purchase_invoice_tag_mappings: 43 rows
 INSERT INTO purchase_invoice_tag_mappings (invoice_id, tag_id) VALUES
