@@ -138,7 +138,12 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onCon
     const busy = busyKey === `${plan.cycleId}:${task.key}`;
     const isEditing = canAct && !done && editing?.key === task.key;
     const roundFeed = compact && task.category === 'FEED';
-    const planned = amountText(task, roundFeed);
+    const quantity = done?.actualQuantity ?? task.plannedQuantity;
+    const stockQuantity = done ? done.stockQuantity : task.plannedStock;
+    const repeatedDrinkingAmount = compact && task.category === 'DRINKING_MEDICINE'
+      && quantity != null && stockQuantity != null && Number(quantity) === Number(stockQuantity)
+      && task.unit?.trim().toLocaleLowerCase('vi-VN') === task.stockUnit?.trim().toLocaleLowerCase('vi-VN');
+    const planned = repeatedDrinkingAmount ? `${formatAmount(quantity)} ${task.unit}` : amountText(task, roundFeed);
     return <li key={task.key} className={`${styles.task} ${done ? styles.done : ''} ${done?.deviated ? styles.deviated : ''} ${overdue(task) ? styles.overdue : ''}`}>
       <div className={styles.info}>
         <strong>{title(task)}</strong>
@@ -150,7 +155,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onCon
         {!compact && <small>
           {[task.method && labelOf(METHODS, task.method), task.doseText, task.note].filter(Boolean).join(' · ')}
         </small>}
-        {!(compact && task.category === 'FEED') && (done ? done.cost : task.plannedCost) != null && <small className={styles.planned}>{done ? 'Đã ghi' : 'Dự kiến'} {estimatedMoney(done ? done.cost : task.plannedCost)}</small>}
+        {!(compact && ['FEED', 'DRINKING_MEDICINE'].includes(task.category)) && (done ? done.cost : task.plannedCost) != null && <small className={styles.planned}>{done ? 'Đã ghi' : 'Dự kiến'} {estimatedMoney(done ? done.cost : task.plannedCost)}</small>}
         {task.stockEnough === false && !done && <small className={styles.short}>Kho không đủ: còn {formatAmount(task.stockOnHand)} {task.stockUnit}</small>}
         {!done && task.stockSources?.length === 1 && <small>Xuất từ: {task.stockSources[0].warehouseName}</small>}
         {!done && task.stockSources?.length > 1 && <label>Xuất từ

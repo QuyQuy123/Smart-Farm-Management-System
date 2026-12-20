@@ -21,6 +21,22 @@ const plan = {
 };
 
 describe('DailyPlanCard', () => {
+  it('simplifies matching drinking-medicine units and hides its costs in barn details', () => {
+    const drinking = task('DRINK:I9', 'DRINKING_MEDICINE', 'Men tiêu hóa', {
+      plannedQuantity: 0.9, unit: 'gói', plannedStock: 0.9, stockUnit: 'Gói', plannedCost: 22500,
+    });
+    const props = { compact: true, role: 'ROLE_FARM_OWNER', onConfirm: vi.fn() };
+    const { rerender } = render(<DailyPlanCard {...props} plan={{ ...plan, tasks: [drinking] }} />);
+    expect(screen.getByText('0,9 gói')).toBeInTheDocument();
+    expect(screen.queryByText(/Dự kiến 22.500đ/)).not.toBeInTheDocument();
+    rerender(<DailyPlanCard {...props} plan={{ ...plan, tasks: [{ ...drinking,
+      done: { actualQuantity: 0.9, stockQuantity: 0.9, cost: 22500, doneAt: `${todayIso()}T13:44:00` },
+    }] }} />);
+    expect(screen.getByText('0,9 gói')).toBeInTheDocument();
+    expect(screen.queryByText(/Đã ghi 22.500đ/)).not.toBeInTheDocument();
+    rerender(<DailyPlanCard {...props} plan={{ ...plan, tasks: [{ ...drinking, unit: 'g', plannedQuantity: 90 }] }} />);
+    expect(screen.getByText('90 g = 0,9 Gói')).toBeInTheDocument();
+  });
   it('hides pending meal estimates only in barn details and dates completed meals in Vietnam time', () => {
     const feed = { ...plan.tasks[0], plannedCost: 85000 };
     const props = { plan: { ...plan, tasks: [feed] }, role: 'ROLE_FARM_OWNER', onConfirm: vi.fn() };
