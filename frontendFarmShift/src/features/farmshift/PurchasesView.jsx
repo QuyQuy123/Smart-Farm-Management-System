@@ -95,7 +95,6 @@ export const PurchasesView = () => {
   const [units, setUnits] = useState([]);
   const [unitsLoading, setUnitsLoading] = useState(false);
   const [unitsError, setUnitsError] = useState('');
-  const [creationTime, setCreationTime] = useState('');
   const [loading, setLoading] = useState(() => !(initialPurchases && initialSuppliers));
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPayment, setFilterPayment] = useState('ALL');
@@ -373,7 +372,6 @@ export const PurchasesView = () => {
     if (!showAddModal) return;
     const now = new Date();
     const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    setCreationTime(now.toLocaleString('vi-VN', { hour12: false }));
     setNewPo(previous => ({ ...previous, date, paymentStatus: 'Trả sau', stockStatus: 'Chưa nhập kho', paidAmount: '' }));
   }, [showAddModal]);
 
@@ -883,11 +881,14 @@ export const PurchasesView = () => {
               ? 'Thanh toán một phần'
               : 'Trả sau';
 
+      const saveNow = new Date();
+      const saveDate = `${saveNow.getFullYear()}-${String(saveNow.getMonth() + 1).padStart(2, '0')}-${String(saveNow.getDate()).padStart(2, '0')}`;
+
       const isNewSup = newPo.supplierId === '__NEW__' || (!newPo.supplierId && newPo.supplierName);
       const payload = {
         supplierId: isNewSup ? null : Number(newPo.supplierId),
         supplierName: newPo.supplierName || (suppliers.find(s => String(s.id) === String(newPo.supplierId))?.name || ''),
-        date: newPo.date,
+        date: saveDate,
         referenceCode: newPo.referenceCode,
         note: newPo.note,
         paymentStatus: finalStatus,
@@ -2375,11 +2376,7 @@ export const PurchasesView = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="farmshift-form-group">
-                      <label htmlFor="po-date-input" className="farmshift-form-label">Ngày tạo đơn</label>
-                      <input id="po-date-input" type="text" className="farmshift-form-control" value={creationTime} readOnly />
-                    </div>
-                    <div className="farmshift-form-group">
+                    <div className={`farmshift-form-group ${styles.referenceField}`}>
                       <label htmlFor="po-ref-code" className="farmshift-form-label">Số chứng từ / Mã tham chiếu</label>
                       <input
                         id="po-ref-code"
@@ -2409,19 +2406,19 @@ export const PurchasesView = () => {
                   {!isOcrDraft && !unitsLoading && !unitsError && !units.length && <p>Chưa có đơn vị tính. Vui lòng thêm tại Thiết lập danh mục → Đơn vị tính.</p>}
                   {!isOcrDraft && !productLoading && !productError && !productCategories.some(product => product.warehouseId) && <p>Chưa có hàng hóa thuộc kho. Vui lòng thêm hàng hóa trong Kho hàng hóa trước.</p>}
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '2.4fr 0.9fr 0.9fr 1.3fr 1.3fr 30px', gap: '8px', marginBottom: '4px', fontSize: '11.5px', fontWeight: 600, color: 'var(--color-muted)', padding: '0 2px' }}>
+                  <div className={`${styles.purchaseItemGrid} ${styles.purchaseItemHeader}`}>
                     <span>Tên hàng hóa <span className={styles.requiredMark}>*</span></span>
                     <span>Số lượng <span className={styles.requiredMark}>*</span></span>
                     <span>Đơn vị <span className={styles.requiredMark}>*</span></span>
                     <span>Đơn giá (VNĐ) <span className={styles.requiredMark}>*</span></span>
-                    <span style={{ textAlign: 'right' }}>Thành tiền</span>
+                    <span>Thành tiền</span>
                     <span></span>
                   </div>
 
                   {newPo.items.map((row, idx) => {
                     const itemErr = poErrors.items?.[idx] || {};
                     return (
-                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2.4fr 0.9fr 0.9fr 1.3fr 1.3fr 30px', gap: '8px', marginBottom: '10px', alignItems: 'flex-start' }}>
+                      <div key={idx} className={`${styles.purchaseItemGrid} ${styles.purchaseItemRow}`}>
                         <div>
                           {isOcrDraft ? <input
                             type="text" aria-label={`Tên hàng hóa ${idx + 1}`} placeholder="Tên hàng hóa từ chứng từ" maxLength={200}
@@ -2449,6 +2446,7 @@ export const PurchasesView = () => {
                         <div>
                           <QuantityInput
                             allowDecimal
+                            className={styles.purchaseQuantity}
                             placeholder="Số lượng"
                             onBlur={() => validatePoField('qty', idx)}
                             inputClassName={`farmshift-form-control ${itemErr.qty ? 'has-error' : ''}`}
@@ -2520,7 +2518,7 @@ export const PurchasesView = () => {
                         <div>
                           <div
                             style={{
-                              height: '38px',
+                              height: '44px',
                               padding: '0 10px',
                               borderRadius: 'var(--rounded-md)',
                               backgroundColor: 'var(--color-surface-soft)',

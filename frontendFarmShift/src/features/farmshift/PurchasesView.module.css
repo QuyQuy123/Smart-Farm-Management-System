@@ -255,6 +255,12 @@
 .orderMetadata > div { min-width: 0; display: grid; grid-template-rows: 3.5em auto; align-content: start; }
 .orderMetadata > div > :first-child { margin: 0 0 4px !important; align-self: stretch; display: flex; align-items: center; }
 .orderMetadata input, .orderMetadata select { min-width: 0; width: 100%; height: 44px; }
+.orderMetadata .referenceField { grid-column: 3; }
+.purchaseItemGrid { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(72px, .9fr) minmax(84px, .9fr) minmax(130px, 1.3fr) minmax(120px, 1.3fr) 30px; gap: 8px; }
+.purchaseItemGrid > * { min-width: 0; }
+.purchaseItemHeader { margin-bottom: 4px; padding: 0 2px; align-items: end; font-size: 11.5px; font-weight: 600; color: var(--color-muted); }
+.purchaseItemRow { margin-bottom: 10px; align-items: start; }
+.purchaseQuantity, .purchaseQuantity > div, .purchaseQuantity > div > div, .purchaseQuantity input { height: 44px; min-height: 44px; }
 .invoiceViewport { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; overscroll-behavior: contain; background: radial-gradient(#cbd5e1 1px, transparent 1px), #f1f5f9; background-size: 16px 16px; }
 .invoiceViewport:active { cursor: grabbing; }
 .invoiceViewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
@@ -264,6 +270,7 @@
 .invoicePreviewHint button { background: white; border: 1px solid var(--color-hairline); border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--color-ink); }
 @media (max-width: 700px) {
   .orderMetadata { grid-template-columns: minmax(0, 1fr); }
+  .orderMetadata .referenceField { grid-column: auto; }
   .orderMetadata > div { grid-template-rows: auto auto; }
   .invoiceViewport { min-height: 280px; }
 }
