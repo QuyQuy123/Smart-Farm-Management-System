@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { X, Upload, Trash2 } from 'lucide-react';
+import { X, Upload, Trash2, UserRound } from 'lucide-react';
 import { Input } from '../../components/Input/Input';
 import { Button } from '../../components/Button/Button';
 import { updateProfile, changePassword } from '../../services/userService';
@@ -242,7 +242,7 @@ export const UserProfileModal = ({ isOpen, onClose }) => {
                     <img src={avatarUrl} alt="Avatar" className={styles.avatarImage} />
                   ) : (
                     <div className={styles.avatarPlaceholder}>
-                      {name ? name.charAt(0).toUpperCase() : 'U'}
+                      <UserRound size={34} strokeWidth={1.8} aria-hidden="true" />
                     </div>
                   )}
                 </div>

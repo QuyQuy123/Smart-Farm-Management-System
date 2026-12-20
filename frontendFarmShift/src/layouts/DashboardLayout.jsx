@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Bell, Settings,
+  Bell, Settings, UserRound,
   LayoutDashboard, Beef, Package, ShoppingCart, ClipboardList,
   Warehouse, BarChart3, Users, FileText, TrendingUp,
   Activity, Sparkles, Plus, Calendar
@@ -116,12 +116,6 @@ export const DashboardLayout = ({
         ))
         .slice(0, 10)
     : [];
-
-  const avatarInitial = {
-    'ROLE_FARM_OWNER': 'CT',
-    'ROLE_ACCOUNTANT': 'KT',
-    'ROLE_FARM_WORKER': 'TB',
-  }[roleKey] || (user?.name?.charAt(0) || 'U');
 
   const defaultTitle = breadcrumbs.length > 0
     ? breadcrumbs[breadcrumbs.length - 1].label
@@ -350,7 +344,7 @@ export const DashboardLayout = ({
                   style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block' }}
                 />
               ) : (
-                avatarInitial
+                <UserRound size={18} strokeWidth={2.2} aria-hidden="true" />
               )}
             </div>
 

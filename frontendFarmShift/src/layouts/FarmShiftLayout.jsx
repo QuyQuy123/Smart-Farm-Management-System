@@ -662,7 +662,7 @@ export const FarmShiftLayout = ({
                                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                     />
                                 ) : (
-                                    user?.name ? user.name.charAt(0).toUpperCase() : 'A'
+                                    <User size={20} strokeWidth={2.2} aria-hidden="true" />
                                 )}
                             </div>
                             <span className="farmshift-user-name" style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-ink)' }}>
@@ -695,7 +695,7 @@ export const FarmShiftLayout = ({
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                             />
                                         ) : (
-                                            user?.name ? user.name.charAt(0).toUpperCase() : 'A'
+                                            <User size={19} strokeWidth={2.2} aria-hidden="true" />
                                         )}
                                     </div>
                                     <div style={{ overflow: 'hidden' }}>

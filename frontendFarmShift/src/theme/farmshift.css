@@ -354,8 +354,8 @@ h6 {
   width: 38px;
   height: 38px;
   border-radius: var(--rounded-full);
-  background-color: var(--color-primary);
-  color: #ffffff;
+  background-color: #e2f4ee;
+  color: #168275;
   display: flex;
   align-items: center;
   justify-content: center;
