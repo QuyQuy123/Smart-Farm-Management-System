@@ -38,6 +38,12 @@ public interface PurchaseInvoiceRepository extends JpaRepository<PurchaseInvoice
     @Query("SELECT COUNT(p) FROM PurchaseInvoice p WHERE p.stockStatus <> 'Đã hủy' AND p.paidAmount < p.totalAmount")
     long countOpenDebt();
 
+    @Query("SELECT COUNT(p) FROM PurchaseInvoice p WHERE p.stockStatus <> 'Đã hủy' AND p.paidAmount < p.totalAmount AND p.invoiceDate <= :cutoffDate")
+    long countOverdueDebt(@Param("cutoffDate") java.time.LocalDate cutoffDate);
+
+    @Query("SELECT COALESCE(SUM(p.totalAmount - p.paidAmount), 0) FROM PurchaseInvoice p WHERE p.stockStatus <> 'Đã hủy' AND p.paidAmount < p.totalAmount AND p.invoiceDate <= :cutoffDate")
+    Long sumOverdueDebt(@Param("cutoffDate") java.time.LocalDate cutoffDate);
+
     /** Hóa đơn nhập con giống của các đàn (không tính hóa đơn đã hủy). */
     @Query("SELECT p FROM PurchaseInvoice p WHERE p.flock.id IN :flockIds AND p.stockStatus <> 'Đã hủy' ORDER BY p.id")
     List<PurchaseInvoice> findAllByFlockIdIn(@Param("flockIds") List<Long> flockIds);

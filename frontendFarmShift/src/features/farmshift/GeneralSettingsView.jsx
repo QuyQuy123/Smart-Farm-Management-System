@@ -4,7 +4,8 @@ import { dataCache } from '../../services/dataCache';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Save, BellRing, BellOff, Send, CheckCircle,
+  Save, BellRing, BellOff, Bell, Send, CheckCircle,
+  Thermometer, CalendarClock, Receipt,
   ShieldCheck, Users, Calculator, Wrench, ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -39,32 +40,40 @@ const NOTIFICATION_TOGGLES = [
   {
     key: 'inAppEnabled',
     id: 'notif-in-app',
+    icon: Bell,
+    tone: 'teal',
     title: 'Thông báo trong ứng dụng (Chuông & Toast)',
-    description: 'Hiển thị chuông thông báo góc trên màn hình khi có sự kiện mới',
+    description: 'Chuông và thông báo nổi trên màn hình.',
     highlight: false,
     hideForWorker: false,
   },
   {
     key: 'iotAlertEnabled',
     id: 'notif-iot-alert',
+    icon: Thermometer,
+    tone: 'coral',
     title: 'Cảnh báo môi trường / Thiết bị IoT',
-    description: 'Báo động ngay lập tức khi nhiệt độ chuồng vượt ngưỡng > 30°C',
+    description: 'Báo khi vượt ngưỡng đã cài trên thiết bị.',
     highlight: true,
     hideForWorker: false,
   },
   {
     key: 'taskVaccineReminderEnabled',
     id: 'notif-task-vaccine',
+    icon: CalendarClock,
+    tone: 'blue',
     title: 'Nhắc lịch tiêm phòng vắc-xin & Công việc',
-    description: 'Nhắc nhở ca làm trước 30 phút theo lịch nuôi chuẩn',
+    description: 'Nhắc lịch làm việc và tiêm phòng.',
     highlight: false,
     hideForWorker: false,
   },
   {
     key: 'debtReminderEnabled',
     id: 'notif-debt-overdue',
+    icon: Receipt,
+    tone: 'amber',
     title: 'Nhắc công nợ & Đến hạn thanh toán',
-    description: 'Cảnh báo các khoản nợ tiền cám hoặc tiền bán gà quá hạn 7 ngày',
+    description: 'Nhắc các khoản công nợ đến hạn.',
     highlight: false,
     hideForWorker: true,
   },
@@ -514,12 +523,12 @@ export const GeneralSettingsView = () => {
 
       {/* ── Tab 4: Thông báo cá nhân & Cảnh báo ─────────────── */}
       {activeTab === 'notifications' && (
-        <div className="farmshift-card" style={{ maxWidth: '800px' }}>
+        <div className={`farmshift-card ${styles.notifCard}`}>
           <div className={`farmshift-card-header ${styles.notifHeader}`}>
-            <div>
+            <div className={styles.notifHeaderText}>
               <h3 className="farmshift-card-title">Cấu hình kênh &amp; Loại thông báo hệ thống</h3>
-              <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
-                Áp dụng cho tài khoản đang đăng nhập: <strong>{user?.name || 'Chủ trang trại'}</strong>
+              <p className={styles.notifSubtitle}>
+                Tài khoản: <strong>{user?.name || 'Chủ trang trại'}</strong>
               </p>
             </div>
             {notifSaved && (
@@ -529,17 +538,17 @@ export const GeneralSettingsView = () => {
             )}
           </div>
           <form onSubmit={handleSaveNotifications} onChange={() => { setNotifSaved(false); setNotifError(''); }}>
-            <div className="farmshift-card-body">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {/* Khu vực quản lý Thông báo đẩy Web Push (VAPID) cho Điện thoại & Trình duyệt */}
-                <div className={styles.webPushCard}>
-                  <div className={styles.webPushTop}>
+            <div className={`farmshift-card-body ${styles.notifBody}`}>
+              {/* Khu vực quản lý Thông báo đẩy Web Push (VAPID) cho Điện thoại & Trình duyệt */}
+              <div className={styles.webPushCard}>
+                <div className={styles.webPushTop}>
+                  <div className={styles.webPushLead}>
+                    <span className={styles.webPushIcon}>
+                      <BellRing size={17} aria-hidden="true" />
+                    </span>
                     <div className={styles.webPushInfo}>
                       <div className={styles.webPushHeading}>
-                        <span className={styles.webPushIcon}>
-                          <BellRing size={18} aria-hidden="true" />
-                        </span>
-                        <strong style={{ color: 'var(--color-ink)', fontSize: '15px' }}>
+                        <strong className={styles.webPushTitle}>
                           Thông báo đẩy về Điện thoại &amp; Trình duyệt (Web Push)
                         </strong>
                         <span className={`farmshift-badge ${pushSubscribed ? 'farmshift-badge-success' : 'farmshift-badge-neutral'}`}>
@@ -548,98 +557,106 @@ export const GeneralSettingsView = () => {
                             : (pushDeviceCount > 0 ? `Chưa bật trên máy này · ${pushDeviceCount} thiết bị khác` : 'Chưa bật trên thiết bị này')}
                         </span>
                       </div>
-                      <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
-                        Nhận cảnh báo nhiệt độ IoT, nhắc việc và sự cố khẩn cấp ngay cả khi đã đóng trình duyệt hoặc tắt màn hình điện thoại.
+                      <p className={styles.webPushDesc}>
+                        Nhận cảnh báo khi đóng trình duyệt.
                       </p>
                     </div>
-                    <div className={styles.webPushActions}>
-                      <button
-                        type="button"
-                        className={`farmshift-btn ${pushSubscribed ? 'farmshift-btn-secondary' : 'farmshift-btn-mint'}`}
-                        onClick={handleToggleWebPush}
-                        disabled={pushBusy || (!pushSubscribed && !pushSupported)}
-                        title={pushSubscribed ? 'Bấm để tắt thông báo đẩy trên thiết bị này' : 'Bật nhận thông báo đẩy khi đóng trình duyệt'}
-                      >
-                        {pushSubscribed ? <BellOff size={15} /> : <BellRing size={15} />}
-                        <span>{pushSubscribed ? 'Đang bật thông báo ĐT' : 'Bật thông báo ĐT'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="farmshift-btn farmshift-btn-secondary"
-                        onClick={handleSendTestPush}
-                        disabled={pushBusy}
-                        title="Gửi thông báo đẩy thử nghiệm tới các thiết bị đã đăng ký"
-                      >
-                        <Send size={14} />
-                        <span>Gửi thử</span>
-                      </button>
-                    </div>
                   </div>
-
-                  {showIosInstallHint && (
-                    <p style={{ fontSize: '12.5px', color: '#0f5c55', margin: 0 }}>
-                      Trên iPhone / iPad: bấm <strong>Chia sẻ &rarr; Thêm vào MH chính</strong> để bật nhận thông báo đẩy nền.
-                    </p>
-                  )}
-                  {!pushSupported && !showIosInstallHint && (
-                    <p style={{ fontSize: '12.5px', color: 'var(--color-muted)', margin: 0 }}>
-                      Trình duyệt hiện tại chưa hỗ trợ Web Push nền (cần HTTPS hoặc Chrome/Edge/Safari PWA).
-                    </p>
-                  )}
-                  {pushFeedback.text && (
-                    <p
-                      role={pushFeedback.isError ? 'alert' : 'status'}
-                      style={{
-                        fontSize: '13px',
-                        margin: 0,
-                        color: pushFeedback.isError ? '#e11d48' : '#0f766e',
-                        fontWeight: 500,
-                      }}
+                  <div className={styles.webPushActions}>
+                    <button
+                      type="button"
+                      className={`farmshift-btn ${pushSubscribed ? 'farmshift-btn-secondary' : 'farmshift-btn-mint'}`}
+                      onClick={handleToggleWebPush}
+                      disabled={pushBusy || (!pushSubscribed && !pushSupported)}
+                      title={pushSubscribed ? 'Bấm để tắt thông báo đẩy trên thiết bị này' : 'Bật nhận thông báo đẩy khi đóng trình duyệt'}
                     >
-                      {pushFeedback.text}
-                    </p>
-                  )}
+                      {pushSubscribed ? <BellOff size={15} /> : <BellRing size={15} />}
+                      <span>{pushSubscribed ? 'Đang bật thông báo ĐT' : 'Bật thông báo ĐT'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="farmshift-btn farmshift-btn-secondary"
+                      onClick={handleSendTestPush}
+                      disabled={pushBusy}
+                      title="Gửi thông báo đẩy thử nghiệm tới các thiết bị đã đăng ký"
+                    >
+                      <Send size={14} />
+                      <span>Gửi thử</span>
+                    </button>
+                  </div>
                 </div>
 
-                {notifError && <p role="alert" className={styles.notifErrorAlert}>{notifError}</p>}
+                {showIosInstallHint && (
+                  <p className={styles.webPushHint}>
+                    iPhone/iPad: <strong>Chia sẻ &rarr; Thêm vào MH chính</strong>.
+                  </p>
+                )}
+                {!pushSupported && !showIosInstallHint && (
+                  <p className={styles.webPushHintMuted}>
+                    Trình duyệt chưa hỗ trợ Web Push.
+                  </p>
+                )}
+                {pushFeedback.text && (
+                  <p
+                    role={pushFeedback.isError ? 'alert' : 'status'}
+                    className={pushFeedback.isError ? styles.pushFeedbackError : styles.pushFeedbackOk}
+                  >
+                    {pushFeedback.text}
+                  </p>
+                )}
+              </div>
 
+              {notifError && <p role="alert" className={styles.notifErrorAlert}>{notifError}</p>}
+
+              <div className={styles.toggleList}>
                 {visibleToggles.map((toggle, idx) => {
                   const isLast = idx === visibleToggles.length - 1;
+                  const Icon = toggle.icon;
+                  const checked = Boolean(notifSettings[toggle.key]);
+                  const toneClass = toggle.tone === 'coral'
+                    ? styles.toggleIconCoral
+                    : toggle.tone === 'blue'
+                      ? styles.toggleIconBlue
+                      : toggle.tone === 'amber'
+                        ? styles.toggleIconAmber
+                        : styles.toggleIconTeal;
                   return (
                     <div
                       key={toggle.key}
                       className={`${styles.toggleRow} ${isLast ? styles.toggleRowLast : ''}`}
                     >
                       <label htmlFor={toggle.id} className={styles.toggleLabel}>
-                        <strong
-                          style={{
-                            color: toggle.highlight ? 'var(--color-signature-coral)' : 'var(--color-ink)',
-                            fontSize: '15px',
-                          }}
-                        >
-                          {toggle.title}
-                        </strong>
-                        <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '3px 0 0 0' }}>
-                          {toggle.description}
-                        </p>
+                        <span className={`${styles.toggleIcon} ${toneClass}`} aria-hidden="true">
+                          <Icon size={16} />
+                        </span>
+                        <span className={styles.toggleText}>
+                          <strong
+                            className={toggle.highlight ? styles.toggleTitleHighlight : styles.toggleTitle}
+                          >
+                            {toggle.title}
+                          </strong>
+                          <span className={styles.toggleDesc}>
+                            {toggle.description}
+                          </span>
+                        </span>
                       </label>
                       <input
                         id={toggle.id}
                         type="checkbox"
-                        checked={Boolean(notifSettings[toggle.key])}
+                        checked={checked}
                         disabled={savingNotif}
                         onChange={(e) => setNotifSettings((prev) => ({
                           ...prev,
                           [toggle.key]: e.target.checked,
                         }))}
-                        className={styles.toggleCheckbox}
+                        className={styles.toggleSwitch}
                       />
                     </div>
                   );
                 })}
               </div>
             </div>
-            <div className="farmshift-card-header" style={{ justifyContent: 'flex-end', backgroundColor: 'var(--color-surface-soft)' }}>
+            <div className={`farmshift-card-header ${styles.notifFooter}`}>
               <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={savingNotif} aria-busy={savingNotif}>
                 <Save size={15} /> {savingNotif ? 'Đang lưu...' : 'Lưu thiết lập thông báo'}
               </button>

@@ -25,4 +25,10 @@ public interface SalesOrderRepository extends JpaRepository<SalesOrder, String> 
 
  @Query("select o from SalesOrder o where o.totalAmount > coalesce(o.paidAmount, 0) order by o.date desc, o.id desc")
  List<SalesOrder> findUnpaidOrders();
+
+ @Query("select count(o) from SalesOrder o where o.totalAmount > coalesce(o.paidAmount, 0) and o.date <= :cutoffDate")
+ long countOverdueOrders(@Param("cutoffDate") LocalDate cutoffDate);
+
+ @Query("select coalesce(sum(o.totalAmount - coalesce(o.paidAmount, 0)), 0) from SalesOrder o where o.totalAmount > coalesce(o.paidAmount, 0) and o.date <= :cutoffDate")
+ java.math.BigDecimal sumOverdueOrders(@Param("cutoffDate") LocalDate cutoffDate);
 }
