@@ -11,23 +11,23 @@ const SECTIONS = [
   { category: 'VACCINE', label: 'Vắc-xin', icon: Syringe },
   { category: 'DRINKING_MEDICINE', label: 'Lịch uống thuốc', icon: Droplets },
   { category: 'MEDICINE', label: 'Thuốc trộn', icon: Pill },
-  { category: 'CARE_PROCEDURE', label: 'Thủ thuật chăm sóc', icon: Scissors },
+  { category: 'CARE_PROCEDURE', label: 'Kĩ thuật chăm sóc', icon: Scissors },
   { category: 'TEMPERATURE', label: 'Nhiệt độ', icon: Thermometer },
 ];
 const MEASURED = ['FEED', 'VACCINE', 'MEDICINE', 'DRINKING_MEDICINE'];
 const money = value => `${Number(value || 0).toLocaleString('vi-VN')}đ`;
 const estimatedMoney = value => `${Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}đ`;
 const formatFeedAmount = value => value == null || value === '' ? '—' : Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-const time = value => {
+const time = value => (value ? new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '');
+const mealDoneAt = value => {
   if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mo = String(d.getMonth() + 1).padStart(2, '0');
-  const yyyy = d.getFullYear();
-  return `${hh}:${mm} ${dd}/${mo}/${yyyy}`;
+  const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : `${value}+07:00`);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(date).map(part => [part.type, part.value]));
+  return `${parts.hour} : ${parts.minute} ( ${parts.day}-${parts.month}-${parts.year} )`;
 };
 const sameEmail = (a, b) => Boolean(a && b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase());
 
@@ -138,7 +138,12 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onCon
     const busy = busyKey === `${plan.cycleId}:${task.key}`;
     const isEditing = canAct && !done && editing?.key === task.key;
     const roundFeed = compact && task.category === 'FEED';
-    const planned = amountText(task, roundFeed);
+    const quantity = done?.actualQuantity ?? task.plannedQuantity;
+    const stockQuantity = done ? done.stockQuantity : task.plannedStock;
+    const repeatedDrinkingAmount = compact && task.category === 'DRINKING_MEDICINE'
+      && quantity != null && stockQuantity != null && Number(quantity) === Number(stockQuantity)
+      && task.unit?.trim().toLocaleLowerCase('vi-VN') === task.stockUnit?.trim().toLocaleLowerCase('vi-VN');
+    const planned = repeatedDrinkingAmount ? `${formatAmount(quantity)} ${task.unit}` : amountText(task, roundFeed);
     return <li key={task.key} className={`${styles.task} ${done ? styles.done : ''} ${done?.deviated ? styles.deviated : ''} ${overdue(task) ? styles.overdue : ''}`}>
       <div className={styles.info}>
         <strong>{title(task)}</strong>
@@ -150,7 +155,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onCon
         {!compact && <small>
           {[task.method && labelOf(METHODS, task.method), task.doseText, task.note].filter(Boolean).join(' · ')}
         </small>}
-        {(done ? done.cost : task.plannedCost) != null && <small className={styles.planned}>{done ? 'Đã ghi' : 'Dự kiến'} {estimatedMoney(done ? done.cost : task.plannedCost)}</small>}
+        {!(compact && ['FEED', 'DRINKING_MEDICINE'].includes(task.category)) && (done ? done.cost : task.plannedCost) != null && <small className={styles.planned}>{done ? 'Đã ghi' : 'Dự kiến'} {estimatedMoney(done ? done.cost : task.plannedCost)}</small>}
         {task.stockEnough === false && !done && <small className={styles.short}>Kho không đủ: còn {formatAmount(task.stockOnHand)} {task.stockUnit}</small>}
         {!done && task.stockSources?.length === 1 && <small>Xuất từ: {task.stockSources[0].warehouseName}</small>}
         {!done && task.stockSources?.length > 1 && <label>Xuất từ
@@ -169,7 +174,7 @@ export function DailyPlanCard({ plan, userEmail, role, busyKey, onConfirm, onCon
           </select>
         </label>}
         {done && <small className={styles.doneLine}>
-          <Check size={13} />Xong lúc {time(done.doneAt)}{!compact && <>
+          <Check size={13} />Xong lúc {compact && task.category === 'FEED' ? mealDoneAt(done.doneAt) : time(done.doneAt)}{!compact && <>
           {` · ${done.doneByName || done.doneBy}`}
           {done.actualQuantity != null && (done.deviated || task.plannedQuantity == null || Number(done.actualQuantity) !== Number(task.plannedQuantity) || task.category === 'FEED')
             && ` · thực tế ${doneActualText(done, task)}`}

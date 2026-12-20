@@ -51,19 +51,15 @@ export const Login = () => {
       throw new Error(getSystemMessage('MSG04'));
     } catch (err) {
       console.warn('Backend login error:', err);
-      const status = err.response?.status;
-      if (status === 401) {
+      if (err.response?.status === 401) {
         setError(getSystemMessage('MSG09'));
-      } else if (status === 403) {
+      } else if (err.response?.status === 403) {
         setError(getSystemMessage('MSG11'));
       } else if (err.response?.data?.messageCode) {
         setError(getSystemMessage(err.response.data.messageCode));
-      } else if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else if (!err.response) {
-        setError('Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.');
       } else {
-        setError(getSystemMessage('MSG04'));
+        const msg = err.response?.data?.message || getSystemMessage('MSG09');
+        setError(msg);
       }
     } finally {
       setLoading(false);
@@ -107,9 +103,6 @@ export const Login = () => {
               type="email"
               required
               autoComplete="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
               placeholder="name@smartfarm.com"
               className="farmshift-form-control"
               style={{ paddingLeft: '38px', height: '44px' }}
@@ -139,9 +132,6 @@ export const Login = () => {
               type={showPassword ? 'text' : 'password'}
               required
               autoComplete="current-password"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
               placeholder="Nhập mật khẩu"
               className="farmshift-form-control"
               style={{ paddingLeft: '38px', paddingRight: '40px', height: '44px' }}

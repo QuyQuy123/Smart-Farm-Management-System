@@ -39,8 +39,8 @@ const NOTIFICATION_TOGGLES = [
   {
     key: 'inAppEnabled',
     id: 'notif-in-app',
-    title: 'Thông báo trong ứng dụng',
-    description: 'Hiện chuông và thông báo nhanh khi có sự kiện mới',
+    title: 'Thông báo trong ứng dụng (Chuông & Toast)',
+    description: 'Hiển thị chuông thông báo góc trên màn hình khi có sự kiện mới',
     highlight: false,
     hideForWorker: false,
   },
@@ -48,7 +48,7 @@ const NOTIFICATION_TOGGLES = [
     key: 'iotAlertEnabled',
     id: 'notif-iot-alert',
     title: 'Cảnh báo môi trường / Thiết bị IoT',
-    description: 'Khi nhiệt độ chuồng vượt ngưỡng đã thiết lập',
+    description: 'Báo động ngay lập tức khi nhiệt độ chuồng vượt ngưỡng > 30°C',
     highlight: true,
     hideForWorker: false,
   },
@@ -56,7 +56,7 @@ const NOTIFICATION_TOGGLES = [
     key: 'taskVaccineReminderEnabled',
     id: 'notif-task-vaccine',
     title: 'Nhắc lịch tiêm phòng vắc-xin & Công việc',
-    description: 'Nhắc việc trước 30 phút và lịch tiêm trong ngày',
+    description: 'Nhắc nhở ca làm trước 30 phút theo lịch nuôi chuẩn',
     highlight: false,
     hideForWorker: false,
   },
@@ -64,7 +64,7 @@ const NOTIFICATION_TOGGLES = [
     key: 'debtReminderEnabled',
     id: 'notif-debt-overdue',
     title: 'Nhắc công nợ & Đến hạn thanh toán',
-    description: 'Cảnh báo công nợ quá hạn 7 ngày',
+    description: 'Cảnh báo các khoản nợ tiền cám hoặc tiền bán gà quá hạn 7 ngày',
     highlight: false,
     hideForWorker: true,
   },
@@ -517,9 +517,9 @@ export const GeneralSettingsView = () => {
         <div className="farmshift-card" style={{ maxWidth: '800px' }}>
           <div className={`farmshift-card-header ${styles.notifHeader}`}>
             <div>
-              <h3 className="farmshift-card-title">Cài đặt thông báo</h3>
+              <h3 className="farmshift-card-title">Cấu hình kênh &amp; Loại thông báo hệ thống</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
-                Tài khoản: <strong>{user?.name || 'Chủ trang trại'}</strong>
+                Áp dụng cho tài khoản đang đăng nhập: <strong>{user?.name || 'Chủ trang trại'}</strong>
               </p>
             </div>
             {notifSaved && (
@@ -540,14 +540,17 @@ export const GeneralSettingsView = () => {
                           <BellRing size={18} aria-hidden="true" />
                         </span>
                         <strong style={{ color: 'var(--color-ink)', fontSize: '15px' }}>
-                          Thông báo đẩy về Điện thoại &amp; Trình duyệt
+                          Thông báo đẩy về Điện thoại &amp; Trình duyệt (Web Push)
                         </strong>
                         <span className={`farmshift-badge ${pushSubscribed ? 'farmshift-badge-success' : 'farmshift-badge-neutral'}`}>
                           {pushSubscribed
-                            ? (pushDeviceCount > 0 ? `Đang bật · ${pushDeviceCount} thiết bị` : 'Đang bật')
-                            : (pushDeviceCount > 0 ? `${pushDeviceCount} thiết bị khác` : 'Chưa bật')}
+                            ? (pushDeviceCount > 0 ? `Đang bật · ${pushDeviceCount} thiết bị` : 'Đang bật trên thiết bị này')
+                            : (pushDeviceCount > 0 ? `Chưa bật trên máy này · ${pushDeviceCount} thiết bị khác` : 'Chưa bật trên thiết bị này')}
                         </span>
                       </div>
+                      <p style={{ fontSize: '13.5px', color: 'var(--color-muted)', margin: '4px 0 0 0' }}>
+                        Nhận cảnh báo nhiệt độ IoT, nhắc việc và sự cố khẩn cấp ngay cả khi đã đóng trình duyệt hoặc tắt màn hình điện thoại.
+                      </p>
                     </div>
                     <div className={styles.webPushActions}>
                       <button
@@ -558,7 +561,7 @@ export const GeneralSettingsView = () => {
                         title={pushSubscribed ? 'Bấm để tắt thông báo đẩy trên thiết bị này' : 'Bật nhận thông báo đẩy khi đóng trình duyệt'}
                       >
                         {pushSubscribed ? <BellOff size={15} /> : <BellRing size={15} />}
-                        <span>{pushSubscribed ? 'Tắt' : 'Bật'}</span>
+                        <span>{pushSubscribed ? 'Đang bật thông báo ĐT' : 'Bật thông báo ĐT'}</span>
                       </button>
                       <button
                         type="button"

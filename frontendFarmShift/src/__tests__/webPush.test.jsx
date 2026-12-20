@@ -269,7 +269,7 @@ describe('Web Push Notifications (VAPID + Service Worker)', () => {
       </MemoryRouter>
     );
 
-    const toggleBtn = await screen.findByRole('button', { name: /^Bật$/i });
+    const toggleBtn = await screen.findByRole('button', { name: /Bật thông báo ĐT/i });
     const testBtn = screen.getByRole('button', { name: /Gửi thử/i });
 
     expect(toggleBtn).toBeEnabled();
@@ -286,7 +286,7 @@ describe('Web Push Notifications (VAPID + Service Worker)', () => {
       );
     });
 
-    const activeBtn = await screen.findByRole('button', { name: /^Tắt$/i });
+    const activeBtn = await screen.findByRole('button', { name: /Đang bật thông báo ĐT/i });
     expect(activeBtn).toBeInTheDocument();
 
     fireEvent.click(testBtn);
@@ -325,8 +325,8 @@ describe('Web Push Notifications (VAPID + Service Worker)', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('2 thiết bị khác')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Bật$/i })).toBeEnabled();
+    expect(await screen.findByText('Chưa bật trên máy này · 2 thiết bị khác')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Bật thông báo ĐT/i })).toBeEnabled();
   });
 
   it('IotView stays free of duplicate push setup buttons while still dispatching /api/push/iot-alert on temperature breach', async () => {
@@ -449,7 +449,7 @@ describe('Web Push Notifications (VAPID + Service Worker)', () => {
     );
 
     // Wait for Tab 4 and toggle a setting then save (calling showToast('MSG20', 'success'))
-    await screen.findByText(/Cài đặt thông báo/i);
+    await screen.findByText(/Cấu hình kênh & Loại thông báo hệ thống/i);
     api.put.mockResolvedValue({
       data: { inAppEnabled: false, iotAlertEnabled: true, taskVaccineReminderEnabled: false, debtReminderEnabled: true },
     });
@@ -515,8 +515,8 @@ describe('Web Push Notifications (VAPID + Service Worker)', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('Chưa bật')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Bật$/i })).toBeEnabled();
+    expect(await screen.findByText('Chưa bật trên thiết bị này')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Bật thông báo ĐT/i })).toBeEnabled();
 
     fireEvent.click(screen.getByRole('button', { name: /Gửi thử/i }));
 

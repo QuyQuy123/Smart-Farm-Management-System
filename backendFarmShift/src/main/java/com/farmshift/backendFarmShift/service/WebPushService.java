@@ -205,30 +205,6 @@ public class WebPushService {
         sendToAccounts(recipients, payload, NotificationCategory.IOT_ALERT);
     }
 
-    public void sendTaskVaccineReminder(List<Account> recipients, String title, String body, String tag, String url) {
-        if (recipients == null || recipients.isEmpty()) return;
-        PushPayloadDto payload = PushPayloadDto.of(
-                title,
-                body,
-                notBlank(tag) ? tag : "task-vaccine-reminder",
-                notBlank(url) ? url : "/today-tasks",
-                "INFO"
-        );
-        sendToAccounts(recipients, payload, NotificationCategory.TASK_VACCINE);
-    }
-
-    public void sendDebtOverdueReminder(List<Account> recipients, String title, String body, String tag, String url) {
-        if (recipients == null || recipients.isEmpty()) return;
-        PushPayloadDto payload = PushPayloadDto.of(
-                title,
-                body,
-                notBlank(tag) ? tag : "debt-overdue-reminder",
-                notBlank(url) ? url : "/dashboard",
-                "WARNING"
-        );
-        sendToAccounts(recipients, payload, NotificationCategory.DEBT_OVERDUE);
-    }
-
     private void dispatchAsync(List<SubscriptionSnapshot> targets, PushPayloadDto payload) {
         if (targets.isEmpty()) return;
         String payloadJson = serializePayload(payload);

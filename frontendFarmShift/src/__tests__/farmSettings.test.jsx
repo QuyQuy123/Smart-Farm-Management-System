@@ -133,8 +133,8 @@ describe('Farm settings persistence', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Thông báo cá nhân & Cảnh báo' }));
 
-    expect(await screen.findByText(/Thông báo đẩy về Điện thoại & Trình duyệt/i)).toBeInTheDocument();
-    expect(screen.getByText(/Thông báo trong ứng dụng/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Thông báo đẩy về Điện thoại & Trình duyệt \(Web Push\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Thông báo trong ứng dụng \(Chuông & Toast\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Cảnh báo môi trường \/ Thiết bị IoT/i)).toBeInTheDocument();
     expect(screen.getByText(/Nhắc lịch tiêm phòng vắc-xin & Công việc/i)).toBeInTheDocument();
     expect(screen.getByText(/Nhắc công nợ & Đến hạn thanh toán/i)).toBeInTheDocument();

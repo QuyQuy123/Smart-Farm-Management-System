@@ -424,12 +424,7 @@ export function WorkAssignmentPanel({ date, onSummary, onDateChange }) {
                     <small>
                       {task.dueTime && <><Clock size={13} /> {time(task.dueTime)} · </>}{task.assignee.fullName}
                       {task.endDate !== task.startDate && ` · lặp ${formatDay(task.startDate)} – ${formatDay(task.endDate)}`}
-                      {task.done ? (() => {
-                        const d = new Date(task.done.doneAt);
-                        if (Number.isNaN(d.getTime())) return '';
-                        const p = n => String(n).padStart(2, '0');
-                        return ` · xong lúc ${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
-                      })() : ''}
+                      {task.done ? ` · xong lúc ${new Date(task.done.doneAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : ''}
                     </small>
                     {task.note && <small className={styles.note}>{task.note}</small>}
                   </div>
