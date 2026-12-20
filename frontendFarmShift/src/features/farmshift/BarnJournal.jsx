@@ -205,7 +205,7 @@ function LossForm({ detail, barnName, onSaved }) {
         onChange={event => set('note', event.target.value)} />
     </label>
     <PhotoPicker photos={photos} onChange={setPhotos} disabled={Boolean(saving)} />
-    <button type="submit" className="farmshift-btn farmshift-btn-primary" disabled={Boolean(saving)}>{saving || 'Ghi và trừ số con'}</button>
+    <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={Boolean(saving)}>{saving || 'Ghi và trừ số con'}</button>
   </form>;
 }
 
@@ -218,6 +218,8 @@ function WeightForm({ detail, latest, onSaved }) {
   const set = (key, value) => { setForm(current => ({ ...current, [key]: value })); setErrors(current => ({ ...current, [key]: undefined })); };
   const sampleSize = Number(form.sampleSize);
   const totalKg = positiveNumber(form.totalKg);
+  const totalKgInputError = form.totalKg !== ''
+    && (!Number.isFinite(Number(form.totalKg)) || Number(form.totalKg) < 0);
   const avg = totalKg && Number.isInteger(sampleSize) && sampleSize > 0 ? Math.round((totalKg / sampleSize) * 1000) / 1000 : null;
   const previous = latest && latest.date <= form.date ? latest : null;
   const gainKg = avg != null && previous ? avg - Number(previous.quantity) : null;
@@ -249,6 +251,7 @@ function WeightForm({ detail, latest, onSaved }) {
   return <form className={styles.form} onSubmit={submit} noValidate>
     <p className={styles.tip}>Bắt ngẫu nhiên khoảng {DEFAULT_SAMPLE_SIZE} con ở nhiều góc chuồng, cân chung rồi nhập tổng khối lượng — hệ thống tự chia
       ra cân nặng trung bình. Nên cân mỗi tuần một lần, cùng giờ, trước bữa ăn sáng.</p>
+    {totalKgInputError && <p className={styles.inlineError}>* Tổng khối lượng phải lớn hơn hoặc bằng 0 kg.</p>}
     <div className={styles.fields}>
       <label className="farmshift-form-group">
         <span className="farmshift-form-label">Ngày cân</span>
@@ -295,7 +298,7 @@ function WeightForm({ detail, latest, onSaved }) {
       <input className="farmshift-form-control" maxLength={500} placeholder="Độ đồng đều, con còi..." value={form.note}
         onChange={event => set('note', event.target.value)} />
     </label>
-    <button type="submit" className="farmshift-btn farmshift-btn-primary" disabled={saving}>{saving ? 'Đang ghi...' : 'Ghi cân mẫu'}</button>
+    <button type="submit" className="farmshift-btn farmshift-btn-mint" disabled={saving}>{saving ? 'Đang ghi...' : 'Ghi cân mẫu'}</button>
   </form>;
 }
 
