@@ -21,6 +21,19 @@ const plan = {
 };
 
 describe('DailyPlanCard', () => {
+  it('hides pending meal estimates only in barn details and dates completed meals in Vietnam time', () => {
+    const feed = { ...plan.tasks[0], plannedCost: 85000 };
+    const props = { plan: { ...plan, tasks: [feed] }, role: 'ROLE_FARM_OWNER', onConfirm: vi.fn() };
+    const { rerender } = render(<DailyPlanCard {...props} compact />);
+    expect(screen.queryByText('Dự kiến 85.000đ')).not.toBeInTheDocument();
+    rerender(<DailyPlanCard {...props} />);
+    expect(screen.getByText('Dự kiến 85.000đ')).toBeInTheDocument();
+    rerender(<DailyPlanCard {...props} compact plan={{ ...plan, tasks: [{ ...feed,
+      done: { id: 1, actualQuantity: 850, stockQuantity: 0, cost: 85000, doneAt: '2026-12-20T06:44:00Z' },
+    }] }} />);
+    expect(screen.getByText('Xong lúc 13 : 44 ( 20-12-2026 )')).toBeInTheDocument();
+    expect(screen.queryByText('Đã ghi 85.000đ')).not.toBeInTheDocument();
+  });
   it('keeps completed actual feed and booked cost visible after the live plan changes', () => {
     const done = { id: 10, doneBy: 'owner@farm.test', doneAt: `${todayIso()}T07:05:00`, actualQuantity: 6.25, stockQuantity: 1, cost: 85000 };
     const feed = { ...plan.tasks[0], plannedQuantity: 6.25, done };
@@ -28,7 +41,8 @@ describe('DailyPlanCard', () => {
     const { rerender } = render(<DailyPlanCard {...props} plan={{ ...plan, tasks: [feed] }} />);
     rerender(<DailyPlanCard {...props} plan={{ ...plan, tasks: [{ ...feed, plannedQuantity: 6.125, plannedCost: 83300, openedFeedKg: 1 }] }} />);
     expect(screen.getByText('6,25 kg · xuất kho 1 Bao 25kg')).toBeInTheDocument();
-    expect(screen.getByText('Đã ghi 85.000đ')).toBeInTheDocument();
+    expect(screen.queryByText('Đã ghi 85.000đ')).not.toBeInTheDocument();
+    expect(screen.getByText(/Xong lúc 07 : 05/)).toHaveTextContent(todayIso().split('-').reverse().join('-'));
     expect(screen.queryByRole('button', { name: /^Hoàn tác/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Khác kế hoạch/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Xong / })).not.toBeInTheDocument();
