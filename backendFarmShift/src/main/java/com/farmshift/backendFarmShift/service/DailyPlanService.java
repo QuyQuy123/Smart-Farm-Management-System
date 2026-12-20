@@ -672,7 +672,16 @@ public class DailyPlanService {
                 boolean measured = isMeasured(group.category);
                 if (measured && (group.unknown || group.unit == null)) {
                     group.unknown = true;
-                    warnings.add(label(group.category) + " \"" + group.name + "\": chưa tính được lượng vì thiếu liều, đơn vị liều chưa rõ hoặc không có cám để trộn.");
+                    String displayName = group.name != null && group.name.toLowerCase(Locale.ROOT).startsWith(label(group.category).toLowerCase(Locale.ROOT))
+                            ? "\"" + group.name + "\""
+                            : label(group.category) + " \"" + group.name + "\"";
+                    if (group.doses.isEmpty()) {
+                        warnings.add(displayName + ": chưa nhập liều trong chương trình nuôi nên chưa tính được lượng dự kiến. Vào Thiết lập chăn nuôi để bổ sung hoặc nhập lượng thực tế khi xác nhận.");
+                    } else if (group.unit == null) {
+                        warnings.add(displayName + ": đơn vị liều chưa hợp lệ nên chưa tính được lượng dự kiến. Vào Thiết lập chăn nuôi để kiểm tra.");
+                    } else {
+                        warnings.add(displayName + ": chưa tính được lượng vì ngày này không có cữ cám để trộn.");
+                    }
                 } else if (measured && group.item == null && group.itemWithoutContent != null) {
                     warnings.add("Hàng hóa " + group.itemWithoutContent + " chưa có quy cách đơn vị (ví dụ Bao 25kg = 25 kg) nên chưa trừ kho và chưa tính tiền.");
                 } else if (measured && group.sources.size() > 1) {
