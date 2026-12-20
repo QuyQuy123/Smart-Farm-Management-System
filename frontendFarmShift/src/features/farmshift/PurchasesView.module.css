@@ -289,14 +289,13 @@
 .purchaseFormClose:disabled { opacity: .45; cursor: wait; }
 .ocrWarnings {
   margin-bottom: 14px;
-  padding: 12px;
-  border: 1px solid #f5d78e;
-  border-radius: 8px;
-  background: #fff9e9;
-  color: #7c5300;
+  padding: 0;
+  color: var(--color-danger, #c82a3b);
   font-size: 13px;
+  font-style: italic;
 }
 
-.ocrWarnings ul { margin: 6px 0; padding-left: 20px; }
+.ocrWarnings ul { margin: 0; padding-left: 0; list-style: none; }
+.ocrWarnings li { color: var(--color-danger, #c82a3b); font-style: italic; }
 .ocrReconciliation { display: grid; gap: 8px; margin-top: 16px; padding: 12px; border: 1px solid var(--color-hairline); border-radius: 8px; }
 .ocrMismatch { margin: 0; color: var(--color-danger); font-size: 13px; }

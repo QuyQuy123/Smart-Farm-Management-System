@@ -2157,6 +2157,7 @@ export const PurchasesView = () => {
           onClick={(e) => {
             if (e.target === e.currentTarget && !isPoDirty && !savingPo) {
               setShowAddModal(false);
+              setPoErrors({});
               setIsOcrDraft(false);
             }
           }}
@@ -2175,6 +2176,7 @@ export const PurchasesView = () => {
                   aria-label="Đóng form nhập hàng"
                   disabled={savingPo} onClick={() => {
                     setShowAddModal(false);
+                    setPoErrors({});
                     setIsOcrDraft(false);
                     setOcrPreviewUrl(null);
                     setOcrRotation(0);
@@ -2300,9 +2302,7 @@ export const PurchasesView = () => {
                 <div className={ocrPreviewUrl ? 'farmshift-split-right-pane' : ''}>
                   {isOcrDraft && newPo.ocrWarnings?.length > 0 && (
                     <div role="status" className={styles.ocrWarnings}>
-                      <strong>Cảnh báo khi bóc tách hóa đơn:</strong>
-                      <ul>{newPo.ocrWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
-                      <span>Vui lòng đối chiếu các thông tin này với ảnh gốc.</span>
+                      <ul>{newPo.ocrWarnings.map((warning, index) => <li key={index}>* {warning}</li>)}</ul>
                     </div>
                   )}
                   <div className={styles.orderMetadata}>
@@ -2690,7 +2690,6 @@ export const PurchasesView = () => {
                         value={newPo.ocrTotalAmount}
                         onChange={event => setNewPo(prev => ({ ...prev, ocrTotalAmount: event.target.value }))}
                       />
-                      <small>OCR đọc ban đầu: {Number(newPo.ocrOriginalTotalAmount).toLocaleString('vi-VN')} đ. Hãy sửa số đối chiếu nếu OCR đọc sai tổng trên ảnh.</small>
                       {ocrTotalMismatch && <p role="alert" className={styles.ocrMismatch}>
                         Tổng tính từ các dòng hàng là {draftTotalAmount.toLocaleString('vi-VN')} đ, chưa khớp tổng trên chứng từ. Vui lòng kiểm tra số lượng, đơn giá, chiết khấu hoặc dòng bị thiếu trước khi lưu.
                       </p>}
@@ -2734,6 +2733,7 @@ export const PurchasesView = () => {
                     className="farmshift-btn farmshift-btn-secondary"
                     disabled={savingPo} onClick={() => {
                       setShowAddModal(false);
+                      setPoErrors({});
                       setIsOcrDraft(false);
                       setOcrPreviewUrl(null);
                       setOcrRotation(0);
