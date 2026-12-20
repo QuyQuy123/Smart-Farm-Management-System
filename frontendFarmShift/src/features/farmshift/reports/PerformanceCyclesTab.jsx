@@ -158,6 +158,7 @@ export function PerformanceCyclesTab({
         <ResponsiveDataTable
           columns={columns}
           data={pagedCycles}
+          printData={filteredCycles}
           rowKey={(row, idx) => row.cycleId ?? row.cycleCode ?? idx}
           mode="card-on-mobile"
           tableClassName={`${styles.compactTable} ${styles.performanceTable}`}

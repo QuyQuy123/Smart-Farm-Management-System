@@ -96,7 +96,7 @@ export const STEP_CATEGORIES = [
   { value: 'DRINKING_MEDICINE', label: 'Lịch uống thuốc', item: 'đợt uống thuốc' },
   { value: 'VACCINE', label: 'Lịch vắc-xin', item: 'mũi vắc-xin' },
   { value: 'MEDICINE', label: 'Thuốc trộn', item: 'đợt thuốc trộn' },
-  { value: 'CARE_PROCEDURE', label: 'Thủ thuật chăm sóc', item: 'thủ thuật' },
+  { value: 'CARE_PROCEDURE', label: 'Kĩ thuật chăm sóc', item: 'kĩ thuật chăm sóc' },
 ];
 
 export const stepCategoryLabel = category => {
@@ -147,7 +147,7 @@ export const DRINKING_MEDICINE_METHODS = [
 ];
 
 export const CARE_PROCEDURE_METHODS = [
-  { value: 'PROCEDURE', label: 'Thủ thuật thực hiện' },
+  { value: 'PROCEDURE', label: 'Thực hiện kĩ thuật chăm sóc' },
 ];
 
 export const METHODS = [...VACCINE_METHODS, ...MEDICINE_METHODS, ...DRINKING_MEDICINE_METHODS, ...CARE_PROCEDURE_METHODS];
@@ -285,7 +285,7 @@ export const validateProgram = draft => {
     else if (step.category === 'DRINKING_MEDICINE' && (!positive(step.quantity) || !stepUnitTrimmed)) message = 'Cần liều lượng và đơn vị (ví dụ 0,5 gói/1000 con, 1 g/lít nước).';
     else if (step.category === 'DRINKING_MEDICINE' && Number(step.quantity) > MAX_STEP_QUANTITY) message = 'Liều lượng vượt giới hạn tối đa cho phép.';
     else if (step.category === 'CARE_PROCEDURE') {
-      if (step.method && !CARE_PROCEDURE_METHODS.some(item => item.value === step.method)) message = 'Phương thức thủ thuật chăm sóc không hợp lệ.';
+      if (step.method && !CARE_PROCEDURE_METHODS.some(item => item.value === step.method)) message = 'Phương thức kĩ thuật chăm sóc không hợp lệ.';
       else if (step.quantity !== '' && step.quantity != null) {
         const qty = Number(step.quantity);
         if (!Number.isFinite(qty) || qty < 0) message = 'Định mức không được âm.';
@@ -321,7 +321,7 @@ export const describeStep = step => {
     case 'VACCINE': return [METHODS.find(item => item.value === step.method)?.label, step.quantity != null ? `${number(step.quantity)} ${step.unit || ''}`.trim() : null].filter(Boolean).join(' · ');
     case 'MEDICINE':
     case 'DRINKING_MEDICINE': return `${METHODS.find(item => item.value === step.method)?.label || ''} · ${number(step.quantity)} ${step.unit || ''}`.trim();
-    case 'CARE_PROCEDURE': return METHODS.find(item => item.value === step.method)?.label || 'Thủ thuật thực hiện';
+    case 'CARE_PROCEDURE': return METHODS.find(item => item.value === step.method)?.label || 'Thực hiện kĩ thuật chăm sóc';
     case 'TEMPERATURE': return `${number(step.tempMin)} – ${number(step.tempMax)} °C`;
     default: return '';
   }

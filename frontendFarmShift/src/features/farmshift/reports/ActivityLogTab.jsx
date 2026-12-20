@@ -116,6 +116,7 @@ export function ActivityLogTab({ activityBaseItems, renderActivityRefLink, searc
         <ResponsiveDataTable
           columns={columns}
           data={pagedItems}
+          printData={filteredItems}
           rowKey={(row, idx) => row.id ?? `${row.timestamp}-${idx}`}
           mode="card-on-mobile"
           tableClassName={styles.compactTable}

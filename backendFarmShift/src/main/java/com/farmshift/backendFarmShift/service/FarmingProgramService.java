@@ -45,7 +45,7 @@ public class FarmingProgramService {
             ProgramStepCategory.VACCINE, "Vắc-xin",
             ProgramStepCategory.MEDICINE, "Thuốc trộn",
             ProgramStepCategory.DRINKING_MEDICINE, "Lịch uống thuốc",
-            ProgramStepCategory.CARE_PROCEDURE, "Thủ thuật chăm sóc",
+            ProgramStepCategory.CARE_PROCEDURE, "Kĩ thuật chăm sóc",
             ProgramStepCategory.TEMPERATURE, "Nhiệt độ",
             ProgramStepCategory.WORK, "Công việc");
 
@@ -283,7 +283,7 @@ public class FarmingProgramService {
                 }
                 case CARE_PROCEDURE -> {
                     if (step.method() != null && !CARE_PROCEDURE_METHODS.contains(step.method())) {
-                        throw new BadRequestException(label + ": phương thức thủ thuật chăm sóc không hợp lệ.", "PROGRAM_METHOD_REQUIRED");
+                        throw new BadRequestException(label + ": phương thức kĩ thuật chăm sóc không hợp lệ.", "PROGRAM_METHOD_REQUIRED");
                     }
                 }
                 case TEMPERATURE -> {

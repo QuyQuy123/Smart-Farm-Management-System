@@ -890,7 +890,7 @@ Entity: `FarmingProgram` & `FarmingProgramStep`. Quản lý quy trình chăm só
 | :--- | :--- | :--- |
 | `id` | BIGINT | PRIMARY KEY, tự tăng. |
 | `program_id` | BIGINT | NOT NULL, FOREIGN KEY → `farming_programs.id` ON DELETE CASCADE. |
-| `category` | VARCHAR(32) | NOT NULL. `FEED` (cám), `DRINKING_MEDICINE` (lịch uống thuốc / men / bổ), `VACCINE` (vắc-xin), `MEDICINE` (thuốc trộn), `CARE_PROCEDURE` (thủ thuật chăm sóc như làm mỏ). `TEMPERATURE` và `WORK` chỉ giữ để đọc dữ liệu lịch sử, không hiển thị tab tạo mới. |
+| `category` | VARCHAR(32) | NOT NULL. `FEED` (cám), `DRINKING_MEDICINE` (lịch uống thuốc / men / bổ), `VACCINE` (vắc-xin), `MEDICINE` (thuốc trộn), `CARE_PROCEDURE` (kĩ thuật chăm sóc như làm mỏ). `TEMPERATURE` và `WORK` chỉ giữ để đọc dữ liệu lịch sử, không hiển thị tab tạo mới. |
 | `name` | VARCHAR(200) | NOT NULL. Tên thuốc / vắc-xin / loại cám / thủ thuật. |
 | `day_from` | INT | NOT NULL. Ngày tuổi bắt đầu áp dụng (`day_from` ≤ `day_to`). |
 | `day_to` | INT | NOT NULL. Ngày tuổi kết thúc áp dụng. |
@@ -908,7 +908,7 @@ Entity: `FarmingProgram` & `FarmingProgramStep`. Quản lý quy trình chăm só
 
 **API:** `GET /api/farming-programs`, `GET /api/farming-programs/{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/excel-template` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/{id}/export-excel` (`ALL_ROLES`), `GET /api/farming-programs/export-excel?ids=1,2` (`ALL_ROLES`, ZIP chứa mỗi chương trình trong một file XLSX riêng), `POST /api/farming-programs/import-excel?mode=preview|commit` (`ROLE_FARM_OWNER`).
 
-File xuất chương trình gồm 6 sheet: `ThongTinChung`, `CamDinhMuc`, `LichUongThuoc`, `LichVacXin`, `ThuocTron`, `ThuThuatChamSoc`. Sheet thủ thuật riêng dùng cùng cấu trúc cột với lịch vắc-xin, nhưng chứa các dòng `CARE_PROCEDURE`. Import vẫn nhận file mẫu 5 sheet cũ (thủ thuật gộp trong `LichVacXin`); sheet `ThuThuatChamSoc` là tùy chọn và được kiểm tra nếu có. Xuất nhiều chương trình dùng truy vấn batch có EntityGraph; không thay đổi dữ liệu chương trình.
+File xuất chương trình gồm 6 sheet: `ThongTinChung`, `CamDinhMuc`, `LichUongThuoc`, `LichVacXin`, `ThuocTron`, `KiThuatChamSoc`. Sheet kĩ thuật chăm sóc riêng dùng cùng cấu trúc cột với lịch vắc-xin, nhưng chứa các dòng `CARE_PROCEDURE`. Import vẫn nhận file mẫu 5 sheet cũ (thủ thuật gộp trong `LichVacXin`); sheet `KiThuatChamSoc` là tùy chọn và được kiểm tra nếu có. File mẫu tải xuống hiện cũng gồm đủ 6 sheet; import vẫn nhận tên sheet cũ `ThuThuatChamSoc` để tương thích. Không đặt cả hai tên sheet chăm sóc trong cùng file. Xuất nhiều chương trình dùng truy vấn batch có EntityGraph; không thay đổi dữ liệu chương trình.
 
 Import kiểm tra lại cả khi preview và commit, trả danh sách lỗi theo sheet/dòng/trường và không lưu từng phần khi có lỗi. Ngoài trường bắt buộc, giới hạn số, ngày tuổi, đơn vị và khoảng ngày cám, hệ thống chặn nhiều dòng thông tin chung, dữ liệu ngoài cột mẫu, ô/công thức Excel lỗi, giá trị boolean hoặc định dạng ngày trong trường số, số dạng văn bản có độ lớn/độ chính xác vượt giới hạn và liều lượng/trọng lượng bao quá nhỏ bị làm tròn thành 0. Liều chưa xác định vẫn được để trống tại trường tùy chọn; không tự suy đoán giá trị. UI yêu cầu sửa các ô được chỉ rõ rồi chọn lại file và chỉ báo thành công khi API trả chương trình đã lưu hợp lệ.
 

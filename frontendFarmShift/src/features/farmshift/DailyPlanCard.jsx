@@ -11,7 +11,7 @@ const SECTIONS = [
   { category: 'VACCINE', label: 'Vắc-xin', icon: Syringe },
   { category: 'DRINKING_MEDICINE', label: 'Lịch uống thuốc', icon: Droplets },
   { category: 'MEDICINE', label: 'Thuốc trộn', icon: Pill },
-  { category: 'CARE_PROCEDURE', label: 'Thủ thuật chăm sóc', icon: Scissors },
+  { category: 'CARE_PROCEDURE', label: 'Kĩ thuật chăm sóc', icon: Scissors },
   { category: 'TEMPERATURE', label: 'Nhiệt độ', icon: Thermometer },
 ];
 const MEASURED = ['FEED', 'VACCINE', 'MEDICINE', 'DRINKING_MEDICINE'];

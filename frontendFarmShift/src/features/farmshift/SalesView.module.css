@@ -14,6 +14,12 @@
 .closeButton:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
 .required, .error { color: #dc2626; }
 .hint { color: var(--color-muted); font-size: 14.5px; }
+.saveSuccessOverlay { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; pointer-events: none; }
+.saveSuccessPopup { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 340px; padding: 36px 46px; border: 1px solid #bfe3d7; border-radius: 18px; background: rgba(255, 255, 255, .98); box-shadow: 0 16px 45px rgba(24, 43, 49, .2); color: #145c4d; font-size: 16px; }
+.saveSuccessSpinner { width: 42px; height: 42px; border: 4px solid #d7eee8; border-top-color: #008577; border-radius: 50%; animation: salesSuccessSpin .75s linear infinite; }
+.saveSuccessCheck { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #d9f4e9; color: #008577; animation: salesSuccessPop .2s ease-out; }
+@keyframes salesSuccessSpin { to { transform: rotate(360deg); } }
+@keyframes salesSuccessPop { from { transform: scale(.65); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 
 .ordersContainer.ordersContainer { overflow-x: visible; }
 .ordersTable.ordersTable {
@@ -330,12 +336,16 @@
   border: 1px solid var(--color-warning-border, #d9a441);
   border-radius: var(--rounded-sm, 6px);
   background: var(--color-signature-cream, #f5e9d4);
-  color: var(--color-ink, #181d26);
+  color: var(--color-danger, #c82a3b);
+  font-style: italic;
   line-height: 1.5;
 }
+.ocrReviewWarning strong,
+.ocrReviewWarning li { color: var(--color-danger, #c82a3b); font-style: italic; }
 .salesLines { min-width: 0; border-top: 1px solid var(--color-border, #e2e5e8); padding-top: 20px; }
 .salesLinesHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .salesEditWarning { margin: 0 0 16px; color: var(--color-danger, #c82a3b); font-size: 12px; font-style: italic; line-height: 1.5; }
+.salesLinesValidation { margin: 6px 0 0; color: var(--color-danger, #c82a3b); font-size: 12px; font-style: italic; line-height: 1.5; }
 .salesLine { padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--color-border, #e2e5e8); }
 .salesLineGrid { display: grid; grid-template-columns: minmax(190px, 1.75fr) minmax(180px, 1fr) minmax(155px, 1.15fr) minmax(135px, 1fr) minmax(115px, 0.95fr) 32px; gap: 10px; align-items: start; }
 .salesLineGrid > *, .salesLineGenders > * { min-width: 0; }

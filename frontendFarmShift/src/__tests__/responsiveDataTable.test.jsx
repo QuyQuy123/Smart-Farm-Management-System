@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ResponsiveDataTable } from '../components/common/ResponsiveDataTable';
 import { MobileFilterSheet } from '../components/common/MobileFilterSheet';
@@ -234,4 +234,16 @@ describe('ResponsiveDataTable, MobileFilterSheet, Quick Chips & Touch Charts (B�
     fireEvent.click(circles[0]);
     expect(circles[0]).toHaveAttribute('stroke-width', '26');
   });
+});
+
+
+it('prints every supplied row and tablet-hidden fields independently of the current screen page', () => {
+  setViewportWidth(900);
+  const allRows = Array.from({ length: 27 }, (_, index) => ({ id: index, name: `Row ${index}`, brand: `Brand ${index}` }));
+  render(<ResponsiveDataTable columns={SAMPLE_COLUMNS} data={allRows.slice(10, 20)} printData={allRows} />);
+  fireEvent(window, new Event('beforeprint'));
+  const printed = within(screen.getByTestId('report-print-table'));
+  expect(printed.getAllByRole('row')).toHaveLength(28);
+  expect(printed.getByText('Brand 26')).toBeInTheDocument();
+  expect(printed.getByRole('columnheader', { name: 'Nhãn hiệu' })).toBeInTheDocument();
 });

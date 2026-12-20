@@ -102,12 +102,12 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
       <div className={styles.excelDrop}>
         <label htmlFor="program-excel-file" className={styles.excelPickerLabel}>
           <FileSpreadsheet size={20} />
-          <span>{file ? file.name : 'Chọn file Excel (.xlsx) theo mẫu chuẩn 5 sheet'}</span>
+          <span>{file ? file.name : 'Chọn file Excel (.xlsx) theo mẫu chuẩn 6 sheet'}</span>
         </label>
         <input id="program-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           disabled={busy} onChange={handleFileChange} className={styles.excelInput} />
         <p className={styles.excelNotice}>
-          * File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>.
+          * File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 6 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>, <strong>KiThuatChamSoc</strong>.
         </p>
       </div>
 

@@ -25,7 +25,6 @@ public class ReportService {
     private static final Locale VI_LOCALE = Locale.forLanguageTag("vi-VN");
     private static final LocalDate MIN_QUERY_DATE = LocalDate.of(1900, 1, 1);
     private static final LocalDate MAX_QUERY_DATE = LocalDate.of(2999, 12, 31);
-    private static final int MAX_ACTIVITY_FEED = 1000;
 
     private final FarmingCycleRepository cycleRepository;
     private final FlockRepository flockRepository;
@@ -896,7 +895,6 @@ public class ReportService {
         return feed.stream()
                 .sorted(Comparator.comparing(ActivityRow::timestamp, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(ActivityRow::id, Comparator.reverseOrder()))
-                .limit(MAX_ACTIVITY_FEED)
                 .toList();
     }
 

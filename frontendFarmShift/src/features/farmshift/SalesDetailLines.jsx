@@ -4,11 +4,11 @@ import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import { CurrencyInput } from '../../components/CurrencyInput/CurrencyInput';
 import styles from './SalesView.module.css';
 
-export function SalesDetailLines({ lines, flocks, totalStock, stockKnown, disabled, lockSelection = false, showGender, onChange, onAdd, onRemove, reviewClass = () => '' }) {
+export function SalesDetailLines({ lines, flocks, totalStock, stockKnown, disabled, lockSelection = false, showGender, validationMessage = '', onChange, onAdd, onRemove, reviewClass = () => '' }) {
   const groups = salesGroups(flocks);
   const money = value => `${Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} đ`;
   return <section className={`${styles.salesLines} ${styles.fullField}`} aria-label="Chi tiết xuất bán">
-    <div className={styles.salesLinesHeading}><strong>Chi tiết xuất bán</strong>
+    <div className={styles.salesLinesHeading}><div><strong>Chi tiết xuất bán</strong>{validationMessage && <p role="alert" className={styles.salesLinesValidation}>{validationMessage}</p>}</div>
       {!lockSelection && <button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={disabled || lines.length >= 100} onClick={onAdd}><Plus size={16} /> Thêm dòng xuất bán</button>}
     </div>
     {lockSelection && <p className={styles.salesEditWarning}>* Lưu ý: Thay đổi số con xuất sẽ cập nhật số con còn lại trong chuồng. Thay đổi khối lượng hoặc đơn giá sẽ tính lại tiền hóa đơn và công nợ. Vui lòng kiểm tra kỹ trước khi lưu.</p>}

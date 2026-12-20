@@ -41,6 +41,39 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FarmingProgramExcelIntegrationTest {
 
     @Test
+    void templateSeparatesCareTechniquesAndStillAcceptsLegacySheetLayouts() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            assertThat(wb.getNumberOfSheets()).isEqualTo(6);
+            assertThat(wb.getSheet("KiThuatChamSoc").getLastRowNum()).isEqualTo(2);
+            assertThat(wb.getSheet("LichVacXin").getLastRowNum()).isEqualTo(8);
+            assertThat(wb.getSheet("ThuThuatChamSoc")).isNull();
+            wb.setSheetName(wb.getSheetIndex("KiThuatChamSoc"), "ThuThuatChamSoc");
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "legacy-care.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "preview"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.preview.steps[?(@.category == 'CARE_PROCEDURE')]", org.hamcrest.Matchers.hasSize(2)));
+            var vaccine = wb.getSheet("LichVacXin");
+            for (int i = 1; i <= 2; i++) {
+                var source = wb.getSheet("ThuThuatChamSoc").getRow(i);
+                var target = vaccine.createRow(8 + i);
+                for (var cell : source) {
+                    var copy = target.createCell(cell.getColumnIndex());
+                    if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.NUMERIC) copy.setCellValue(cell.getNumericCellValue());
+                    else if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.STRING) copy.setCellValue(cell.getStringCellValue());
+                }
+            }
+            wb.removeSheetAt(wb.getSheetIndex("ThuThuatChamSoc"));
+            out.reset();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "legacy-five.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "preview"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.preview.steps[?(@.category == 'CARE_PROCEDURE')]", org.hamcrest.Matchers.hasSize(2)));
+        }
+    }
+
+    @Test
     void duplicateNamesAreRejectedWithRenameInstructionsInBothImportStages() throws Exception {
         byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
         mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "first.xlsx", XLSX_MIME, template)).param("mode", "commit"))

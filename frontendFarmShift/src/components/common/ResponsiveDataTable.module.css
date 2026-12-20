@@ -439,3 +439,40 @@
     margin-left: 0;
   }
 }
+
+/* Reports supply every filtered row independently of screen pagination. */
+.printTable { display: none; }
+@media print {
+  .withPrintTable > :not(.printTable) { display: none !important; }
+  .withPrintTable { overflow: visible !important; border: 0 !important; }
+  .printTable {
+    display: table;
+    width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+    font-size: 9pt;
+    line-height: 1.4;
+  }
+  .printTable thead { display: table-header-group; }
+  .printTable tr { break-inside: avoid; }
+  .printTable th, .printTable td {
+    border: 1px solid #cbd5d1;
+    padding: 6px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .printTable th:last-child,
+  .printTable td:last-child { min-width: 105px; }
+  .printTable :global(.mintBadge),
+  .printTable :global(.sageBadge),
+  .printTable :global(.warnBadge),
+  .printTable :global(.dangerBadge) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .printTable th { background: #edf5f1; }
+  .printTable a { color: inherit; text-decoration: none; }
+}
