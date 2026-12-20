@@ -36,7 +36,8 @@ import java.util.*;
 public class FarmingProgramExcelService {
     public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024; // 5 MB
 
-    public static final String SHEET_CARE = "ThuThuatChamSoc";
+    public static final String SHEET_CARE = "KiThuatChamSoc";
+    private static final String LEGACY_SHEET_CARE = "ThuThuatChamSoc";
     public static final String SHEET_INFO = "ThongTinChung";
     public static final String SHEET_FEED = "CamDinhMuc";
     public static final String SHEET_DRINKING = "LichUongThuoc";
@@ -75,7 +76,7 @@ public class FarmingProgramExcelService {
     private final FarmingProgramService programService;
     private final FarmingProgramRepository programRepository;
 
-    /** Tạo file Excel mẫu chuẩn 5 sheet kèm quy trình 90 ngày tham chiếu. */
+    /** Tạo file Excel mẫu 6 sheet với kĩ thuật chăm sóc tách riêng. */
     public byte[] generateTemplate() {
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             CellStyle headerStyle = headerStyle(wb);
@@ -100,15 +101,17 @@ public class FarmingProgramExcelService {
             writeRow(vaccine, 2, 8, 8, "VACCINE", "Vắc-xin Gumboro", "DRINKING_WATER", 1, "liều/con", "");
             writeRow(vaccine, 3, 12, 12, "VACCINE", "Vắc-xin Đậu gà", "WING_WEB", 1, "liều/con", "");
             writeRow(vaccine, 4, 16, 16, "VACCINE", "Vắc-xin IB lần 2", "EYE_NOSE", 1, "liều/con", "");
-            writeRow(vaccine, 5, 16, 16, "CARE_PROCEDURE", "Làm mỏ lần 1", "PROCEDURE", "", "", "Thủ thuật chăm sóc định kỳ");
-            writeRow(vaccine, 6, 21, 21, "VACCINE", "Nhắc lại Gumboro", "DRINKING_WATER", 1, "liều/con", "");
-            writeRow(vaccine, 7, 28, 28, "VACCINE", "Vắc-xin ILT", "EYE_NOSE", 1, "liều/con", "");
-            writeRow(vaccine, 8, 35, 35, "VACCINE", "Tiêm Cúm gia cầm", "INJECTION", 1, "liều/con", "");
-            writeRow(vaccine, 9, 45, 45, "CARE_PROCEDURE", "Làm mỏ lại (lần 2)", "PROCEDURE", "", "", "Thủ thuật chăm sóc định kỳ");
-            writeRow(vaccine, 10, 70, 70, "VACCINE", "Nhắc lại Newcastle + Cúm", "INJECTION", 1, "liều/con", "");
+            writeRow(vaccine, 5, 21, 21, "VACCINE", "Nhắc lại Gumboro", "DRINKING_WATER", 1, "liều/con", "");
+            writeRow(vaccine, 6, 28, 28, "VACCINE", "Vắc-xin ILT", "EYE_NOSE", 1, "liều/con", "");
+            writeRow(vaccine, 7, 35, 35, "VACCINE", "Tiêm Cúm gia cầm", "INJECTION", 1, "liều/con", "");
+            writeRow(vaccine, 8, 70, 70, "VACCINE", "Nhắc lại Newcastle + Cúm", "INJECTION", 1, "liều/con", "");
 
             Sheet med = createSheet(wb, SHEET_MEDICINE, MEDICINE_HEADERS, headerStyle);
             writeRow(med, 1, 15, 17, "Thuốc phòng cầu trùng trộn cám", "MIX_FEED", 2, "g/kg cám", "Ví dụ thuốc trộn cám");
+
+            Sheet care = createSheet(wb, SHEET_CARE, VACCINE_HEADERS, headerStyle);
+            writeRow(care, 1, 16, 16, "CARE_PROCEDURE", "Làm mỏ lần 1", "PROCEDURE", "", "", "Kĩ thuật chăm sóc định kỳ");
+            writeRow(care, 2, 45, 45, "CARE_PROCEDURE", "Làm mỏ lại (lần 2)", "PROCEDURE", "", "", "Kĩ thuật chăm sóc định kỳ");
 
             autosize(wb);
             wb.write(out);
@@ -254,8 +257,12 @@ public class FarmingProgramExcelService {
             Sheet drinkingSheet = validateSheetAndHeaders(wb, SHEET_DRINKING, DRINKING_HEADERS, formatter, evaluator, errors);
             Sheet vaccineSheet = validateSheetAndHeaders(wb, SHEET_VACCINE, VACCINE_HEADERS, formatter, evaluator, errors);
             Sheet medicineSheet = validateSheetAndHeaders(wb, SHEET_MEDICINE, MEDICINE_HEADERS, formatter, evaluator, errors);
-            Sheet careSheet = wb.getSheet(SHEET_CARE) == null ? null
-                    : validateSheetAndHeaders(wb, SHEET_CARE, VACCINE_HEADERS, formatter, evaluator, errors);
+            String careSheetName = wb.getSheet(SHEET_CARE) != null ? SHEET_CARE : LEGACY_SHEET_CARE;
+            Sheet careSheet = wb.getSheet(careSheetName) == null ? null
+                    : validateSheetAndHeaders(wb, careSheetName, VACCINE_HEADERS, formatter, evaluator, errors);
+            if (wb.getSheet(SHEET_CARE) != null && wb.getSheet(LEGACY_SHEET_CARE) != null) {
+                errors.add(new CellError(SHEET_CARE, 1, "Loai", "File có cả sheet KiThuatChamSoc và ThuThuatChamSoc. Vui lòng chỉ giữ một sheet kĩ thuật chăm sóc để tránh nhập trùng."));
+            }
 
             if (!errors.isEmpty()) {
                 return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
@@ -267,7 +274,7 @@ public class FarmingProgramExcelService {
             sheetHeaders.put(SHEET_DRINKING, DRINKING_HEADERS);
             sheetHeaders.put(SHEET_VACCINE, VACCINE_HEADERS);
             sheetHeaders.put(SHEET_MEDICINE, MEDICINE_HEADERS);
-            if (careSheet != null) sheetHeaders.put(SHEET_CARE, VACCINE_HEADERS);
+            if (careSheet != null) sheetHeaders.put(careSheet.getSheetName(), VACCINE_HEADERS);
             for (var entry : sheetHeaders.entrySet()) {
                 validateCells(wb.getSheet(entry.getKey()), entry.getValue(), formatter, evaluator, errors);
             }
@@ -298,7 +305,7 @@ public class FarmingProgramExcelService {
                 } else {
                     String normalizedName = FarmAreaService.normalizeName(name);
                     if (programRepository.existsByNameKey(normalizedName.toLowerCase(Locale.ROOT))) {
-                        errors.add(new CellError(SHEET_INFO, r, "TenChuongTrinh", "Tên chương trình \"" + normalizedName + "\" đã tồn tại trong hệ thống."));
+                        errors.add(new CellError(SHEET_INFO, r, "TenChuongTrinh", duplicateImportNameMessage(normalizedName)));
                     }
                 }
                 if (breed.isBlank()) {
@@ -339,7 +346,8 @@ public class FarmingProgramExcelService {
             try {
                 FarmingProgramService.validate(request);
             } catch (com.farmshift.backendFarmShift.exception.BadRequestException e) {
-                errors.add(new CellError(SHEET_INFO, infoRowNumber, "TenChuongTrinh", e.getMessage()));
+                errors.add(new CellError(SHEET_INFO, infoRowNumber, "TenChuongTrinh",
+                        "PROGRAM_DUPLICATE".equals(e.getErrorCode()) ? duplicateImportNameMessage(request.name()) : e.getMessage()));
                 return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
             }
         } catch (Exception e) {
@@ -358,6 +366,11 @@ public class FarmingProgramExcelService {
         }
         FarmingProgramResponse preview = buildPreview(request);
         return new FarmingProgramExcelImportResponse(true, mode, List.of(), preview, null);
+    }
+
+    private static String duplicateImportNameMessage(String name) {
+        return "Chương trình nuôi \"" + FarmAreaService.normalizeName(name)
+                + "\" đã tồn tại trong hệ thống. Vui lòng kiểm tra lại tên chương trình hoặc sửa ô TenChuongTrinh trong sheet ThongTinChung của file Excel trước khi nhập lại.";
     }
 
     private void parseFeedSheet(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator, Integer durationDays,
@@ -536,15 +549,15 @@ public class FarmingProgramExcelService {
 
             boolean rowOk = validateDayRange(sheet.getSheetName(), r, dayFrom, dayTo, durationDays, errors);
             ProgramStepCategory category = resolveVaccineRowCategory(rawType);
-            if (category == null || (SHEET_CARE.equals(sheet.getSheetName()) && category != ProgramStepCategory.CARE_PROCEDURE)) {
-                errors.add(new CellError(sheet.getSheetName(), r, "Loai", "Loại phải là VACCINE hoặc CARE_PROCEDURE (Thủ thuật)."));
+            if (category == null || ((SHEET_CARE.equals(sheet.getSheetName()) || LEGACY_SHEET_CARE.equals(sheet.getSheetName())) && category != ProgramStepCategory.CARE_PROCEDURE)) {
+                errors.add(new CellError(sheet.getSheetName(), r, "Loai", "Loại phải là VACCINE hoặc CARE_PROCEDURE (Kĩ thuật chăm sóc)."));
                 rowOk = false;
             }
             if (name.isBlank()) {
-                errors.add(new CellError(sheet.getSheetName(), r, "TenNoiDung", "Tên vắc-xin / thủ thuật không được để trống."));
+                errors.add(new CellError(sheet.getSheetName(), r, "TenNoiDung", "Tên vắc-xin / kĩ thuật chăm sóc không được để trống."));
                 rowOk = false;
             } else if (name.length() > 200) {
-                errors.add(new CellError(sheet.getSheetName(), r, "TenNoiDung", "Tên vắc-xin / thủ thuật không quá 200 ký tự."));
+                errors.add(new CellError(sheet.getSheetName(), r, "TenNoiDung", "Tên vắc-xin / kĩ thuật chăm sóc không quá 200 ký tự."));
                 rowOk = false;
             }
 
@@ -562,7 +575,7 @@ public class FarmingProgramExcelService {
                 } else {
                     method = resolveProcedureMethod(rawMethod);
                     if (method == null) {
-                        errors.add(new CellError(sheet.getSheetName(), r, "CachDung", "Cách dùng thủ thuật phải là PROCEDURE (Thủ thuật)."));
+                        errors.add(new CellError(sheet.getSheetName(), r, "CachDung", "Cách thực hiện kĩ thuật chăm sóc phải là PROCEDURE."));
                         rowOk = false;
                     }
                 }
@@ -703,6 +716,10 @@ public class FarmingProgramExcelService {
     }
 
     private static boolean validateDayRange(String sheet, int row, Integer dayFrom, Integer dayTo, Integer durationDays, List<CellError> errors) {
+        if (dayFrom != null && dayTo != null && dayFrom > dayTo) {
+            errors.add(new CellError(sheet, row, "DenNgay", "Ngày bắt đầu (" + dayFrom + ") phải nhỏ hơn hoặc bằng ngày kết thúc (" + dayTo + ")."));
+            return false;
+        }
         boolean ok = true;
         if (dayFrom == null || dayFrom < 1 || dayFrom > 365) {
             if (dayFrom != null) errors.add(new CellError(sheet, row, "TuNgay", "Ngày bắt đầu phải từ 1 đến 365."));
@@ -713,11 +730,7 @@ public class FarmingProgramExcelService {
             ok = false;
         }
         if (dayFrom != null && dayTo != null) {
-            if (dayFrom > dayTo) {
-                errors.add(new CellError(sheet, row, "DenNgay", "Ngày bắt đầu (" + dayFrom + ") phải nhỏ hơn hoặc bằng ngày kết thúc (" + dayTo + ")."));
-                ok = false;
-            }
-            if (durationDays != null && dayTo > durationDays) {
+            if (ok && durationDays != null && durationDays >= 1 && durationDays <= 365 && dayTo > durationDays) {
                 errors.add(new CellError(sheet, row, "DenNgay", "Ngày kết thúc (" + dayTo + ") vượt quá thời gian nuôi (" + durationDays + " ngày)."));
                 ok = false;
             }
@@ -751,7 +764,7 @@ public class FarmingProgramExcelService {
         String key = normalizeKey(raw);
         return switch (key) {
             case "vaccine", "vắc-xin", "vac-xin", "vacxin" -> ProgramStepCategory.VACCINE;
-            case "care_procedure", "thu_thuat", "thủ thuật", "thu thuat", "thủ thuật chăm sóc" -> ProgramStepCategory.CARE_PROCEDURE;
+            case "care_procedure", "thu_thuat", "thủ thuật", "thu thuat", "thủ thuật chăm sóc", "kĩ thuật chăm sóc", "kỹ thuật chăm sóc", "ki_thuat" -> ProgramStepCategory.CARE_PROCEDURE;
             default -> null;
         };
     }
@@ -772,7 +785,7 @@ public class FarmingProgramExcelService {
     private static AdministrationMethod resolveProcedureMethod(String raw) {
         String key = normalizeKey(raw);
         return switch (key) {
-            case "procedure", "thủ thuật", "thu thuat", "thực hiện thủ thuật" -> AdministrationMethod.PROCEDURE;
+            case "procedure", "thủ thuật", "thu thuat", "thực hiện thủ thuật", "kĩ thuật chăm sóc", "kỹ thuật chăm sóc" -> AdministrationMethod.PROCEDURE;
             default -> null;
         };
     }
@@ -852,7 +865,7 @@ public class FarmingProgramExcelService {
             case SHEET_INFO -> col >= 2 && col <= 4;
             case SHEET_FEED -> col == 0 || col == 1 || col == 4 || col == 5 || col == 6;
             case SHEET_DRINKING, SHEET_MEDICINE -> col == 0 || col == 1 || col == 4;
-            case SHEET_VACCINE, SHEET_CARE -> col == 0 || col == 1 || col == 5;
+            case SHEET_VACCINE, SHEET_CARE, LEGACY_SHEET_CARE -> col == 0 || col == 1 || col == 5;
             default -> false;
         };
     }

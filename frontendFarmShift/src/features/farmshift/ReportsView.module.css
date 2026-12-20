@@ -2179,3 +2179,33 @@
 @media (max-width: 600px) { .fcrControls { grid-template-columns: 1fr; } }
 
 .comparisonChartsGrid .chartHeader { min-height: 72px; align-items: flex-start; }
+
+@page farmshift-report { size: A4 landscape; margin: 10mm; }
+@media print {
+  :global(body:has([data-report-print])) { page: farmshift-report; }
+  :global(body:has([data-report-print]) #root),
+  :global(body:has([data-report-print]) .farmshift-app),
+  :global(body:has([data-report-print]) .farmshift-main) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  :global(body:has([data-report-print]) .farmshift-content-header),
+  .subHeaderRow, .activityFilterGroup, .sectionSubtitle, .activeChipsBar { display: none !important; }
+  .stack, .performanceList, .chartCard, .tableCard {
+    width: auto !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+  .analyticsGrid { grid-template-columns: 1fr 1fr !important; }
+  .sectionToolbar { break-after: avoid; }
+}

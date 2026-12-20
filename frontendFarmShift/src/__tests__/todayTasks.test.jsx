@@ -94,7 +94,9 @@ describe('Việc hôm nay: workers follow the plan and only tick tasks', () => {
     expect(screen.queryByRole('region', { name: 'Phiếu việc Chuồng 2' })).not.toBeInTheDocument();
     expect(within(first).getByText('100 kg = 4 Bao 25kg')).toBeInTheDocument();
     expect(within(first).getByText('100 kg · xuất kho 4 Bao 25kg')).toBeInTheDocument();
-    expect(within(first).getByText(/Xong lúc 06:00 · worker@farm.test/)).toBeInTheDocument();
+    expect(within(first).getByText(`Xong lúc 06 : 00 ( ${today.split('-').reverse().join('-')} )`)).toBeInTheDocument();
+    expect(within(first).queryByText('80 g/con/ngày')).not.toBeInTheDocument();
+    expect(within(first).queryByText(/worker@farm.test/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Chi phí đã ghi/)).not.toBeInTheDocument();
     // Completed tasks cannot be undone, including the worker's own tasks.
     expect(within(first).queryByRole('button', { name: 'Hoàn tác Cữ 1/2 · Higro 02' })).not.toBeInTheDocument();
@@ -139,7 +141,7 @@ describe('Việc hôm nay: workers follow the plan and only tick tasks', () => {
     expect(within(card).getByText('Việc được giao')).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: 'Xong Rửa máng uống' }));
     await waitFor(() => expect(workService.checkWorkTask).toHaveBeenCalledWith(31, today));
-    expect(await within(card).findByText(/Xong lúc 07:40 · worker@farm.test/)).toBeInTheDocument();
+    expect(await within(card).findByText(/Xong lúc 07:40/)).toBeInTheDocument();
     expect(within(card).queryByRole('button', { name: 'Hoàn tác Rửa máng uống' })).not.toBeInTheDocument();
   });
 

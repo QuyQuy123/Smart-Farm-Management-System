@@ -41,6 +41,93 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FarmingProgramExcelIntegrationTest {
 
     @Test
+    void templateSeparatesCareTechniquesAndStillAcceptsLegacySheetLayouts() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            assertThat(wb.getNumberOfSheets()).isEqualTo(6);
+            assertThat(wb.getSheet("KiThuatChamSoc").getLastRowNum()).isEqualTo(2);
+            assertThat(wb.getSheet("LichVacXin").getLastRowNum()).isEqualTo(8);
+            assertThat(wb.getSheet("ThuThuatChamSoc")).isNull();
+            wb.setSheetName(wb.getSheetIndex("KiThuatChamSoc"), "ThuThuatChamSoc");
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "legacy-care.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "preview"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.preview.steps[?(@.category == 'CARE_PROCEDURE')]", org.hamcrest.Matchers.hasSize(2)));
+            var vaccine = wb.getSheet("LichVacXin");
+            for (int i = 1; i <= 2; i++) {
+                var source = wb.getSheet("ThuThuatChamSoc").getRow(i);
+                var target = vaccine.createRow(8 + i);
+                for (var cell : source) {
+                    var copy = target.createCell(cell.getColumnIndex());
+                    if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.NUMERIC) copy.setCellValue(cell.getNumericCellValue());
+                    else if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.STRING) copy.setCellValue(cell.getStringCellValue());
+                }
+            }
+            wb.removeSheetAt(wb.getSheetIndex("ThuThuatChamSoc"));
+            out.reset();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "legacy-five.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "preview"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.preview.steps[?(@.category == 'CARE_PROCEDURE')]", org.hamcrest.Matchers.hasSize(2)));
+        }
+    }
+
+    @Test
+    void duplicateNamesAreRejectedWithRenameInstructionsInBothImportStages() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "first.xlsx", XLSX_MIME, template)).param("mode", "commit"))
+                .andExpect(status().isCreated());
+        long before = programRepository.count();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            String name = wb.getSheet(FarmingProgramExcelService.SHEET_INFO).getRow(1).getCell(0).getStringCellValue();
+            for (String candidate : List.of(name, "  " + name.toUpperCase(java.util.Locale.ROOT).replace(" ", "   ") + "  ")) {
+                wb.getSheet(FarmingProgramExcelService.SHEET_INFO).getRow(1).getCell(0).setCellValue(candidate);
+                var out = new ByteArrayOutputStream();
+                wb.write(out);
+                for (String mode : List.of("preview", "commit")) {
+                    mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "duplicate.xlsx", XLSX_MIME, out.toByteArray())).param("mode", mode))
+                            .andExpect(status().isUnprocessableEntity())
+                            .andExpect(jsonPath("$.data.valid").value(false))
+                            .andExpect(jsonPath("$.data.errors[0].sheet").value("ThongTinChung"))
+                            .andExpect(jsonPath("$.data.errors[0].row").value(2))
+                            .andExpect(jsonPath("$.data.errors[0].column").value("TenChuongTrinh"))
+                            .andExpect(jsonPath("$.data.errors[0].message").value(org.hamcrest.Matchers.containsString("đã tồn tại trong hệ thống")))
+                            .andExpect(jsonPath("$.data.errors[0].message").value(org.hamcrest.Matchers.containsString("sửa ô TenChuongTrinh trong sheet ThongTinChung")));
+                    assertThat(programRepository.count()).isEqualTo(before);
+                }
+            }
+            wb.getSheet(FarmingProgramExcelService.SHEET_INFO).getRow(1).getCell(0).setCellValue(name + " bản mới");
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "renamed.xlsx", XLSX_MIME, out.toByteArray())).param("mode", "commit"))
+                    .andExpect(status().isCreated());
+            assertThat(programRepository.count()).isEqualTo(before + 1);
+        }
+    }
+
+    @Test
+    void negativeEndDayReportsOneActionableErrorAtTheOriginalSheetAndColumn() throws Exception {
+        byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
+        long before = programRepository.count();
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(template))) {
+            wb.getSheet(FarmingProgramExcelService.SHEET_FEED).getRow(1).getCell(1).setCellValue(-30);
+            var out = new ByteArrayOutputStream();
+            wb.write(out);
+            for (String mode : List.of("preview", "commit")) {
+                mvc.perform(multipart(API + "/import-excel").file(new MockMultipartFile("file", "negative-day.xlsx", XLSX_MIME, out.toByteArray())).param("mode", mode))
+                        .andExpect(status().isUnprocessableEntity())
+                        .andExpect(jsonPath("$.data.errors.length()").value(1))
+                        .andExpect(jsonPath("$.data.errors[0].sheet").value("CamDinhMuc"))
+                        .andExpect(jsonPath("$.data.errors[0].row").value(2))
+                        .andExpect(jsonPath("$.data.errors[0].column").value("DenNgay"))
+                        .andExpect(jsonPath("$.data.errors[0].message").value("Ngày bắt đầu (1) phải nhỏ hơn hoặc bằng ngày kết thúc (-30)."));
+                assertThat(programRepository.count()).isEqualTo(before);
+            }
+        }
+    }
+
+    @Test
     void rejectsInvalidCellsWithExactLocationsInBothPreviewAndCommitWithoutSaving() throws Exception {
         byte[] template = mvc.perform(get(API + "/excel-template")).andReturn().getResponse().getContentAsByteArray();
         long before = programRepository.count();

@@ -240,6 +240,7 @@ export function TradeAndDebtTab({
             <ResponsiveDataTable
               columns={salesColumns}
               data={pagedSales}
+              printData={filteredSales}
               rowKey={(row, idx) => row.id ?? row.code ?? idx}
               mode="card-on-mobile"
               tableClassName={styles.compactTable}
@@ -302,6 +303,7 @@ export function TradeAndDebtTab({
             <ResponsiveDataTable
               columns={purchaseColumns}
               data={pagedPurchases}
+              printData={filteredPurchases}
               rowKey={(row, idx) => row.id ?? row.code ?? idx}
               mode="card-on-mobile"
               tableClassName={styles.compactTable}

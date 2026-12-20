@@ -51,6 +51,7 @@
 .tip { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f0f7fb; color: #0f5f8c; font-size: 14.5px; }
 .hint { font-size: 13.5px; color: #4b5563; }
 .error { font-size: 13.5px; font-weight: 600; color: #c0262d; }
+.inlineError { margin: 8px 0 14px; color: #c0262d; font-size: 13.5px; font-style: italic; font-weight: 600; }
 
 .segment { display: inline-flex; align-self: flex-start; padding: 4px; gap: 4px; border-radius: 12px; background: #eef5f0; }
 .segment button { padding: 8px 18px; border: 0; border-radius: 9px; background: transparent; color: #2d6a4f; font: inherit; font-size: 15px;

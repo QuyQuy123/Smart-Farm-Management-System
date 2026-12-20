@@ -46,7 +46,7 @@ export function toUserMessage(value, fallback = DEFAULT_USER_ERROR) {
 
 const messageKeys = new Set(['message', 'msg', 'reply', 'detail', 'warning', 'warnings', 'error', 'errors', 'reason']);
 const opaqueKeys = new Set(['pendingAction', 'actionContext', 'prefillData', 'parameters', 'params', 'payload']);
-const metadataKeys = new Set(['code', 'errorCode', 'messageCode', 'type', 'loc', 'path', 'field', 'input']);
+const metadataKeys = new Set(['code', 'errorCode', 'messageCode', 'type', 'loc', 'path', 'field', 'input', 'sheet', 'column', 'row']);
 
 /** Normalize only notification fields. Preserve IDs, codes, signed payloads and business text. */
 export function normalizeResponseMessages(value, messageContext = false) {

@@ -937,7 +937,7 @@ export const ReportsView = () => {
                   <button type="button" disabled={!can('reports.export')} onClick={() => handleExportExcel('all')}>
                     <FileSpreadsheet size={15} /> Xuất toàn bộ báo cáo
                   </button>
-                  <button type="button" onClick={() => { setMobileMenuOpen(false); window.print(); }}>
+                  <button type="button" disabled={!can('reports.export') || loading || Boolean(errorMsg)} onClick={() => { setMobileMenuOpen(false); window.print(); }}>
                     <Printer size={15} /> In báo cáo
                   </button>
                 </div>
@@ -948,7 +948,7 @@ export const ReportsView = () => {
               <button
                 type="button"
                 className="farmshift-btn farmshift-btn-secondary"
-                disabled={!can('reports.export')} onClick={() => window.print()}
+                disabled={!can('reports.export') || loading || Boolean(errorMsg)} onClick={() => window.print()}
               >
                 <Printer size={15} /> In báo cáo
               </button>
@@ -979,7 +979,7 @@ export const ReportsView = () => {
       }
     >
       {/* ── Print-Only Header ─────────────────────────────────────────────────── */}
-      <div className={`${styles.printOnly} ${styles.printHeader}`}>
+      <div data-report-print="true" className={`${styles.printOnly} ${styles.printHeader}`}>
         <div className={styles.printFarmTitle}>{farmName}</div>
         <h2 className={styles.printReportTitle}>{getTabLabel(activeTab)}</h2>
         <div className={styles.printMeta}>

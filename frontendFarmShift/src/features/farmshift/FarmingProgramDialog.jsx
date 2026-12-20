@@ -73,7 +73,7 @@ const COLUMNS = {
     ['unit', 'Đơn vị', 'unit', MEDICINE_UNITS],
   ],
   CARE_PROCEDURE: [
-    ['name', 'Tên thủ thuật', 'text', 'Ví dụ: Làm mỏ lần 1'],
+    ['name', 'Tên kĩ thuật chăm sóc', 'text', 'Ví dụ: Làm mỏ lần 1'],
     ['method', 'Phương thức', 'select', CARE_PROCEDURE_METHODS],
   ],
 };
@@ -413,7 +413,7 @@ export function FarmingProgramDialog({ program, onClose, onSaved }) {
         {['VACCINE', 'MEDICINE'].includes(tab) && <p className={styles.itemHint}>
           Gõ để lọc và chọn {tab === 'VACCINE' ? 'vắc-xin' : 'thuốc'} có trong kho: khi công nhân xác nhận việc,
           hệ thống tự trừ kho và cộng chi phí vào lứa. Tên gõ tay vẫn lưu được nhưng không trừ kho.</p>}
-        {tab === 'CARE_PROCEDURE' && <p className={styles.itemHint}>Khai báo thủ thuật chăm sóc định kỳ theo ngày tuổi (ví dụ: Làm mỏ lần 1 ngày 16, Làm mỏ lần 2 ngày 45).</p>}
+        {tab === 'CARE_PROCEDURE' && <p className={styles.itemHint}>Khai báo kĩ thuật chăm sóc định kỳ theo ngày tuổi (ví dụ: Làm mỏ lần 1 ngày 16, Làm mỏ lần 2 ngày 45).</p>}
         {itemsError && <p className={styles.itemHint} role="status">{itemsError}</p>}
 
         <div className={styles.stepTableWrap}>

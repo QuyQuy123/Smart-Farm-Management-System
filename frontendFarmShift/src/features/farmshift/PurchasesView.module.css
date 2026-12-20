@@ -78,8 +78,8 @@
 .workflowStep { display: flex; align-items: center; gap: 6px; color: #008a7b; font-size: 13.5px; font-weight: 600; }
 .workflowTick { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; color: #008a7b; }
 .requiredMark { color: #dc2626; }
-.formErrors { flex-shrink: 0; margin: 14px 24px 0; padding: 12px 16px; border: 1px solid #f0caca; border-radius: 10px; background: #fff5f5; color: #b83a3a; font-size: 14.5px; max-height: 130px; overflow-y: auto; }
-.formErrors ul { margin: 6px 0 0; padding-left: 20px; }
+.formErrors { flex-shrink: 0; margin: 14px 24px 0; padding: 0; color: var(--color-danger, #c82a3b); font-size: 13px; font-style: italic; max-height: 130px; overflow-y: auto; }
+.formErrors p { margin: 3px 0; }
 .detailHeading { display: flex; flex-direction: column; gap: 14px; min-width: 0; flex: 1; }
 .detailTopActions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding: 2px 0; }
 .detailTopActions > :global(.farmshift-btn), .detailBottomActions > :global(.farmshift-btn) { height: 40px; min-height: 40px; margin: 0; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; flex-shrink: 0; }
@@ -241,6 +241,7 @@
 }
 
 .destinationSection {
+  display: none;
   padding: 14px;
   margin: 12px 0 20px;
   border: 1px solid var(--color-hairline);
@@ -254,6 +255,12 @@
 .orderMetadata > div { min-width: 0; display: grid; grid-template-rows: 3.5em auto; align-content: start; }
 .orderMetadata > div > :first-child { margin: 0 0 4px !important; align-self: stretch; display: flex; align-items: center; }
 .orderMetadata input, .orderMetadata select { min-width: 0; width: 100%; height: 44px; }
+.orderMetadata .referenceField { grid-column: 3; }
+.purchaseItemGrid { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(72px, .9fr) minmax(84px, .9fr) minmax(130px, 1.3fr) minmax(120px, 1.3fr) 30px; gap: 8px; }
+.purchaseItemGrid > * { min-width: 0; }
+.purchaseItemHeader { margin-bottom: 4px; padding: 0 2px; align-items: end; font-size: 11.5px; font-weight: 600; color: var(--color-muted); }
+.purchaseItemRow { margin-bottom: 10px; align-items: start; }
+.purchaseQuantity, .purchaseQuantity > div, .purchaseQuantity > div > div, .purchaseQuantity input { height: 44px; min-height: 44px; }
 .invoiceViewport { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; overscroll-behavior: contain; background: radial-gradient(#cbd5e1 1px, transparent 1px), #f1f5f9; background-size: 16px 16px; }
 .invoiceViewport:active { cursor: grabbing; }
 .invoiceViewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
@@ -263,6 +270,7 @@
 .invoicePreviewHint button { background: white; border: 1px solid var(--color-hairline); border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--color-ink); }
 @media (max-width: 700px) {
   .orderMetadata { grid-template-columns: minmax(0, 1fr); }
+  .orderMetadata .referenceField { grid-column: auto; }
   .orderMetadata > div { grid-template-rows: auto auto; }
   .invoiceViewport { min-height: 280px; }
 }
@@ -281,14 +289,13 @@
 .purchaseFormClose:disabled { opacity: .45; cursor: wait; }
 .ocrWarnings {
   margin-bottom: 14px;
-  padding: 12px;
-  border: 1px solid #f5d78e;
-  border-radius: 8px;
-  background: #fff9e9;
-  color: #7c5300;
+  padding: 0;
+  color: var(--color-danger, #c82a3b);
   font-size: 13px;
+  font-style: italic;
 }
 
-.ocrWarnings ul { margin: 6px 0; padding-left: 20px; }
+.ocrWarnings ul { margin: 0; padding-left: 0; list-style: none; }
+.ocrWarnings li { color: var(--color-danger, #c82a3b); font-style: italic; }
 .ocrReconciliation { display: grid; gap: 8px; margin-top: 16px; padding: 12px; border: 1px solid var(--color-hairline); border-radius: 8px; }
 .ocrMismatch { margin: 0; color: var(--color-danger); font-size: 13px; }

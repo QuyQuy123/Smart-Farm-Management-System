@@ -12,6 +12,16 @@ import { NotificationProvider, useNotification } from '../context/NotificationCo
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 describe('public Vietnamese messages', () => {
+  it('preserves Excel error locations through success and error response normalization', async () => {
+    const cell = { sheet: 'CamDinhMuc', row: 2, column: 'DenNgay', message: 'Ngày kết thúc không hợp lệ (MSG07).' };
+    const response = { message: 'Dữ liệu không hợp lệ.', data: { valid: false, errors: [cell] } };
+    expect(normalizeResponseMessages(response).data.errors[0]).toEqual({ ...cell, message: 'Ngày kết thúc không hợp lệ.' });
+    const error = normalizeApiError({ response: { status: 422, data: response } });
+    expect(error.response.data.data.errors[0]).toEqual({ ...cell, message: 'Ngày kết thúc không hợp lệ.' });
+    await expect(api.post('/farming-programs/import-excel', {}, { adapter: async config => {
+      throw Object.assign(new Error('Request failed with status code 422'), { config, response: { status: 422, data: response } });
+    } })).rejects.toMatchObject({ response: { data: { data: { errors: [{ sheet: 'CamDinhMuc', column: 'DenNgay', row: 2 }] } } } });
+  });
   it.each([
     ['Vượt tồn (MSG27).', 'Vượt tồn.'],
     ['Vượt tồn [MSG 27].', 'Vượt tồn.'],

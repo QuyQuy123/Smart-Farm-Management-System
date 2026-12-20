@@ -230,7 +230,7 @@ describe('Farming programs by breed', () => {
     expect(screen.queryByRole('button', { name: 'Tạo chương trình' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Nhập từ Excel' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Xuất Excel' })).not.toBeInTheDocument();
   });
 
   it('preserves legacy TEMPERATURE steps on edit unless explicitly removed by the owner', async () => {

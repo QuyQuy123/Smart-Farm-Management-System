@@ -18,7 +18,7 @@ import { extractWeightSlip, confirmWeightSlip } from '../../services/weightSlipS
 import { WeightSlipPreview } from './WeightSlipPreview';
 import { WeightSlipCapture } from './WeightSlipCapture';
 import { SalesInvoiceTemplate } from './SalesInvoiceTemplate';
-import { Plus, Search, FileSpreadsheet, X, Printer, Pencil, ScanText, Loader2 } from 'lucide-react';
+import { Plus, Search, FileSpreadsheet, X, Printer, Pencil, ScanText, Loader2, Check } from 'lucide-react';
 import { FarmShiftLayout } from '../../layouts/FarmShiftLayout';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { useViewport } from '../../hooks/useViewport';
@@ -48,6 +48,8 @@ export const SalesView = () => {
   const [sales, setSales] = useState(() => readLocalSales(storageKey));
   const requestId = useRef(null);
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveSuccessPhase, setSaveSuccessPhase] = useState('loading');
   const [ordersError, setOrdersError] = useState('');
   const [ordersReady, setOrdersReady] = useState(false);
   const [orderRevision, setOrderRevision] = useState(0);
@@ -188,6 +190,16 @@ export const SalesView = () => {
   const [ocrFile, setOcrFile] = useState(null), [ocrPreview, setOcrPreview] = useState('');
   const [ocrBusy, setOcrBusy] = useState(false), [ocrError, setOcrError] = useState(''), [ocrDraft, setOcrDraft] = useState(null);
   const isSaleDialog = showAddModal || Boolean(ocrFile);
+  useEffect(() => {
+    if (!saveSuccess) return undefined;
+    setSaveSuccessPhase('loading');
+    const tickTimer = window.setTimeout(() => setSaveSuccessPhase('done'), 700);
+    const closeTimer = window.setTimeout(() => setSaveSuccess(false), 3000);
+    return () => {
+      window.clearTimeout(tickTimer);
+      window.clearTimeout(closeTimer);
+    };
+  }, [saveSuccess]);
   const ocrReviewClass = field => ocrDraft?.reviewFields?.includes(field) ? styles.ocrNeedsReview : '';
   const ocrRequest = useRef(null);
   useEffect(() => {
@@ -305,7 +317,7 @@ export const SalesView = () => {
           };
         });
       }));
-      const flatOptions = options.flat().sort((a, b) => {
+      const flatOptions = options.flat().filter(option => option.headcount === null || option.headcount > 0).sort((a, b) => {
         const aEmpty = a.headcount !== null && a.headcount <= 0 ? 1 : 0;
         const bEmpty = b.headcount !== null && b.headcount <= 0 ? 1 : 0;
         return aEmpty - bEmpty;
@@ -398,6 +410,7 @@ export const SalesView = () => {
         quantity: qty, totalWeight: weight, unitPrice: price,
         status: newSale.paymentStatus, paidAmount, note: newSale.note,
       };
+      const manualCreate = !editingSale && !ocrFile;
       const created = editingSale ? await updateSalesOrder(editingSale.id, body) : ocrFile ? await confirmWeightSlip(body, ocrFile) : await createSalesOrder(body);
       clearOcr();
       setExtraLines([]);
@@ -405,8 +418,9 @@ export const SalesView = () => {
       setSales(previous => editingSale ? previous.map(sale => sale.id === created.id ? created : sale) : [created, ...previous]);
       setCustomerRevision(value => value + 1);
       setShowAddModal(false);
-      if (!editingSale) setActiveTab('orders');
-      setNewSale(previous => ({ ...previous, customer: '', phone: '', address: '', taxCode: '', paymentMethod: 'Tiền mặt', maleQuantity: '', femaleQuantity: '', quantity: '', totalWeight: '', unitPrice: '', note: '', paymentStatus: 'PAID', paidAmount: '' }));
+      if (!editingSale && !manualCreate) setActiveTab('orders');
+      setNewSale(previous => ({ ...previous, customer: '', phone: '', address: '', taxCode: '', paymentMethod: 'Tiền mặt', date: new Date().toISOString().split('T')[0], flock: '', flockId: '', gender: '', maleQuantity: '', femaleQuantity: '', quantity: '', totalWeight: '', unitPrice: '', note: '', paymentStatus: 'PAID', paidAmount: '' }));
+      if (manualCreate) setSaveSuccess(true);
       broadcastFarmAreasChanged();
     } catch (error) {
       setSaveError(error.response?.data?.message || 'Không thể lưu đơn bán. Vui lòng thử lại.');
@@ -476,6 +490,14 @@ export const SalesView = () => {
         </div>
       }
     >
+      {saveSuccess && (
+        <div className={styles.saveSuccessOverlay} role="status" aria-live="polite">
+          <div className={styles.saveSuccessPopup}>
+            {saveSuccessPhase === 'loading' ? <span className={styles.saveSuccessSpinner} aria-label="Đang hoàn tất" /> : <span className={styles.saveSuccessCheck}><Check size={28} strokeWidth={3} /></span>}
+            <strong>Đã lưu đơn bán thành công</strong>
+          </div>
+        </div>
+      )}
       {/* ── Tabs Navigation ──────────────────────────────── */}
       <div className="farmshift-tabs">
         <button type="button" className={`farmshift-tab-btn ${activeTab === 'create' ? 'active' : ''}`} disabled={saving || !can('sales.create')} onClick={() => setActiveTab('create')}>
@@ -671,13 +693,12 @@ export const SalesView = () => {
                   <th>Địa chỉ</th>
                   <th>Tổng mua lũy kế</th>
                   <th>Công nợ</th>
-                  <th>Ghi chú</th>
                 </tr>
               </thead>
               <tbody>
-                {customersLoading ? <tr><td colSpan={6} role="status">Đang tải khách hàng...</td></tr>
-                  : customersError ? <tr><td colSpan={6} role="alert">{customersError} <button className="farmshift-btn farmshift-btn-secondary" onClick={() => { setCustomersLoading(true); setCustomersError(''); setCustomerRevision(value => value + 1); }}>Thử lại</button></td></tr>
-                  : groupedCustomers.length === 0 ? <tr><td colSpan={6}>Chưa có khách hàng.</td></tr>
+                {customersLoading ? <tr><td colSpan={5} role="status">Đang tải khách hàng...</td></tr>
+                  : customersError ? <tr><td colSpan={5} role="alert">{customersError} <button className="farmshift-btn farmshift-btn-secondary" onClick={() => { setCustomersLoading(true); setCustomersError(''); setCustomerRevision(value => value + 1); }}>Thử lại</button></td></tr>
+                  : groupedCustomers.length === 0 ? <tr><td colSpan={5}>Chưa có khách hàng.</td></tr>
                   : groupedCustomers.slice(currentCustomerPage * 10, (currentCustomerPage + 1) * 10).map(c => (
                   <tr key={c.id}>
                     <td><button type="button" className={styles.customerLink} onClick={() => showCustomerOrders(c)} aria-label={`Xem hóa đơn của ${c.name}`}>{c.name}</button></td>
@@ -687,7 +708,6 @@ export const SalesView = () => {
                     <td>
                       {formatMoney(c.debt)}
                     </td>
-                    <td style={{ color: 'var(--color-muted)' }}>{c.note || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -762,7 +782,7 @@ export const SalesView = () => {
               <WeightSlipPreview file={ocrFile} imageUrl={ocrPreview} />
               <div className={styles.captureActions}><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving || ocrBusy || !can('sales.ocr')} onClick={() => setShowCapture(true)}>Chọn phiếu khác</button><button type="button" className="farmshift-btn farmshift-btn-secondary" disabled={saving} onClick={clearOcr}>Bỏ phiếu cân</button></div>
             </aside>}
-            <form className={styles.saleForm} onSubmit={handleCreateSale}>
+            <form className={styles.saleForm} onSubmit={handleCreateSale} noValidate>
               <div className={`farmshift-modal-body ${styles.saleBody}`}>
                 {ocrBusy && (
                   <div role="status" className={`${styles.ocrLoadingStatus} ${styles.fullField}`}>
@@ -774,7 +794,7 @@ export const SalesView = () => {
                 {ocrDraft && <div role="status" className={`${styles.ocrNotice} ${styles.fullField}`}>{getSystemMessage('MSG30')}</div>}
                 {ocrDraft && (ocrDraft.warnings?.length > 0 || ocrDraft.reviewFields?.length > 0) && (
                   <div role="status" aria-label="Đối chiếu dữ liệu OCR" className={`${styles.ocrReviewWarning} ${styles.fullField}`}>
-                    <strong>{getSystemMessage('MSG55')}</strong>
+                    <strong>* {getSystemMessage('MSG55')}</strong>
                     {ocrDraft.warnings?.length > 0 && <ul>{[...new Set(ocrDraft.warnings)].map(warning => <li key={warning}>{warning}</li>)}</ul>}
                   </div>
                 )}
@@ -787,12 +807,7 @@ export const SalesView = () => {
                       className="farmshift-form-control"
                       required
                       value={newSale.customer}
-                      onChange={event => {
-                        const name = event.target.value;
-                        const matches = customers.filter(customer => customer.name?.trim().toLowerCase() === name.trim().toLowerCase());
-                        const existing = matches.length === 1 ? matches[0] : null;
-                        setNewSale(previous => ({ ...previous, customer: name, ...(existing ? { phone: existing.phone || '', address: existing.address || '', taxCode: existing.taxCode || '', paymentMethod: existing.paymentMethod || 'Tiền mặt' } : {}) }));
-                      }}
+                      onChange={event => setNewSale(previous => ({ ...previous, customer: event.target.value }))}
                     />
                   </div>
                   <div className={`farmshift-form-group ${ocrReviewClass('date')}`}>
@@ -809,15 +824,26 @@ export const SalesView = () => {
 
                 <div className={`farmshift-form-group ${ocrReviewClass('phone')}`}>
                   <label className="farmshift-form-label" htmlFor="sale-phone">Số điện thoại <span className={styles.required}>*</span></label>
-                  <input id="sale-phone" type="tel" inputMode="numeric" pattern="[0-9]{10,11}" maxLength={11} required className="farmshift-form-control" value={newSale.phone} onChange={event => setNewSale({ ...newSale, phone: event.target.value.replace(/[^0-9]/g, '') })} />
+                  <input id="sale-phone" type="tel" inputMode="numeric" pattern="[0-9]{10,11}" maxLength={11} required className="farmshift-form-control" value={newSale.phone} onChange={event => {
+                    const phone = event.target.value.replace(/[^0-9]/g, '');
+                    const existing = customers.find(customer => customer.phone?.trim() === phone);
+                    setNewSale(previous => ({
+                      ...previous,
+                      phone,
+                      ...(existing ? {
+                        customer: existing.name || '',
+                        address: existing.address || '',
+                      } : {}),
+                    }));
+                  }} />
                 </div>
-                <div className={`farmshift-form-group ${styles.wideField}`}>
+                <div className="farmshift-form-group">
                   <label className="farmshift-form-label" htmlFor="sale-address">Địa chỉ <span className={styles.required}>*</span></label>
                   <input id="sale-address" required maxLength={255} className="farmshift-form-control" value={newSale.address} onChange={event => setNewSale({ ...newSale, address: event.target.value })} />
                 </div>
 
 
-                <div className="farmshift-form-group">
+                <div className={`farmshift-form-group ${styles.wideField}`}>
                   <label className="farmshift-form-label">Khu nuôi - chuồng - lứa <span className={styles.required}>*</span></label>
                   <select
                     className="farmshift-form-control"
@@ -840,6 +866,14 @@ export const SalesView = () => {
                   stockKnown={Boolean(flockDetails?.flocks?.length) || (flockDetails?.metrics?.currentQuantity ?? cycleOptions.find(option => option.id === newSale.flock)?.headcount) != null}
                   disabled={saving || ocrBusy || flocksLoading || Boolean(flocksError)}
                   showGender={Boolean(ocrDraft || editingSale?.weightSlipUrl || editingSale?.maleQuantity != null || editingSale?.items?.some(line => line.maleQuantity != null) || detailLines.some(line => line.maleQuantity !== '' && line.maleQuantity != null))}
+                  validationMessage={detailLines.some(line => {
+                    const quantity = Number(line.quantity);
+                    const totalWeight = Number(line.totalWeight);
+                    const unitPrice = Number(String(line.unitPrice || '').replace(/\./g, '').replace(',', '.'));
+                    return (line.quantity !== '' && (!Number.isSafeInteger(quantity) || quantity <= 0))
+                      || (line.totalWeight !== '' && (!Number.isFinite(totalWeight) || totalWeight <= 0))
+                      || (line.unitPrice !== '' && (!Number.isFinite(unitPrice) || unitPrice <= 0));
+                  }) ? '* Số con xuất, tổng khối lượng và đơn giá phải lớn hơn 0.' : ''}
                   onChange={changeDetailLine} onAdd={() => setExtraLines(previous => [...previous, emptySalesLine()])} onRemove={removeDetailLine} reviewClass={ocrReviewClass} />
                 {ocrDraft && <details className={`${styles.ocrOriginalRows} ${styles.fullField}`}>
                   <summary>Chi tiết lượt cân gốc ({ocrDraft.weighings?.length || 0} lượt)</summary>

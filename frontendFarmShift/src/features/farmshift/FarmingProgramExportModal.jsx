@@ -48,7 +48,7 @@ export function FarmingProgramExportModal({ onClose, onExported }) {
   };
   return <Dialog title="Xuất Excel chương trình nuôi" labelId="program-export-title" busy={busy} onClose={onClose}>
     <form className={styles.exportForm} onSubmit={download}>
-      <p>Mỗi chương trình là một file Excel gồm thông tin chung và các tab: Cám định mức, Lịch uống thuốc, Lịch vắc-xin, Thuốc trộn, Thủ thuật chăm sóc. Khi xuất nhiều chương trình, các file được đóng trong một file ZIP.</p>
+      <p>Mỗi chương trình là một file Excel gồm thông tin chung và các tab: Cám định mức, Lịch uống thuốc, Lịch vắc-xin, Thuốc trộn, Kĩ thuật chăm sóc. Khi xuất nhiều chương trình, các file được đóng trong một file ZIP.</p>
       {loading && <p role="status">Đang tải chương trình nuôi...</p>}
       {error && <p role="alert" className={styles.exportError}>{error}</p>}
       {!loading && !programs.length && !error && <p>Chưa có chương trình nuôi để xuất.</p>}

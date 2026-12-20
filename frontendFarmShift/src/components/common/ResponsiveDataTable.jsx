@@ -1,6 +1,7 @@
 // src/components/common/ResponsiveDataTable.jsx
 // Standardized responsive table supporting 3 modes: card-on-mobile, sticky-table, timeline
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { useViewport } from '../../hooks/useViewport';
 import styles from './ResponsiveDataTable.module.css';
@@ -98,6 +99,7 @@ const DefaultMobileCard = ({ row, index, columns, isExpanded, onToggleExpand, on
 export const ResponsiveDataTable = ({
   columns = [],
   data = [],
+  printData,
   rowKey = 'id',
   mode = 'card-on-mobile',
   renderMobileCard,
@@ -117,6 +119,18 @@ export const ResponsiveDataTable = ({
   const { isMobile, isTablet } = useViewport();
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
   const [extraLoaded, setExtraLoaded] = useState(0);
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printData) return;
+    const beforePrint = () => flushSync(() => setPrinting(true));
+    const afterPrint = () => setPrinting(false);
+    window.addEventListener('beforeprint', beforePrint);
+    window.addEventListener('afterprint', afterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
+    };
+  }, [printData]);
 
   const toggleExpand = (key) => {
     setExpandedKeys(prev => {
@@ -369,7 +383,17 @@ export const ResponsiveDataTable = ({
   };
 
   return (
-    <div className={`${styles.root} ${className}`}>
+    <div className={`${styles.root} ${printData ? styles.withPrintTable : ''} ${className}`}>
+      {printData && printing && (
+        <table className={styles.printTable} data-testid="report-print-table">
+          <thead><tr>{columns.filter(col => !col.isAction && col.key !== 'actions').map(col => <th key={col.key}>{col.label}</th>)}</tr></thead>
+          <tbody>{printData.map((row, index) => (
+            <tr key={resolveRowKey(row, rowKey, index)}>
+              {columns.filter(col => !col.isAction && col.key !== 'actions').map(col => <td key={col.key}>{renderCellValue(col, row, index)}</td>)}
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
       {renderSummaryStrip()}
       {renderContent()}
       {renderLoadMore()}

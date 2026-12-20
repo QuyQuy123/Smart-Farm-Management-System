@@ -638,10 +638,10 @@ export const InternalStockView = () => {
                         <th style={{ width: '40px', textAlign: 'center' }}>STT</th>
                         <th style={{ minWidth: '220px' }}>Hàng hóa / Vật tư</th>
                         <th style={{ width: '90px', textAlign: 'center' }}>ĐVT</th>
-                        <th style={{ width: '130px' }}>Số lượng</th>
+                        <th style={{ width: '180px' }}>Số lượng</th>
                         {!isWorker && <th style={{ width: '140px', textAlign: 'right' }}>Đơn giá (đ)</th>}
                         {!isWorker && <th style={{ width: '150px', textAlign: 'right' }}>Thành tiền (đ)</th>}
-                        <th style={{ minWidth: '150px' }}>Ghi chú</th>
+                        <th style={{ width: '110px' }}>Ghi chú</th>
                         <th style={{ width: '50px', textAlign: 'center' }}></th>
                       </tr>
                     </thead>
@@ -731,7 +731,7 @@ export const InternalStockView = () => {
                           <td>
                             <input
                               type="text"
-                              placeholder="Ghi chú dòng..."
+                              placeholder="Ghi chú"
                               value={it.note}
                               onChange={e => handleNoteChange(idx, e.target.value)}
                               aria-label={`Ghi chú dòng ${idx + 1}`}

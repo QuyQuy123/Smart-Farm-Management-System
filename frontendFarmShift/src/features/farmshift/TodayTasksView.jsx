@@ -156,7 +156,7 @@ export const TodayTasksView = () => {
         <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setRevision(value => value + 1)}>Thử lại</button></div>
         : opened ? <div className={styles.detail}>
           <button type="button" className={styles.back} onClick={() => open(null)}><ArrowLeft size={16} />Tất cả chuồng</button>
-          <DailyPlanCard plan={opened} userEmail={user?.email} role={user?.role} busyKey={busyKey} onConfirm={confirm} onUndo={undo}
+          <DailyPlanCard compact plan={opened} userEmail={user?.email} role={user?.role} busyKey={busyKey} onConfirm={confirm} onUndo={undo}
             onConfirmAssigned={confirmAssigned} onUndoAssigned={undoAssigned} onToggleRoutine={toggleRoutine}
             onConfigureRoutine={isOwner ? plan => setRoutineModalPlan(plan) : undefined} hideDone={hideDone} />
         </div>

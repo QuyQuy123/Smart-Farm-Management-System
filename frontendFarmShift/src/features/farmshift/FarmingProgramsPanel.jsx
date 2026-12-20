@@ -1,10 +1,10 @@
 import { useCachedQuery } from '../../hooks/useCachedQuery';
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ClipboardList, Download, FileSpreadsheet, Pencil, PlusCircle, Trash2, Upload } from 'lucide-react';
+import { CalendarDays, ClipboardList, FileSpreadsheet, Pencil, PlusCircle, Trash2, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
-import { deleteProgram, downloadProgramExcelTemplate, exportProgramExcel, listPrograms } from '../../services/farmingProgramService';
+import { deleteProgram, downloadProgramExcelTemplate, listPrograms } from '../../services/farmingProgramService';
 import { FarmingProgramDialog } from './FarmingProgramDialog';
 import { FarmingProgramExcelModal } from './FarmingProgramExcelModal';
 import { FormDialog } from './CycleDialogs';
@@ -62,20 +62,6 @@ export function FarmingProgramsPanel() {
     }
   };
 
-  const handleExportProgram = async program => {
-    if (!program || downloading) return;
-    setDownloading(true);
-    try {
-      const blob = await exportProgramExcel(program.id);
-      triggerBlobDownload(blob, `chuong-trinh-nuoi-${program.code || program.id}.xlsx`);
-      showToast(`Đã xuất file Excel chương trình ${program.name}.`, 'success');
-    } catch (requestError) {
-      showToast(apiErrorMessage(requestError), 'error');
-    } finally {
-      setDownloading(false);
-    }
-  };
-
   const confirmDelete = program => setModal({
     type: 'delete', title: 'Xóa chương trình nuôi', submitLabel: 'Xóa chương trình', danger: true, initial: {}, fields: [],
     intro: `Bạn chắc chắn muốn xóa chương trình ${program.name}? Thao tác này không thể hoàn tác.`,
@@ -85,7 +71,7 @@ export function FarmingProgramsPanel() {
   return <section className={styles.panel}>
     <header className={styles.panelHeader}>
       <div><h2><ClipboardList size={20} />Chương trình nuôi theo giống</h2>
-        <p>Định mức cám, lịch uống thuốc, lịch vắc-xin, thuốc trộn và thủ thuật chăm sóc theo ngày tuổi. Hỗ trợ nhập/xuất file Excel (.xlsx).</p></div>
+        <p>Định mức cám, lịch uống thuốc, lịch vắc-xin, thuốc trộn và kĩ thuật chăm sóc theo ngày tuổi. Hỗ trợ nhập/xuất file Excel (.xlsx).</p></div>
       {canEdit && <div className={styles.headerActions}>
         <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={handleDownloadTemplate} disabled={downloading}>
           <FileSpreadsheet size={16} />Tải file mẫu Excel
@@ -123,9 +109,7 @@ export function FarmingProgramsPanel() {
               <div className={styles.detailHeader}>
                 <div><h3>{selected.name} <small>{selected.code}</small></h3>{selected.description && <p>{selected.description}</p>}</div>
                 <div className={styles.detailActions}>
-                  <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => handleExportProgram(selected)} disabled={downloading}>
-                    <Download size={15} />Xuất Excel
-                  </button>
+
                   {canEdit && <>
                     <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setModal({ type: 'edit', program: selected })}><Pencil size={15} />Chỉnh sửa</button>
                     <button type="button" className={`farmshift-btn ${styles.deleteButton}`} onClick={() => confirmDelete(selected)}><Trash2 size={15} />Xóa</button>
