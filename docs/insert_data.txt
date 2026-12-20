@@ -10,7 +10,6 @@
 -- Tài khoản: mienbinh@farmshift.com, ketoan@farmshift.com, tuannguyen@farmshift.com, binhle@farmshift.com, huongpham@farmshift.com
 -- 5 tài khoản: 1 chủ trại, 1 kế toán, 3 công nhân; lịch sử ghi nhận luân phiên đúng phân công.
 -- Mật khẩu mặc định: FarmShift@123 (BCrypt 12).
--- Chạy sau khi schema hiện hành tồn tại; 57 bảng, không DROP/CREATE/ALTER schema ở đây.
 -- Chỉ reset dữ liệu FarmShift trong danh sách sau, không quét xóa toàn schema.
 BEGIN;
 SET LOCAL TIME ZONE 'Asia/Bangkok';
