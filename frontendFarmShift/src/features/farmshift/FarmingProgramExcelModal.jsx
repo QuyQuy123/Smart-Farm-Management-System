@@ -106,16 +106,16 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
         </label>
         <input id="program-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           disabled={busy} onChange={handleFileChange} className={styles.excelInput} />
-        <p className={styles.itemHint}>
-          File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>. File xuất có thêm sheet <strong>ThuThuatChamSoc</strong> cho thủ thuật chăm sóc; vẫn hỗ trợ file mẫu cũ gộp thủ thuật trong lịch vắc-xin.
+        <p className={styles.excelNotice}>
+          * File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>.
         </p>
       </div>
 
       {checking && <p className={styles.empty} role="status">Đang kiểm tra định dạng file và nội dung nghiệp vụ...</p>}
 
-      {errorMessage && <p role="alert" className={styles.error}><AlertCircle size={16} />{errorMessage}</p>}
+      {errorMessage && cellErrors.length === 0 && <p role="alert" className={styles.error}><AlertCircle size={16} />{errorMessage}</p>}
 
-      {cellErrors.length > 0 && <><p className={styles.error}>Vui lòng sửa {cellErrors.length} lỗi dưới đây trong file Excel rồi chọn lại file. Chưa có dữ liệu nào được nhập.</p><div className={styles.stepTableWrap}>
+      {cellErrors.length > 0 && <><p role="alert" className={styles.error}>Vui lòng sửa {cellErrors.length} lỗi dưới đây trong file Excel rồi chọn lại file. Chưa có dữ liệu nào được nhập.</p><div className={styles.stepTableWrap}>
         <table className={styles.stepTable} aria-label="Danh sách lỗi file Excel">
           <thead>
             <tr>
@@ -169,7 +169,7 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
     <footer className={styles.footer}>
       <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={onClose} disabled={busy}>Đóng</button>
       <button type="button" className={`farmshift-btn ${styles.saveButton}`} onClick={handleCommit}
-        disabled={!preview || busy} aria-busy={committing}>
+        disabled={!preview || cellErrors.length > 0 || busy} aria-busy={committing}>
         <Upload size={15} />{committing ? 'Đang lưu...' : 'Xác nhận lưu'}
       </button>
     </footer>

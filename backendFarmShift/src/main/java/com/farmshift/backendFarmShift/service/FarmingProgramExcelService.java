@@ -298,7 +298,7 @@ public class FarmingProgramExcelService {
                 } else {
                     String normalizedName = FarmAreaService.normalizeName(name);
                     if (programRepository.existsByNameKey(normalizedName.toLowerCase(Locale.ROOT))) {
-                        errors.add(new CellError(SHEET_INFO, r, "TenChuongTrinh", "Tên chương trình \"" + normalizedName + "\" đã tồn tại trong hệ thống."));
+                        errors.add(new CellError(SHEET_INFO, r, "TenChuongTrinh", duplicateImportNameMessage(normalizedName)));
                     }
                 }
                 if (breed.isBlank()) {
@@ -339,7 +339,8 @@ public class FarmingProgramExcelService {
             try {
                 FarmingProgramService.validate(request);
             } catch (com.farmshift.backendFarmShift.exception.BadRequestException e) {
-                errors.add(new CellError(SHEET_INFO, infoRowNumber, "TenChuongTrinh", e.getMessage()));
+                errors.add(new CellError(SHEET_INFO, infoRowNumber, "TenChuongTrinh",
+                        "PROGRAM_DUPLICATE".equals(e.getErrorCode()) ? duplicateImportNameMessage(request.name()) : e.getMessage()));
                 return new FarmingProgramExcelImportResponse(false, mode, errors, null, null);
             }
         } catch (Exception e) {
@@ -358,6 +359,11 @@ public class FarmingProgramExcelService {
         }
         FarmingProgramResponse preview = buildPreview(request);
         return new FarmingProgramExcelImportResponse(true, mode, List.of(), preview, null);
+    }
+
+    private static String duplicateImportNameMessage(String name) {
+        return "Chương trình nuôi \"" + FarmAreaService.normalizeName(name)
+                + "\" đã tồn tại trong hệ thống. Vui lòng kiểm tra lại tên chương trình hoặc sửa ô TenChuongTrinh trong sheet ThongTinChung của file Excel trước khi nhập lại.";
     }
 
     private void parseFeedSheet(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator, Integer durationDays,
@@ -703,6 +709,10 @@ public class FarmingProgramExcelService {
     }
 
     private static boolean validateDayRange(String sheet, int row, Integer dayFrom, Integer dayTo, Integer durationDays, List<CellError> errors) {
+        if (dayFrom != null && dayTo != null && dayFrom > dayTo) {
+            errors.add(new CellError(sheet, row, "DenNgay", "Ngày bắt đầu (" + dayFrom + ") phải nhỏ hơn hoặc bằng ngày kết thúc (" + dayTo + ")."));
+            return false;
+        }
         boolean ok = true;
         if (dayFrom == null || dayFrom < 1 || dayFrom > 365) {
             if (dayFrom != null) errors.add(new CellError(sheet, row, "TuNgay", "Ngày bắt đầu phải từ 1 đến 365."));
@@ -713,11 +723,7 @@ public class FarmingProgramExcelService {
             ok = false;
         }
         if (dayFrom != null && dayTo != null) {
-            if (dayFrom > dayTo) {
-                errors.add(new CellError(sheet, row, "DenNgay", "Ngày bắt đầu (" + dayFrom + ") phải nhỏ hơn hoặc bằng ngày kết thúc (" + dayTo + ")."));
-                ok = false;
-            }
-            if (durationDays != null && dayTo > durationDays) {
+            if (ok && durationDays != null && durationDays >= 1 && durationDays <= 365 && dayTo > durationDays) {
                 errors.add(new CellError(sheet, row, "DenNgay", "Ngày kết thúc (" + dayTo + ") vượt quá thời gian nuôi (" + durationDays + " ngày)."));
                 ok = false;
             }
