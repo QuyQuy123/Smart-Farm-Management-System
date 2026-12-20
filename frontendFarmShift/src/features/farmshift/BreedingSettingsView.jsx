@@ -6,6 +6,7 @@ import { Calendar, ClipboardList, Edit3, FileSpreadsheet, Plus, Target, X } from
 import { FarmShiftLayout } from '../../layouts/FarmShiftLayout';
 import { useNotification } from '../../context/NotificationContext';
 import { FarmingProgramsPanel } from './FarmingProgramsPanel';
+import { FarmingProgramExportModal } from './FarmingProgramExportModal';
 import { QuantityInput } from '../../components/QuantityInput/QuantityInput';
 import tabStyles from './BreedingSettingsTabs.module.css';
 
@@ -28,6 +29,7 @@ export const BreedingSettingsView = () => {
   const openTab = key => navigate(`/breeding-settings?tab=${key}`);
 
   const [showAddGrowthModal, setShowAddGrowthModal] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
 
   // Mock data for Growth Targets
   const [growthTargets, setGrowthTargets] = useState([
@@ -63,7 +65,7 @@ export const BreedingSettingsView = () => {
       breadcrumbs={[{ label: 'Thiết lập chăn nuôi' }]}
       actions={
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="farmshift-btn farmshift-btn-excel">
+          <button type="button" className="farmshift-btn farmshift-btn-excel" onClick={() => setShowExportModal(true)}>
             <FileSpreadsheet size={15} /> Xuất Excel
           </button>
           {activeTab === 'growth_targets' && (
@@ -103,6 +105,7 @@ export const BreedingSettingsView = () => {
 
       {/* ── Tab 1: Chương trình nuôi theo giống (dữ liệu thật từ API) ── */}
       {activeTab === 'program' && <FarmingProgramsPanel />}
+      {showExportModal && <FarmingProgramExportModal onClose={() => setShowExportModal(false)} onExported={message => showToast(message, 'success')} />}
 
       {/* ── Tab 2: Mục tiêu tăng trưởng & Định mức cám ─────── */}
       {activeTab === 'growth_targets' && (

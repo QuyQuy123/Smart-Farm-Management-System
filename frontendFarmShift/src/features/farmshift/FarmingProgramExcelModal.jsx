@@ -29,6 +29,11 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
     setErrorMessage('');
     if (!picked) return;
 
+    if (picked.size === 0) {
+      setErrorMessage('File Excel rỗng. Vui lòng kiểm tra lại file trước khi nhập.');
+      return;
+    }
+
     if (!picked.name.toLowerCase().endsWith('.xlsx')) {
       setErrorMessage('Chỉ chấp nhận file Excel định dạng .xlsx.');
       setCellErrors([{ sheet: 'File', row: null, column: 'file', message: 'Định dạng file không hợp lệ. Vui lòng chọn file .xlsx.' }]);
@@ -68,6 +73,13 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
     setErrorMessage('');
     try {
       const result = await importProgramExcel(file, 'commit');
+      if (!result?.valid || !result?.savedProgram) {
+        setCellErrors(result?.errors || []);
+        setPreview(null);
+        setErrorMessage('Chưa nhập được chương trình. Vui lòng kiểm tra lại các trường dữ liệu bị lỗi trong file Excel.');
+        setCommitting(false);
+        return;
+      }
       const savedName = result?.savedProgram?.name || preview.name;
       onSaved(`Đã nhập chương trình ${savedName} từ Excel.`);
     } catch (requestError) {
@@ -95,7 +107,7 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
         <input id="program-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           disabled={busy} onChange={handleFileChange} className={styles.excelInput} />
         <p className={styles.itemHint}>
-          File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>.
+          File bắt buộc đúng đuôi <code>.xlsx</code> (tối đa 5 MB) gồm 5 sheet: <strong>ThongTinChung</strong>, <strong>CamDinhMuc</strong>, <strong>LichUongThuoc</strong>, <strong>LichVacXin</strong>, <strong>ThuocTron</strong>. File xuất có thêm sheet <strong>ThuThuatChamSoc</strong> cho thủ thuật chăm sóc; vẫn hỗ trợ file mẫu cũ gộp thủ thuật trong lịch vắc-xin.
         </p>
       </div>
 
@@ -103,7 +115,7 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
 
       {errorMessage && <p role="alert" className={styles.error}><AlertCircle size={16} />{errorMessage}</p>}
 
-      {cellErrors.length > 0 && <div className={styles.stepTableWrap}>
+      {cellErrors.length > 0 && <><p className={styles.error}>Vui lòng sửa {cellErrors.length} lỗi dưới đây trong file Excel rồi chọn lại file. Chưa có dữ liệu nào được nhập.</p><div className={styles.stepTableWrap}>
         <table className={styles.stepTable} aria-label="Danh sách lỗi file Excel">
           <thead>
             <tr>
@@ -115,14 +127,14 @@ export function FarmingProgramExcelModal({ onClose, onSaved }) {
           </thead>
           <tbody>
             {cellErrors.map((err, idx) => <tr key={`${err.sheet}-${err.row}-${err.column}-${idx}`} className={styles.rowError}>
-              <td><strong>{err.sheet || 'File'}</strong></td>
-              <td>{err.row ?? '—'}</td>
-              <td><code>{err.column || '—'}</code></td>
-              <td>{err.message}</td>
+              <td data-label="Sheet"><strong>{err.sheet || 'File'}</strong></td>
+              <td data-label="Dòng">{err.row ?? '—'}</td>
+              <td data-label="Trường dữ liệu"><code>{err.column || '—'}</code></td>
+              <td data-label="Nội dung lỗi">{err.message}</td>
             </tr>)}
           </tbody>
         </table>
-      </div>}
+      </div></>}
 
       {preview && <div className={styles.previewBox}>
         <div className={styles.previewHeader}>

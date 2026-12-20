@@ -4,10 +4,10 @@ Tài liệu này mô tả chi tiết và toàn diện cấu trúc cơ sở dữ 
 
 Quy ước:
 - Mỗi thay đổi về bảng, cột hoặc ràng buộc phải được cập nhật đồng bộ trong tài liệu này.
-- File [insert_data.txt](insert_data.txt) được xây lại từ đầu bằng [generate_seed_data.py](../scripts/generate_seed_data.py), mô phỏng **90 ngày từ 01/09/2026 đến 29/11/2026** (Asia/Bangkok). SQL chỉ reset **55 bảng FarmShift được liệt kê rõ** trong một transaction rồi INSERT/reset sequence; **không DROP cột, không quét xóa toàn schema**. Yêu cầu schema hiện hành đã tồn tại; xem PHẦN 12 về kịch bản, giả định và cách chạy.
+- File [insert_data.txt](insert_data.txt) được xây dựng cho kịch bản **01/09/2026 đến 20/12/2026** (`AS_OF=2026-12-20`, Asia/Bangkok) bằng [generate_seed_data.py](../scripts/generate_seed_data.py). SQL chỉ reset **57 bảng FarmShift được liệt kê rõ** bằng `TRUNCATE TABLE ... RESTART IDENTITY CASCADE` trong một transaction rồi INSERT/reset **46 sequence**; **không DROP cột/bảng, không quét xóa toàn schema**. Yêu cầu schema hiện hành đã tồn tại; xem PHẦN 12 về kịch bản, giả định và cách chạy.
 - Backend cấu hình `spring.jpa.hibernate.ddl-auto=none` trong `application.properties` (test H2 dùng `create-drop`; không coi runner là bootstrap đầy đủ mọi bảng JPA trên DB trắng) kết hợp **21 `ApplicationRunner`** tự động nâng cấp schema idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `DROP COLUMN IF EXISTS`, gỡ ràng buộc cũ, backfill khóa băm/công nợ) và khởi tạo dữ liệu gốc khi khởi động: `FarmJournalSchemaUpgrade`, `AreaWarehouseSchemaUpgrade`, `BarnResponsibilitySchemaUpgrade`, `DailyStockAllocationSchemaUpgrade`, `InventoryLotSchemaUpgrade`, `PurchasingDebtSchemaUpgrade`, `SalesOrderSchemaUpgrade`, `TransferCategorySchemaUpgrade`, `WarehouseWorkersSchemaUpgrade`, `BrandNameKeyUpgrade`, `SupplierNameKeyUpgrade`, `SalesInvoiceCodeMigration`, `InternalStockSeedRunner`, `PushSubscriptionSchemaUpgrade`, `AiInteractionLogSchemaUpgrade`, `FarmingProgramUpgradeSchemaRunner`, `DiseaseRecordSchemaUpgrade`, `OpenedFeedSchemaUpgrade`, `BarnRoutineTaskSchemaUpgrade`, `IotEventSchemaUpgrade`, `WarehousePreferencesSchemaUpgrade`.
-- **Kiểm kê 55 bảng vật lý trong PostgreSQL:**
-  - **46 JPA `@Entity`:** `roles`, `accounts`, `customers`, `otp_tokens`, `push_subscriptions`, `farms`, `customer_contacts`, `product_types`, `suppliers`, `warehouse_categories`, `measurement_units`, `brands`, `specifications`, `product_categories`, `inventory_items`, `internal_stock_categories`, `transfer_categories`, `internal_stock_vouchers`, `internal_stock_voucher_items`, `internal_stock_voucher_numbers`, `purchase_tags`, `purchase_invoices`, `purchase_invoice_items`, `purchase_payments`, `farm_areas`, `barns`, `barn_workers`, `farming_cycles`, `flocks`, `flock_movements`, `feed_records`, `weight_samples`, `cycle_expenses`, `cycle_carried_expenses`, `cycle_diseases`, `disease_treatment_logs`, `farming_programs`, `farming_program_steps`, `daily_task_logs`, `cycle_opened_feeds`, `work_tasks`, `work_task_checks`, `barn_routine_task_checks`, `sales_orders`, `sales_invoice_numbers`, `ai_interaction_logs`.
+- **Kiểm kê 57 bảng vật lý trong PostgreSQL:**
+  - **48 JPA `@Entity`:** `roles`, `role_permission_policies`, `role_permission_audits`, `accounts`, `customers`, `otp_tokens`, `push_subscriptions`, `farms`, `customer_contacts`, `product_types`, `suppliers`, `warehouse_categories`, `measurement_units`, `brands`, `specifications`, `product_categories`, `inventory_items`, `internal_stock_categories`, `transfer_categories`, `internal_stock_vouchers`, `internal_stock_voucher_items`, `internal_stock_voucher_numbers`, `purchase_tags`, `purchase_invoices`, `purchase_invoice_items`, `purchase_payments`, `farm_areas`, `barns`, `barn_workers`, `farming_cycles`, `flocks`, `flock_movements`, `feed_records`, `weight_samples`, `cycle_expenses`, `cycle_carried_expenses`, `cycle_diseases`, `disease_treatment_logs`, `farming_programs`, `farming_program_steps`, `daily_task_logs`, `cycle_opened_feeds`, `work_tasks`, `work_task_checks`, `barn_routine_task_checks`, `sales_orders`, `sales_invoice_numbers`, `ai_interaction_logs`.
   - **2 `@Embeddable` (`@ElementCollection`):** `daily_stock_allocations` (thuộc `DailyTaskLog`), `disease_treatment_stock_allocations` (thuộc `DiseaseTreatmentLog`).
   - **5 bảng trung gian N-N (`@ManyToMany`):** `farm_area_workers`, `farm_area_warehouses`, `warehouse_workers`, `supplier_tag_mappings`, `purchase_invoice_tag_mappings`.
   - **2 bảng JDBC (`JdbcTemplate` — `IotEventSchemaUpgrade`):** `iot_activation_events` (lịch sử bật thiết bị) và `barn_cameras` (đường dẫn stream theo chuồng). Không có JPA entity cho hai bảng này; vẫn phải đưa vào reset/kiểm kê dữ liệu.
@@ -21,6 +21,8 @@ Quy ước:
 erDiagram
     %% Auth & User
     roles ||--o{ accounts : "has"
+    roles ||--o| role_permission_policies : "configures_permissions"
+    roles ||--o{ role_permission_audits : "audits_permission_changes"
     accounts ||--o| customers : "profiles"
     accounts ||--o{ push_subscriptions : "receives_push"
     accounts ||--o{ ai_interaction_logs : "logs_ai_turns"
@@ -168,7 +170,32 @@ Entity: `OtpToken`. Quản lý mã OTP 6 chữ số phục vụ luồng **Quên 
 - `POST /api/auth/verify-otp`: Kiểm tra mã OTP hợp lệ trước khi cho phép nhập mật khẩu mới.
 - `POST /api/auth/reset-password`: Xác thực OTP, cập nhật mật khẩu mới đã mã hóa BCrypt cho tài khoản tương ứng, và đánh dấu `is_used = true`.
 
-### 1.5 Bảng `push_subscriptions` — Đăng ký Nhận Thông báo Đẩy (Mobile Web Push VAPID)
+### 1.5 Bảng `role_permission_policies` — Chính sách phân quyền động theo vai trò
+
+Entity: `RolePermissionPolicy`. Lưu cấu hình phân quyền chi tiết (tùy chỉnh qua `RolePermissionController`) cho từng vai trò.
+
+| Trường | Kiểu dữ liệu | Ràng buộc / Ý nghĩa |
+| :--- | :--- | :--- |
+| `role` | VARCHAR(40) | PRIMARY KEY. Tên vai trò (`ROLE_FARM_OWNER`, `ROLE_ACCOUNTANT`, `ROLE_FARM_WORKER`). |
+| `version` | BIGINT | `@Version` phục vụ optimistic locking. |
+| `permissions_json` | TEXT | NOT NULL. JSON ánh xạ mã quyền trong `PermissionCatalog` sang trạng thái bật/tắt. |
+| `updated_by` | VARCHAR(255) | NOT NULL. Tài khoản cập nhật gần nhất. |
+| `updated_at` | TIMESTAMP WITH TIME ZONE | NOT NULL. Thời điểm cập nhật. |
+
+### 1.6 Bảng `role_permission_audits` — Nhật ký thay đổi phân quyền
+
+Entity: `RolePermissionAudit`. Ghi vết lịch sử mỗi lần thay đổi chính sách quyền của vai trò.
+
+| Trường | Kiểu dữ liệu | Ràng buộc / Ý nghĩa |
+| :--- | :--- | :--- |
+| `id` | BIGSERIAL | PRIMARY KEY, tự tăng. |
+| `role` | VARCHAR(40) | NOT NULL. Vai trò bị thay đổi quyền. |
+| `changed_by` | VARCHAR(255) | NOT NULL. Tài khoản thực hiện thay đổi. |
+| `changed_at` | TIMESTAMP WITH TIME ZONE | NOT NULL. Thời điểm thay đổi. |
+| `before_json` | TEXT | NOT NULL. Snapshot quyền trước khi sửa. |
+| `after_json` | TEXT | NOT NULL. Snapshot quyền sau khi sửa. |
+
+### 1.7 Bảng `push_subscriptions` — Đăng ký Nhận Thông báo Đẩy (Mobile Web Push VAPID)
 
 Entity: `PushSubscription` (`PushSubscriptionSchemaUpgrade`). Lưu thông tin đăng ký PWA Service Worker (`endpoint` + khóa mã hóa `p256dh` / `auth`) theo từng tài khoản để gửi cảnh báo thời gian thực (IoT vượt ngưỡng, hao hụt đàn đột biến) về điện thoại kể cả khi đóng trình duyệt.
 
@@ -906,7 +933,11 @@ Entity: `FarmingProgram` & `FarmingProgramStep`. Quản lý quy trình chăm só
 | `note` | VARCHAR(1000) | Hướng dẫn thực hiện chi tiết cho công nhân. |
 | `inventory_item_id` | BIGINT | FOREIGN KEY → `inventory_items.id`, có thể NULL. Hàng hóa kho dùng cho bước cám / thuốc uống / thuốc trộn / vắc-xin để trừ kho và tính chi phí khi xác nhận phiếu việc (`g/...`, `ml/...`, `gói/...`, `liều/...` theo `kg cám`, `lít nước`, `con` hoặc `1000 con`). |
 
-**API:** `GET /api/farming-programs`, `GET /api/farming-programs/{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/excel-template` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/{id}/export-excel` (`ALL_ROLES`), `POST /api/farming-programs/import-excel?mode=preview|commit` (`ROLE_FARM_OWNER`).
+**API:** `GET /api/farming-programs`, `GET /api/farming-programs/{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/excel-template` (`ROLE_FARM_OWNER`), `GET /api/farming-programs/{id}/export-excel` (`ALL_ROLES`), `GET /api/farming-programs/export-excel?ids=1,2` (`ALL_ROLES`, ZIP chứa mỗi chương trình trong một file XLSX riêng), `POST /api/farming-programs/import-excel?mode=preview|commit` (`ROLE_FARM_OWNER`).
+
+File xuất chương trình gồm 6 sheet: `ThongTinChung`, `CamDinhMuc`, `LichUongThuoc`, `LichVacXin`, `ThuocTron`, `ThuThuatChamSoc`. Sheet thủ thuật riêng dùng cùng cấu trúc cột với lịch vắc-xin, nhưng chứa các dòng `CARE_PROCEDURE`. Import vẫn nhận file mẫu 5 sheet cũ (thủ thuật gộp trong `LichVacXin`); sheet `ThuThuatChamSoc` là tùy chọn và được kiểm tra nếu có. Xuất nhiều chương trình dùng truy vấn batch có EntityGraph; không thay đổi dữ liệu chương trình.
+
+Import kiểm tra lại cả khi preview và commit, trả danh sách lỗi theo sheet/dòng/trường và không lưu từng phần khi có lỗi. Ngoài trường bắt buộc, giới hạn số, ngày tuổi, đơn vị và khoảng ngày cám, hệ thống chặn nhiều dòng thông tin chung, dữ liệu ngoài cột mẫu, ô/công thức Excel lỗi, giá trị boolean hoặc định dạng ngày trong trường số, số dạng văn bản có độ lớn/độ chính xác vượt giới hạn và liều lượng/trọng lượng bao quá nhỏ bị làm tròn thành 0. Liều chưa xác định vẫn được để trống tại trường tùy chọn; không tự suy đoán giá trị. UI yêu cầu sửa các ô được chỉ rõ rồi chọn lại file và chỉ báo thành công khi API trả chương trình đã lưu hợp lệ.
 
 ### 6.10 Bảng `daily_task_logs` & `daily_stock_allocations` — Phiếu việc hằng ngày đã xác nhận và phân bổ tồn kho
 
@@ -1271,47 +1302,38 @@ Entity: `AiInteractionLog` (nâng cấp idempotent qua `AiInteractionLogSchemaUp
 > [!NOTE]
 > **Ghi chú loại bỏ phân hệ Sổ quỹ (`Cashbook`):** Toàn bộ phân hệ **Sổ quỹ** đã được gỡ bỏ hoàn toàn khỏi cơ sở dữ liệu, backend (`Cashbook` entities/controllers/services), frontend và dữ liệu mẫu [docs/insert_data.txt](file:///d:/Smart-Farm-Management-System/docs/insert_data.txt). Dòng tiền nhập – xuất – công nợ được quản lý tập trung qua `purchase_invoices`, `purchase_payments`, `sales_orders`, `customer_contacts`, `suppliers` và `cycle_expenses`.
 
-## PHẦN 12: Bộ dữ liệu mẫu xây lại — tháng 9 đến tháng 11/2026
+## PHẦN 12: Bộ dữ liệu mẫu — tháng 9 đến 20/12/2026
 
-Nguồn sinh: [scripts/generate_seed_data.py](../scripts/generate_seed_data.py), chỉ dùng thư viện chuẩn Python; đầu ra [insert_data.txt](insert_data.txt). Đây là dữ liệu minh họa nhất quán với schema/service, không phải dữ liệu trang trại thật hoặc hướng dẫn kê liều thú y.
+Đầu ra: [insert_data.txt](insert_data.txt) (kịch bản chuẩn `START=2026-09-01`, `AS_OF=2026-12-20`; generator gốc tại [scripts/generate_seed_data.py](../scripts/generate_seed_data.py)). Đây là dữ liệu minh họa nhất quán với schema/service, không phải dữ liệu trang trại thật hoặc hướng dẫn kê liều thú y.
 
-### 12.1 Phân bố tại ngày chốt 29/11/2026
+### 12.1 Phân bố tại ngày chốt 20/12/2026
 
-| Khu | Chuồng | Tình trạng lứa | Nhập ban đầu | Còn tại ngày chốt |
-| :--- | :--- | :--- | ---: | ---: |
-| Khu Gà Mía | Mía 1 | ACTIVE, 90 ngày tuổi, bắt đầu 01/09 | 1.000 | 790 (hao hụt 10, đã bán 200) |
-| Khu Gà Mía | Mía 2 | ACTIVE, 4 ngày tuổi, bắt đầu 26/11 | 1.000 | 1.000 |
-| Khu Gà Ta | Ta 1 | ACTIVE, 1 ngày tuổi, bắt đầu 29/11 | 1.000 | 1.000 |
-| Khu Gà Ta | Ta 2 | Trống; một lứa CLOSED, nhập gà 31 ngày tuổi 01/09, bán hết/đóng 30/10 | 1.000 | 0 (hao hụt 6, bán 994) |
-| Khu Gà Ta | Ta 3 | Trống, chưa có lứa | 0 | 0 |
+| Khu | Chuồng | Quy mô (Diện tích / Sức chứa) | Tình trạng lứa | Nhập ban đầu | Còn tại ngày chốt |
+| :--- | :--- | :--- | :--- | ---: | ---: |
+| Khu Gà Mía | Mía 1 | 500 m² / 4.000 con | ACTIVE, 90 ngày tuổi, bắt đầu 22/09 | 1.000 | 790 (hao hụt 10, đã bán 200) |
+| Khu Gà Mía | Mía 2 | 500 m² / 4.000 con | ACTIVE, 4 ngày tuổi, bắt đầu 17/12 | 1.000 | 1.000 |
+| Khu Gà Mía | Mía 3 | 620 m² / 5.000 con | Trống, chưa có lứa | 0 | 0 |
+| Khu Gà Hồ | Hồ 1 | 400 m² / 3.000 con | ACTIVE, 1 ngày tuổi, bắt đầu 20/12 | 1.000 | 1.000 |
+| Khu Gà Hồ | Hồ 2 | 400 m² / 3.000 con | Trống; một lứa CLOSED, nhập gà 31 ngày tuổi 01/09, bán hết/đóng 30/10 | 1.000 | 0 (hao hụt 6, bán 994) |
 
-Cách phân bố và 1.000 con/lứa là mặc định demo do người dùng chưa chỉ định chi tiết. Hai đàn MALE/FEMALE 500 con/lứa; không dùng đàn MIXED để bù phân loại. Ngày sinh nhân sự và hatch_date của đàn nhập lớn có thể trước 01/09; mọi giao dịch/timestamp ghi nhận từ 01/09 đến ngày chốt.
+Tổng sức chứa trang trại là **19.000 con** (Khu Gà Mía 3 chuồng: 2 chuồng 500 m² × 4.000 con + 1 chuồng lớn 620 m² × 5.000 con; Khu Gà Hồ 2 chuồng: 2 chuồng 400 m² × 3.000 con). Trong dữ liệu mẫu, 1.000 con/lứa là mặc định demo cho mỗi đợt nhập theo hình thức **nuôi xô** (`MIXED`, 1 đàn/lứa). Ngày sinh nhân sự và hatch_date của đàn nhập lớn có thể trước 01/09; mọi giao dịch/timestamp ghi nhận từ 01/09 đến ngày chốt.
 
 ### 12.2 Danh mục, kho và nghiệp vụ
 
-- 7 tài khoản: chủ trại Nguyễn Văn Hùng `admin@farmshift.com`, kế toán Trần Thị Lan `ketoan@farmshift.com` và 5 công nhân Nguyễn Văn Tuấn `tuan.nguyen@farmshift.com`, Lê Văn Bình `binh.le@farmshift.com`, Phạm Thị Hương `huong.pham@farmshift.com`, Trần Văn Nam `nam.tran@farmshift.com`, Đỗ Thị Hoa `hoa.do@farmshift.com`. Mật khẩu mẫu **FarmShift@123**, BCrypt 12. Tên trại Minh Phúc, tên người/đối tác, điện thoại và địa chỉ được mô phỏng theo cách ghi thực tế; không phải thông tin liên hệ đã xác minh.
-- Khu Gà Mía phân công Tuấn, Hương, Nam; Khu Gà Ta phân công Bình, Hương, Hoa. Hương hỗ trợ cả hai khu. Nhật ký luân phiên đúng phạm vi; Nam và Hoa có công việc được giao và lịch sử thực hiện.
-- Kho tổng duy nhất + 2 kho cám + 2 kho thuốc, thứ tự 0–4. Kho tổng nhận hàng theo từng hóa đơn, chuyển từng lô sang kho khu. Khu chỉ liên kết kho riêng để tránh tạo nhiều nguồn không cần thiết. Mía 2 có workers_override, Hương và Nam phụ trách riêng; các chuồng khác kế thừa từ khu.
+- **5 tài khoản:** chủ trại Miền Bính `mienbinh@farmshift.com`, kế toán Trần Thị Lan `ketoan@farmshift.com` và 3 công nhân Nguyễn Văn Tuấn `tuannguyen@farmshift.com`, Lê Văn Bình `binhle@farmshift.com`, Phạm Thị Hương `huongpham@farmshift.com`. Mật khẩu mẫu **FarmShift@123**, BCrypt 12. Tên trại **Trang trại Miền Bính**, tên người/đối tác, điện thoại và địa chỉ được mô phỏng theo cách ghi thực tế; không phải thông tin liên hệ đã xác minh.
+- Phân công mỗi công nhân phụ trách đúng 1 chuồng đang nuôi (`workers_override=TRUE` trên 3 chuồng `ACTIVE`): `Mía 1` → Tuấn (`tuannguyen@farmshift.com`), `Mía 2` → Hương (`huongpham@farmshift.com`), `Hồ 1` → Bình (`binhle@farmshift.com`). Giao việc (`work_tasks`) gồm 3 việc khớp 1:1 theo 3 chuồng đó.
+- Kho tổng duy nhất (chỉ chứa thuốc/vắc-xin/vật tư, không chứa cám) + 2 kho cám + 2 kho thuốc, thứ tự 0–4. Thuốc/vắc-xin/vật tư nhập vào Kho tổng rồi điều chuyển từng lô sang kho thuốc khu; cám nhập trực tiếp vào `Kho cám Gà Mía` / `Kho cám Gà Hồ`. Khu chỉ liên kết kho riêng để tránh tạo nhiều nguồn không cần thiết.
 - 17 hàng hóa, quy cách bao cám **25 kg là giả định demo**, gói có content_unit=PACK/content_quantity=1, lọ 1.000 DOSE là quy cách minh họa (không phải liều dùng). Giá/khối lượng mẫu/cân/hao hụt đều là số minh họa.
 - Hóa đơn con giống liên kết đúng 8 đàn, không nhập gà vào inventory. Hóa đơn hàng/phiếu chuyển/FIFO/chi phí cám/thuốc úm/độn chuồng, thanh toán đủ/một phần/còn nợ, một nháp chưa nhập kho và một hủy đều có số dư đối soát được. Hủy không cộng/trừ kho.
 - Ba đơn bán nhiều dòng (hai dòng trống/mái, giá khác nhau), tất cả movement có sales_order_id; movement_id trỏ phần đầu. customer_contacts.total_bought/debt khớp tổng/đã trả; không lấy giá bình quân thay giá dòng.
 - Nhật ký cám 1:1 daily task, mở nguyên bao theo FIFO, giữ kg/giá trị dư tại cycle_opened_feeds. Lứa lịch sử đã xử lý cám dư WRITE_OFF trước khi đóng; không bỏ mất tiền cám chưa ăn.
 - Việc routine, giao việc, cân mẫu tuần, hai sổ theo dõi triệu chứng có trạng thái khác nhau. Không dựng đơn thuốc/chi phí điều trị khi chưa có chỉ định. Bảy sự kiện bật quạt MANUAL ghi rõ mẫu, nhiệt độ NULL, không giả số đo live.
-- Để trống OTP, push subscriptions, camera stream, AI interactions/feedback, treatment chưa có chỉ định và carried expenses khi không có chuyển đàn. Không cần điền mọi bảng bằng dữ liệu giả chỉ để bảng có dòng; cả 55 bảng vẫn có trong reset, tất cả 45 sequence entity được đặt lại.
+- Để trống OTP, push subscriptions, camera stream, AI interactions/feedback, role_permission_policies/audits, treatment chưa có chỉ định và carried expenses khi không có chuyển đàn. Cả 57 bảng vật lý đều được reset trước khi nạp và toàn bộ 46 sequence entity được đặt lại.
 
-### 12.3 Chương trình nuôi và dữ liệu chưa xác nhận
+### 12.3 Chương trình nuôi chuẩn theo từng giống
 
-| Ngày tuổi | Nội dung | Định lượng/trạng thái |
-| :--- | :--- | :--- |
-| 1–30 | Cám mảnh, sáng/trưa/chiều/tối | 30 bao/1.000 con/giai đoạn, 4 cữ bằng nhau |
-| 31–60 | Cám phát triển, sáng/trưa/tối | 100 bao/1.000 con/giai đoạn, 3 cữ |
-| 61–90 | Cám vỗ béo, sáng/tối | 130 bao/1.000 con/giai đoạn, 2 cữ (giai đoạn thứ ba; yêu cầu gọi là gđ 4) |
-| 1–7 | Thuốc úm, HAND_DRINKER | 0,5 gói/1.000 con; tần suất 1 lần/ngày là quy ước demo cần xác nhận |
-| 7–15 | Men tiêu hóa, HAND_DRINKER | NULL, chờ định lượng; ngày 7 giữ cả thuốc úm và men theo yêu cầu |
-| 16–60 | Duy trì men tiêu hóa | NULL, chờ định lượng |
-| 15–60 | Bổ thận/gan và vitamin | Hai nội dung riêng, quantity NULL, chờ định lượng/cách dùng |
-| 75–90 | Sâm kích lườn | NULL, chờ định lượng |
-| 3/8/12/16/21/28/35/70 | 3 chủng thận-IB-Newcastle / Gumboro / Đậu / IB lần 2 / Gumboro nhắc / ILT / Cúm / Newcastle+Cúm nhắc | Có lịch, quantity NULL; chỉ ngày 35 có INJECTION theo yêu cầu, các cách dùng chưa biết để NULL. Không tự ghi đã tiêm |
+- **Gà Mía — chương trình 90 ngày** (cân nặng mục tiêu `2,5–3,0 kg`): Cám `De Heus 6601` (`1–28` ngày, 30 bao/1.000 con, 4 cữ), `De Heus 6602` (`29–60` ngày, 100 bao, 3 cữ), `De Heus 6603` (`61–90` ngày, 130 bao, 2 cữ); lịch thuốc uống số nguyên dương `1–2` gói/1.000 con; 8 mốc vắc-xin (`3, 8, 12, 16, 21, 28, 35, 70`); làm mỏ ngày `16, 45`.
+- **Gà Hồ — chương trình 135 ngày** (cân nặng mục tiêu `3,2–4,0 kg`): Cám `Dabaco 201` (`1–35` ngày, 35 bao/1.000 con, 4 cữ), `Dabaco 202` (`36–90` ngày, 160 bao, 3 cữ), `Dabaco 203` (`91–135` ngày, 180 bao, 2 cữ); lịch thuốc uống số nguyên dương `1–2` gói/1.000 con; 9 mốc vắc-xin (`3, 8, 12, 16, 21, 28, 35, 70, 105`); làm mỏ ngày `16, 45`.
 | 16 và 45 | Làm mỏ lần 1/lần 2 | CARE_PROCEDURE, không tự gán liều thuốc |
 
 Lưu bags_per_1000_birds/bag_weight_kg nguyên bản; quantity g/con/ngày và tổng/cữ làm tròn đúng DailyPlanService. Ví dụ giai đoạn 2 là 83,333 g/con/ngày khi bao 25 kg; chấp nhận sai số làm tròn theo service, không dùng float. Lịch sử giờ làm thực tế minh họa 07h/11h/15h/19h (4 cữ), 07h/11h/18h (3 cữ), 07h/18h (2 cữ); giờ gợi ý UI vẫn do FarmService.mealTime hiện hành tính từ first_meal_time, seed không thay thuật toán lịch giờ ứng dụng.

@@ -15,15 +15,15 @@
 | `backend_test_classes_files` | 125 |
 | `frontend_services` | 38 |
 | `frontend_utils` | 19 |
-| `frontend_tests` | 72 |
+| `frontend_tests` | 73 |
 | `ai_services` | 9 |
-| `ai_test_files` | 11 |
+| `ai_test_files` | 12 |
 | `entities` | 48 |
 | `collection_tables` | 2 |
 | `join_tables` | 5 |
 | `jdbc_tables` | 2 |
 | `physical_tables` | 57 |
-| `ai_test_methods` | 82 |
+| `ai_test_methods` | 86 |
 | `frontend_component_directories` | 17 |
 
 `service_java_files` gồm cả interface, helper và handler; không đồng nghĩa số @Service bean.
@@ -569,6 +569,7 @@
 - [notificationDropdown.test.jsx](../../frontendFarmShift/src/__tests__/notificationDropdown.test.jsx)
 - [productCategories.test.jsx](../../frontendFarmShift/src/__tests__/productCategories.test.jsx)
 - [productTypes.test.jsx](../../frontendFarmShift/src/__tests__/productTypes.test.jsx)
+- [programExport.test.jsx](../../frontendFarmShift/src/__tests__/programExport.test.jsx)
 - [purchaseInvoiceTemplate.test.jsx](../../frontendFarmShift/src/__tests__/purchaseInvoiceTemplate.test.jsx)
 - [purchaseRowActions.test.jsx](../../frontendFarmShift/src/__tests__/purchaseRowActions.test.jsx)
 - [purchases.test.jsx](../../frontendFarmShift/src/__tests__/purchases.test.jsx)
@@ -620,6 +621,7 @@
 - [test_invoice_model_compatibility.py](../../aiServiceFarmShift/tests/test_invoice_model_compatibility.py)
 - [test_invoice_ocr.py](../../aiServiceFarmShift/tests/test_invoice_ocr.py)
 - [test_invoice_total_reconciliation.py](../../aiServiceFarmShift/tests/test_invoice_total_reconciliation.py)
+- [test_sales_ocr_benchmark.py](../../aiServiceFarmShift/tests/test_sales_ocr_benchmark.py)
 - [test_sales_ocr_model_payload.py](../../aiServiceFarmShift/tests/test_sales_ocr_model_payload.py)
 - [test_sales_template_v2.py](../../aiServiceFarmShift/tests/test_sales_template_v2.py)
 - [test_training_pipeline.py](../../aiServiceFarmShift/tests/test_training_pipeline.py)
