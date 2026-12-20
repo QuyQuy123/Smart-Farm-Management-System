@@ -597,6 +597,14 @@ export const PurchasesView = () => {
     });
   };
 
+  const setItemError = (idx, field, message) => {
+    setPoErrors(previous => {
+      const items = [...(previous.items || [])];
+      items[idx] = { ...items[idx], [field]: message };
+      return { ...previous, items };
+    });
+  };
+
   // 1. Validator for PO Creation
   const validatePoForm = () => {
     const errs = {};
@@ -2188,8 +2196,7 @@ export const PurchasesView = () => {
               }}
             >
               {poErrorMessages.length > 0 && <div role="alert" className={styles.formErrors}>
-                <strong>Vui lòng kiểm tra thông tin:</strong>
-                <ul>{poErrorMessages.map((message, index) => <li key={index}>{message}</li>)}</ul>
+                {poErrorMessages.map((message, index) => <p key={index}>* {message}</p>)}
                 {!isOcrDraft && (productError || unitsError) && <button type="button" className="farmshift-btn farmshift-btn-secondary" onClick={() => setProductRevision(value => value + 1)}>Thử lại</button>}
               </div>}
               <div
@@ -2327,7 +2334,6 @@ export const PurchasesView = () => {
 
                       <select
                         id="po-supplier-select"
-                        onBlur={() => validatePoField('supplierId')}
                         className={`farmshift-form-control ${poErrors.supplierId ? 'has-error' : ''}`}
                         value={newPo.supplierId || ''}
                         onChange={(e) => {
@@ -2425,7 +2431,6 @@ export const PurchasesView = () => {
                           /> : (
                           <select
                             aria-label={`Tên hàng hóa ${idx + 1}`}
-                            onBlur={() => validatePoField('name', idx)}
                             disabled={productLoading || !!productError}
                             className={`farmshift-form-control ${itemErr.name ? 'has-error' : ''}`}
                             value={row.inventoryItemId || ''}
@@ -2452,7 +2457,8 @@ export const PurchasesView = () => {
                               const updated = [...newPo.items];
                               updated[idx].qty = e.target.value;
                               setNewPo({ ...newPo, items: updated });
-                              clearItemError(idx, 'qty');
+                              const numericQty = Number(e.target.value);
+                              setItemError(idx, 'qty', e.target.value !== '' && (!Number.isFinite(numericQty) || numericQty <= 0) ? 'Số lượng phải lớn hơn 0.' : '');
                             }}
                             required
                           />
@@ -2466,7 +2472,6 @@ export const PurchasesView = () => {
                           /> : (
                           <select
                             aria-label={`Đơn vị ${idx + 1}`}
-                            onBlur={() => validatePoField('unit', idx)}
                             className={`farmshift-form-control ${itemErr.unit ? 'has-error' : ''}`}
                             value={units.some(unit => unit.name === row.unit) ? row.unit : ''}
                             disabled={unitsLoading || !!unitsError}
@@ -2486,7 +2491,6 @@ export const PurchasesView = () => {
                             type="text"
                             inputMode="numeric"
                             aria-label={`Đơn giá (VNĐ) ${idx + 1}`}
-                            onBlur={() => validatePoField('price', idx)}
                             placeholder="0"
                             className={`farmshift-form-control ${itemErr.price ? 'has-error' : ''}`}
                             value={/^\d*$/.test(String(row.price)) ? (Number(row.price) ? Number(row.price).toLocaleString('vi-VN') : '') : String(row.price ?? '')}
@@ -2499,7 +2503,8 @@ export const PurchasesView = () => {
                               const updated = [...newPo.items];
                               updated[idx].price = /^\d*$/.test(digits) ? (digits ? Number(digits) : 0) : digits;
                               setNewPo({ ...newPo, items: updated });
-                              clearItemError(idx, 'price');
+                              const numericPrice = Number(digits);
+                              setItemError(idx, 'price', digits !== '' && (!Number.isSafeInteger(numericPrice) || numericPrice <= 0) ? 'Đơn giá phải là số nguyên lớn hơn 0.' : '');
                               requestAnimationFrame(() => {
                                 if (document.activeElement !== input) return;
                                 let position = 0, count = 0;
@@ -2566,7 +2571,7 @@ export const PurchasesView = () => {
                   {!isOcrDraft && !ocrPreviewUrl && (
                     <div className="farmshift-form-group" style={{ marginBottom: '14px' }}>
                       <label htmlFor="po-attachment-file" className="farmshift-form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <ImageIcon size={14} color="var(--color-primary)" /> Đính kèm ảnh hóa đơn / phiếu cân (tùy chọn)
+                        Đính kèm ảnh hóa đơn (tùy chọn)
                       </label>
                       <div className={styles.attachmentPicker}>
                         <input
