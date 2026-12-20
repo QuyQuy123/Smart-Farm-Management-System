@@ -45,20 +45,39 @@ const IMPORT_PAYMENT_OPTIONS = [{ value: 'Trả sau', label: 'Trả sau (ghi cô
 const COST_COLORS = { chick: '#f59e0b', feed: '#06b6d4', MEDICINE: '#ef4444', OTHER: '#ec4899' };
 const DEFAULT_ROUTINE_KEY = [...DEFAULT_ROUTINE_CODES].sort().join(',');
 
+function donutSlicePath(cx, cy, rOuter, rInner, startAngle, endAngle) {
+  const ox1 = cx + rOuter * Math.cos(startAngle);
+  const oy1 = cy + rOuter * Math.sin(startAngle);
+  const ox2 = cx + rOuter * Math.cos(endAngle);
+  const oy2 = cy + rOuter * Math.sin(endAngle);
+  const ix2 = cx + rInner * Math.cos(endAngle);
+  const iy2 = cy + rInner * Math.sin(endAngle);
+  const ix1 = cx + rInner * Math.cos(startAngle);
+  const iy1 = cy + rInner * Math.sin(startAngle);
+  const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+  return `M ${ox1} ${oy1} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${ox2} ${oy2} L ${ix2} ${iy2} A ${rInner} ${rInner} 0 ${largeArc} 0 ${ix1} ${iy1} Z`;
+}
+
 function Donut({ parts }) {
-  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  const positiveParts = parts.filter(part => Number(part.value) > 0);
+  const total = positiveParts.reduce((sum, part) => sum + Number(part.value), 0);
+  const cx = 80;
+  const cy = 80;
   const radius = 60;
-  const circumference = 2 * Math.PI * radius;
-  let offset = 0;
+  const strokeWidth = 28;
+  const rOuter = radius + strokeWidth / 2;
+  const rInner = radius - strokeWidth / 2;
+  let currentAngle = -Math.PI / 2;
   return <svg viewBox="0 0 160 160" className={styles.donut} role="img" aria-label="Biểu đồ phân bổ chi phí">
-    <circle cx="80" cy="80" r={radius} fill="none" stroke="#edf1f0" strokeWidth="28" />
-    {total > 0 && parts.filter(part => part.value > 0).map(part => {
-      const length = (part.value / total) * circumference;
-      const circle = <circle key={part.key} cx="80" cy="80" r={radius} fill="none" stroke={part.color} strokeWidth="28"
-        strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-offset} transform="rotate(-90 80 80)" />;
-      offset += length;
-      return circle;
-    })}
+    <circle cx={cx} cy={cy} r={radius} fill="none" stroke="#edf1f0" strokeWidth={strokeWidth} />
+    {total > 0 && (positiveParts.length === 1 ? (
+      <circle cx={cx} cy={cy} r={radius} fill="none" stroke={positiveParts[0].color} strokeWidth={strokeWidth} />
+    ) : positiveParts.map(part => {
+      const startAngle = currentAngle;
+      const endAngle = startAngle + (Number(part.value) / total) * Math.PI * 2;
+      currentAngle = endAngle;
+      return <path key={part.key} d={donutSlicePath(cx, cy, rOuter, rInner, startAngle, endAngle)} fill={part.color} />;
+    }))}
   </svg>;
 }
 
